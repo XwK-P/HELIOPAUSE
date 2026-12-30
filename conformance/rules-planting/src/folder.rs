@@ -1,12 +1,12 @@
 //! A planted repository in a temporary folder.
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::{MAIN_SEPARATOR, Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::{env, fs, io};
 
-use crate::odd::OTHER_LETTERS;
+use crate::odd::{NO_LINK, OTHER_LETTERS};
 
 /// Whether a copy could be made as its case describes it.
 pub type Planted = Result<(), String>;
@@ -106,7 +106,15 @@ impl Folder {
         self.git(&["update-index", "--add", "--cacheinfo", &format!("120000,{},{path}", id.trim())])?;
         self.git(&["checkout-index", "--force", "--", path])?;
         self.git(&["reset", "--quiet"])?;
-        self.stands_as(path)
+        self.stands_as(path)?;
+        self.leads_to(path, target)
+    }
+
+    /// Where links are switched off, Git writes a plain file with the path in it, and the case would test something else.
+    pub(crate) fn leads_to(&self, path: &str, target: &str) -> Planted {
+        // Windows writes the path with separators of its own.
+        let reads = |link: &Path| link.to_string_lossy().replace(MAIN_SEPARATOR, "/") == target;
+        if fs::read_link(self.0.join(path)).is_ok_and(|link| reads(&link)) { Ok(()) } else { Err(format!("{path}: {NO_LINK} {target:?}")) }
     }
 
     pub fn git(&self, words: &[&str]) -> Planted {

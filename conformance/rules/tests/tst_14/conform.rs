@@ -7,7 +7,7 @@ use conformance_register::Report;
 use conformance_rules::{Cases, Folder, Planted, Wrong, xtask};
 use serde_json::Value;
 
-use crate::{parts, shared};
+use crate::{parts, rowless, shared};
 
 pub const ROWS: &str = "conformance/register/lab/checks.toml";
 const LAB: &str = "conformance/lab/tests/lab.rs";
@@ -80,7 +80,7 @@ pub fn repository() -> Result<Folder, String> {
     for (folder, area) in [("lab", "LAB"), ("yard", "YAR"), ("barn", "BAR")] {
         f.write(&format!("conformance/{folder}/Cargo.toml"), &manifest(folder, USES))?;
         f.write(&format!("conformance/{folder}/src/lib.rs"), "")?;
-        f.write(&format!("conformance/{folder}/tests/{folder}.rs"), &tests(area))?;
+        f.write(&format!("conformance/{folder}/tests/{folder}.rs"), &tests(folder, area))?;
     }
     let page: String = CHECKS.iter().map(|[_, id, quantity, ..]| format!("| {id} | {quantity} |\n")).collect();
     let page = format!("{page}| {} | drops from two valves |\n", shared::ID);
@@ -125,18 +125,24 @@ fn reporter() -> Result<String, String> {
     Ok(format!("//! Reports what a test measured.\n\n{lines}{VALUES}"))
 }
 
-fn tests(area: &str) -> String {
+/// Each test asks for a second value after its report, and each package has a test without a row. Both only matter to a case
+/// that makes them fail.
+fn tests(folder: &str, area: &str) -> String {
     let one = |[name, id, quantity, ..]: &[&str; 6]| {
         let first = if *name == "pixel" {
             format!("if measured(\"driver\").is_empty() {{\n        return not_here(\"{id}\", \"{quantity}\", \"no driver\");\n    }}\n    ")
         } else {
             String::new()
         };
-        format!("\n#[test]\nfn {name}() {{\n    {first}for value in measured(\"{name}\") {{\n        report(\"{id}\", \"{quantity}\", value);\n    }}\n}}\n")
+        format!(
+            "\n#[test]\nfn {name}() {{\n    {first}for value in measured(\"{name}\") {{\n        report(\"{id}\", \"{quantity}\", value);\n    }}\n    measured(\"{name}_end\");\n}}\n"
+        )
     };
     let all: String = CHECKS.iter().filter(|check| check[1].starts_with(area) && !check[0].is_empty()).map(one).collect();
     let more = if area == "LAB" { SPEAKS } else { "" };
-    format!("#![allow(unused_imports)]\n\nuse conformance_register::{{measured, not_here, report}};\n{all}{more}")
+    format!(
+        "#![allow(unused_imports)]\n\nuse conformance_register::{{measured, not_here, report}};\n{all}\n#[test]\nfn {folder}_extra() {{\n    measured(\"{folder}_extra\");\n}}\n{more}"
+    )
 }
 
 fn in_order(f: &Folder) -> Planted {
@@ -161,7 +167,7 @@ pub fn write(f: &Folder, values: &[(&str, &str)], states: &[(&str, &str)]) -> Pl
     if f.path().join("out").exists() { fs::remove_dir_all(f.path().join("out")).map_err(|e| e.to_string()) } else { Ok(()) }
 }
 
-type Values = &'static [(&'static str, &'static str)];
+pub type Values = &'static [(&'static str, &'static str)];
 
 pub fn add(cases: &mut Cases) {
     broken(cases);
@@ -174,6 +180,7 @@ pub fn add(cases: &mut Cases) {
     settled(cases);
     shared::add(cases);
     parts::add(cases);
+    rowless::add(cases);
     not_built(cases);
 }
 
@@ -475,6 +482,6 @@ fn not_built(cases: &mut Cases) {
     cases.unjudged("tests that can't be built", |f| {
         shared::remove(f)?;
         in_order(f)?;
-        f.write(LAB, &format!("{}\n#[test]\nfn new() {{\n    lab::not_written_yet();\n}}\n", tests("LAB")))
+        f.write(LAB, &format!("{}\n#[test]\nfn new() {{\n    lab::not_written_yet();\n}}\n", tests("lab", "LAB")))
     });
 }

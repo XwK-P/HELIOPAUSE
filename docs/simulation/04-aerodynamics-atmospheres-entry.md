@@ -106,7 +106,7 @@ $N_A$ is Avogadro's number, $\zeta$ (m) a reduced height, $\gamma_i$ here a pure
 | $M_i$, g/mol | 28.0134 | 15.9994 | 31.9988 | 39.948 | 4.0026 |
 | $\alpha_i$ | 0 | 0 | 0 | 0 | −0.40 |
 
-Above 300 km add hydrogen at constant temperature: $n_H(z)=n_{H,500}\exp[-M_Hg_0(h(z)-h(500\,\mathrm{km}))/(RT_\infty)]$ with $M_H=1.008$ g/mol, $h$ the geopotential height, and $\log_{10}n_{H,500}=79.13-39.40\,\ell+5.5\,\ell^2$ in 1/m³, where $\ell=\log_{10}T_\infty$ (Jacchia's fit, unconfirmed). It matters only above 600 km in quiet years.
+Above 300 km add hydrogen at constant temperature: $n_H(z)=n_{H,500}\exp[-M_Hg_0(h(z)-h(500\,\mathrm{km}))/(RT_\infty)]$ with $M_H=1.008$ g/mol, $h$ the geopotential height, and $\log_{10}n_{H,500}=79.13-39.40\,\ell+5.5\,\ell^2$ in 1/m³, where $\ell=\log_{10}T_\infty$ (Jacchia's fit, equation A-26 of [62]). It matters only above 600 km in quiet years.
 
 Solar activity sets $T_\infty$ (K) through the static models of Jacchia [3]:
 
@@ -114,7 +114,7 @@ $$T_c=379+3.24\,\bar F+1.3\,(F-\bar F),\qquad T_\infty=T_c\left[1+0.3\left(A+(B-
 
 $$A=\sin^{2.2}\tfrac{|\phi+\delta|}{2},\quad B=\cos^{2.2}\tfrac{|\phi-\delta|}{2},\quad \tau=H-37^\circ+6^\circ\sin(H+43^\circ)$$
 
-$\phi$ is latitude, $\delta$ the Sun's declination, $H$ the Sun's hour angle, and $\tau$ is wrapped to ±180°. $K_p$ is that of the 3-hour interval that ended 6 hours earlier, because the upper air lags the magnetic storm. The coefficients are from memory and were tested only by their results (unconfirmed one by one). A seasonal factor multiplies density: $1+w_s\big[0.12\cos\!\big(4\pi\frac{d-105}{365.25}\big)+0.08\cos\!\big(2\pi\frac{d-20}{365.25}\big)\big]$, with $d$ the day of the year (Tuned to maxima in April and October and a July minimum). The weight $w_s$ rises linearly from 0 at 120 km to 1 at 200 km, so that density joins the table of AER-M1 without a jump.
+$\phi$ is latitude, $\delta$ the Sun's declination, $H$ the Sun's hour angle, and $\tau$ is wrapped to ±180°. $K_p$ is that of the 3-hour interval that ended 6 hours earlier, because the upper air lags the magnetic storm. Jacchia found a lag of 6.7 hours. All coefficients agree with equations 14 and 16 to 18 of his report [3]. A seasonal factor multiplies density: $1+w_s\big[0.12\cos\!\big(4\pi\frac{d-105}{365.25}\big)+0.08\cos\!\big(2\pi\frac{d-20}{365.25}\big)\big]$, with $d$ the day of the year (Tuned to maxima in April and October and a July minimum). The weight $w_s$ rises linearly from 0 at 120 km to 1 at 200 km, so that density joins the table of AER-M1 without a jump.
 
 At $T_\infty=1000$ K the closed form matches the 1976 table to 1.6% or better from 150 to 1,000 km (AER-V2). AER-V3 compares it, with Jacchia's temperature, against tables of an independent model, JB-2006, in the European space environment standard [4]. Typical densities at 400 km are 5.5e−13 kg/m³ when quiet ($F$ = 70, $K_p$ = 1), 3.0e−12 at moderate activity (140, 3) and 9.2e−12 when active (230, 4).
 
@@ -933,7 +933,7 @@ Tolerances that differ from the foundations: 30% for the radiative cross-check, 
 |---|---|---|---|
 | AER-V30 | Component | Shuttle lower centerline heating at 10, 25, 50 and 90% of length on the first flights, including transition near 1,250 s at 25% and 1,300 s at 50% of length [37] | 20% laminar, 30% turbulent |
 | AER-V31 | Component | Columbia: a 25 cm hole near wing leading-edge panel 8, time to spar failure | 50% in time |
-| AER-V32 | Mission | Space Station decay over 30 days without reboost, near solar minimum and near maximum, with measured F10.7 and Kp (shared with ORB-V29) | 30% |
+| AER-V32 | Mission | Space Station decay over 25 to 30 days without reboost, near solar minimum and near maximum, with measured F10.7 and Kp (shared with ORB-V29): the three spans of [oracles/orbit](../../oracles/orbit/README.md#the-space-stations-height), 0.316, 3.740 and 2.600 km | 30% |
 | AER-V33 | Mission | Apollo 4: peak load, convective and radiative heating separately, char depth in Avcoat | 10%, 20%, 25% |
 | AER-V34 | Mission | Falcon 9 booster return, speed and height against the public webcast from entry burn to landing burn | 3% in speed |
 | AER-V35 | Component | Start and end of blackout for an Apollo entry, a Shuttle entry and Mars Science Laboratory | 10 s |
@@ -950,7 +950,7 @@ Tolerances that differ from the foundations: 30% for the radiative cross-check, 
 - **Untested models:** the bridging form, Tauber's plate formulas, and the pressures on segments and in cavities.
 - **Winds away from the three launch sites** come from a formula that is far too windy in summer over Florida. A new site needs its own table.
 - **Sonic booms** rest on five measured booms of one capsule. The number that sets their strength was fitted to them, and the shape of a climbing rocket's plume is a guess.
-- **Upper air** is weakest at moderate solar activity. Even full models are off by 10 to 20% on a given day (unconfirmed).
+- **Upper air** brings the Space Station down by 0.422, 2.892 and 2.629 km in the three spans of AER-V32, where it really sank by 0.316, 3.740 and 2.600 km: +33% near a quiet Sun, −23% in a month with a magnetic storm, and +1% near an active Sun. So the mission will probably miss its 30% by a little in the quiet span. This is an estimate by the design script with a drag coefficient of 2.2 and the measured F10.7 and Kp [63]. That record isn't in the repository, so the script needs the file as an argument. The formula is weakest at moderate solar activity. Even full models are off by 10 to 20% on a given day (unconfirmed).
 - **Radiative heating** beyond Earth and Mars rests on multipliers we chose. At Jupiter it could be wrong by more than a factor of 2.
 - **Numbers labeled Tuned** in sections 3 to 5, above all weather, dust storms, grid fins, base heating and antenna factors, give believable behavior and no more.
 - **Engines-first drag** rests on one type of booster, and its scale on one flight.
@@ -1045,7 +1045,7 @@ Stagnation-point radiative flux in MW/m² for an adiabatic, inviscid shock layer
 
 1. NOAA, NASA and US Air Force, [*U.S. Standard Atmosphere, 1976*](https://apps.dtic.mil/sti/html/tr/ADA035728/index.html). Listed. The layer constants reproduce the densities printed in [25] to five digits.
 2. J. Rea, L. McNamara, M. Kane, [*Orion Artemis I Entry Performance*](https://ntrs.nasa.gov/api/citations/20240000024/downloads/AAS_24_174_Orion_Artemis_I_Entry_Performance.pdf), AAS 24-174, 2024. Read.
-3. L. G. Jacchia, [static models of the thermosphere and exosphere](https://ntrs.nasa.gov/citations/19710024820), Smithsonian Astrophysical Observatory Special Report 332, 1971. Listed.
+3. L. G. Jacchia, [static models of the thermosphere and exosphere](https://ntrs.nasa.gov/citations/19710024820), Smithsonian Astrophysical Observatory Special Report 332, 1971. Read in part: sections on solar activity, day and night, and magnetic activity.
 4. ECSS-E-ST-10-04C, *Space environment*, 2008, [Table G-4](https://spenvis.oma.be/ecss/e_st_10_04c/ecss_18_09_04.htm), its [continuation](https://spenvis.oma.be/ecss/e_st_10_04c/ecss_18_09_05.htm) and [activity levels](https://spenvis.oma.be/ecss/e_st_10_04c/ecss_18_10_01.htm). Read.
 5. ECSS-E-ST-10-04C, [Venus reference atmosphere summary](https://spenvis.oma.be/ecss/e_st_10_04c/ecss_18_07_02.htm). Read. It prints 753.3 K at the surface where other sources give about 735 K.
 6. European Space Agency, [release on the Huygens atmospheric structure results](https://www.eurekalert.org/pub_releases/2005-11/esa-tts113005.php), 2005. Read.
@@ -1104,3 +1104,5 @@ Stagnation-point radiative flux in MW/m² for an adiabatic, inviscid shock layer
 59. H. W. Carlson, [*Simplified Sonic-Boom Prediction*](https://ntrs.nasa.gov/citations/19780012135), NASA TP-1122, 1978. Read.
 60. D. A. Hilton, H. R. Henderson, R. McKinney, [*Sonic-Boom Ground-Pressure Measurements From Apollo 15*](https://ntrs.nasa.gov/citations/19720023246), NASA TN D-6950, 1972. Read.
 61. H. R. Henderson, D. A. Hilton, [*Sonic-Boom Ground Pressure Measurements From the Launch and Reentry of Apollo 16*](https://ntrs.nasa.gov/citations/19740023384), NASA TN D-7606, 1974. Read.
+62. NASA SP-8021, [*Models of Earth's Atmosphere (90 to 2500 km)*](https://ntrs.nasa.gov/citations/19730018598), 1973. Read in part.
+63. GFZ Helmholtz Centre for Geosciences, [*Kp, ap, Ap, SN and F10.7 since 1932*](https://kp.gfz.de/en/data), source 33 of [document 08](08-space-weather-and-radiation.md). License CC BY 4.0, except for the sunspot numbers, which we don't use. Kp from J. Matzka and others, *The geomagnetic Kp index and derived indices of geomagnetic activity*, 2021. F10.7 from the Dominion Radio Astrophysical Observatory and Natural Resources Canada. Read December 2026.

@@ -568,8 +568,11 @@ for a, b in zip(rec, rec[1:]):
         sides.append((a[Q] * math.radians(abs(pitch - slope)), a[T], pitch - slope))
 side = max(sides)
 rule = next(si(test[1][2]) for _, test, words in ascent.limits if "sideways" in words)
-print(f"  highest pressure times angle: {side[0]:.0f} Pa rad at {side[1]:.0f} s, {side[2]:+.2f}°. Built for 2000, the rule stops at {rule:.0f}, which is {math.degrees(rule / thick[Q]):.1f}° at the highest pressure")
-check(side[0] < 1000 and rule > 2000, "in still air the table asks for less than half of what the hull is built for")
+text = (HERE.parent / "articles/07-vehicles.md").read_text()
+built = float(re.search(r'"base\.first-hop"[\s\S]*?wind_allowance = "(\d+) Pa\*rad"', text)[1])
+print(f"  highest pressure times angle: {side[0]:.0f} Pa rad at {side[1]:.0f} s, {side[2]:+.2f}°. Built for {built:.0f}, the rule stops at {rule:.0f}, which is {math.degrees(rule / thick[Q]):.1f}° at the highest pressure")
+check(side[0] < built / 2, "in still air the table asks for less than half of what the hull is built for")
+check(rule == 1.25 * built, "the rule for flying sideways stands at 1.25 times what the hull is built for, and it breaks at 1.4")
 late = fly(h_drogue=latest)
 wait = [r[T] for r in late["rec"] if r[T] > apex[T] and latest <= r[HT] <= drogue_at]
 print(f"  from {drogue_at / 1e3:.1f} km to {latest / 1e3:.1f} km without the drogue: {wait[-1] - wait[0]:.1f} s")

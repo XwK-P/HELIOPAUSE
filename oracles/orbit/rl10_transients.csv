@@ -1,0 +1,102 @@
+# Chamber pressure of an RL10A-3-3A while it starts and stops, read by eye from the curves of [8]: to about 0.02 s and 70 kPa in the starts, 0.005 s in the stops.
+# start: seconds after the start signal. stop: seconds after the cutoff signal. Straight lines between the points.
+run,time_s,chamber_pressure_kPa
+start / test stand / first,0,28
+start / test stand / first,0.3,34
+start / test stand / first,0.35,117
+start / test stand / first,0.5,124
+start / test stand / first,1,103
+start / test stand / first,1.5,131
+start / test stand / first,1.75,186
+start / test stand / first,1.85,345
+start / test stand / first,1.88,689
+start / test stand / first,1.9,1379
+start / test stand / first,1.93,2068
+start / test stand / first,1.97,2482
+start / test stand / first,2,2689
+start / test stand / first,2.1,3241
+start / test stand / first,2.2,3082
+start / test stand / first,2.5,3220
+start / test stand / first,3,3296
+start / test stand / first,4,3296
+start / test stand / again,0,28
+start / test stand / again,0.1,103
+start / test stand / again,0.5,110
+start / test stand / again,1,97
+start / test stand / again,1.5,124
+start / test stand / again,1.7,207
+start / test stand / again,1.78,310
+start / test stand / again,1.81,621
+start / test stand / again,1.84,1379
+start / test stand / again,1.88,2068
+start / test stand / again,1.95,2551
+start / test stand / again,2,2792
+start / test stand / again,2.1,3089
+start / test stand / again,2.2,3172
+start / test stand / again,2.4,3116
+start / test stand / again,3,3261
+start / test stand / again,4,3282
+start / in space / first,0,34
+start / in space / first,0.33,34
+start / in space / first,0.36,138
+start / in space / first,0.5,117
+start / in space / first,1,110
+start / in space / first,1.5,138
+start / in space / first,1.75,207
+start / in space / first,1.85,310
+start / in space / first,1.87,689
+start / in space / first,1.9,1379
+start / in space / first,1.915,1951
+start / in space / first,1.95,1986
+start / in space / first,2,2206
+start / in space / first,2.1,2758
+start / in space / first,2.18,3241
+start / in space / first,2.25,3158
+start / in space / first,2.5,3220
+start / in space / first,2.75,3296
+start / in space / first,3,3358
+start / in space / again,0,0
+start / in space / again,0.15,97
+start / in space / again,0.5,83
+start / in space / again,1,69
+start / in space / again,1.5,76
+start / in space / again,2,83
+start / in space / again,2.3,172
+start / in space / again,2.48,207
+start / in space / again,2.52,758
+start / in space / again,2.56,1379
+start / in space / again,2.65,1806
+start / in space / again,2.75,2068
+start / in space / again,2.85,2586
+start / in space / again,2.95,3054
+start / in space / again,3.2,3034
+start / in space / again,3.5,3151
+start / in space / again,4,3254
+stop / test stand,0,3309
+stop / test stand,0.03,3296
+stop / test stand,0.045,3137
+stop / test stand,0.055,2758
+stop / test stand,0.06,2068
+stop / test stand,0.068,1379
+stop / test stand,0.08,896
+stop / test stand,0.1,496
+stop / test stand,0.15,193
+stop / test stand,0.2,97
+stop / test stand,0.25,34
+stop / test stand,0.4,21
+stop / test stand,0.6,7
+stop / test stand,1,0
+stop / in space,0,3309
+stop / in space,0.045,3275
+stop / in space,0.06,3034
+stop / in space,0.072,2758
+stop / in space,0.078,2068
+stop / in space,0.084,1379
+stop / in space,0.093,896
+stop / in space,0.1,669
+stop / in space,0.12,331
+stop / in space,0.15,145
+stop / in space,0.2,48
+stop / in space,0.25,14
+stop / in space,0.3,0
+stop / in space,1,0

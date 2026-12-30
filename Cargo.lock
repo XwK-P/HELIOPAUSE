@@ -1698,6 +1698,7 @@ name = "conformance-ground"
 version = "0.1.0"
 dependencies = [
  "conformance-register",
+ "helio-math",
  "serde_json",
  "sha2",
  "toml",
@@ -1766,7 +1767,15 @@ name = "conformance-rules"
 version = "0.1.0"
 dependencies = [
  "conformance-register",
+ "conformance-rules-planting",
  "serde_json",
+]
+
+[[package]]
+name = "conformance-rules-planting"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
 ]
 
 [[package]]

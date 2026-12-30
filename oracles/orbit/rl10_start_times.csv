@@ -1,0 +1,11 @@
+# Time from the start signal until the chamber pressure of an RL10A-3-3A passes 1,379 kPa (200 psi), 42% of its rated 3.3 MPa. Measured, and by the program of the report [8], its table 6.2.1.
+start,measured_s,program_s
+test stand / first,2.26,2.09
+test stand / first,1.90,1.80
+test stand / first,1.43,1.51
+test stand / first,1.70,1.72
+test stand / again,1.84,1.91
+test stand / again,2.08,2.00
+in space / first,1.90,1.98
+in space / first,1.67,1.95
+in space / again,2.56,2.33

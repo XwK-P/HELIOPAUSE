@@ -11,11 +11,11 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | [Groundwork](#groundwork) | 38 | 12.25 | 16% |
 | [The Stand](#the-stand) | 27 | 12.35 | 21% |
 | [The Seat](#the-seat) | 36 | 16.7 | 22% |
-| [The Handover](#the-handover) | 10 | 3.9 | 42% |
+| [The Handover](#the-handover) | 11 | 4.3 | 38% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
 | [Release 1](#release-1) | 36 | 20.8 | 18% |
-| All | 181 | 83.9 | 20% |
+| All | 182 | 84.3 | 20% |
 
 ## Asks for Puyang
 
@@ -43,7 +43,7 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | <a id="askrelease-limit"></a>`ask/release-limit` | **Set a limit for release 1.** A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from. | [ground/way-of-working](#groundway-of-working), [judge/stand](#judgestand) | [judge/orbit](#judgeorbit) | 2 |
 | <a id="askfeel-list"></a>`ask/feel-list` | **Approve the feel list.** The ten moments you will play before release 1 ships. Fixed before the release is built. | [judge/orbit](#judgeorbit) | [ask/public-build](#askpublic-build), [release/interfaces](#releaseinterfaces) | 2 |
 | <a id="askpublic-build"></a>`ask/public-build` | **Set up for selling the game.** A lawyer, who also checks the data sets named in section 11 of the plan, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition. | [ask/early-access](#askearly-access), [ask/feel-list](#askfeel-list), [ask/store-account](#askstore-account) | [release/speed](#releasespeed), [release/store](#releasestore) | 30 |
-| <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |
+| <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours, and half an hour on another day. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |
 | <a id="askvoices"></a>`ask/voices` | **Choose a voice tool.** A license for a speech tool, if none that is free is good enough. It must allow CC BY-SA 4.0 for what it makes, or the files stay outside the repository. | [judge/orbit](#judgeorbit) | [release/voices](#releasevoices) | 7 |
 
 ## Milestones people judge
@@ -58,7 +58,7 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | <a id="judgeorbit"></a>`judge/orbit` | **Judge orbit and return.** Puyang flies up and home. Eight new players play the first two hours of a campaign, and on another day fly to orbit and back. | [orbit/headless](#orbitheadless), [orbit/long-shot-proof](#orbitlong-shot-proof), [orbit/try-worlds](#orbittry-worlds), [orbit/try-agency](#orbittry-agency), [ask/players-orbit](#askplayers-orbit), [ask/release-limit](#askrelease-limit) | [docking/path](#dockingpath), [release/interfaces](#releaseinterfaces) | 14 |
 | <a id="judgedocking"></a>`judge/docking` | **Judge the docking prototype.** Puyang docks by hand and with the Copilot. Eight players from the orbit sessions try it. | [docking/prototype](#dockingprototype) | The release | 4 |
 | <a id="judgecampaign"></a>`judge/campaign` | **Judge a whole campaign evening.** Puyang plays the opening hours of a real campaign, then a finished campaign's Chronicle and a Long Shot crossing from bookmarks. | [release/game](#releasegame) | [release/polish](#releasepolish) | 3 |
-| <a id="judgeera-players"></a>`judge/era-players` | **Watch players finish the era.** Eight players start and play 25 to 40 hours each over several weeks. Eight others play the first two hours. | [release/game](#releasegame), [ask/era-players](#askera-players) | [release/polish](#releasepolish) | 28 |
+| <a id="judgeera-players"></a>`judge/era-players` | **Watch players finish the era.** Eight players start and play 25 to 40 hours each over several weeks. Eight others play the first two hours, and on another day sit down in a seat and fly an entry by hand. | [release/game](#releasegame), [ask/era-players](#askera-players) | [release/polish](#releasepolish) | 28 |
 | <a id="judgerelease"></a>`judge/release` | **Sign release 1.** Puyang plays the ten moments of the feel list, signs each, and signs the release with a certificate only Puyang holds. | [release/polish](#releasepolish) | The release | 7 |
 
 ## Groundwork
@@ -700,7 +700,7 @@ Acceptance tests for tiles, terrain, sky and sea, from public elevation data and
 Packets, frames, scenes and views for one vehicle from pad to sea. Creates the empty crates, and example recordings of a whole flight with a gate, alerts and warnings, for the cockpit and the sound to be built against.
 
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit)
+- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit), [ground/doc-envelopes](#grounddoc-envelopes)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
 - Must turn to passing: PAC-25, REC-31
 
@@ -855,7 +855,7 @@ Ground and local frames, scenes, staging, breakup and Earth's terrain under the 
 Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. Also a larger test stand, because the engine of the first crew is fired on one before it flies. The separation half of CON-06 already holds here. The docking prototype completes it.
 
 - builder, content, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests)
+- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests), [ground/doc-sites](#grounddoc-sites)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/first-hop`, `packs/base/sites/pad`, `packs/base/sites/large-stand`
 - Must turn to passing: CON-05, CON-26, CON-27, BEN-30, BEN-31
 - Delivers: Site: pad
@@ -1018,9 +1018,10 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [handover/sentence-test](#handoversentence-test), [handover/interfaces](#handoverinterfaces) |
 | 2 | [handover/tests](#handovertests) |
-| 3 | [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins) |
-| 4 | [handover/game](#handovergame) |
-| 5 | [handover/headless](#handoverheadless) |
+| 3 | [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/entries](#handoverentries), [handover/margins](#handovermargins) |
+| 4 | [handover/schedule](#handoverschedule) |
+| 5 | [handover/game](#handovergame) |
+| 6 | [handover/headless](#handoverheadless) |
 
 <a id="handoversentence-test"></a>**Test sentences with non-coders** (`handover/sentence-test`)
 
@@ -1033,12 +1034,12 @@ A throwaway mock-up of editing a Procedure as sentences, with three real Procedu
 
 <a id="handoverinterfaces"></a>**Freeze the Handover interfaces** (`handover/interfaces`)
 
-Flight job records, Envelopes and alerts. Creates the empty crates.
+Flight job records, the entries of the schedule with their commands, Envelopes and alerts. Creates the empty crates.
 
 - technical director, core, size S
-- Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification)
+- Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification), [ground/doc-sites](#grounddoc-sites)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
-- Must turn to passing: REC-32
+- Must turn to passing: REC-32, PAC-40, SIT-01
 
 <a id="handovertests"></a>**Write the Handover tests** (`handover/tests`)
 
@@ -1065,7 +1066,7 @@ Envelopes, the conditions they record, worst-case margins, and what clears a cer
 - builder, core, size L
 - Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-envelopes](#grounddoc-envelopes), [handover/tests](#handovertests)
 - Owns: `crates/helio-belief`, `crates/helio-procedure`
-- Must turn to passing: PRC-07, REC-33
+- Must turn to passing: PRC-07, REC-33, PAC-41
 - Makes bigger: PRE-M3, PRE-M6, PRE-M9, PRE-M10, GNC-M18
 - Delivers: Certification and the hand-over
 
@@ -1079,24 +1080,35 @@ Capture the hand-flown flight as a draft, and edit it as sentences or as code.
 - Must turn to passing: PRC-08
 - Delivers: Procedures as sentences and as code
 
-<a id="handoverschedule"></a>**Build the two-line schedule** (`handover/schedule`)
+<a id="handoverentries"></a>**Keep the schedule** (`handover/entries`)
 
-The first Manifest, along which the Run Ahead of the Stand carries the clock.
+The entries of the schedule, the line at each Site, what holds an entry, and the forecast that every date on the Manifest comes from. Also the hours of the pad and of the assembly building.
 
-- builder, interface, size M
+- builder, core, size M
 - Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-sites](#grounddoc-sites), [handover/tests](#handovertests)
-- Owns: `crates/helio-ui-manifest`
-- Delivers: The Manifest, Run Ahead, through decades to the crossing
+- Owns: `crates/helio-world-agency`, `packs/base/sites/pad`, `packs/base/sites/stand`
+- Must turn to passing: SIT-02 to 05, SIT-07, SIT-09, SIT-10
+- Delivers: The Manifest
 
 <a id="handovermargins"></a>**Show the worst case** (`handover/margins`)
 
-A small Margin Sheet that a delegated flight must clear.
+A small Margin Sheet that a delegated flight must clear. Also the page of an Envelope in the Record, with the region that its flights have shown.
 
 - builder, interface, size M
-- Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-families](#grounddoc-families), [handover/tests](#handovertests)
-- Owns: `crates/helio-ui-bench`, `crates/helio-design`
+- Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-families](#grounddoc-families), [ground/doc-envelopes](#grounddoc-envelopes), [handover/tests](#handovertests)
+- Owns: `crates/helio-ui-bench`, `crates/helio-design`, `crates/helio-ui-record`
 - Must turn to passing: BEN-33
 - Delivers: The Margin Sheet
+
+<a id="handoverschedule"></a>**Build the two-line schedule** (`handover/schedule`)
+
+The first Manifest: its chart, its lines and its list, along which the Run Ahead of the Stand carries the clock.
+
+- builder, interface, size M
+- Starts after: [handover/entries](#handoverentries), [handover/tests](#handovertests)
+- Owns: `crates/helio-ui-manifest`
+- Must turn to passing: SIT-11
+- Delivers: The Manifest, Run Ahead, through decades to the crossing
 
 <a id="handovergame"></a>**Put the Handover together** (`handover/game`)
 
@@ -1105,7 +1117,7 @@ Fly, capture, edit, supervise, certify, then let it leave without you. Fixes wha
 - builder, integration, size M
 - Starts after: [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins), [handover/tests](#handovertests)
 - Owns: `crates/helio-game`, `crates/helio-save`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: IFC-12, REC-34, REC-35, REC-37
+- Must turn to passing: IFC-12, REC-34, REC-35, REC-37, PAC-42 to 44, PAC-46, PAC-47, SIT-06, SIT-08, SIT-12, SIT-13
 
 <a id="handoverheadless"></a>**Hand over without a screen** (`handover/headless`)
 
@@ -1335,8 +1347,8 @@ Burns and aims, waits that last years, ground runs, standing orders and the Watc
 
 - builder, core, size L
 - Starts after: [judge/handover](#judgehandover), [handover/certify](#handovercertify), [orbit/wiring](#orbitwiring), [orbit/tests](#orbittests)
-- Owns: `crates/helio-procedure`, `packs/base/procedures/orbit`
-- Must turn to passing: PRC-09 to 13, PRC-17
+- Owns: `crates/helio-procedure`, `packs/base/procedures/orbit`, `packs/base/procedures/long-shot`
+- Must turn to passing: PRC-09 to 13, PRC-17, PAC-50
 - Makes bigger: GNC-M18
 - Delivers: Procedure: ascent to orbit, Procedure: deorbit, entry and splashdown
 
@@ -1383,7 +1395,7 @@ Plan a burn by dragging it, with its band, from the Pull-Back.
 - builder, interface, size L
 - Starts after: [judge/handover](#judgehandover), [orbit/belief](#orbitbelief), [ground/doc-certification](#grounddoc-certification), [orbit/tests](#orbittests)
 - Owns: `crates/helio-ui-map`
-- Must turn to passing: RUN-22, RUN-23, IFC-19
+- Must turn to passing: RUN-22, RUN-23, IFC-19, PAC-55
 - Delivers: Trajectory planning, interplanetary included
 
 <a id="orbitlong-shot-proof"></a>**Prove the Long Shot is buildable** (`orbit/long-shot-proof`)
@@ -1398,11 +1410,11 @@ A probe made of parts that release 1 has, with a plain probe bus and standing or
 
 <a id="orbitfirst-hours"></a>**Build the first two hours** (`orbit/first-hours`)
 
-A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall.
+A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall. Also the Earth's page of the Atlas and the first lines of the Chronicle, to which these hours lead.
 
 - builder, interface, size L
 - Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-walls](#grounddoc-walls), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
-- Owns: `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`
+- Owns: `crates/helio-ui-record`, `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`
 - Must turn to passing: IFC-11, TCH-19 to 21
 - Delivers: A campaign from 1 January 1951, Procedure: sounding rocket, Help: guided steps
 
@@ -1413,7 +1425,7 @@ Uncrewed first, then crewed: launch, orbit, a day of living there, deorbit and s
 - builder, integration, size L
 - Starts after: [orbit/tests](#orbittests), [orbit/wiring](#orbitwiring), [orbit/planner](#orbitplanner), [orbit/procedures](#orbitprocedures), [orbit/saves](#orbitsaves), [orbit/first-hours](#orbitfirst-hours), [orbit/launcher](#orbitlauncher), [orbit/picture](#orbitpicture), [orbit/earth](#orbitearth), [orbit/music](#orbitmusic)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-25, SAV-05, BEN-36, BEN-39, BEN-45, BEN-46, REC-36, REC-41
+- Must turn to passing: RUN-25, SAV-05, BEN-36, BEN-39, BEN-45, BEN-46, REC-36, REC-41, PAC-49, PAC-51
 
 <a id="orbitspeed"></a>**Meet the frame rate on real machines** (`orbit/speed`)
 
@@ -1487,7 +1499,7 @@ The tables that document 13, section 6, lists for release 1: moons of Jupiter an
 
 <a id="releaseinterfaces"></a>**Freeze the release interfaces** (`release/interfaces`)
 
-The last large change to shared parts before release. Creates the empty crates.
+The last large change to shared parts before release. Creates the empty crates. Settles how the build of the content gets the results of the tests, which the Record shows against real missions.
 
 - technical director, core, size M
 - Starts after: [judge/orbit](#judgeorbit), [ask/feel-list](#askfeel-list)
@@ -1626,7 +1638,7 @@ The whole grammar, waivers, content packs, shareable files, and editing by keybo
 - builder, core, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/procedures](#orbitprocedures), [ground/doc-certification](#grounddoc-certification), [release/tests](#releasetests)
 - Owns: `crates/helio-procedure`, `crates/helio-procedure-draft`, `crates/helio-ui-procedure`, `crates/helio-content-load`
-- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, REC-56
+- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, REC-56, PAC-52
 - Makes bigger: GNC-M18
 - Delivers: Waivers, Shareable files, Procedures as sentences and as code
 
@@ -1652,12 +1664,12 @@ Belts, planetary fields, cosmic rays and effects on hardware, and the models of 
 
 <a id="releasemanifest"></a>**Grow the Manifest** (`release/manifest`)
 
-Many flights at once, stores, queues, alerts by exception, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's.
+Many flights at once, stores, queues, alerts by exception, the panel of a waiver, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's.
 
 - builder, interface, size L
-- Starts after: [release/agency](#releaseagency), [orbit/first-hours](#orbitfirst-hours), [release/tests](#releasetests)
+- Starts after: [release/agency](#releaseagency), [orbit/first-hours](#orbitfirst-hours), [release/procedures](#releaseprocedures), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-manifest`, `crates/helio-ui`
-- Must turn to passing: IFC-22, IFC-26
+- Must turn to passing: IFC-22, IFC-26, PAC-45
 - Delivers: The Manifest, Run Ahead, through decades to the crossing
 
 <a id="releaserecord"></a>**Build the whole Record** (`release/record`)
@@ -1742,16 +1754,17 @@ The reference probe, its Jupiter window, its standing orders and the reading of 
 - builder, integration, size L
 - Starts after: [release/wiring](#releasewiring), [release/families](#releasefamilies), [release/procedures](#releaseprocedures), [orbit/planner](#orbitplanner), [orbit/long-shot-proof](#orbitlong-shot-proof)
 - Owns: `packs/base/reference/long-shot`, `packs/base/procedures/long-shot`, `packs/base/procedures/lunar-flyby`, `crates/helio-ui-map`, `crates/helio-ui-console`
-- Must turn to passing: IFC-04, IFC-25
+- Must turn to passing: IFC-04, IFC-25, PAC-48, PAC-54, PAC-56, PAC-59
 - Delivers: Procedure: the Long Shot and its standing orders, Procedure: uncrewed lunar flyby, Trajectory planning, interplanetary included
 
 <a id="releaselibrary"></a>**Ship vehicles, Scenarios and Free Flight** (`release/library`)
 
-A finished vehicle for every reference Procedure, a satellite launcher with its satellite, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless.
+A finished vehicle for every reference Procedure, a satellite launcher with its satellite, the Procedures of a radar session and of a satellite's disposal, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless.
 
 - builder, content, size L
 - Starts after: [release/crew-families](#releasecrew-families), [release/procedures](#releaseprocedures), [release/long-shot](#releaselong-shot), [release/sites](#releasesites), [release/tests](#releasetests)
-- Owns: `packs/base/reference/library`, `packs/base/reference/scenarios`, `crates/helio-ui-start`
+- Owns: `packs/base/reference/library`, `packs/base/reference/scenarios`, `packs/base/procedures/library`, `crates/helio-ui-start`
+- Must turn to passing: PAC-57
 - Delivers: Reference vehicles, Six Scenarios, Free Flight, A satellite launcher with a satellite
 
 <a id="releaseway-home"></a>**Show the way home before a flight** (`release/way-home`)
@@ -1769,9 +1782,9 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 1 January 1951 to the crossing: Studies, Commitments, capstones, Checkrides, all Help and the four Rules.
 
 - builder, integration, size L
-- Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures)
+- Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures), [release/saves](#releasesaves)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40
+- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40, PAC-53, PAC-58
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)
@@ -1839,7 +1852,7 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | The Seat | 2.5 | [seat/cockpit](#seatcockpit) |
 | The Console | 2.5 | [stand/console](#standconsole) |
 | The Bench | 2.5 | [stand/bench](#standbench) |
-| The Manifest | 2.5 | [handover/schedule](#handoverschedule), [release/manifest](#releasemanifest) |
+| The Manifest | 2.5 | [handover/entries](#handoverentries), [handover/schedule](#handoverschedule), [release/manifest](#releasemanifest) |
 | The Pull-Back | 2.5 | [seat/pull-back](#seatpull-back) |
 | Help: guided steps | 8.1 | [seat/help](#seathelp), [orbit/first-hours](#orbitfirst-hours), [release/campaign](#releasecampaign) |
 | Help: plain, working or raw wording | 8.1 | [seat/help](#seathelp), [release/campaign](#releasecampaign) |

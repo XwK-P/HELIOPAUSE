@@ -1,5 +1,6 @@
 //! What the tests of the 120 AU probe and the first console panel share. They run two programs and never call the game's
-//! code: README.md says what the programs must understand and answer.
+//! code, but for the sine and cosine that set the lowest point of a test orbit (`kepler::at_periapsis`). README.md says
+//! what the programs must understand and answer.
 
 pub mod gauge;
 pub mod kepler;
