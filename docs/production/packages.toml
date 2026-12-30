@@ -465,15 +465,6 @@ what = "About 15 minutes with the screen unlocked. A locked Mac draws no window,
 needs = ["ask/mac"]
 
 [[package]]
-id = "ask/windows-day"
-title = "Rent a Windows gaming PC for a day"
-lane = "puyang"
-who = "Puyang"
-days = 3
-what = "One day on a PC with a graphics card like an RTX 4060, rented online, to run the benchmark once (X-14). ground/windows-kit brings the steps and the price first, and ground/plume-cost makes the scene fast enough that one day is likely to do."
-needs = ["ask/budget", "ground/windows-kit", "ground/plume-cost"]
-
-[[package]]
 id = "ask/players"
 title = "Find players for the Stand"
 lane = "puyang"
@@ -791,17 +782,6 @@ needs = ["ground/benchmark", "ask/budget"]
 owns = ["bench/scene"]
 
 [[package]]
-id = "ground/windows-benchmark"
-title = "Measure the scene on Windows"
-lane = "tests"
-who = "builder"
-size = "S"
-if_fails = "Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14)."
-what = "The same benchmark on the rented PC, at Recommended settings and 1440p. Passes at 40 frames a second or better, with no drawing step over twice its row in docs/tech/03 (X-14)."
-needs = ["ground/windows-kit", "ground/plume-cost", "judge/night-engine", "ask/windows-day"]
-owns = ["bench/scene"]
-
-[[package]]
 id = "ground/doc-bench"
 title = "Design Articles and the Bench"
 lane = "design"
@@ -946,7 +926,7 @@ size = "M"
 what = "Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label \"alters results\", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket."
 needs = [
   "ground/way-of-working", "ground/same-bits", "ground/merge-job", "judge/night-engine", "ground/benchmark",
-  "ground/windows-benchmark", "ground/picture-checks", "ground/doc-bench", "ask/budget", "ask/merging", "ask/main-rule",
+  "ground/picture-checks", "ground/doc-bench", "ask/budget", "ask/merging", "ask/main-rule",
   "ground/engine-review", "ground/doc-record", "ground/doc-procedures", "ground/doc-teaching",
   "ground/validation-plan",
 ]
@@ -1164,7 +1144,7 @@ title = "Draw the Stand near final quality"
 lane = "picture"
 who = "builder"
 size = "L"
-what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished. Smoke and steam keep the setting for strong graphics cards."
+what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished: at most 8 ms of each picture at Recommended, 1440p and a steady 60 a second, where it was 7.7 on 30 December 2026. That is the technical director's stand-in for X-14 until we have a Windows PC, and whatever misses it is made cheaper before more is built on it. Smoke and steam keep the setting for strong graphics cards."
 needs = ["stand/interfaces", "stand/shapes", "judge/night-engine", "ground/drawing-review", "stand/tests"]
 owns = ["crates/helio-render", "crates/helio-render-plume"]
 checks = [
@@ -1230,7 +1210,7 @@ title = "Put the Stand together"
 lane = "integration"
 who = "builder"
 size = "L"
-what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call."
+what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call. The whole picture, Consoles and interface included, takes at most 13 ms on the Mac mini at Recommended, 1440p and a steady 60 a second, the other half of the stand-in for X-14."
 needs = [
   "stand/wiring", "stand/bands", "stand/why", "stand/saves", "stand/picture", "stand/sound", "stand/console",
   "stand/design", "stand/bench", "stand/why-view", "stand/tests",
@@ -1293,7 +1273,7 @@ title = "Prepare the player sessions"
 lane = "tests"
 who = "producer"
 size = "S"
-what = "Script, consent text, questions and scoring sheet, and the recording that shows what a player did without anyone sitting beside them."
+what = "Script, consent text, questions and scoring sheet, and the recording that shows what a player did without anyone sitting beside them. Players on Windows who agree also start the game's own benchmark once after the session, with one double click. These are our first numbers from real Windows PCs, because Puyang decided on 30 December 2026 not to rent one yet."
 needs = ["ground/doc-teaching", "stand/interfaces"]
 owns = ["docs/production/sessions"]
 
@@ -1321,7 +1301,7 @@ title = "Get a Windows gaming PC"
 lane = "puyang"
 who = "Puyang"
 days = 7
-what = "Bought, or rented by the day."
+what = "Bought, or rented by the day, with a graphics card like an RTX 4060. On 30 December 2026 Puyang said no to renting one before the Stand. An RTX 4060 is what X-14 is meant for, and the PC also serves the checks of the Seat."
 needs = ["ask/seat-budget"]
 
 [[package]]
@@ -1761,13 +1741,24 @@ checks = ["IFC-20", "TCH-12", "TCH-13", "TCH-15", "TCH-16", "TCH-17"]
 covers = ["guided-steps", "wording", "hints"]
 
 [[package]]
+id = "seat/windows-benchmark"
+title = "Measure the scene on Windows"
+lane = "tests"
+who = "builder"
+size = "S"
+if_fails = "Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14)."
+what = "The night engine's own benchmark on the Windows PC, at Recommended settings and 1440p. Passes at 40 frames a second or better, with no drawing step over twice its row in docs/tech/03 (X-14). Starts from what the Stand's players measured on their own Windows PCs. It comes first in the Seat, because it was meant to come before the Stand, and Puyang decided against renting a PC then."
+needs = ["ground/windows-kit", "judge/stand", "ask/windows"]
+owns = ["bench/scene"]
+
+[[package]]
 id = "seat/graphics-lane"
 title = "Test on real graphics cards"
 lane = "integration"
 who = "technical director"
 size = "S"
 what = "A nightly run on a rented graphics machine and regular runs on the Windows PC. Prices an organization against a rented machine first. A rented machine fetches merged code by itself and is never registered with GitHub, because strangers can send code there."
-needs = ["judge/stand", "ask/windows", "judge/earth"]
+needs = ["judge/stand", "ask/windows", "seat/windows-benchmark", "judge/earth"]
 owns = [".github", "bench/machines"]
 checks = ["REN-09", "REN-22"]
 

@@ -41,7 +41,7 @@ Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
 2. **At most five busy threads.** Our speed is set by the usage limits of Puyang's Claude plan and not by the number of threads. There are two limits: an allowance for five hours, and a week, which holds between 7 and 10 such allowances ([section 9](#9-money)). The first week was used up in two days, and then everything stood still for two more. In our simulation two threads finish as soon as five. More threads only use the week up sooner. A new week begins on Tuesdays at 11:00 UTC. So each week begins with what Puyang has to look at, because Puyang can judge while we wait.
-3. **One thread, one package, its own paths.** The work is cut into 184 packages for threads, 24 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it before every merge.
+3. **One thread, one package, its own paths.** The work is cut into 184 packages for threads, 23 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it before every merge.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
 ## 2. What we need from Puyang
@@ -49,14 +49,14 @@ Four rules carry the plan.
 | By when | What | If nothing happens |
 |---|---|---|
 | Now | Only if you want to: name documents you want to approve before they are merged. We suggest art and audio, the campaign, and teaching | We review and merge all of them, and tell you |
-| Now, until fire and steam are fast enough | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | Nothing can be measured there, and the test on the Windows PC waits |
+| Now, while the finer smoke and the Stand are built | Keep the Mac mini awake with its screen unlocked, as you did on 26 December. A locked Mac draws no window | Nothing can be measured there, and since 30 December it is our only real graphics card |
 | Begun | Find players: 12 for the Stand (8 and 4 in reserve), whom you began to ask on 29 December, and 5 who have never coded ([section 8](#8-players) says what they need) | The Stand is ready and nobody is booked. We guess that finding people takes two weeks, and the Stand could be ready for them in four |
-| Soon, once fire and steam are drawn faster | Say yes or no to one day on a rented Windows PC with a graphics card like an RTX 4060 or better. On 27 December you told us that you have none and that we can consider renting one online. A try with the same settings on your Mac mini showed that such a PC would reach the 40 frames a second and still miss our second mark, because fire and steam take too large a share of each picture. So we mend that first and rent once. Then we bring you the exact steps and the price, which we expect to be under $20. Nothing is rented before you say yes | The interfaces of the Stand wait for that measurement, so nothing of the Stand can be built |
 | When we show you both | Compare the smoke of today with the finer smoke for strong graphics cards that you asked for on 29 December. A few minutes | The new setting stays out of the game, and nothing else waits |
 | Soon, when we send you the steps | About 15 minutes on the Mac mini, to create a certificate for test builds. You joined Apple's developer program, and only the holder of that account can do this. The key stays on your Mac. A signed app shows the name of your account to everybody who looks, so please say first whether that is all right | A Mac warns the players and wants to put the game in the trash, so the Stand can't be judged with them. We begin early, because Apple can hold the first app of a new account for days |
 | After the Stand is judged, when our costs rest on a milestone that people have played | Set a limit for release 1: a date, or an amount of work | Orbit and return can't be judged |
 | While the Stand is built | Approve the next budget | The Seat can't start |
-| While the Stand is built | Buy or rent a Windows gaming PC, and look for 12 more new players | The Seat can't be finished or judged |
+| Before the Seat, not now | Buy or rent a Windows gaming PC with a graphics card like an RTX 4060 or better. On 30 December you said no to renting one before the Stand | Until then we know the speed on Windows only from the Stand's players and by estimate. The Seat can't be finished or judged |
+| While the Stand is built | Look for 12 more new players | The Seat can't be judged |
 | After the Seat | Approve the budget for orbit | Orbit and return can't start |
 | After the Seat | A lawyer's answer on one data set ([section 11](#11-who-watches-the-risks)), the music, 12 more new players, and a Steam account with its $100 fee | Orbit can't be finished or judged. Without the account there are no free players through Steam |
 | After the Handover | Whether we sell the game at all, now that its source is open. If so, Early Access or finished releases only | Finished releases only |
@@ -91,15 +91,14 @@ Judging a milestone stays with Puyang.
 4. The coordinator passes on every ask in the list at once. People take longer than threads.
 5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
-**What to start next, as things stand on 30 December:** the last of the four design documents that the Stand needs, the one on teaching, is merged. Puyang has judged the night engine: "the engine clip looks really good. Excellent work." The review of its code is finished too. Results on Linux, ARM, Mac and Windows agree to the last bit, and the merge job compares them before every merge. So only one thing still stands before the Stand's interfaces: the speed on an ordinary gaming PC. Fire and steam are drawn fast enough for it since 30 December, and the test program is built. Two answers from Puyang come first: whether the faster fire and steam stay, and the yes to renting the PC.
+**What to start next, as things stand on 30 December:** the Stand's interfaces. Everything they need is done. The one thing that still stood before them was the speed on an ordinary gaming PC, and on 30 December Puyang decided against renting one for now. So we build the Stand on what the Mac mini shows. There fire and steam take 5.7 ms of each picture at Recommended when the engine draws as fast as it can. By public tests a PC with an RTX 4060 would need 3.6 to 5.2, where 4.0 are allowed, so the risk is real but not large. Until then a stand-in mark holds on the Mac mini, at Recommended, 1440p and a steady 60 pictures a second: at most 13 ms for the whole picture of the Stand and at most 8 of them for fire and steam. On 30 December the night engine took 10.6 and 7.7. The Stand's players on Windows bring the first real numbers, and `seat/windows-benchmark` settles the question before the Seat builds on it.
 
 | When this happens | Start |
 |---|---|
-| Puyang has said yes to the PC, and the faster fire and steam stay | The test on it. If the clip's look comes back, the test program is built again first |
+| The Stand's interfaces are merged | What the script lists first, up to five threads side by side. The tests come before the parts they judge |
 | `ground/finer-smoke` is merged, the setting for strong graphics cards that Puyang asked for on 29 December | The review of the code that draws (`ground/drawing-review`), which has time |
-| The test on the PC is passed | The Stand's interfaces |
 | Puyang has created the certificate for Mac builds | `ground/mac-signing`, in the next free place |
-| Another place is free | What the script lists first. On 30 December that is `release/inputs`, the numbers for release 1. It waits until the test on the PC is over, and the free places stay empty. Nobody needs these numbers for months, and what we don't use of the week's allowance now is there for the Stand |
+| Another place is free before the interfaces are in | Nothing. The script lists `release/inputs`, the numbers for release 1. Nobody needs these for months, and the Stand's builders will need all of the week's allowance |
 
 **When things go wrong:**
 
@@ -143,7 +142,7 @@ Judging a milestone stays with Puyang.
 
 [work-packages.md](work-packages.md) holds the full list: what each package needs, owns, builds and must pass. This section explains the shape.
 
-### Groundwork: 38 packages, about 12 allowances
+### Groundwork: 37 packages, about 12 allowances
 
 The code workspace is merged. The repository is public. The art, audio and interface direction is merged. So are the test rules, the numbers for the Stand, the campaign design, the check of pictures, the first halves of the Bench, the Record, the Procedures and the teaching documents, the escape probe and the console panel with their tests, and the night engine, whose thread stays open for repairs. The ten planted errors are counted and our way of working has passed its trial. The night engine's tests are merged too, and it passes all of them. The merge job guards the main branch since 29 December: Puyang added its rule on GitHub, and it merged its first change in 21 minutes. On 29 December the night engine got its last repair and new reference pictures, and it passed the speed test on the Mac mini. The same day Puyang passed it. The second halves of the four documents use the quiet time until the Stand can begin. Puyang left the campaign's open choices to us on 26 December, and they were settled as written.
 
@@ -151,11 +150,11 @@ Then, in this order:
 
 1. **Test rules** (`ground/test-rules`): the register of checks, the guard and the verify command. They need no GitHub machines. **The merge job** (`ground/merge-job`) follows. GitHub's free machines work for us: on 26 December the verify command passed on Linux, Windows and Mac in 16 to 34 seconds. Since then the workspace contains Bevy. In the merge job's first trial, the whole check took about 10 minutes from nothing on free Linux and ARM machines, and about one minute with the libraries already built. On 29 December the job merged practice changes by itself. A whole run took 19 minutes then, and takes about 13 since the slow checks of how the night engine looks run on three machines. The same day Puyang added the rule (`ask/main-rule`), and nothing gets into the main branch any other way since.
 2. **The 120 AU probe** with its tests, and **one console panel**. Together they are experiment X-05, a trial of how we work. Then `ground/planted-errors` planted ten errors in copies of them, each written from the documents alone. Our checks and an ordinary review had to catch nine. On 29 December the checks alone [caught all ten](x05/README.md). An eleventh error, outside the count, got past every check and a reviewer. The tests have learned to see it since, but a green result stays strong evidence and not proof.
-3. **The night engine is tested and measured on the Mac mini, then judged**, then measured on a rented Windows PC. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checked it under them. It repaired two errors that hadn't shown yet, and `ground/drawing-review` does the same for the part that draws. Fire and steam were too slow for the test on the PC, as a try on the Mac mini showed on 29 December. `ground/plume-cost` has more than halved their time since. What it saved gives `ground/finer-smoke` room for a more realistic cloud on strong graphics cards.
+3. **The night engine is tested and measured on the Mac mini, then judged**. Someone who didn't build it writes its tests (`ground/night-engine-tests`), and its numbers are met before Puyang looks. Its code was started before the test rules existed, so `ground/engine-review` checked it under them. It repaired two errors that hadn't shown yet, and `ground/drawing-review` does the same for the part that draws. Fire and steam were too slow for an ordinary gaming PC, as a try on the Mac mini showed on 29 December. `ground/plume-cost` has more than halved their time since. The test on such a PC comes with the Seat (`seat/windows-benchmark`), because Puyang decided on 30 December not to rent one before the Stand. The time saved gives `ground/finer-smoke` room for a more realistic cloud on strong graphics cards.
 4. **Our way of working is judged** (`ground/way-of-working`). It passed on 29 December. [Section 9](#9-money) has what finished work cost. The sizes and dates in this plan follow from that, and the number of threads stays at five.
 5. **Four design documents** for the Stand: Bench, Record, teaching, Procedures. Each starts with the part the Stand needs. That part is merged for all four. What later milestones need were packages of their own: `ground/doc-families` for the Bench, `ground/doc-envelopes` for the Record, `ground/doc-walls` for teaching, `ground/doc-cockpit` and `ground/doc-certification` for Procedures. All five were merged on 29 and 30 December.
 
-All seven experiments that [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments) puts before feature work end here. The probe's tests were written beside X-01. The probe and the panel don't wait for the night engine's judgment, which changes the order given there.
+Of the seven experiments that [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments) put before feature work, six end here. The seventh, the speed on Windows (X-14), comes first in the Seat, because Puyang decided not to rent a PC yet. The probe's tests were written beside X-01. The probe and the panel don't wait for the night engine's judgment, which changes the order given there.
 
 ### The Stand: 27 packages, about 12 allowances
 
@@ -163,9 +162,9 @@ The technical director freezes the interfaces first and creates every empty crat
 
 Four things settled here are expensive to change later: the layout of the event log, the order of random draws, the names of failure mechanisms, and the conditions a band is learned from. The interface package must fix them for the whole game and not only for one engine, so it waits for the documents that decide them.
 
-### The Seat: 36 packages, about 17 allowances
+### The Seat: 37 packages, about 17 allowances
 
-This is the largest step of the slice. The view of Earth is experiment X-02 and runs beside the Stand, with its tests and the packing of Earth's data. Everything else waits until the Stand has passed. The game design also exempts the reconstruction of Mercury-Redstone 3, but only its documents and figures can use that, because flying it needs nearly all of the Seat's physics.
+This is the largest step of the slice. It begins with the test of our speed on a Windows PC (`seat/windows-benchmark`). The view of Earth is experiment X-02 and runs beside the Stand, with its tests and the packing of Earth's data. Everything else waits until the Stand has passed. The game design also exempts the reconstruction of Mercury-Redstone 3, but only its documents and figures can use that, because flying it needs nearly all of the Seat's physics.
 
 ### The Handover: 11 packages, about 5 allowances
 
@@ -227,7 +226,7 @@ The [game design](../design/game-design-document.md#12-the-first-playable-slice)
 | Tests | Passes if |
 |---|---|
 | Can we make one beautiful thing? (X-01) | Puyang says "I would put this in the trailer", beside three photographs of real tests that someone else chose first |
-| Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it. On 30 December the finished scene [ran there at 211 on average](../tech/x01-night-engine.md#what-it-costs), at 1080p on the lowest quality, so the first half is passed. Both tests also ask that no drawing step takes more than twice its share. Fire and steam meet that on the Mac mini with room to spare. On the PC they may or may not: we expect 3.5 to 5.2 ms where 4.0 are allowed, so the day on a rented one decides |
+| Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it. On 30 December the finished scene [ran there at 211 on average](../tech/x01-night-engine.md#what-it-costs), at 1080p on the lowest quality, so the first half is passed. Both tests also ask that no drawing step takes more than twice its share. Fire and steam meet that on the Mac mini with room to spare. On the PC they may or may not: we expect 3.5 to 5.2 ms where 4.0 are allowed, so only a real one can tell. That test was meant to come before the Stand. Puyang decided on 30 December not to rent a PC now, so it comes first in the Seat |
 
 **Stop.** One more round. After a second failure drawing stops, and Puyang chooses between the options in [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments). The Stand can't start until then. The test rules and the documents go on. So does the probe, as long as the production thread lists in `status.toml` the paths the repair really needs and leaves the probe's crates out. If only the speed fails, we cut or replace the slowest drawing step first.
 
@@ -313,7 +312,7 @@ About **24 hours** of play and judging up to release 1, plus short decisions. It
 
 | When | You do | Hours |
 |---|---|---|
-| Night engine | Watch, then start the test on the rented Windows PC, if you say yes to it | 1 |
+| Night engine | Watch. Done on 29 December | 1 |
 | The Stand | Fire, break and change an engine. Judge plume, sound and light | 2 |
 | Earth from space | Watch the descent beside three photographs. Look for the seam in the clouds | 1 |
 | The Seat | Ten launches in three sittings, and one full flight | 4 |
@@ -369,12 +368,12 @@ At least two of each eight should play on a Mac, and at least two on Windows. Fo
 
 **Approved by Puyang on 26 December 2026:** up to $1,000 until the Stand is judged, for test machines, the Apple membership and one day's rent of a Windows PC. Nothing is spent on AI beyond the Claude plan.
 
-**The public repository saves most of it.** GitHub's standard Linux, Windows, Mac and ARM machines are [free and unlimited for public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). That leaves $99 for Apple's program, which Puyang has joined, and one day on a Windows PC, for which we have no quote yet. We still warn at $750 and stop at $1,000. If the repository became private again, test machines would cost about $260 a month up to the Stand and about $960 from orbit.
+**The public repository saves most of it.** GitHub's standard Linux, Windows, Mac and ARM machines are [free and unlimited for public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). That leaves $99 for Apple's program, which Puyang has joined. The day on a Windows PC would have cost $10, but Puyang decided on 30 December not to rent one for now. We still warn at $750 and stop at $1,000. If the repository became private again, test machines would cost about $260 a month up to the Stand and about $960 from orbit.
 
 | Needed before | What | Estimate |
 |---|---|---|
 | The Seat is built | A rented machine with a graphics card, 20 minutes a night. GitHub's own is not free and needs a paid organization | About $31 a month at GitHub's price |
-| The Seat is built | A Windows gaming PC, bought or rented by the day | No quote yet |
+| The Seat is built | A Windows gaming PC, bought or rented by the day | Rented, about $2 an hour, with $10 as the smallest payment (airgpu, 30 December). No quote yet for buying one |
 | Player sessions from the Seat on | A testing service, if we use one | $550 to $1,250 for the Seat, up to $2,900 for orbit |
 | Orbit and return | The Steam fee | $100 |
 | Orbit and return is finished | Music, unless Puyang likes the trial piece that the game plays from notes | No quote yet |
