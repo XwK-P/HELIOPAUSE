@@ -105,6 +105,7 @@ const STILL_TRUST: f32 = 0.75;
 // block would find another answer, and the blocks would show. Tuned by judgment.
 const APART: i32 = 3;
 const FIRE: f32 = 0.15;           // all of the jet but its rim is brighter than this, and the steam beside it isn't. Tuned by judgment
+const LAMP: f32 = 3.0;            // so many times brighter than all beside the pixel is no steam. Tuned to a floodlight that the cloud passes
 const CLEARANCE: f32 = 2.0;       // m; what the cloud's surface comes nearer to may be hidden any moment. Tuned by judgment
 const STIRRED_BLEND: f32 = 0.6;   // share of the newest frame while the light jumps
 
@@ -146,8 +147,9 @@ fn cloud_around(around: ptr<function, Around>, pixel: vec2i, last: vec2i, now: N
     for (var k = 0; k < 9; k++) {
         let seen = look(clamp(pixel + (vec2i(k % 3, k / 3) - 1) * APART, vec2i(0), last));
         let c = seen.rgb;
-        // Neither the fire nor what stands before the cloud belongs to it.
-        if (by_the_jet && c.x > FIRE) || 1.0 - seen.a < 0.7 * now.hidden { continue; }
+        // Neither the fire nor a lamp nor what stands before the cloud belongs to it.
+        let shines = (by_the_jet && c.x > FIRE) || c.x > LAMP * now.brightest;
+        if shines || 1.0 - seen.a < 0.7 * now.hidden { continue; }
         add(around, c);
         sum += vec4f(c, 1.0);
     }
