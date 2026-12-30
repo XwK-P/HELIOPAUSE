@@ -30,6 +30,7 @@ struct Found {
 
 const HOLDS: &str = "holds";
 const FIRST: &str = "first pass";
+const FIRST_MISS: &str = "first miss";
 const NOT_YET: &str = "not yet";
 const NOT_HERE: &str = "not here";
 const BROKEN: &str = "broken";
@@ -72,7 +73,7 @@ impl Part {
     }
 }
 
-/// Runs the tests of the ids named, or all of that pace. `settle` also sets targets that pass to passing.
+/// Runs the tests of the ids named, or all of that pace. `settle` also sets the states that were earned.
 pub fn run(only: &[&str], pace: Pace, settle: bool) -> bool {
     conform(only, pace, settle).unwrap_or_else(|e| report(&[e]))
 }
@@ -87,6 +88,7 @@ fn conform(only: &[&str], pace: Pace, settle: bool) -> Result<bool, String> {
     let rows: Vec<&Placed> = all.iter().filter(|p| asked(&p.row.id) && (!matches!(pace, Pace::Slow(_)) || measured.runs(p))).collect();
     let (found, silent) = judged(&rows, &measured, !only.is_empty());
     let count = |word: &str| found.iter().filter(|f| f.verdict == word).count();
+    let known = rows.iter().zip(&found).filter(|(p, f)| is_known_miss(p, f)).count();
     let mut broken = count(BROKEN);
     let named = measured.values.keys().chain(measured.excused.keys()).filter(|(id, _)| asked(id));
     for (id, quantity) in named.filter(|(id, quantity)| !all.iter().any(|p| (&p.row.id, &p.row.quantity) == (id, quantity))) {
@@ -101,8 +103,12 @@ fn conform(only: &[&str], pace: Pace, settle: bool) -> Result<bool, String> {
             println!("note  a test failed that none of these rows explains: cargo test {target}");
         }
     }
-    let (first, not_yet, elsewhere) = (count(FIRST), count(NOT_YET), count(NOT_HERE));
-    println!("rows: {}, {broken} broken, {not_yet} not met yet, {first} passed for the first time, {elsewhere} not measured here", rows.len());
+    let (first, first_miss, elsewhere) = (count(FIRST), count(FIRST_MISS), count(NOT_HERE));
+    let not_yet = count(NOT_YET) + first_miss - known;
+    println!(
+        "rows: {}, {broken} broken, {not_yet} not met yet, {known} missed as their documents say, {first} passed for the first time, {elsewhere} not measured here",
+        rows.len()
+    );
     if pace == Pace::Quick && !measured.left_out.is_empty() {
         let folders: BTreeSet<&str> = measured.left_out.iter().map(folder).collect();
         println!("slow, so left out here: {}. The merge job runs them too: cargo xtask conform --slow", Vec::from_iter(folders).join(", "));
@@ -111,12 +117,15 @@ fn conform(only: &[&str], pace: Pace, settle: bool) -> Result<bool, String> {
         eprintln!("{}", measured.said);
     }
     if settle {
-        set_first_passes(&[found])?;
+        set_states(&[found])?;
     } else {
         fs::create_dir_all(OUT).map_err(|e| format!("{OUT}: {e}"))?;
         fs::write(RESULTS, serde_json::to_string_pretty(&found).map_err(|e| e.to_string())?).map_err(|e| format!("{RESULTS}: {e}"))?;
         if first > 0 {
-            println!("The merge job sets them to passing");
+            println!("The merge job sets those that passed to passing");
+        }
+        if first_miss > 0 {
+            println!("The merge job sets {first_miss} of those missed from target to miss");
         }
     }
     Ok(broken == 0)
@@ -142,21 +151,33 @@ fn judged(rows: &[&Placed], measured: &Measured, aloud: bool) -> (Vec<Found>, us
             silent += 1;
             MUTE.clone_into(&mut text);
         }
+        let is_silent = values.is_empty();
+        let values = values.iter().map(|v| v.is_finite().then_some(*v)).collect();
+        let one = Found { id: id.clone(), quantity: quantity.clone(), verdict: word.into(), values };
         if word == BROKEN {
             eprintln!("FAIL  {id}, {quantity}: {text}");
-        } else if word != NOT_YET || aloud || !values.is_empty() || mute {
-            println!("{}  {id}, {quantity}: {text}", if matches!(word, HOLDS | FIRST) { "pass" } else { word });
+        } else if word != NOT_YET || aloud || !is_silent || mute {
+            let shown = match word {
+                HOLDS | FIRST => "pass",
+                _ if is_known_miss(placed, &one) => "miss",
+                _ => word,
+            };
+            println!("{shown}  {id}, {quantity}: {text}");
         }
-        let values = values.iter().map(|v| v.is_finite().then_some(*v)).collect();
-        found.push(Found { id: id.clone(), quantity: quantity.clone(), verdict: word.into(), values });
+        found.push(one);
     }
     (found, silent)
+}
+
+/// Whether a row is outside its limit, and no farther than its document says.
+fn is_known_miss(placed: &Placed, found: &Found) -> bool {
+    found.verdict == FIRST_MISS || placed.row.state == State::Miss && found.verdict == NOT_YET && !found.values.is_empty()
 }
 
 /// The failed tests of packages none of whose rows is missed. A test that misses its row may panic, so one that failed beside
 /// such a row says nothing new. Any other is about something that has no row, and nobody would see it.
 fn unexplained(rows: &[&Placed], found: &[Found], measured: &Measured) -> Vec<String> {
-    let missed: Vec<&Placed> = rows.iter().zip(found).filter(|(_, f)| [NOT_YET, BROKEN].contains(&f.verdict.as_str())).map(|(p, _)| *p).collect();
+    let missed: Vec<&Placed> = rows.iter().zip(found).filter(|(_, f)| [NOT_YET, FIRST_MISS, BROKEN].contains(&f.verdict.as_str())).map(|(p, _)| *p).collect();
     let explains = |package: &str| measured.calls.iter().any(|c| package_of(c) == package && missed.iter().any(|p| c.is_about(&p.row)));
     measured.failed.iter().filter(|(package, _)| !explains(package)).map(|(package, target)| format!("--package {package} {target}")).collect()
 }
@@ -186,20 +207,22 @@ fn told(placed: &Placed, values: &[f64], excuse: Option<&str>) -> (&'static str,
         Verdict::Holds(text) if placed.row.state == State::Miss => (NOT_YET, text),
         Verdict::Holds(text) => (HOLDS, text),
         Verdict::FirstPass(text) => (FIRST, format!("{text}. For the first time")),
+        Verdict::FirstMiss(text) => (FIRST_MISS, format!("{text}. For the first time")),
         Verdict::Broken(text) => (BROKEN, text),
         Verdict::NotYet(_) if values.is_empty() && !runs_here(&placed.row, excuse) => (NOT_HERE, excuse.unwrap_or("measured by a design script").into()),
         Verdict::NotYet(text) => (NOT_YET, text),
     }
 }
 
-/// Sets every row to passing that passed for the first time, by what each machine found. One that any of them has seen fail
-/// stays as it is, or the next change would be refused for it. And a check that passes must still be measured somewhere.
+/// Sets every row to passing that passed for the first time, and every target to miss that is as far off as its document says,
+/// by what each machine found. One that any of them has seen fail stays as it is, or the next change would be refused for it.
+/// And a check that is no target must still be measured somewhere.
 pub fn settle(results: &[&str]) -> Vec<String> {
     let read = |path: &&str| serde_json::from_str(&files::read(path)?).map_err(|e| format!("{path}: {e}"));
     let settled = || {
         let machines: Vec<Vec<Found>> = results.iter().map(read).collect::<Result<_, String>>()?;
         let lost = lost(&machines)?;
-        if lost.is_empty() { set_first_passes(&machines).map(|()| lost) } else { Ok(lost) }
+        if lost.is_empty() { set_states(&machines).map(|()| lost) } else { Ok(lost) }
     };
     settled().unwrap_or_else(|e: String| vec![e])
 }
@@ -220,16 +243,27 @@ fn verdicts<'a>(machines: &'a [Vec<Found>], placed: &'a Placed) -> impl Iterator
     machines.iter().flatten().filter(|f| f.id == placed.row.id && f.quantity == placed.row.quantity).map(|f| f.verdict.as_str())
 }
 
-fn set_first_passes(machines: &[Vec<Found>]) -> Result<(), String> {
+fn set_states(machines: &[Vec<Found>]) -> Result<(), String> {
     for placed in &rows::read()? {
-        let said = |word: &str| verdicts(machines, placed).any(|v| v == word);
-        // What a design script measured, no test confirms.
-        let may = matches!(placed.row.state, State::Target | State::Miss) && placed.row.venue != Venue::DesignScript;
-        if may && said(FIRST) && !said(NOT_YET) && !said(BROKEN) {
-            set_passing(placed)?;
+        if let Some(state) = earned(&placed.row, |word| verdicts(machines, placed).any(|v| v == word)) {
+            set(placed, state)?;
         }
     }
     Ok(())
+}
+
+/// The new state of a row, if the machines `said` what it takes. They may say anything, also of a row that can't have it.
+fn earned(row: &Row, said: impl Fn(&str) -> bool) -> Option<State> {
+    // What a design script measured, no test confirms.
+    if row.venue == Venue::DesignScript || said(NOT_YET) || said(BROKEN) {
+        return None;
+    }
+    match row.state {
+        // Where one machine is within the limit and another isn't, only a miss holds on both.
+        State::Target if said(FIRST_MISS) => row.error.map(|_| State::Miss),
+        State::Target | State::Miss => said(FIRST).then_some(State::Passing),
+        State::Passing => None,
+    }
 }
 
 fn verdict(placed: &Placed, values: &[f64], excuse: Option<&str>) -> Verdict {
@@ -368,15 +402,15 @@ fn listen(tests: &mut Command) -> io::Result<String> {
     Ok(said)
 }
 
-fn set_passing(placed: &Placed) -> Result<(), String> {
+fn set(placed: &Placed, state: State) -> Result<(), String> {
     let text = files::read(&placed.file)?;
-    let settled = settled(&text, &placed.row.id, &placed.row.quantity).ok_or_else(|| format!("{}: its state could not be found", placed.name()))?;
-    println!("set to passing: {}", placed.name());
+    let settled = settled(&text, &placed.row, state).ok_or_else(|| format!("{}: its state could not be found", placed.name()))?;
+    println!("set to {}: {}", state.word(), placed.name());
     fs::write(&placed.file, settled).map_err(|e| format!("{}: {e}", placed.file))
 }
 
-/// The file with one row's state set to passing and everything else left as it was written.
-fn settled(text: &str, id: &str, quantity: &str) -> Option<String> {
+/// The file with a new state for one row and everything else left as it was written.
+fn settled(text: &str, row: &Row, state: State) -> Option<String> {
     #[derive(Deserialize)]
     struct File {
         check: Vec<Place>,
@@ -388,10 +422,11 @@ fn settled(text: &str, id: &str, quantity: &str) -> Option<String> {
         state: toml::Spanned<String>,
         error: Option<toml::Spanned<f64>>,
     }
-    let place = toml::from_str::<File>(text).ok()?.check.into_iter().find(|p| p.id == id && p.quantity == quantity)?;
-    let mut new = vec![(place.state.span(), "\"passing\"")];
+    let place = toml::from_str::<File>(text).ok()?.check.into_iter().find(|p| p.id == row.id && p.quantity == row.quantity)?;
+    let quoted = format!("\"{}\"", state.word());
+    let mut new = vec![(place.state.span(), quoted.as_str())];
     // A passing row has no error, so its whole line goes.
-    if let Some(error) = place.error {
+    if let Some(error) = place.error.filter(|_| state == State::Passing) {
         let start = text[..error.span().start].rfind('\n').map_or(0, |at| at + 1);
         let end = text[error.span().end..].find('\n').map_or(text.len(), |at| error.span().end + at + 1);
         new.push((start..end, ""));
@@ -406,6 +441,22 @@ fn settled(text: &str, id: &str, quantity: &str) -> Option<String> {
 mod tests {
     use super::*;
 
+    fn of_a_component(id: &str, quantity: &str, state: &str) -> Row {
+        let text = format!("[[check]]\nid='{id}'\nquantity='{quantity}'\nat_most=1\nunit=''\nsource='s'\nvenue='component test'\nstate={state}");
+        conformance_register::rows(&text).unwrap().remove(0)
+    }
+
+    #[test]
+    fn a_state_is_what_the_machines_saw_together() {
+        let state = |state: &str, words: &[&str]| earned(&of_a_component("ABC-V1", "q", state), |word| words.contains(&word));
+        let known = "'target'\nerror=2";
+        assert_eq!([state(known, &[FIRST_MISS]), state(known, &[FIRST, FIRST_MISS]), state(known, &[FIRST_MISS, NOT_HERE])], [Some(State::Miss); 3]);
+        assert_eq!([state(known, &[FIRST]), state("'target'", &[FIRST]), state("'miss'\nerror=2", &[FIRST, NOT_HERE])], [Some(State::Passing); 3]);
+        assert_eq!([state(known, &[FIRST_MISS, NOT_YET]), state(known, &[FIRST_MISS, BROKEN]), state(known, &[NOT_HERE]), state(known, &[])], [None; 4]);
+        // These words fit no such row. Somebody else's code may have written them.
+        assert_eq!([state("'target'", &[FIRST_MISS]), state("'passing'", &[FIRST_MISS]), state("'miss'\nerror=2", &[FIRST_MISS])], [None; 3]);
+    }
+
     #[test]
     fn settling_changes_one_row_and_keeps_the_rest() {
         let row = |quantity: &str, state: &str| {
@@ -415,10 +466,13 @@ mod tests {
         };
         let text = format!("# head\n{}\n{}", row("a", "state    = \"target\" # soon"), row("b", "state = \"miss\"\nerror = 2"));
         let wanted = format!("# head\n{}\n{}", row("a", "state    = \"passing\" # soon"), row("b", "state = \"miss\"\nerror = 2"));
-        assert_eq!(settled(&text, "ABC-V1", "a").unwrap(), wanted);
-        let both = settled(&wanted, "ABC-V1", "b").unwrap();
+        let settled = |text: &str, quantity: &str, state: State| settled(text, &of_a_component("ABC-V1", quantity, "'target'"), state);
+        assert_eq!(settled(&text, "a", State::Passing).unwrap(), wanted);
+        let known = text.replace("\"miss\"\n", "\"target\"\n");
+        assert_eq!(settled(&known, "b", State::Miss).unwrap(), text);
+        let both = settled(&wanted, "b", State::Passing).unwrap();
         assert!(both.ends_with("state = \"passing\"\n") && conformance_register::rows(&both).is_ok());
-        assert_eq!(settled(&text, "ABC-V1", "c"), None);
+        assert_eq!(settled(&text, "c", State::Passing), None);
     }
 
     #[test]
@@ -429,7 +483,7 @@ mod tests {
                 Verdict::Holds(_) => "holds",
                 Verdict::Broken(_) => "broken",
                 Verdict::NotYet(_) => "not here",
-                Verdict::FirstPass(_) => "first",
+                Verdict::FirstPass(_) | Verdict::FirstMiss(_) => "first",
             }
         };
         let why = Some("no graphics driver");

@@ -40,7 +40,7 @@ cargo xtask conform [ID ...]        run acceptance tests and judge them by the r
 cargo xtask conform --quick         only those that `verify` runs
 cargo xtask conform --slow          only those that it leaves out, because their package says that it is slow
 cargo xtask conform --slow=2/3      the second of three parts of these, for three machines side by side
-cargo xtask conform --settle        also set targets that pass now to passing
+cargo xtask conform --settle        also set the states that were earned now
 cargo xtask register --write        bring the register in line with the documents
 cargo xtask fetch [folder]          bring reference data, from the store or its address, and check it
 
@@ -60,7 +60,7 @@ One check alone:
 For the merge job, which runs them from main:
   guard <commit>                    judges a commit that was fetched, without checking it out
   candidate <commit> <message>      makes the merge of a commit with main, without checking it out, and judges it
-  settle <results> ...              sets targets to passing that passed on every machine that measured them
+  settle <results> ...              sets the states that every machine that measured a check agrees on
   touched                           every commit on main that touched a protected path
 
 HELIO_STORE names another store than ~/.cache/heliopause/fetched for what `fetch` brought once.

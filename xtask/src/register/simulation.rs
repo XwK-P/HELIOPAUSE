@@ -58,9 +58,11 @@ fn keep_states(rows: &mut [Row], before: &[Placed]) {
     pairs.extend(pairs::pair(&mut old, &mut new, |a, b| usize::from(a.id == b.id)));
     for row in rows {
         let was = pairs.iter().find(|(_, new)| *new == row).map(|(old, _)| old);
+        let Some(old) = was else { continue };
+        (row.error, row.decimals) = (old.error, old.decimals);
         // What a design script showed, a test in its place has yet to show.
-        if let Some(old) = was.filter(|old| old.venue != Venue::DesignScript || row.venue == Venue::DesignScript) {
-            (row.state, row.error, row.decimals) = (old.state, old.error, old.decimals);
+        if old.venue != Venue::DesignScript || row.venue == Venue::DesignScript {
+            row.state = old.state;
         }
     }
 }
@@ -165,8 +167,7 @@ pub fn text(rows: &[Row]) -> String {
                 let _ = writeln!(out, "{key} = {}", toml::Value::from(models.clone()));
             }
         }
-        let state = format!("{:?}", row.state).to_lowercase();
-        let _ = writeln!(out, "state = \"{state}\"");
+        let _ = writeln!(out, "state = \"{}\"", row.state.word());
         if let Some(error) = row.error {
             let _ = writeln!(out, "error = {error:.*}", row.decimals);
         }
@@ -231,5 +232,8 @@ mod tests {
         assert_eq!(generate(&documents, &placed).rows[0].state, State::Passing);
         placed[0].row.venue = Venue::DesignScript;
         assert_eq!(generate(&documents, &placed).rows[0].state, State::Target);
+        (placed[0].row.state, placed[0].row.error) = (State::Miss, Some(6.9));
+        let tested = generate(&documents, &placed).rows.remove(0);
+        assert_eq!((tested.state, tested.error), (State::Target, Some(6.9)));
     }
 }

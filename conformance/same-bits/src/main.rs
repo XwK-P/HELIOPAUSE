@@ -14,7 +14,7 @@ same-bits compare-all FOLDER     the same, with every answer that differs
 same-bits record FOLDER          write what all of them agree on to baselines/flights.toml
 same-bits settle FOLDER COPY [--alters-results] [--new-flights] MACHINE ...
                                  for the merge job: whether a change may go in that these machines have flown, by what
-                                 is recorded in that copy of the repository, and writes there what is new
+                                 is recorded here. COPY has the files of the change, and what is new is written there
 same-bits values FUNCTION BLOCK  the inputs and results of a block of a function of helio-math, such as sin 37
 
 Build it with --release, or the answers are those of a debug build.";
@@ -102,7 +102,7 @@ fn settle(folder: &Path, copy: &Path, rest: &[&str]) -> Result<bool, String> {
     if expected.is_empty() || differ > 0 || !wrong.is_empty() || !lacking.is_empty() {
         return Err(format!("Nothing can be recorded: {differ} answers differ. {}", [wrong, lacking].concat().join(", and ")));
     }
-    let settled = recorded::settle(&recorded::read_in(copy)?, &machines, says)?;
+    let settled = recorded::settle(&recorded::read()?, &recorded::read_in(copy)?, &machines, says)?;
     settled.lines.iter().for_each(|line| println!("{line}"));
     if let Some(text) = settled.text {
         std::fs::write(copy.join(recorded::FILE), text).map_err(|e| format!("{}: {e}", recorded::FILE))?;

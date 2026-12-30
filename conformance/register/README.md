@@ -9,7 +9,7 @@ This folder is protected. A change to it may carry documents (`docs/`) and `Carg
 | File | What | Who writes it |
 |---|---|---|
 | `ids.toml` | Every check id the documents define, with a fingerprint of its words and its limit as written | `cargo xtask register --write` |
-| `simulation.toml` | A row for every validation case whose table has the full form (below) | The same command. Only the state is kept from before |
+| `simulation.toml` | A row for every validation case whose table has the full form (below) | The same command. Only the state and the error are kept from before |
 | `<package>/*.toml` | Rows for checks that have a test | The test author of that package |
 | `src/` | The code that reads rows, judges a value, and that tests call to report one | The technical director |
 
@@ -40,13 +40,13 @@ note     = "The limit for a window in section 5."  # needed here, because the ch
 
 **Every number in a limit must stand in the words of the check** in its document. If its table has a column for the tolerance, `within`, `within_percent` and `within_factor` must stand in there. That is a column whose name holds `tolerance`, `allowed`, `limit`, `permitted`, `largest error` or `maximum error`. A condition of the test, such as the load it runs under, never stands in such a column, because a smaller number there counts as stricter. A number with a percent sign counts for `within_percent`, and for `within` only if the row's unit is %. One without counts for `within` and `within_factor`. If a number can't stand there, because the document says "never" and the test counts to zero, a `note` says how it follows from the words.
 
-**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics`, `graphics card` or `several machines`. The first is evidence made before there was code, and no test may report such a row. The last compares what several machines found, so one machine alone can't measure it: each of them writes a file first, and the test reads those files. When a test takes the script's place, the row gets the venue where the test runs, and may start again as a target, whatever its state was. The state of a design script's row repeats what the document says, and no test confirms it.
+**The venue** is where it runs: `design script`, `component test`, `headless mission`, `software graphics`, `graphics card` or `several machines`. The first is evidence made before there was code, and no test may report such a row. The last compares what several machines found, so one machine alone can't measure it: each of them writes a file first, and the test reads those files. When a test takes the script's place, the row gets the venue where the test runs, and may start again as a target, whatever its state was. A miss can keep its `error` then, and in `simulation.toml` it does. The state of a design script's row repeats what the document says, and no test confirms it.
 
 **The state**
 
 | State | Meaning | Blocks a merge |
 |---|---|---|
-| `target` | May still fail | No |
+| `target` | May still fail. With an `error` it is known to miss its limit by that much (below) | No |
 | `passing` | Has passed once | If it fails, or if nothing measures it any more |
 | `miss` | Misses its limit, and `error` holds the true distance from it that the document states | If the distance grows |
 
@@ -58,6 +58,16 @@ note     = "The limit for a window in section 5."  # needed here, because the ch
 | `within_percent` | The same in percent of `expected`, and the document has it with its percent sign |
 | `within_factor` | How many times too large or too small, or the share itself: 5.0 and 0.20 are the same |
 | `at_least`, `at_most` | How far past the limit, in the row's unit |
+
+**A target may have an `error` too,** by the same rules. That is for a test which is written before the code that it measures, when the document already says how far off that will be. The first measurement then tells a known miss from a new mistake:
+
+| What the test measures | `cargo xtask conform` says | The merge job sets the row to |
+|---|---|---|
+| Within the limit | `pass` | `passing`, and the `error` goes |
+| Outside of it, and no farther than the `error` | `first miss`, "a miss of 6.9%, as the document states" | `miss` |
+| Farther | `not yet`, "a miss of 8.1%, and the document states 6.9%" | Nothing. It blocks nothing either |
+
+Of a row that is a `miss` already, `conform` says the same behind the word `miss`, and it fails when that is farther than the `error`.
 
 **`evidence_for`** lists the models a case is evidence for, such as `["STR-M2"]`. **`tuned_for`** lists the models with a number that was chosen after seeing this case. No model may be in both, because a case can't test the number it was used to pick. `cargo xtask tuned` checks it, and also reads the numbers themselves: a comment in `crates/` or `packs/` that calls one Tuned says `Tuned to STR-V9 for STR-M2` or `Tuned by judgment`. In a comment that names a case, "tuned" counts in any capitals.
 
@@ -120,7 +130,7 @@ cargo xtask conform ORB-V1a TST-12  only these
 cargo xtask conform --quick         only the packages of tests that `verify` runs too
 cargo xtask conform --slow          only those that say they are slow
 cargo xtask conform --slow=2/3      the second of three parts of these
-cargo xtask conform --settle        also set targets that pass now to passing
+cargo xtask conform --settle        also set the states that were earned now
 ```
 
 `cargo xtask verify` runs them too, all but the slow ones. A package of tests that takes minutes says so in its `Cargo.toml`, the whole package or nothing:
@@ -138,9 +148,9 @@ Without `--settle` it also writes `out/conformance/results.json`: a list with on
 { "id": "ORB-V1a", "quantity": "position error in a low orbit after 1 day", "verdict": "first pass", "values": [0.0002] }
 ```
 
-The verdict is `holds`, `first pass` for a target or a miss that is now within its limit, `not yet` for one that isn't, `not here` for a row that this machine can't measure or `verify` left out, or `broken`. `values` holds what the test reported, with `null` for what isn't a number. An entry may hold more than that.
+The verdict is `holds`, `first pass` for a target or a miss that is now within its limit, `first miss` for a target that is as far off as its `error` says, `not yet` for any other target or miss that isn't within its limit, `not here` for a row that this machine can't measure or `verify` left out, or `broken`. `values` holds what the test reported, with `null` for what isn't a number. An entry may hold more than that.
 
-`cargo xtask settle <file> ...` takes such files of several machines and sets a row to `passing` if one says `first pass` and none says `not yet` or `broken`. It leaves the row of a design script alone, because no test confirms it. It sets nothing and fails if a file can't be read, or if a row that is `passing` or a `miss` is `not here` in every file that has it, for then nothing measures it any more. Only a row for a graphics card may be, until there is a machine with one. That is how the merge job does it. A change that only settles states goes in by itself, with the technical director's word.
+`cargo xtask settle <file> ...` takes such files of several machines and sets a row to `passing` if one says `first pass` and none says `not yet` or `broken`. A target with an `error` it sets to `miss` under the same condition if one says `first miss`, also if another says `first pass`. It leaves the row of a design script alone, because no test confirms it. It sets nothing and fails if a file can't be read, or if a row that is `passing` or a `miss` is `not here` in every file that has it, for then nothing measures it any more. Only a row for a graphics card may be, until there is a machine with one. That is how the merge job does it. A change that only settles states goes in by itself, with the technical director's word.
 
 ## Changing a check
 
@@ -151,7 +161,7 @@ The verdict is `holds`, `first pass` for a target or a miss that is now within i
 - a row names an id that nobody defines, or code or a document names one of a known subject, such as `ORB-V`. Only the list of loosened checks may name one that is gone, and the design scripts under `docs/`, which number their own steps, are not searched
 - a number changed in the words of a check, and a row that holds it in its limit stayed as it was. For a row with a `note`, any number counts. If several rows hold it, as many of them have to follow. Correct the row, or say in its note how it follows from the new words. Of the other rows of such a check the command prints a note
 - the tolerance in a table changed to a number that no row of the check has, or to another unit, and the check has a row with a tolerance that stayed as it was. If that row is about another tolerance in the same cell, its note says which
-- a row or an id disappears, or a check has fewer rows in its tables; a row of this folder whose quantity only got other words, with the same numbers, is still the same one; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, the error of a miss grows, or `tuned_for` loses a model. A design script may give way to a test, also in a row that gets other words
+- a row or an id disappears, or a check has fewer rows in its tables; a row of this folder whose quantity only got other words, with the same numbers, is still the same one; a row's expected value, unit or venue changes, its limit gets looser, its state goes backward, its `error` grows or is taken away before it passes, or `tuned_for` loses a model. A design script may give way to a test, also in a row that gets other words
 - the tolerance in a table reads differently, unless it is a single number that became smaller in the same unit, it got the unit that its row already named after a comma, as in `Speed, m/s`, or in a cell with a number and its unit, such as `7 m`, as when a table gets the column `Unit`, or it stood in the other words before, as in "at most 5 ms", and moved into a column of its own. In a column that may hold the expected value too, such as `Expected (tolerance)`, a smaller number counts as well. In one such as `Error (limit)`, with the word in brackets, the tolerance is what stands in the last brackets and after them, and the error before them doesn't count. Under `Allowed error` the whole cell is the tolerance
   Rows of one check that get other words in the same change are matched by the numbers beside the tolerance, then by the words they kept, then by their order. The message names both rows, so if it compares the wrong two, reword them in one change and move them in another
 - the unit of a row in the column `Unit` changes, or the other words of a check hold different numbers than before. A new row of a check counts as such a change if it holds a number, also in its tolerance. Numbers written as words count, up to twelve and except "one"

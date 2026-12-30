@@ -336,7 +336,7 @@ fn judges_a_change_by_what_is_recorded() {
     let wrong = cases.iter().flat_map(|(case, change, may)| {
         let machines = [machine(change)];
         let says = [(false, false), (true, false), (false, true), (true, true)].map(|(alters, asks)| recorded::Says { alters, asks });
-        let judged = says.map(|says| recorded::settle(&recorded, &machines, says).expect("there is a sheet"));
+        let judged = says.map(|says| recorded::settle(&recorded, &recorded, &machines, says).expect("there is a sheet"));
         let told = |text: &str| recorded::told(&text.parse().expect("it is a table"), &machines[0].sheet).swap_remove(0);
         // What goes in is recorded then, and nothing is written for a change that doesn't.
         let is_kept = |one: &recorded::Settled| match &one.text {

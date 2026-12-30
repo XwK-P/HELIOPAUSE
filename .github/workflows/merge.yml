@@ -342,17 +342,18 @@ jobs:
             # The head of each file ends where its first piece begins, whatever the lines in it say.
             changed() { git diff --cached --text --no-ext-diff --no-color --unified=0 "$COMMIT" -- "$1" | tr '\0' '?' | awk '/^diff /{head=1} /^@@ /{head=0} !head' | grep "^[$2]" || true; }
             lines=$(changed conformance/register -+)
-            # A new line is an old one with another state, and only an error goes for good.
-            state='(state *= *)"[a-z]+"( *(#.*)?)'
-            others+=$(grep -vE "^(\+|-$state\$|-error *=)" <<< "$lines" || true)
-            [[ -z $others && $(sed -nE "s/^-$state\$/+\1\"passing\"\2/p" <<< "$lines") == "$(grep '^+' <<< "$lines")" ]] ||
-              say error "The new states of checks change something else too"
+            # A new line is an old one with another state, none goes back, and only an error goes for good.
+            state='(state *= *)"([a-z]+)"( *(#.*)?)'
+            others+=$(grep -vE "^([-+]$state\$|-error *=)" <<< "$lines" || true)
+            said() { sed -nE "s/^$1$state\$/$2/p" <<< "$lines"; }
+            others+=$(paste <(said - '\2') <(said '\+' '\2') | grep -vxP '(target|miss)\tpassing|target\tmiss' || true)
+            [[ -z $others && $(said - '\1\3') == "$(said '\+' '\1\3')" ]] || say error "The new states of checks change something else too"
             # Of a flight its name and its fingerprints, and one line that says who flew them.
             print='(all|content|hash) = "[0-9a-f]{16}"'
             flights=$(changed baselines + | grep -vE "^\+(\"[A-Za-z0-9 ,:_-]{1,80}\" = \{ $print(, $print)* \}|# From arm, linux at commit [0-9a-f]{40}\.)\$" || true)
             [[ -z $flights ]] || say error "The recorded results hold something else too"
             words=()
-            git diff --cached --quiet "$COMMIT" -- conformance/register || words+=(-m "Set to passing what passed for the first time with #$CHANGE")
+            git diff --cached --quiet "$COMMIT" -- conformance/register || words+=(-m "Set the states of the checks that #$CHANGE met for the first time")
             git diff --cached --quiet "$COMMIT" -- baselines || words+=(-m "Record the results of #$CHANGE")
             next=$(git commit-tree "$(git write-tree)" -p "$COMMIT" "${words[@]}")
             git show --stat "$next"

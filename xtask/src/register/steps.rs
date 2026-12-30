@@ -32,8 +32,8 @@ pub fn back(before: &Snapshot, now: &Snapshot) -> Vec<(String, String)> {
     for (old, new) in kept {
         let key = (new.id.clone(), new.quantity.clone());
         let change = loosened(old, new).map(|what| {
-            let regained = now.rows[&key].file == simulation::FILE && new.state < old.state;
-            if regained { format!("{what} (its state may be edited in {})", simulation::FILE) } else { what }
+            let regained = now.rows[&key].file == simulation::FILE && (new.state < old.state || new.error != old.error);
+            if regained { format!("{what} (state and error may be edited in {})", simulation::FILE) } else { what }
         });
         found.extend(change.map(|what| (new.id.clone(), format!("\"{}\": {what}", new.quantity))));
     }
@@ -211,8 +211,12 @@ fn loosened(old: &Row, new: &Row) -> Option<String> {
     if new.state < old.state && old.venue == new.venue {
         return Some(format!("its state went back from {:?} to {:?}", old.state, new.state));
     }
-    let grew = old.state == State::Miss && new.state == State::Miss && new.worst() > old.worst();
-    grew.then(|| "its documented miss grew".into())
+    match (old.worst(), new.worst()) {
+        (Some(before), Some(after)) if after > before => Some("its documented miss grew".into()),
+        // Without it, whoever makes the check pass no longer sees how far off it may be.
+        (Some(_), None) if new.state != State::Passing && old.venue == new.venue => Some("it no longer says how far off the document has it".into()),
+        _ => None,
+    }
 }
 
 #[cfg(test)]
@@ -305,6 +309,25 @@ pub mod tests {
         {
             assert_eq!(loosened(&miss(old), &miss(new)).is_some(), back, "{old} to {new}");
         }
+        let known = |venue: &str, state: &str| row(&format!("expected=9\nwithin=2\nunit='m'\nvenue='{venue}'\nstate={state}"));
+        let target = known("component test", "'target'\nerror=3.0");
+        for (state, back) in [
+            ("'target'\nerror=2.9", false),
+            ("'target'\nerror=3.1", true),
+            ("'target'\nerror=3", true),
+            ("'target'", true),
+            ("'miss'\nerror=3.0", false),
+            ("'miss'\nerror=3.1", true),
+            ("'passing'", false),
+        ] {
+            assert_eq!(loosened(&target, &known("component test", state)).is_some(), back, "{state}");
+        }
+        assert!(loosened(&known("component test", "'target'"), &target).is_none());
+        let script = known("design script", "'miss'\nerror=3.0");
+        assert_eq!(
+            ["'target'", "'target'\nerror=3.0", "'target'\nerror=3.1"].map(|s| loosened(&script, &known("component test", s)).is_some()),
+            [false, false, true]
+        );
     }
 
     #[test]
