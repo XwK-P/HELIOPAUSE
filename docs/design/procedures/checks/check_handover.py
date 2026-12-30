@@ -272,8 +272,9 @@ for r in rows(section(D11, "11.3")):
     if r[0] in LENGTH:
         a, b = float(r[1].split()[0]), re.findall(r"[\d.]+", r[2])
         want = [a + reach * LENGTH[r[0]]] if len(b) == 1 else [a - reach * LENGTH[r[0]], a + reach * LENGTH[r[0]]]
-        # Never more than what is really covered.
-        check(all(abs(float(x) - w) <= 0.6 * 10 ** -len(x.split(".")[1]) for x, w in zip(b, want)), f"{r[0]}: {r[1]} covers {r[2]}")
+        # Rounded toward the flown value, so never more than what is really covered (REC 8.3).
+        step = [10 ** -len(x.split(".")[1]) for x in b]
+        check(all(-1e-9 <= abs(w - a) - abs(float(x) - a) < s for x, w, s in zip(b, want, step)), f"{r[0]}: {r[1]} covers {r[2]}")
 check(novelty([0.25] * 5, [[0.0] * 5]) > 0.25, f"a quarter of a length in five conditions at once lies outside: {novelty([0.25] * 5, [[0.0] * 5]):.2f}")
 
 

@@ -59,7 +59,7 @@ If all five are yes, the page says: "{Title} may fly without you now, inside wha
 
 The core keeps for each: the logic hash and the module that flew, the limits that flew, the block, whether a crew was aboard, and the points. Two rules say which conditions a point has:
 
-- **One list for everything that flies.** Nobody says what kind a text is. Each condition of REC 6.6 is taken over the text's own part of the flight. One that this part doesn't touch (no air, no burn, no landing) stands at its mild edge, where it covers nothing and asks nothing. REC 8.2 says for each when a part touches it. A temperature has no mild side: while the plan has none it is left out, and when it has one, only a flight that has one too counts. A test stand has its own list.
+- **One list for everything that flies.** Nobody says what kind a text is. Each condition of REC 6.6 is taken over the text's own part of the flight. One that this part doesn't touch (no air, no burn, no landing) stands at its mild edge, where it covers nothing and asks nothing. REC 8.2 says for each when a part touches it. A temperature has no mild side: while the plan has none it is left out, and when it has one, only a flight that has one too counts. A test stand has its own list, and there the mixture is like that: a firing whose mixture nobody read doesn't count for a plan that has one.
 - **Three things must be the same** and are no matter of degree: the Site it starts from, whether a crew is aboard, and the Site it comes down at. A splashdown or a landing away from any Site has none to match. **Two Sites are never one,** also on the same coast. Each has its own pad, water and weather.
 
 How far one clean flight reaches, by PRE-M9, if everything else is the same:
@@ -67,7 +67,7 @@ How far one clean flight reaches, by PRE-M9, if everything else is the same:
 | Condition | Flown | Covered up to |
 |---|---|---|
 | Wind aloft | 8 m/s | 15.3 m/s |
-| Payload over design payload | 0.60 | 0.75 |
+| Payload over design payload | 0.60 | 0.74 |
 | Highest acceleration over its limit | 0.70 | 0.77 |
 | Longest burn over the design life | 0.10 | 0.22 |
 | Oxygen's temperature | 90.0 K | 87.6 to 92.4 K |
