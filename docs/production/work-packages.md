@@ -702,7 +702,7 @@ Packets, frames, scenes and views for one vehicle from pad to sea. Creates the e
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
-- Must turn to passing: PAC-25
+- Must turn to passing: PAC-25, REC-31
 
 <a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
 
@@ -1038,7 +1038,7 @@ Flight job records, Envelopes and alerts. Creates the empty crates.
 - technical director, core, size S
 - Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
-- Must turn to passing: PAC-40
+- Must turn to passing: REC-32, PAC-40
 
 <a id="handovertests"></a>**Write the Handover tests** (`handover/tests`)
 
@@ -1065,7 +1065,7 @@ Envelopes, the conditions they record, worst-case margins, and what clears a cer
 - builder, core, size L
 - Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-envelopes](#grounddoc-envelopes), [handover/tests](#handovertests)
 - Owns: `crates/helio-belief`, `crates/helio-procedure`
-- Must turn to passing: PRC-07, PAC-41
+- Must turn to passing: PRC-07, REC-33, PAC-41
 - Makes bigger: PRE-M3, PRE-M6, PRE-M9, PRE-M10, GNC-M18
 - Delivers: Certification and the hand-over
 
@@ -1105,7 +1105,7 @@ Fly, capture, edit, supervise, certify, then let it leave without you. Fixes wha
 - builder, integration, size M
 - Starts after: [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins), [handover/tests](#handovertests)
 - Owns: `crates/helio-game`, `crates/helio-save`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: IFC-12, PAC-42 to 44, PAC-46, PAC-47
+- Must turn to passing: IFC-12, REC-34, REC-35, REC-37, PAC-42 to 44, PAC-46, PAC-47
 
 <a id="handoverheadless"></a>**Hand over without a screen** (`handover/headless`)
 
@@ -1288,6 +1288,7 @@ The first workforce, first Commitments and first Studies, enough for the opening
 - builder, core, size M
 - Starts after: [judge/handover](#judgehandover), [ground/doc-sites](#grounddoc-sites), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests), [orbit/interfaces](#orbitinterfaces)
 - Owns: `crates/helio-world-agency`, `packs/base/campaign`
+- Must turn to passing: REC-45
 - Delivers: Studies
 
 <a id="orbitfar-space"></a>**Model the far edge and Jupiter's belts** (`orbit/far-space`)
@@ -1324,6 +1325,7 @@ Bands on a coasting craft and on the upper air, narrowed by tracking.
 - builder, core, size M
 - Starts after: [judge/handover](#judgehandover), [orbit/wiring](#orbitwiring), [orbit/tests](#orbittests)
 - Owns: `crates/helio-belief`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
+- Must turn to passing: REC-39
 - Builds models: PRE-M14, WLD-M1, WLD-M2, WLD-M4
 - Makes bigger: PRE-M4, PRE-M7 to M13
 
@@ -1411,7 +1413,7 @@ Uncrewed first, then crewed: launch, orbit, a day of living there, deorbit and s
 - builder, integration, size L
 - Starts after: [orbit/tests](#orbittests), [orbit/wiring](#orbitwiring), [orbit/planner](#orbitplanner), [orbit/procedures](#orbitprocedures), [orbit/saves](#orbitsaves), [orbit/first-hours](#orbitfirst-hours), [orbit/launcher](#orbitlauncher), [orbit/picture](#orbitpicture), [orbit/earth](#orbitearth), [orbit/music](#orbitmusic)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-25, SAV-05, BEN-36, BEN-39, BEN-45, BEN-46, PAC-48, PAC-49, PAC-51
+- Must turn to passing: RUN-25, SAV-05, BEN-36, BEN-39, BEN-45, BEN-46, REC-36, REC-41, PAC-48, PAC-49, PAC-51
 
 <a id="orbitspeed"></a>**Meet the frame rate on real machines** (`orbit/speed`)
 
@@ -1624,7 +1626,7 @@ The whole grammar, waivers, content packs, shareable files, and editing by keybo
 - builder, core, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/procedures](#orbitprocedures), [ground/doc-certification](#grounddoc-certification), [release/tests](#releasetests)
 - Owns: `crates/helio-procedure`, `crates/helio-procedure-draft`, `crates/helio-ui-procedure`, `crates/helio-content-load`
-- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, PAC-45, PAC-52
+- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, REC-56, PAC-45, PAC-52
 - Makes bigger: GNC-M18
 - Delivers: Waivers, Shareable files, Procedures as sentences and as code
 
@@ -1665,6 +1667,7 @@ Heritage, Atlas, Chronicle with its Almanac page, Inquiries, and the validation 
 - builder, interface, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [release/worlds](#releaseworlds), [ground/doc-envelopes](#grounddoc-envelopes), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-record`, `packs/base/text/chronicle`
+- Must turn to passing: REC-52 to 54
 - Delivers: Record: Heritage, Record: Atlas, Record: Chronicle with its Almanac page, Record: Inquiries, The validation page
 
 <a id="releasecrew-families"></a>**Finish the crewed families** (`release/crew-families`)
@@ -1769,7 +1772,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, integration, size L
 - Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: BEN-43, TCH-22, TCH-23, PAC-53
+- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40, PAC-53
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)
@@ -1779,7 +1782,7 @@ An agent plays from the first firing to the crossing every week, and writes the 
 - test author, tests, size L
 - Starts after: [release/campaign](#releasecampaign), [release/tests](#releasetests), [release/saves](#releasesaves), [release/worlds-close](#releaseworlds-close), [release/physics-tests](#releasephysics-tests)
 - Owns: `conformance/headless-release`, `conformance/register/headless-release`, `packs/base/scenarios/last-watts`
-- Must turn to passing: TST-16, CON-12
+- Must turn to passing: TST-16, CON-12, REC-48, REC-49, REC-51, REC-55, REC-57
 - Delivers: A headless campaign, static fire to crossing, Six Scenarios
 
 <a id="releasegame"></a>**Put release 1 together** (`release/game`)
@@ -1901,5 +1904,5 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 
 ## Left for later releases
 
-- Acceptance checks: SAV-09, SAV-15, SAV-22, RUN-17, RUN-26, RUN-27, REN-24, ART-33, AUD-13
+- Acceptance checks: SAV-09, SAV-15, SAV-22, RUN-17, RUN-26, RUN-27, REN-24, ART-33, AUD-13, REC-58
 - Simulation models: ADV-M1 to M16, CRW-M6, CRW-M16, CRW-M18, FLR-M11, GNC-M10, GNC-M11, IND-M1 to M4, IND-M6 to M13, ORB-M13, PRP-M15, PRP-M19, PRP-M20, SRF-M4, SRF-M6 to M8, SRF-M10 to M14, STR-M15, STR-M16, SWX-M12, THP-M8, THP-M10, THP-M14, THP-M16, THP-M17, WLD-M8

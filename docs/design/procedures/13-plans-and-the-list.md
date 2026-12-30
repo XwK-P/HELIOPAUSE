@@ -185,14 +185,7 @@ What a machine can't measure is on the feel list: whether the first hand-over fe
 
 ## 13.10 What this part needs from others
 
-**The Record,** all agreed, for its second half:
-
-- One entry for each text of a flight or test, `runs`: its id and version, the values given, its own result (3.8), its worst values and conditions over its own run, and one word, certified or the first reason against (11.2). For a text without an end the word comes after its first turn, and its result stays open.
-- `landing-site` as condition 22, and three more for machines far from the Earth: the distance from the Sun, the margin of the link and the dose so far.
-- The rows of a waiver, signed and refused (11.7), and the rule that names what lies outside (REC 8.3).
-- One list of conditions for all that flies, with the mild edge for those that a text doesn't touch (11.3). It takes the place of "a kind of Procedure names its conditions once" for flights.
-
-**The simulation.** PRE-M9 has only the Site that a flight starts from. The one where it comes down has to match too.
+**The Record** has answered. One entry for each text of a flight with its own result, worst values and verdict is in REC 1.3, the parts of a flight that goes on in 1.2, the rows of a waiver in 3.4, what a point holds in 8.2, and what lies outside in 8.3.
 
 **The technical design** (document 05)
 
