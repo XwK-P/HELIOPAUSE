@@ -151,6 +151,12 @@ impl Campaign {
         }
     }
 
+    /// A copy whose pages are made from this log and not from its own. **Only a test may do this.** It has put another true cause in
+    /// the place of one that nobody saw, and no page may read differently for it (REC-07).
+    pub fn with_log(&self, log: Log) -> Campaign {
+        Campaign { log, ..self.copy() }
+    }
+
     /// What went wrong in the core. Nothing as long as nothing has.
     pub fn report(&self) -> Option<&Report> {
         self.report.as_ref()

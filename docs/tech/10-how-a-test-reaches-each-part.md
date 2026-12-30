@@ -37,6 +37,7 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | The calculation behind the Bench | `stand/design` | `helio_design::{settle, design, nearest, movers, differ, drawings, bill}` | A `Draft`, a `Firing`, a `Known` | `Values`; figures with bands, the Margin Sheet, hours; or every `Reason` why nothing closes. `bill` takes the hours of `design`, adds the Site's own and gives days |
 | The walk back to the cause | `stand/why` | `helio_belief_why::{walk, fly_again, time_to_act}` | A `Log` of events that the test has written, and its own `Again`, which says what flying again would show | A `Trace` for each outcome |
 | Which event may lead to which | finished | `helio_record::{may_cause, refused, Kind, LinkKind}` | Two types | Whether the table of the Record has the link |
+| What part each cause had | finished | `helio_record::shares` | How many inputs a comparison has, and the logarithm of load over limit for each choice of those that were as they were | The shares that the World writes into the links |
 | The Site's calendar | `stand/calendar` | `helio_world_agency::{Calendar, toll}` | Orders with hours, times, amounts; the failures of a test and the units that stood there | When each job begins and ends, what a store holds; which units are lost, which job that adds and which falls away |
 
 ### 2.3 Running, saving and commanding
@@ -111,6 +112,8 @@ A control that none of these patterns covers gets an id in the same manner, and 
 
 **A recording** (`helio_driver::campaign::Recording`) is a campaign as its commands. `Campaign::replay` does it again, and the hashes are equal in the same version of the core. The campaign file keeps the same commands ([04](04-saves-and-replay.md)).
 
+**What nobody saw may not show.** `Campaign::with_log` is a copy of a campaign whose pages are made from another log. A test writes one in which another possible cause stands in the place of the hidden one, and compares what `given` says with each (REC-07). What the driver has worked out from its own log, such as a trace, doesn't come along.
+
 **Examples to build and test against** are two crates that hold no simulation. Their curves are drawn by hand: the shapes are right, the numbers are round, and nobody may measure anything against them.
 
 | Crate | What it has |
@@ -142,7 +145,10 @@ A name that isn't in the table is refused with `UnknownName`, one that is missin
 - A design that doesn't close answers `Impossible` with the id of its reason (sections 3.7, 4.6 and 5.1 of the same documents). In `sim-propulsion` only PRP-M4 and `firing` judge a whole design. Every other model there answers for whatever engine it is given, also one that the Bench would refuse, such as an F-1.
 - **PRP-M6 with a `coolant_share` below 1** begins its traces where the wall has settled under full flow, and that share holds from the first moment. Without one they begin cold, at `coolant_inlet_temp`.
 - **PRP-M7 lets the shaft pass the speed at which it bursts,** as the table on flame-out in [PRP-M7](../simulation/02-propulsion.md#prp-m7-start-throttle-and-shutdown) does. Only the Bench, and a run with breaking switched off, hold it there.
-- **PRP-M8 takes `gas_pressure` and `liquid_depth` for both tanks at once,** each liquid with its own density. `liquid_temp` is the oxygen's, and the fuel keeps the temperature at which the engine is rated. Its `oxygen_inlet` and `fuel_inlet` are those at rated flow, and `settled_pressure_share` is where a starved engine comes to rest.
+- **PRP-M8 takes `gas_pressure` and `liquid_depth` for both tanks at once,** each liquid with its own density. The depth counts from the outlet up, and the pump lies `line_length` below the outlet. `liquid_temp`, `liquid_mass`, `burn_time`, `pull_through_depth` and `gas_share` are the oxygen's, and the fuel keeps the temperature at which the engine is rated. Its `oxygen_inlet` and `fuel_inlet` are those at rated flow, and `settled_pressure_share` is where a starved engine comes to rest.
+- **PRP-M17, `tank`,** starts with all its gas at the temperature of the liquid: vapor at its saturation pressure, and as much pressurant as brings it to `gas_setting`. `gas_temp` is that of the pressurant that comes in. `adiabatic` means that no heat passes between gas and liquid. `boil_off` is a flow in kg/s.
+- **STR-M13 with a tank** loads it from zero to `gas_pressure` (left out: `relief_pressure`) and the weight of a full tank, less one atmosphere, as the tank's sheet does.
+- **A draw of a tank** with a `count` is that many new designs with one unit each. So the `_spread` of `true_mass`, `strength_factor` or `true_cycles_to_failure` holds the offset of the design and that of the unit together.
 - **More names than the Bench offers today.** `propellants`: `lox-rp1`, `lox-lh2`, `lox-lch4`, `nto-mmh`, `nto-udmh`, `nto-a50`. `cycle`: `pressure-fed`, `gas-generator`, `electric-pump`, `expander`, `oxygen-rich-staged`, `fuel-rich-staged`, `full-flow`.
 
 ### `sim-propulsion`
@@ -172,7 +178,7 @@ A name that isn't in the table is refused with `UnknownName`, one that is missin
 | Model | What it is | Takes | Gives |
 |---|---|---|---|
 | STR-M1 | Properties of a material | `material`, `temperature` (295) | `density`, `stiffness`, `ultimate_strength`, `yield_strength`, `use_limit` (K), `fatigue_strength`, `fatigue_exponent` |
-| STR-M2 | Size and skin of a tank | the tank, `liquid_density` (left out: by `contents`), `gas_pressure` (left out: `relief_pressure`), `load_factor` (acceleration over g, 1), `depth` of liquid above the place (left out: bottom of the barrel) | `skin_needed`, `barrel_skin`, `dome_skin`, `volume`, `capacity`, `surface_area`, `length`, `dry_mass`, `burst_pressure`, `crush_pressure` |
+| STR-M2 | Size and skin of a tank | the tank, `liquid_density` (left out: by `contents`), `gas_pressure` (left out: `relief_pressure`), `load_factor` (acceleration over g, 1), `depth` of liquid above the place (left out: the whole `length` of the tank) | `skin_needed`, `barrel_skin`, `dome_skin`, `volume`, `capacity`, `surface_area`, `length`, `dry_mass`, `burst_pressure`, `crush_pressure` |
 | STR-M3 | Mass as drawn and as built | the tank, `growth_allowance`, a draw, `hardware_surprises` | `basic_mass`, `predicted_mass`, `true_mass` |
 | STR-M6 | Whether a tank bursts or buckles | the tank, `gas_pressure`, `outside_pressure`, `temperature` (that of the skin), `workmanship` (1), a draw, `hardware_surprises` | `rupture_margin`, `yield_margin`, `outside_pressure_margin`, `strength_factor`, `true_burst_pressure`, `true_crush_pressure` |
 | STR-M13 | Fatigue from filling and emptying | the tank, `gas_pressure`, or (`material`, `stress`), `detail_factor` (2), `cycles`, a draw, `hardware_surprises` | `cycles_to_failure`, `rated_cycles`, `fatigue_D`, `true_cycles_to_failure` |
@@ -205,7 +211,7 @@ A name that isn't in the table is refused with `UnknownName`, one that is missin
 | PRE-M1 | What a relative tells about a type | `distance` (correlation lengths), or two engines by `first.` and `second.` before each value; `reading_error`, a draw. For a chain: `block_1_a`, `block_1_b` (place in two variables), `block_1_reading` and on, `next_a`, `next_b`, `type_spread` (1), `setup_spread`, `repeat_noise` | `distance`, `correlation`, `coverage`; `mean`, `spread` of the next block |
 | PRE-M2 | Starting spreads by technology status | `parameter`, `status` (`flown`, `ground-tested`, `studied`, `speculative`) | `type_spread`, `unit_spread` |
 | PRE-M3 | Learning from readings, firings and looks | `type_spread`, `unit_spread`, `setup_spread`, `repeat_noise`, `repeats`, `units` (1). For wear: `look` (`in-place`, `taken-apart`), `looks`, `hidden_share_spread` (part no look in place sees), `look_error`, `firing_1_damage` and on, `condition_distance`, a draw | `spread_this_unit`, `spread_next_unit`. For wear: `believed_damage_D`, `share_with_finding`, `coverage_with_finding`, `coverage`, `coverage_next_unit` |
-| PRE-M4 | The predicted band of a firing | what `firing` takes, `quantity` (a name that `firing` gives), `method` (`chosen-points`, `even-spread`, `random`), `count`, `seed` | `center`, `half_width`, `spread`, `runs`; for a channel *traces* `center`, `half_width` |
+| PRE-M4 | The predicted band of a firing | what `firing` takes, `quantity` (a name that `firing` gives), `at` (for a channel: the second of its trace that is asked for), `method` (`chosen-points`, `even-spread`, `random`), `count`, `seed`. For several from the same runs `quantity_1`, `at_1` and on, in PRE-M4 alone | `center`, `half_width`, `spread`, `runs`; for a channel without `at` *traces* `center`, `half_width`. For several `center_1`, `half_width_1`, `spread_1` and on |
 | PRE-M5 | A band by phase of the run | what PRE-M4 takes, `phase` (`start`, `steady`, `shutdown`), `fraction` of it | `center`, `half_width`, `event_time`, `event_window` |
 | PRE-M6 | Whether runs stay inside the band | what PRE-M4 takes, `sister_unit` (`yes`, `no`), a draw of true firings | `band_factor`, `drawn_low`, `drawn_high`, `moment_low`, `moment_high`, `share_inside`, `certified` |
 | PRE-M7 | Quick answer to an edit | what PRE-M4 takes, `change_of` (a value), `change` (share) | `linear_center`, `half_width`, `group_share` by `group` |
@@ -232,6 +238,7 @@ Keys are made of an id that a document has already, behind the name of a group:
 | `trace.<type>.<word or quantity>` | An event on a Why trace, by its type and its detail, such as `trace.ran-out.dry` | [the Why trace](../design/record/04-the-why-trace.md) |
 | `failure.<mechanism>` | What broke and how | [the log](../design/record/03-the-log.md) |
 | `moments.<id>`, `mark.<id>`, `action.<id>`, `order.<id>` | The first sign, the Last Good Moment and the time to act, the marks on a trace, what one could have done, the orders of a test | [the Why trace](../design/record/04-the-why-trace.md) |
+| `worth.<id>` | What a cause was worth, after the test was flown again without it | [the Why trace](../design/record/04-the-why-trace.md) |
 | `inquiry.<id>` | What isn't known and what would close it | [the Inquiry](../design/record/05-the-inquiry.md) |
 | `heritage.<id>`, `reached.<id>`, `lesson.<id>` | What is proven, what a test has reached for the first time, what it taught | [Heritage](../design/record/06-heritage.md) |
 | `call.<quantity>` | A Call beside what was measured | [the Call](../design/record/02-the-call.md) |

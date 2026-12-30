@@ -39,7 +39,9 @@ helio_math::state! {
     pub struct Link {
         saved pub parent: EventId,
         saved pub kind: LinkKind,
-        /// How much of it came from there, where the cause is a sum. From 0 to 1.
+        /// What part of the change came from there, as [`shares`](crate::shares) gives it, or an equal part where the comparison is
+        /// only yes or no. 0 for a cause at its reference, and less for one that worked against it. Nothing where nothing was
+        /// compared, such as for what an observation observes.
         saved pub share: Option<f64>,
         /// The parent is the latest of several, "earlier use".
         saved pub stands_for_several: bool,
