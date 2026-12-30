@@ -11,11 +11,11 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | [Groundwork](#groundwork) | 38 | 12.25 | 16% |
 | [The Stand](#the-stand) | 27 | 12.35 | 21% |
 | [The Seat](#the-seat) | 36 | 16.7 | 22% |
-| [The Handover](#the-handover) | 10 | 3.9 | 42% |
+| [The Handover](#the-handover) | 11 | 4.3 | 38% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
 | [Release 1](#release-1) | 36 | 20.8 | 18% |
-| All | 181 | 83.9 | 20% |
+| All | 182 | 84.3 | 20% |
 
 ## Asks for Puyang
 
@@ -855,7 +855,7 @@ Ground and local frames, scenes, staging, breakup and Earth's terrain under the 
 Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. Also a larger test stand, because the engine of the first crew is fired on one before it flies. The separation half of CON-06 already holds here. The docking prototype completes it.
 
 - builder, content, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests)
+- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests), [ground/doc-sites](#grounddoc-sites)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/first-hop`, `packs/base/sites/pad`, `packs/base/sites/large-stand`
 - Must turn to passing: CON-05, CON-26, CON-27, BEN-30, BEN-31
 - Delivers: Site: pad
@@ -1018,9 +1018,10 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [handover/sentence-test](#handoversentence-test), [handover/interfaces](#handoverinterfaces) |
 | 2 | [handover/tests](#handovertests) |
-| 3 | [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins) |
-| 4 | [handover/game](#handovergame) |
-| 5 | [handover/headless](#handoverheadless) |
+| 3 | [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/entries](#handoverentries), [handover/margins](#handovermargins) |
+| 4 | [handover/schedule](#handoverschedule) |
+| 5 | [handover/game](#handovergame) |
+| 6 | [handover/headless](#handoverheadless) |
 
 <a id="handoversentence-test"></a>**Test sentences with non-coders** (`handover/sentence-test`)
 
@@ -1033,12 +1034,12 @@ A throwaway mock-up of editing a Procedure as sentences, with three real Procedu
 
 <a id="handoverinterfaces"></a>**Freeze the Handover interfaces** (`handover/interfaces`)
 
-Flight job records, Envelopes and alerts. Creates the empty crates.
+Flight job records, the entries of the schedule with their commands, Envelopes and alerts. Creates the empty crates.
 
 - technical director, core, size S
-- Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification)
+- Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification), [ground/doc-sites](#grounddoc-sites)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
-- Must turn to passing: REC-32
+- Must turn to passing: REC-32, SIT-01
 
 <a id="handovertests"></a>**Write the Handover tests** (`handover/tests`)
 
@@ -1079,14 +1080,15 @@ Capture the hand-flown flight as a draft, and edit it as sentences or as code.
 - Must turn to passing: PRC-08
 - Delivers: Procedures as sentences and as code
 
-<a id="handoverschedule"></a>**Build the two-line schedule** (`handover/schedule`)
+<a id="handoverentries"></a>**Keep the schedule** (`handover/entries`)
 
-The first Manifest, along which the Run Ahead of the Stand carries the clock.
+The entries of the schedule, the line at each Site, what holds an entry, and the forecast that every date on the Manifest comes from. Also the hours of the pad and of the assembly building.
 
-- builder, interface, size M
+- builder, core, size M
 - Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-sites](#grounddoc-sites), [handover/tests](#handovertests)
-- Owns: `crates/helio-ui-manifest`
-- Delivers: The Manifest, Run Ahead, through decades to the crossing
+- Owns: `crates/helio-world-agency`, `packs/base/sites/pad`, `packs/base/sites/stand`
+- Must turn to passing: SIT-02 to 05, SIT-07, SIT-09, SIT-10
+- Delivers: The Manifest
 
 <a id="handovermargins"></a>**Show the worst case** (`handover/margins`)
 
@@ -1098,6 +1100,16 @@ A small Margin Sheet that a delegated flight must clear. Also the page of an Env
 - Must turn to passing: BEN-33
 - Delivers: The Margin Sheet
 
+<a id="handoverschedule"></a>**Build the two-line schedule** (`handover/schedule`)
+
+The first Manifest: its chart, its lines and its list, along which the Run Ahead of the Stand carries the clock.
+
+- builder, interface, size M
+- Starts after: [handover/entries](#handoverentries), [handover/tests](#handovertests)
+- Owns: `crates/helio-ui-manifest`
+- Must turn to passing: SIT-11
+- Delivers: The Manifest, Run Ahead, through decades to the crossing
+
 <a id="handovergame"></a>**Put the Handover together** (`handover/game`)
 
 Fly, capture, edit, supervise, certify, then let it leave without you. Fixes what does not fit together.
@@ -1105,7 +1117,7 @@ Fly, capture, edit, supervise, certify, then let it leave without you. Fixes wha
 - builder, integration, size M
 - Starts after: [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins), [handover/tests](#handovertests)
 - Owns: `crates/helio-game`, `crates/helio-save`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: IFC-12, REC-34, REC-35, REC-37
+- Must turn to passing: IFC-12, REC-34, REC-35, REC-37, SIT-06, SIT-08, SIT-12, SIT-13
 
 <a id="handoverheadless"></a>**Hand over without a screen** (`handover/headless`)
 
@@ -1839,7 +1851,7 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | The Seat | 2.5 | [seat/cockpit](#seatcockpit) |
 | The Console | 2.5 | [stand/console](#standconsole) |
 | The Bench | 2.5 | [stand/bench](#standbench) |
-| The Manifest | 2.5 | [handover/schedule](#handoverschedule), [release/manifest](#releasemanifest) |
+| The Manifest | 2.5 | [handover/entries](#handoverentries), [handover/schedule](#handoverschedule), [release/manifest](#releasemanifest) |
 | The Pull-Back | 2.5 | [seat/pull-back](#seatpull-back) |
 | Help: guided steps | 8.1 | [seat/help](#seathelp), [orbit/first-hours](#orbitfirst-hours), [release/campaign](#releasecampaign) |
 | Help: plain, working or raw wording | 8.1 | [seat/help](#seathelp), [release/campaign](#releasecampaign) |

@@ -92,13 +92,14 @@ The names are ours, and the package that freezes the interfaces has the last wor
 | SIT-12 | The session of 4.1 with keys alone, and with a gamepad alone | Every act is done: 0 need a pointer. No starting Commit has the first focus | 2.7, IFC 5, IFC 8 | Headless mission |
 | SIT-13 | How long Run Ahead takes: 1, 28 and 365 days to the next stop with nothing in the air, and the first and the second flight of a text without the player | 2.0, 4.2 and 5.8 s, each within 0.3 s, where the core keeps up. The first flight takes at least 4 s, the second makes no difference. The place doesn't change | 2.5 | Headless mission |
 
-**Who has to make them pass** is a proposal until the production plan has it:
+**Who has to make them pass** (`docs/production/packages.toml`):
 
 | Package | Checks |
 |---|---|
-| The one that writes entries, line and forecast into `crates/helio-world-agency` (4.6) | SIT-02, 03, 04, 05, 07, 09, 10 |
-| `handover/schedule` | SIT-06, 11, 12, 13 |
-| `handover/game` | SIT-08 |
+| `handover/interfaces` | SIT-01, and with it the commands and fields of 4.2 |
+| `handover/entries` | SIT-02, 03, 04, 05, 07, 09, 10. It writes entries, line and forecast in `crates/helio-world-agency`, and owns the files of pad, stand and assembly building |
+| `handover/schedule` | SIT-11 |
+| `handover/game` | SIT-06, 08, 12, 13, because each of them plays certification, flights and margins together |
 
 The checks of the Procedures document for its section 11 are about the words of the hand-over itself. RUN-21 checks that looking changes nothing, IFC-12 that a flight can be scheduled with no field filled in, and IFC-13 that the Commit stands apart.
 
@@ -131,21 +132,12 @@ What a machine can't measure is what Gate 3 asks people: whether they leave the 
 
 ## 4.6 What this half needs from others
 
-**The production plan**
-
-- **A package that owns `crates/helio-world-agency` in the Handover.** `stand/calendar` writes the first of it, and `orbit/workforce` goes on. Entries, line and forecast lie between, and none of the Handover's packages may write there. We propose `handover/entries`, core, size S, needed by `handover/schedule`.
-
 **Procedures**
 
 - **`begins`** as a name of a stop in PAC 12.7: the count of a test that the player wants to attend, and "Tell me" on an entry (2.4). It always stops, like a line of the player's own.
 - **`first_ready` for a firing too,** and a finished unit as a stop only if no open entry has it, in PAC 4.7 and 12.7 (2.4).
 - **The hour of the count** as a row in the starting Commit of a flight (1.4), beside the one for how the player wants to be there (PAC 11.10).
 - **How long a count takes** from its plan, as a figure that the core can ask for before the count (1.7).
-
-**Articles and the Bench**
-
-- **The place of the first Sites** in BEN 5.3 is now chosen (3.1): 28.47° N, 80.58° W, and 28.49° N, 80.58° W.
-- **The fitters inspect what comes back,** and do `teardown`, `overhaul` and `refit` (3.5): four jobs more in the file of the assembly building.
 
 **The interface direction**
 
@@ -155,7 +147,7 @@ What a machine can't measure is what Gate 3 asks people: whether they leave the 
 
 - **`after = "liftoff"`** in document 06, section 7.2, and the schema `work.launch-pad/1`.
 
-**The Record** has all it needs.
+**The Record** has all it needs. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
 
 ## 4.7 Open points
 

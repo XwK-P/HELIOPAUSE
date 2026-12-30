@@ -116,7 +116,7 @@ shortest = "1 d"
 
 - **`after = "liftoff"`** is for a pad what `after = "firing"` is for a stand (technical design 06, 7.2): the job is booked when the vehicle has left, and not when the flight is over. So a pad isn't closed for the months in which its last vehicle is under way. After a no go or a shutdown it is booked at the end of the test.
 - **There is no job `count`.** On a pad the count is part of the flight and begins with the starting Commit (PAC 8.3). The half hour isn't charged by itself: its people are the pad's, and their hours for it are in `check_out`.
-- **The jobs have the names of BEN 1.9,** so the hours of the parts are added to those of the same name. `restore`, `rebuild` and `clear` are the pad's alone, and no part has hours for them.
+- **The jobs have the names of BEN 1.9,** so the hours of the parts are added to those of the same name. `restore`, `rebuild` and `clear` are the pad's alone, and no part has hours for them. The line `restore` that BEN 7.2 has under `[work.overhaul]` is something else: hours of the job `overhaul`.
 - **`mount` and `check_out` never begin by the end of another flight's job alone.** They belong to the next entry, and its turn comes by 1.9.
 
 ## 3.3 What a flight costs
@@ -160,7 +160,7 @@ So people help up to 120. From there on the shortest times hold, 12.5 days, and 
 
 ## 3.5 What comes back
 
-A unit that comes down whole is out at sea, and its line says so: "At sea. Back on 28 April." Two days after the splashdown (F) it is in the assembly building. Then the fitters do `inspect` by themselves, with the hours of its parts and at least one day. These jobs belong to the file of the assembly building (4.6). What they find is in the Record (REC 3.4), and only then can the player order what comes next: `teardown`, `overhaul` or `refit` (BEN 10.3, 10.4).
+A unit that comes down whole is out at sea, and its line says so: "At sea. Back on 28 April." Two days after the splashdown (F) it is in the assembly building. Then the fitters do `inspect` by themselves, with the hours of its parts and at least one day. These jobs stand in the file of the assembly building (BEN 5.3). What they find is in the Record (REC 3.4), and only then can the player order what comes next: `teardown`, `overhaul` or `refit` (BEN 10.3, 10.4).
 
 - **None of it holds the pad.** The next vehicle doesn't wait for the last one's capsule.
 - **What wasn't recovered** is gone, and its units are written off on the day of the flight.
