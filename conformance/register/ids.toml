@@ -332,20 +332,20 @@ ESC-V7a = { in = "docs/simulation/missions/escape-probe.md", limit = "5%", words
 ESC-V7b = { in = "docs/simulation/missions/escape-probe.md", limit = "0", words = "14df35dd" }
 ESC-V8a = { in = "docs/simulation/missions/escape-probe.md", limit = "0", words = "4a2e4474" }
 FIR-V1 = { in = "docs/simulation/missions/first-static-firing.md", limit = "5%", words = "b0dab89a" }
-FIR-V10 = { in = "docs/simulation/missions/first-static-firing.md", limit = "5 points; 15%", words = "9ddbec2e" }
-FIR-V11 = { in = "docs/simulation/missions/first-static-firing.md", limit = "20%", words = "8c58eb23" }
-FIR-V12 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10 K; 10%; 5%", words = "7dacfc11" }
-FIR-V13 = { in = "docs/simulation/missions/first-static-firing.md", limit = "2 dB; 3 dB", words = "97a954b0" }
-FIR-V14 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.02 s; 30%", words = "31c92636" }
-FIR-V15 = { in = "docs/simulation/missions/first-static-firing.md", limit = "exact", words = "0ad34037" }
+FIR-V10 = { in = "docs/simulation/missions/first-static-firing.md", limit = "5 points; 15%", words = "9d33cea5" }
+FIR-V11 = { in = "docs/simulation/missions/first-static-firing.md", limit = "20%", words = "b062ee45" }
+FIR-V12 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10 K; 10%; 5%", words = "0f38e961" }
+FIR-V13 = { in = "docs/simulation/missions/first-static-firing.md", limit = "2 dB; 3 dB", words = "3d353f68" }
+FIR-V14 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.02 s; 30%", words = "5e574998" }
+FIR-V15 = { in = "docs/simulation/missions/first-static-firing.md", limit = "exact", words = "b2ab8bca" }
 FIR-V2 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.5%; 0.02", words = "5923ba0d" }
 FIR-V3 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%", words = "53cb4c2f" }
 FIR-V4 = { in = "docs/simulation/missions/first-static-firing.md", words = "aa8cb40a" }
 FIR-V5 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.5", words = "6d66157d" }
 FIR-V6 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%", words = "8c2f8026" }
-FIR-V7 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%; 5%; 3%; 10 K", words = "494d525a" }
-FIR-V8 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.05 s; 0.1 s; 10%", words = "f8dd7c16" }
-FIR-V9 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%; exact", words = "3f56acbe" }
+FIR-V7 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%; 5%; 3%; 10 K", words = "afec1e88" }
+FIR-V8 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.05 s; 0.1 s; 10%", words = "876c91bb" }
+FIR-V9 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%; exact", words = "3a403f63" }
 FLR-V10 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10%", words = "a22040b6" }
 FLR-V11a = { in = "docs/simulation/10-failures-and-reliability.md", limit = "0.1%", words = "ec252af9" }
 FLR-V11b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10%", words = "f040fecb" }
@@ -696,6 +696,7 @@ PRE-V21 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "10
 PRE-V22 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "90% (1 point)", words = "f75c9b90" }
 PRE-V23 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "90% (2 points)", words = "8036726e" }
 PRE-V24 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "5% (0.5 points); 90% (1 point); at least 90%", words = "b274ee75" }
+PRE-V25 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "16,384 runs (3%, 5%)", words = "5e46f5e0" }
 PRE-V3 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Numerical integration (0.01%; 0.2%)", words = "8d56782e" }
 PRE-V4 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "Rocket equation (0.01%); 1,200 steps (0.1%)", words = "95072830" }
 PRE-V5 = { in = "docs/simulation/15-prediction-and-explanation.md", limit = "65,536 runs (3%, 5%)", words = "ddd1d03f" }
@@ -728,9 +729,10 @@ PRP-V3 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 3%", words = 
 PRP-V30 = { in = "docs/simulation/02-propulsion.md", limit = "3 dB; 5 dB; 5%", words = "53059bcb" }
 PRP-V31 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 10%", words = "27bdbbd3" }
 PRP-V32 = { in = "docs/simulation/02-propulsion.md", limit = "0.2%; 0.01; 0.5%; 5%; 0.3%; 3%; 0.01; 25%", words = "c013bec9" }
-PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%; 0.5%; 2%; 0.5%; 5%; 0.5%; 2%; 5%; 7%; 9%; 0.5%; 10%; 5%; 2%; 7%", words = "87ad3e6f" }
+PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%; 0.5%; 2%; 0.5%; 5%; 0.5%; 2%; 5%; 7%; 9%", words = "3f590069" }
 PRP-V34 = { in = "docs/simulation/02-propulsion.md", limit = "2%; 0.5%; 0.5%; 0.5%; 25%", words = "8053c5cd" }
 PRP-V35 = { in = "docs/simulation/02-propulsion.md", limit = "0.01; 0.1%; 20%; 25% rms; 30%; 0.06; 55%; 80%; 200%; exact; 0.1%; 2%", words = "0fb4f9ce" }
+PRP-V36 = { in = "docs/simulation/02-propulsion.md", limit = "0.5%; 10%; 5%; 2%; 7%", words = "3064f4dc" }
 PRP-V4 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%", words = "84ccb7e5" }
 PRP-V5 = { in = "docs/simulation/02-propulsion.md", limit = "all", words = "e98029af" }
 PRP-V6 = { in = "docs/simulation/02-propulsion.md", limit = "10%; flow 15%", words = "ca57b44e" }

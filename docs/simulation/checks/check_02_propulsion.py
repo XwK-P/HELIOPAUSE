@@ -1308,18 +1308,20 @@ def file_checks(gp):
     for n, rows in SURVEY.items():
         for t, *v in rows:
             for c, x, lim in zip(COL, v, (.005, .02, .005, .05, .09, .07)): check('PRP-V33', f"{n} at {t:g} K, {c.split('_')[0]} {c.split('_')[1] if c[0] in 'vlh' and c[:3] != 'vis' else ''}".strip()+', survey', q(n, c, t), x, lim, 'C')
-    st = {k: File(f'liquids/{k}.csv', 'orbit') for k in ('tetroxide', 'hydrazine', 'mmh', 'udmh', 'aerozine50')}
-    for (n, t), v in STORABLE.items():
-        f_ = st[n]('liquid', t)
-        for c, x, lim in zip(COL, v, (.005, .10, .05, .05, .02, .07)):
-            if x: check('PRP-V33', f"{n} at {t:g} K, {c.split('_')[0]} {c.split('_')[1] if c[0] in 'vlh' and c[:3] != 'vis' else ''}".strip()+', RocketProps', f_[c][0], x, lim, 'C', fit=True)
-    # latent heat of nitrogen tetroxide from heats of formation, kJ/mol: N2O4 gas, NO2, N2O4 liquid; and the equilibrium constant, bar (JANAF tables)
-    for t, g1, g2, l1, kp in ((300., 9.060, 33.083, -19.463, 10**(2*8.944*-1+17.122)), (350., 8.673, 32.768, (-19.463-13.139)/2, 10**(2*8.125*-1+16.902))):
-        f_ = st['tetroxide']('liquid', t); a_ = np.sqrt(kp/(kp+4*f_['vapor_pressure_Pa'][0]/1e5)); check('PRP-V33', f'tetroxide at {t:g} K, latent heat from heats of formation, {100*a_:.0f}% split', f_['latent_heat_J_kg'][0]/1e3, ((1-a_)*g1+2*a_*g2-l1)/.092011, .05, 'C', 'kJ/kg', fit=True)
     F5 = (('oxygen', 90.188, (9.445, -.637, .226), 154.60, 213.1, .316), ('hydrogen', 20.271, (6.006, 1.054, .929), 32.938, 446.1, .230), ('methane', 111.667, (9.178, -.502, 1.036), 190.564, 510.8, .332), ('nitrogen', 77.355, (9.1, -.681, 1.206), 126.192, 199.2, .354))
     for n, t1, c, tc, h1, m in F5:
         ax = L[n].ax[0]; t = np.linspace(ax[2], ax[3], 4*ax[0]); v = L[n]('liquid', t); p = 101325*np.exp(np.dot(c, [(1-t1/t)**k for k in (1, 2, 3)]))
         print(f"  {n}, formulas of PRP-M17 against the file: vapor pressure within {np.abs(p/v['vapor_pressure_Pa']-1).max():.1%}, latent heat within {np.abs(1e3*h1*((tc-t)/(tc-t1))**m/v['latent_heat_J_kg']-1).max():.1%}")
+
+    head('PRP-V36 files of the storable liquids of spacecraft')
+    st = {k: File(f'liquids/{k}.csv', 'orbit') for k in ('tetroxide', 'hydrazine', 'mmh', 'udmh', 'aerozine50')}
+    for (n, t), v in STORABLE.items():
+        f_ = st[n]('liquid', t)
+        for c, x, lim in zip(COL, v, (.005, .10, .05, .05, .02, .07)):
+            if x: check('PRP-V36', f"{n} at {t:g} K, {c.split('_')[0]} {c.split('_')[1] if c[0] in 'vlh' and c[:3] != 'vis' else ''}".strip()+', RocketProps', f_[c][0], x, lim, 'C', fit=True)
+    # latent heat of nitrogen tetroxide from heats of formation, kJ/mol: N2O4 gas, NO2, N2O4 liquid; and the equilibrium constant, bar (JANAF tables)
+    for t, g1, g2, l1, kp in ((300., 9.060, 33.083, -19.463, 10**(2*8.944*-1+17.122)), (350., 8.673, 32.768, (-19.463-13.139)/2, 10**(2*8.125*-1+16.902))):
+        f_ = st['tetroxide']('liquid', t); a_ = np.sqrt(kp/(kp+4*f_['vapor_pressure_Pa'][0]/1e5)); check('PRP-V36', f'tetroxide at {t:g} K, latent heat from heats of formation, {100*a_:.0f}% split', f_['latent_heat_J_kg'][0]/1e3, ((1-a_)*g1+2*a_*g2-l1)/.092011, .05, 'C', 'kJ/kg', fit=True)
 
     head('PRP-V34 gas from decomposed peroxide')
     P = File('combustion/peroxide.csv'); check('PRP-V34', 'turbine inlet of the Redstone A-7, 76% peroxide', P('gas', 76.)['T_K'][0], 666.5, .02, 'C', 'K')
@@ -1563,7 +1565,7 @@ def main():
             t, m = engine_run(sch, 12., dt, tau, start=(ps_, td), mmin=.05); o_[dt] = (t[np.argmax(m > .9)], m[-1], m.sum()*dt)
         t, m = engine_run(stopping(nm), 4., .001, tau, y0=1.); stop = m.sum()*.001
         dry = engine_run(sch, 12., .01, tau, mmin=.05)[1][-1]; tall = engine_run(sch, 12., .01, tau, mmin=.05, pin_now=.06)[1][-1]; print(f"  {nm}: thrust after 12 s without the starter {dry:.2f}, and with 6% of rated pc at the inlet {tall:.2f}")
-        print(f"  {nm}: time to 90% {o_[.01][0]:.2f} s, steady {o_[.01][1]:.4f}, shutdown impulse {stop:.3f} s of full thrust")
+        print(f"  {nm}: time to 90% {o_[.01][0]:.2f} s, steady {o_[.01][1]:.4f}, shutdown impulse {stop:.3f} s")
         check('PRP-V8', f'12 s impulse, 10 ms vs 1 ms, {nm}'[:46], o_[.01][2], o_[.001][2], .005, 'A')
     for ut in (.7, .5, .3):
         t, m = engine_run(lambda t: (1., 1. if t < 2 else ut), 12., .01, .35, y0=1.); print(f"  turbine valve 100->{100*ut:.0f}%: steady flow {m[-1]:.3f}, 63% of the change in {t[np.argmax(m < 1-.63*(1-m[-1]))]-2:.2f} s")

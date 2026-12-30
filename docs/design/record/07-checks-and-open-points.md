@@ -4,7 +4,7 @@ These are the Stand's. Those of documents 8 to 11 are in [document 12](12-checks
 
 ## 7.1 Checks
 
-An id is never used twice. PRE-V13 to V17 and V20 already check the log, the walk, the statements and the Last Good Moment against their own mathematics, BEN-18 and BEN-19 fly the ways to break an engine, and SAV-23, 24, 27 and 28 check rewinds and recordings. They aren't repeated here. "The fifteen ways" are the rows of BEN 5.6, in the order of our script.
+An id is never used twice. PRE-V13 to V15 and V20 already check the log, the walk and the statements against their own mathematics, and from The Seat on PRE-V16 does the same for the Last Good Moment of a flight. BEN-18 and BEN-19 fly the ways to break an engine, and SAV-23, 24, 27 and 28 check rewinds and recordings. They aren't repeated here. "The fifteen ways" are the rows of BEN 5.6, in the order of our script.
 
 | Check | What is measured | Pass | Source of the pass value | Where it runs |
 |---|---|---|---|---|
