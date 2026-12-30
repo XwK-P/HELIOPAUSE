@@ -179,7 +179,7 @@ ART-36 = { in = "docs/direction/10-art.md", words = "dbd3b617" }
 ART-37 = { in = "docs/direction/10-art.md", words = "34f7045b" }
 ART-38 = { in = "docs/direction/10-art.md", words = "fe655982" }
 AUD-01 = { in = "docs/direction/scenes/night-engine-firing.md", words = "cc8de2cb" }
-AUD-02 = { in = "docs/direction/scenes/night-engine-firing.md", words = "4e01ddd5" }
+AUD-02 = { in = "docs/direction/scenes/night-engine-firing.md", words = "a217de73" }
 AUD-03 = { in = "docs/direction/scenes/night-engine-firing.md", words = "e3d80f0d" }
 AUD-04 = { in = "docs/direction/scenes/night-engine-firing.md", words = "1577aae8" }
 AUD-05 = { in = "docs/direction/scenes/night-engine-firing.md", words = "b8aa12d7" }
@@ -335,17 +335,17 @@ FIR-V1 = { in = "docs/simulation/missions/first-static-firing.md", limit = "5%",
 FIR-V10 = { in = "docs/simulation/missions/first-static-firing.md", limit = "5 points; 15%", words = "9d33cea5" }
 FIR-V11 = { in = "docs/simulation/missions/first-static-firing.md", limit = "20%", words = "b062ee45" }
 FIR-V12 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10 K; 10%; 5%", words = "0f38e961" }
-FIR-V13 = { in = "docs/simulation/missions/first-static-firing.md", limit = "2 dB; 3 dB", words = "3d353f68" }
+FIR-V13 = { in = "docs/simulation/missions/first-static-firing.md", limit = "2 dB; 3 dB", words = "5f49945a" }
 FIR-V14 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.02 s; 30%", words = "5e574998" }
 FIR-V15 = { in = "docs/simulation/missions/first-static-firing.md", limit = "exact", words = "b2ab8bca" }
 FIR-V2 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.5%; 0.02", words = "5923ba0d" }
-FIR-V3 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%", words = "53cb4c2f" }
+FIR-V3 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%", words = "84944b5b" }
 FIR-V4 = { in = "docs/simulation/missions/first-static-firing.md", words = "aa8cb40a" }
 FIR-V5 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.5", words = "6d66157d" }
 FIR-V6 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%", words = "8c2f8026" }
 FIR-V7 = { in = "docs/simulation/missions/first-static-firing.md", limit = "1%; 5%; 3%; 10 K", words = "afec1e88" }
 FIR-V8 = { in = "docs/simulation/missions/first-static-firing.md", limit = "0.05 s; 0.1 s; 10%", words = "876c91bb" }
-FIR-V9 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%; exact", words = "3a403f63" }
+FIR-V9 = { in = "docs/simulation/missions/first-static-firing.md", limit = "10%; exact", words = "e3988289" }
 FLR-V10 = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10%", words = "a22040b6" }
 FLR-V11a = { in = "docs/simulation/10-failures-and-reliability.md", limit = "0.1%", words = "ec252af9" }
 FLR-V11b = { in = "docs/simulation/10-failures-and-reliability.md", limit = "10%", words = "f040fecb" }
@@ -720,13 +720,13 @@ PRP-V20 = { in = "docs/simulation/02-propulsion.md", limit = "2%", words = "00c0
 PRP-V21 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%, 5 K", words = "2fc59e85" }
 PRP-V22 = { in = "docs/simulation/02-propulsion.md", limit = "0.1%", words = "a08f203c" }
 PRP-V23 = { in = "docs/simulation/13-validation-plan.md", words = "82f18bdc" }
-PRP-V24 = { in = "docs/simulation/02-propulsion.md", limit = "10%", words = "1cf7fa76" }
-PRP-V25 = { in = "docs/simulation/02-propulsion.md", limit = "20%", words = "e5d5b5ee" }
+PRP-V24 = { in = "docs/simulation/02-propulsion.md", limit = "10%", words = "98b81600" }
+PRP-V25 = { in = "docs/simulation/02-propulsion.md", limit = "20%", words = "e1529e11" }
 PRP-V26 = { in = "docs/simulation/02-propulsion.md", limit = "2%", words = "c72836ee" }
-PRP-V27 = { in = "docs/simulation/02-propulsion.md", limit = "150 K; 20%", words = "e5cb459c" }
-PRP-V28 = { in = "docs/simulation/02-propulsion.md", limit = "100 K; –; 13%", words = "74e61487" }
+PRP-V27 = { in = "docs/simulation/02-propulsion.md", limit = "150 K; 20%", words = "f80aa497" }
+PRP-V28 = { in = "docs/simulation/02-propulsion.md", limit = "100 K; –; 13%", words = "6afba6d3" }
 PRP-V3 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 3%", words = "168d4cee" }
-PRP-V30 = { in = "docs/simulation/02-propulsion.md", limit = "3 dB; 5 dB; 5%", words = "53059bcb" }
+PRP-V30 = { in = "docs/simulation/02-propulsion.md", limit = "3 dB; 5 dB; 5%", words = "c1687ed6" }
 PRP-V31 = { in = "docs/simulation/02-propulsion.md", limit = "2.5%; 10%", words = "27bdbbd3" }
 PRP-V32 = { in = "docs/simulation/02-propulsion.md", limit = "0.2%; 0.01; 0.5%; 5%; 0.3%; 3%; 0.01; 25%", words = "c013bec9" }
 PRP-V33 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 5%; 10%; 0.5%; 2%; 0.5%; 5%; 0.5%; 2%; 5%; 7%; 9%", words = "3f590069" }

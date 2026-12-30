@@ -6,7 +6,7 @@ This document covers everything that produces thrust, except fusion and other sp
 
 **The main result.** A player picks propellants, mixture ratio, chamber pressure, nozzle size, cycle and cooling. The model returns thrust and specific impulse (thrust per unit of propellant flow, in seconds) at any outside pressure, with settings chosen per class of engine, never per engine. For ten hydrogen engines that played no part in choosing them, vacuum specific impulse is within 2.0% of the published value, and typically within 1.1%. The alcohol-burning Redstone engine of the 1950s comes out 3.0% above the mean of four flights. The published figure that it misses by 5.2% disagrees with that engine's own measured flows ([section 8](#8-validation)).
 
-**The exhaust is something to see and hear.** The same engine state gives the jet's shape, light, steam and sound. An alcohol engine of 93 kN (9.5 tonnes of thrust), such as the Viking rocket's of 1949, shows four bright diamonds above its deflector and burns out about 16 nozzle diameters down. At 60 m it gives about 3 lux, more than ten times moonlight, and 135 dB. At 1,000 m its sound arrives 2.9 s after its light, at 109 dB. Sound agrees with measured launches within 4 dB out to 12 km. The light could be wrong by a factor of 3, because no published measurement was found.
+**The exhaust is something to see and hear.** The same engine state gives the jet's shape, light, steam and sound. An alcohol engine of 93 kN (9.5 tonnes of thrust), such as the Viking rocket's of 1949, shows four bright diamonds above its deflector and burns out about 16 nozzle diameters down. At 60 m it gives about 3 lux, more than ten times moonlight, and 135 dB. At 1,000 m its sound arrives 2.9 s after its light, at 109 dB. The sound agrees within 4 dB with launches of three large rockets, from 80 m to 12 km. The Atlas, the smallest rocket compared, was 6 to 10 dB quieter in flight. The light could be wrong by a factor of 3, because no published measurement was found.
 
 **What the player notices.** Engines take seconds to start and leave a shutdown impulse. A nozzle built for vacuum separates and shakes at sea level. Below a certain throttle an engine chugs. A pump cavitates when tank pressure is too low. An upper stage has to settle its propellant before a restart. Helium runs out, hydrogen boils away, and a reactor needs cooling long after shutdown. Every engine differs a little from its design, and only a test shows by how much. An alcohol flame is pale and clear, a kerosene flame blinding, and either flares orange as the engine stops.
 
@@ -40,9 +40,9 @@ Numbers come from [checks/check_02_propulsion.py](checks/check_02_propulsion.py)
 | Tanks | F2, three zones | Established equations, Tuned coefficients | 10% in pressurant, a factor of 2 in stratification |
 | Nuclear thermal | F2 | Established, ground-tested hardware | 5.5% in specific impulse, 4% in power |
 | Electric thrusters | F1 | Established equations, Tuned Hall coefficients | 1% ion, 5% Hall |
-| Exhaust jet | F1 tables from F2 profiles | Established laws, Tuned constants | 10% in cell length, 20% in core length, 150 K in the flame. The V-2 showed twice as many cells |
+| Exhaust jet | F1 tables from F2 profiles | Established laws, Tuned constants | 10% in cell length from $q$ = 1.2 to 1.8, 14% nearer to 1, and up to 36% too long at height. Below 1 the first cell ends much sooner than one $L$ from the nozzle. 15% between bright spots, for a nozzle whose wall ends parallel to the axis. 20% in core length, 150 K in the flame. The axis of a cold jet comes out up to 31% too slow, and the V-2 showed twice as many cells |
 | Light of the exhaust | F1 | Established spectra, Tuned soot and sodium | A factor of 3 |
-| Sound at a listener | F1 | Established, Tuned transients | 4 dB out to 12 km |
+| Sound at a listener | F1 | Established, Tuned transients | 4 dB out to 12 km for three large rockets. An Atlas was 6 to 10 dB quieter in flight |
 
 **Left out.** Water hammer in feed lines. Pressure and mixture gradients inside the chamber, apart from the film layer. Erosive burning in solids. Altitude-compensating nozzles, rotating detonation engines and tripropellants. Single eddies in the jet, sodium chemistry, and the bending of sound by wind and temperature layers.
 
@@ -853,25 +853,39 @@ $$T_j=T_eq^{-(\gamma-1)/\gamma},\qquad u_j=M_j\sqrt{\gamma R_gT_j},\qquad \rho_j
 
 **Shape and shock cells.** The edge leaves the lip at the wall angle plus $\nu(M_j)-\nu(M_e)$, with $\nu$ the Prandtl–Meyer function, outward if positive. The jet then swells and necks in cells of length $L$ (Prandtl and Pack's formula):
 
-$$L=1.306\sqrt{M_j^2-1}\,D_j,\qquad r_b(x)=\begin{cases}\tfrac12D_j-\tfrac12(D_j-D_e)\cos(2\pi x/L)&q>1\\ \tfrac12D_j+\tfrac14(D_e-D_j)\left[1+\cos(2\pi x/L)\right]&q<1\end{cases}$$
+$$L=1.306\sqrt{M_j^2-1}\,D_j,\qquad r_b(x)=\tfrac12D_e+\tfrac{k_b}2(D_j-D_e)\left[1-\cos(2\pi x/L)\right],\qquad k_b=\begin{cases}1&q>1\\ 0.8&q<1\end{cases}$$
 
 | $q$ | What it looks like |
 |---|---|
 | Below about 0.25 | The flow has separated inside the nozzle, at start or low throttle. PRP-M3 gives $\varepsilon_s$. Use its Mach number and $D_e\sqrt{\varepsilon_s/\varepsilon}$ in place of $M_e$ and $D_e$. |
 | 0.25 to 0.95 | Over-expanded. The jet necks first, and the first bright spot is at $0.4L$. |
 | 0.95 to 1.05 | Matched. Diamonds are faint. |
-| 1.05 to 2 | Under-expanded. The jet swells first, and the first bright spot is at $0.9L$. |
-| Above 2 | A flat shock, the Mach disk, replaces the first crossing at $x_M=0.69M_eD_e\sqrt{\gamma q}$, with diameter $aD_e(q/4)^{0.9}$ and $a$ = 1.0, 0.92, 0.66, 0.42 at $M_e$ = 1.5, 2, 2.5, 3. Both follow wind-tunnel data [22]; the first is Lewis and Carlson's formula (unconfirmed). Gas behind it is slow, and as hot as a normal shock makes it. |
+| 1.05 to 2 | Under-expanded. The jet swells first, and the first bright spot is at $0.9L$ (Tuned). |
+| Above 2 | A flat shock, the Mach disk, replaces the first crossing at $x_M=0.69M_eD_e\sqrt{\gamma q}$, and the first bright spot begins there. Its diameter is $aD_e(q/4)^{0.9}$ and $a$ = 1.0, 0.92, 0.66, 0.42 at $M_e$ = 1.5, 2, 2.5, 3. Both follow wind-tunnel data [22], [86]. The first is Lewis and Carlson's formula (unconfirmed). Gas behind it is slow, and as hot as a normal shock makes it. |
 | Outside pressure below about 1 Pa | No cells. Density falls as $r^{-2}\cos^{2/(\gamma-1)}(\pi\theta/2\theta_\infty)$ at angle $\theta$ from the axis, out to $\theta_\infty=90°\left(\sqrt{(\gamma+1)/(\gamma-1)}-1\right)-\nu(M_e)$ plus the wall angle, scaled so that all the flow passes. SRF-M7 ([09](09-surface-contact-and-landing.md)) owns what it does to the ground. |
 
-The second spot follows the first by $L$, and each later interval is 6% shorter than the one before (Tuned), until the axis turns subsonic. In an outside stream of speed $U$, multiply $L$ by $1+0.42U/u_j$, or by $1+0.20U/u_j$ with a Mach disk [23]. An inviscid flow solution at $M_e$ = 2.45 and $\gamma$ = 1.18 gives these values on the axis, as pressure over $p_a$ and temperature over $T_e$. A solver of the full jet should reproduce them before mixing weakens the later cells.
+Between $q$ = 1.5 and 2.5 move the first spot from one rule to the other, or it jumps by more than a diameter as a rocket climbs (Tuned). It then comes back by about 0.6 $D_e$ before it moves out again, while the shocks in photographs only move out:
 
-| $q$ | $M_j$, $D_j/D_e$, $L/D_e$ | Bright spots: $x/D_e$ (pressure, temperature) | First dark stretch | Outline radius over $D_e$ |
+$$x_1=0.9L+s\,(x_M-0.9L),\qquad s=t^2(3-2t),\qquad t=\min[1,\max(0,\,q-1.5)]$$
+
+Photographs of air jets show the flat shock from about $q$ = 1.7 at Mach 2, 2.1 at Mach 2.5 and 2.6 at Mach 3, if the wall ends parallel to the axis [86]. If it opens by 10° there, the shock comes from about 1.0, 1.3 and 1.55 on, and from 15° on it is always there. At the same three Mach numbers it shows again below about $q$ = 0.6, 0.5 and 0.45, close to the nozzle. An engine passes through that range at start and cutoff.
+
+The second spot follows the first by $L$, and each later interval is 6% shorter than the one before (Tuned), until the axis turns subsonic. In an outside stream of speed $U$, multiply $L$ by $1+0.42U/u_j$, or by $1+0.20U/u_j$ with a Mach disk [23].
+
+A steady flow solution gives the values below, as pressure over $p_a$ and temperature over $T_e$. It has $M_e$ = 2.45, $\gamma$ = 1.18, no friction and no mixing, and its gas leaves parallel to the axis. The values are means over the circle of radius $D_e/8$ around the axis. On the axis itself the shocks meet in a point, and how high the pressure peaks there depends on how finely a solver divides the jet. A solver of the full jet should reproduce these means before mixing weakens the later cells. The solution marches along the jet from the nozzle, so the row for $q$ = 2.5 ends at the flat shock.
+
+| $q$ | $M_j$, $D_j/D_e$, $L/D_e$ | Bright spots up to 6 $D_e$: $x/D_e$ (pressure, temperature) | First dark stretch | Outline radius over $D_e$ |
 |---|---|---|---|---|
-| 0.60 | 2.17, 0.84, 2.11 | 0.83 (2.42, 1.25); 2.83 (1.63, 1.18); 4.62 (1.24, 1.16) | 2.23 (0.50, 0.98) | neck 0.41 |
-| 0.74 | 2.29, 0.90, 2.42 | 0.98 (1.78, 1.15); 3.43 (1.29, 1.09); 5.4 (1.33, 1.12) | 2.53 (0.68, 0.99) | neck 0.45 |
-| 1.25 | 2.57, 1.08, 3.35 | 3.03 (1.47, 1.05); 6.03 (1.69, 1.08) | 1.48 (0.68, 0.91) | belly 0.59 |
-| 2.5 | 2.93, 1.40, 5.02 | 5.22 (1.59, 1.14) | 2.59 (0.17, 0.67) | belly 0.93 |
+| 0.60 | 2.17, 0.84, 2.11 | 0.86 (2.46, 1.24); 2.72 (1.61, 1.17); 5.42 (1.59, 1.17) | 2.28 (0.27, 0.87) | neck 0.38 |
+| 0.74 | 2.29, 0.90, 2.42 | 1.03 (1.87, 1.16); 3.10 (1.38, 1.11) | 2.59 (0.45, 0.93) | neck 0.42 |
+| 1.25 | 2.57, 1.08, 3.35 | 3.69 (1.54, 1.03) | 1.49 (0.47, 0.86) | belly 0.57 |
+| 2.5 | 2.93, 1.40, 5.02 | none before the flat shock, which the formula puts at 2.9 | 2.9, just before that shock (0.09, 0.60) | belly 0.87 |
+
+**How good this solution is.** Photographs of air jets at Mach 2.5 test it from $q$ = 0.75 to 1.8 [86]. In seven of eight jets its shocks cross the axis within 10% of the place they show. Two of these come from nozzles whose wall opens by 10° and 15°. In the eighth, at $q$ = 0.95, they cross 13% too early. In all six jets measured there, the shock reaches the edge again within 4% of the right place. Above $q$ = 2 the shocks cross too far down, by 24% at $q$ = 4.1. A flow slower than sound can't be marched, so no flat shock can form. **Whoever marches a jet for the game has to put the flat shock in,** at $x_M$ and with the diameter above.
+
+**Its bright spots are not where the formulas put them.** The second is 11 to 14% nearer to the first than $L$, and at $q$ = 1.25 the first lies at $1.1L$. This solution has no mixing. In a solution in time the edge of the jet rolls up into eddies. There the first spot stays at $0.4L$ for $q$ = 0.74, and the second follows by 0.9 to 1.2 cells. At $q$ = 1.25 the first lies between 0.8 and $1.0L$, and the second follows by 0.6 to 1.2 cells. Finer grids don't settle it. No measured spot was found, so the formulas for the spots are our judgment (Tuned).
+
+**The angle of the wall at the exit.** The table and the formulas for the spots hold for gas that leaves parallel to the axis. Most nozzles still open a little at their end, the worked engine's by 14° (PRP-M4). The gas then fans out, and the whole pattern moves down. In the photographs near $q$ = 0.8 the shocks cross at 0.93 $D_e$ behind a parallel wall, at 1.17 if it opens by 10°, and at 1.38 for 15°, where a small flat shock appears. If the worked engine's gas fans out evenly to 14°, which is a rough start, the steady solution has its first two spots at 1.46 and 4.34 $D_e$, and not at 1.09 and 3.26. The formulas for the outline, the cells and the spots don't take this into account yet. Until they do, the checks use gas that leaves parallel to the axis.
 
 **Core and mixing.** Air eats into the jet from the edge. The core keeps its speed to $x_c$ [21], and its radius shrinks evenly:
 
@@ -989,7 +1003,7 @@ with entrainment $\gamma_e$ = 0.64 [27] and air stability $s$ in s⁻². Three s
 | Soot, $\rho_s$ kg per m³ of gas | $2.58\times10^{-3}\rho_s/\lambda$ ($\lambda$ in m): 4,230, 4,690 and 5,550 times $\rho_s$ at 610, 550 and 465 nm. Grains are about 40 nm across [30], so scattering is negligible. | absorption times $B_\lambda(T)$ | 0.52, 0.42 at 2,000 K; 0.48, 0.42 at 2,400 K |
 | Sodium atoms, $n$ per m³, at 589.0 and 589.6 nm | only within the lines | radiance along a path $l$: $B_{589}(T)\sum W$, with $W=\frac{\lambda^2}{c}\frac{S}{\sqrt{1+S/(4\gamma_L)}}$, $S=2.654\times10^{-6}f\,n\,l$, $f$ = 0.641 and 0.320, half width $\gamma_L$ = 4 GHz per atm of pressure (Tuned) | 0.57, 0.43 |
 | CO meeting O atoms, blue-white glow | none | $\frac{hc}{4\pi\lambda}k_\lambda e^{-E/T}[\mathrm{CO}][\mathrm O]$, with $k_\lambda$ in 10⁻²⁷ photons m³/(s nm) and $E$ in K: 1.57 and 1,102 at 458 nm, 0.73 and 1,085 at 554 nm, 0.49 and 1,119 at 606 nm [31] | 0.22, 0.21 |
-| Alumina particles, $\rho_p$ kg/m³ | about 200 $\rho_p$ in all, mostly scattering (unconfirmed). The jet as a whole emits like a gray body of emissivity 0.25 at 2,450 K. | that emissivity times $B_\lambda$ | 0.48, 0.42 |
+| Alumina particles, $\rho_p$ kg/m³ | about 200 $\rho_p$ in all, mostly scattering (unconfirmed). The jet as a whole emits like a gray body of emissivity 0.21 at 2,450 K. | that emissivity times $B_\lambda$ | 0.48, 0.42 |
 | Hot steam and CO₂ | invisible, but the jet's infrared emissivity is about $0.22(D_j/0.45\,\mathrm m)^{0.4}$ (Tuned) | heat only | none |
 | Fog and white cloud, $\rho_w$ kg/m³ of droplets of radius $a_d$ | scattering $3\rho_w/(2\rho_{water}a_d)$: 0.75 per meter for 5 g/m³ of 10 µm droplets | none: it is lit by the jet | that of the light on it |
 
@@ -1019,7 +1033,7 @@ CH and C₂ bands are left out, because no source shows them in a mainstage jet.
 
 To turn a color and a luminance $L_v$ into linear red, green and blue, form $X=xL_v/y$ and $Z=(1-x-y)L_v/y$ and apply the display's matrix. Sodium light lies outside the range of ordinary displays: 1 cd/m² of it is (2.73, 0.60, −0.13) in Rec. 709. Add all the light along a ray before clipping the negative part.
 
-Soot in a kerosene jet is taken 300 K colder than the gas, which sets the jet's brightness temperature at 1,980 K, near the 2,000 K measured on Atlas jets [29] (a fit). $B$ and the soot light above include that. Soot burns away on the lean side: multiply it by $\max[0.05,\min(1,2Y/Y_{st}-1)]$, and past $x_c$ also by $e^{-t/8\,\mathrm{ms}}$ for time $t$ in the flow (Tuned).
+Soot in a kerosene jet is taken 300 K colder than the gas, which sets the jet's brightness temperature at 1,980 K (a fit). Source [29] speaks of "the order of 2000 °K to 2500 °K" for such jets, with the Atlas as its example, and names no measurement. $B$ and the soot light above include that. Soot burns away on the lean side: multiply it by $\max[0.05,\min(1,2Y/Y_{st}-1)]$, and past $x_c$ also by $e^{-t/8\,\mathrm{ms}}$ for time $t$ in the flow (Tuned).
 
 A black body of 800, 1,000, 1,200, 1,400, 1,640, 2,000 and 2,400 K has a luminance of 0.008, 2.7, 140, 2,450, 31,000, 465,000 and 3.7 million cd/m². Multiply by an emissivity of 0.8 for a radiation-cooled nozzle, whose temperature PRP-M6 gives. It is dull red at 1,000 K, and at the 1,640 K limit of niobium it glows orange-white, brighter than any jet without soot. The chamber wall seen through the nozzle stays below its cooling limit (800 to 1,100 K) and is dark against the gas.
 
@@ -1032,11 +1046,11 @@ A black body of 800, 1,000, 1,200, 1,400, 1,640, 2,000 and 2,400 K has a luminan
 | LOX/hydrogen | 0 | 3×10⁻⁸ | 10,700 | 640; 3,300 | 3.0, 0.48, 0.011 | 0.57, 0.43 |
 | LOX/methane | 3×10⁻⁶ | 10⁻⁷ | 24,500 | 2,400; 6,500 | 6.8, 1.1, 0.025 | 0.51, 0.41 |
 | N2O4/hydrazines | 0 | 10⁻⁷ | 6,100 | 840; 2,000 | 1.7, 0.27, 0.006 | 0.56, 0.43 |
-| Solid with aluminum | alumina, 0.30 | – | about 4 million | 1.2 million | about 1,000, 170, 4 | 0.48, 0.42, white |
+| Solid with aluminum | alumina, 0.30 | – | about 3.4 million | 960,000 | about 930, 150, 2.8 | 0.48, 0.42, white |
 | Hydrogen peroxide | 0 | 0 | 0 | 0 | 0 | white only as fog |
 | Heated hydrogen, burning in air | 0 | 10⁻⁹ | 82,000 | 44; 1,100 | 23, 3.7, 0.08 | 0.57, 0.43 |
 
-The alcohol values were chosen so that the jet stays fainter than a 5,000 cd/m² daytime sky, as the quotation above requires. That leaves a factor of 3 either way: with ten times the sodium the jet gives 33,000 cd, and with a tenth 6,000 cd. The solid's emissivity of 0.25 and 2,450 K give 51 W/cm², against 40 to 52 measured on Polaris motors with a mean emissivity of 0.25 [32]. The burning V-2 jet comes out at 2,380 K at its hottest, against 2,200 to 2,500 K measured [28]. **No published illuminance or luminance of a night launch or static firing was found**, so the lux values have no direct check.
+The alcohol values were chosen so that the jet stays fainter than a 5,000 cd/m² daytime sky, as the quotation above requires. That leaves a factor of 3 either way: with ten times the sodium the jet gives 33,000 cd, and with a tenth 6,000 cd. The solid's emissivity of 0.21 at 2,450 K gives 43 W/cm² (a fit). Five firings of Polaris motors gave 40, 45, 37, 42 and 52 W/cm², mean 43.2 [32]. The report puts the emissivity itself at 0.14 to 0.37 in three of them, mean 0.25, and at 0.59 in a fourth, and has no great confidence in it. The burning V-2 jet comes out at 2,380 K at its hottest. Engines like the V-2's but smaller were measured at 2,200 to 2,500 K [28]. **No published illuminance or luminance of a night launch or static firing was found**, so the lux values have no direct check.
 
 **At a distance.** Illuminance is $E=\sum_i I_i\cos\psi_i/d_i^2\cdot e^{-3.9d_i/V}$, summed over sources of intensity $I_i$ (cd) at distance $d_i$, with $\psi_i$ the angle to the lit surface's normal and $V$ the visibility. Transparent jets shine evenly in all directions. Opaque ones follow the area seen. Full moonlight is about 0.25 lux (unconfirmed).
 
@@ -1047,7 +1061,7 @@ Light carries little of the energy. The worked engine turns 368 MW of chemical p
 | Zone | Gas | Luminance, cd/m² | Light, cd | Look |
 |---|---|---|---|---|
 | Free jet, core | 2,280 K, clear | 3,300 | with the next row, 6,900 | Pale yellow, see-through |
-| Its first bright spot; the later ones | 2,530 K; 2,390 K | 4.7 times and 2.1 times the core's | included | Yellow-white, 0.4 $D_e$ long |
+| Its first bright spot; the later ones | 2,490 K; 2,400 K | 4.0 times and 2.2 times the core's | included | Yellow-white, 0.4 $D_e$ long |
 | Mixing and burning layer | 2,330 to 2,440 K, thickening from 0.05 to 0.3 $D_e$ | adds up to 1,600 | included | Yellow edge, flickering |
 | Flame where the jet strikes, on a face at 45° | 2,770 K at a mean 3.0 atm, 6 cm thick, 0.31 m² | 14,000 | 4,400 | Brightest place on the stand, yellow-white |
 | Flame leaving the bucket dry | 2,300 to 2,500 K | as the mixing layer | 5,800 | Hidden by pit walls in most views. Water above 2 kg/kg puts it out. |
@@ -1090,11 +1104,11 @@ $$W=\tfrac12\eta Fu_e,\qquad L_b=10\log_{10}\frac{W}{10^{-12}\,\mathrm W}+10\log
 
 $$L_p=L_b+G(St,\theta)-10\log_{10}(4\pi r^2)+3-\Delta_d-\Delta_w-\alpha r$$
 
-$W$ and $\eta$ = 0.005 are STR-M11's, as are the water benefit $\Delta_w$ (0 to 8 dB) and the 3 dB for reflection from the ground, which ends once the nozzle is 40 exit diameters up. $D=D_e\sqrt n$ for $n$ nozzles.
+$W$ and $\eta$ = 0.005 are STR-M11's, as are the water benefit $\Delta_w$ (0 to 8 dB) and the 3 dB for reflection from the ground. For a zone of the vehicle the reflection ends once the nozzle is 40 exit diameters up. A listener near the ground keeps it. $D=D_e\sqrt n$ for $n$ nozzles.
 
 | $St$ | 0.002 | 0.005 | 0.01 | 0.02 | 0.05 | 0.1 | 0.2 | 0.5 | 1 | 2 | 5 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Share of power $S$, per unit $St$ [21] | 0.95 | 3.8 | 9.5 | 13.4 | 7.5 | 3.0 | 0.85 | 0.11 | 0.034 | 0.0095 | 0.0019 |
+| Share of power $S$, per unit $St$ [21] | 0.80 | 3.7 | 8.5 | 11.0 | 6.9 | 3.1 | 1.00 | 0.17 | 0.042 | 0.0105 | 0.0018 |
 
 | Direction $G$, dB [33] | 0° | 30° | 45° | 60° | 75° | 90° | 120° | 150° | 180° |
 |---|---|---|---|---|---|---|---|---|---|
@@ -1138,39 +1152,43 @@ where $\dot V$ is the volume flow of burned exhaust and $\theta$ the listener's 
 
 | Place and angle | Overall | 16 | 31.5 | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k Hz |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 60 m, 60° | 135 | 113 | 121 | 126 | 129 | 129 | 127 | 124 | 120 | 116 | 110 |
-| 60 m, 90° | 128 | 103 | 110 | 116 | 120 | 122 | 123 | 121 | 117 | 113 | 107 |
-| 60 m, 120° | 125 | 98 | 106 | 111 | 116 | 118 | 119 | 117 | 114 | 111 | 105 |
-| 150 m, 60° | 127 | 105 | 113 | 118 | 121 | 121 | 119 | 116 | 111 | 106 | 99 |
-| 150 m, 120° | 116 | 90 | 98 | 104 | 108 | 110 | 111 | 109 | 105 | 100 | 93 |
-| 1,000 m, 60° | 109 | 89 | 96 | 102 | 104 | 103 | 101 | 96 | 88 | 83 | 80 |
-| 1,000 m, 75° | 107 | 84 | 92 | 97 | 101 | 101 | 100 | 96 | 88 | 84 | 81 |
-| 1,000 m, 90° | 102 | 78 | 86 | 91 | 95 | 97 | 96 | 93 | 85 | 79 | 76 |
-| Inside a bunker at 150 m and 120°, glazed slits | 68 | 60 | 61 | 61 | 60 | 56 | 51 | 44 | 34 | 23 | 10 |
-| Same, open slits | 97 | 71 | 79 | 84 | 89 | 91 | 92 | 90 | 86 | 81 | 74 |
+| 60 m, 60° | 135 | 113 | 120 | 126 | 128 | 129 | 127 | 125 | 122 | 118 | 110 |
+| 60 m, 90° | 129 | 103 | 110 | 115 | 119 | 122 | 123 | 122 | 119 | 114 | 108 |
+| 60 m, 120° | 125 | 98 | 105 | 111 | 115 | 118 | 119 | 118 | 116 | 112 | 105 |
+| 150 m, 60° | 127 | 105 | 112 | 118 | 120 | 120 | 119 | 117 | 113 | 107 | 100 |
+| 150 m, 120° | 117 | 90 | 97 | 103 | 107 | 110 | 111 | 110 | 107 | 102 | 93 |
+| 1,000 m, 60° | 109 | 89 | 96 | 101 | 103 | 103 | 101 | 97 | 90 | 84 | 81 |
+| 1,000 m, 75° | 106 | 84 | 91 | 97 | 100 | 101 | 100 | 97 | 89 | 83 | 80 |
+| 1,000 m, 90° | 102 | 78 | 85 | 91 | 94 | 96 | 96 | 93 | 86 | 79 | 76 |
+| Inside a bunker at 150 m and 120°, glazed slits | 68 | 60 | 61 | 61 | 59 | 56 | 51 | 45 | 36 | 25 | 10 |
+| Same, open slits | 98 | 71 | 78 | 84 | 88 | 91 | 92 | 91 | 88 | 82 | 74 |
 
 In one-third octaves from 16 Hz to 10 kHz, in dB:
 
-- 60 m, 60°: 108, 111, 113, 115, 118, 120, 121, 123, 124, 124, 124, 124, 124, 124, 123, 122, 121, 120, 119, 118, 117, 115, 114, 113, 111, 110, 107, 104, 101
-- 150 m, 120°: 85, 88, 90, 92, 95, 97, 98, 100, 102, 103, 104, 105, 106, 106, 106, 106, 106, 105, 104, 103, 102, 100, 99, 97, 95, 92, 89, 88, 87
-- 1,000 m, 75°: 79, 82, 84, 86, 89, 91, 92, 94, 95, 96, 96, 97, 97, 96, 96, 95, 94, 93, 91, 88, 85, 82, 81, 80, 79, 78, 77, 76, 75
+- 60 m, 60°: 108, 110, 113, 115, 117, 119, 121, 122, 123, 123, 124, 124, 124, 124, 123, 123, 122, 121, 120, 119, 118, 117, 116, 114, 113, 111, 108, 105, 102
+- 150 m, 120°: 85, 88, 90, 92, 94, 96, 98, 99, 101, 102, 103, 104, 105, 106, 106, 106, 106, 106, 105, 104, 103, 102, 101, 99, 96, 93, 89, 88, 87
+- 1,000 m, 75°: 79, 82, 84, 86, 88, 90, 92, 93, 94, 95, 96, 96, 96, 96, 96, 95, 95, 93, 92, 90, 87, 83, 80, 79, 78, 77, 76, 75, 74
 
 A person without hearing protection at 60 m would be hurt.
 
-**The bunker** has concrete walls 0.46 m thick, 20 m² of them facing the stand (assumed), with two viewing slits of 0.10 by 0.61 m, as at White Sands [25]. A wall of mass $m''$ per square meter lowers sound by $20\log_{10}(m''f)-47$ dB (mass law, unconfirmed). Sound through an opening of area $S_o$ arrives inside at the outside level plus $10\log_{10}(S_o/A)$, with $A$ = 10 m² of absorption in the room (Tuned). With 25 mm glass in the slits the wall and the slits matter about equally, and what remains is a deep rumble. Open slits let in 29 dB more.
+**The bunker** has concrete walls 0.46 m thick, 20 m² of them facing the stand (assumed), with two viewing slits of 0.10 by 0.61 m, as at White Sands [25]. A wall of mass $m''$ per square meter lowers sound by $20\log_{10}(m''f)-47$ dB (mass law, unconfirmed). Sound through an opening of area $S_o$ arrives inside at the outside level plus $10\log_{10}(S_o/A)$, with $A$ = 10 m² of absorption in the room (Tuned). With 25 mm glass in the slits the wall and the slits matter about equally, and what remains is a deep rumble. Open slits let in 30 dB more.
 
-**Levels of real engines** at the loudest angle / at 90°, dB, without deflector or water:
+**Levels of real engines** at the loudest angle (62°) / at 90°, dB, without deflector or water, in the same air:
 
-| Engine (sound power, dB) | 100 m | 1 km | 10 km |
-|---|---|---|---|
-| Worked engine (177) | 134 / 127 | 112 / 105 | 88 / 79 |
-| Redstone A-7 (183) | 139 / 133 | 118 / 112 | 95 / 87 |
-| Atlas (190) | 147 / 141 | 126 / 120 | 105 / 97 |
-| Falcon 9 (197) | 154 / 148 | 134 / 127 | 112 / 105 |
-| Saturn V (203) | 160 / 154 | 140 / 134 | 119 / 113 |
-| Space Launch System (204) | 161 / 154 | 140 / 134 | 120 / 113 |
+| Engine (sound power, dB) | Thrust, exhaust speed, exit diameter, nozzles | 100 m | 1 km | 10 km |
+|---|---|---|---|---|
+| Worked engine (177) | 93 kN, 2,275 m/s, 0.48 m, 1 | 133 / 127 | 112 / 105 | 87 / 78 |
+| Redstone A-7 (183) | 347 kN, 2,150 m/s, 0.757 m, 1 | 139 / 133 | 118 / 112 | 95 / 86 |
+| Atlas (190) | 1.60 MN, 2,650 m/s, 1.15 m, 3 | 147 / 141 | 126 / 120 | 104 / 97 |
+| Falcon 9 (197) | 7.6 MN, 2,800 m/s, 0.92 m, 9 | 154 / 148 | 133 / 127 | 112 / 105 |
+| Saturn V (204) | 34.8 MN, 2,600 m/s, 3.76 m, 5 | 160 / 154 | 140 / 134 | 119 / 113 |
+| Space Launch System (204) | 39.1 MN, 2,550 m/s, 3.8 m, 3 | 160 / 155 | 140 / 134 | 120 / 113 |
 
-Measured levels agree within 4 dB out to 12 km (section 8). Farther out, wind and temperature layers bend sound up or down. At 30 km the model is 9 dB too loud and at 50 km 25 dB, so **stop at 15 km** and report only "faint rumble possible" beyond. The octave of peak power agrees for the Saturn V but is about twice too high for the Falcon 9 and the Space Launch System.
+The Saturn V's inputs are those of [39]. The others are ours, with speeds and diameters partly from memory.
+
+Measured launches of the Falcon 9, the Saturn V and the Space Launch System agree within 4 dB, from 80 m to 12 km (section 8). **One Atlas was 6 dB quieter in flight and another 10 dB, and on their pads they were up to 21 dB quieter.** The Atlas is the smallest rocket compared and the nearest to the first engine, so near the stand the model may be several decibels too loud. Farther out than 12 km, wind and temperature layers bend sound up or down. At 30 km the model is 9 dB too loud and at 50 km 24 dB, so **stop at 15 km** and report only "faint rumble possible" beyond.
+
+The loudest octave is right for the Saturn V, at 16 Hz. For the Space Launch System the octaves of 16 and 31.5 Hz are alike, and the loudest frequency measured is near 15 Hz. For the Falcon 9 it is about three times too high, 63 Hz against 20 Hz.
 
 **Cost.** 41 bands by 60 operations per source and listener, updated every 100 ms, 0.03 million operations per second. Waveform synthesis takes about 60 operations per audio sample.
 
@@ -1274,7 +1292,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and miss, and 113 are fits, where a setting or a tolerance was chosen with the case in view. Two of the fits lie outside their tolerance, and the table calls them misses (PRP-V16 and V18). The script runs in one to two minutes. Another 3 are targets for the real implementation: a component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 537 comparisons, 392 are checked and pass, 33 are checked and miss, and 112 are fits, where a setting or a tolerance was chosen with the case in view. Two of the fits lie outside their tolerance, and the table calls them misses (PRP-V16 and V18). The script runs in two to three minutes. Another 3 are targets for the real implementation: a component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1300,19 +1318,26 @@ Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and mi
 | PRP-V15 | Chug limit against a separate curve fit, 4 points | 15% | +8%, +10%, +13%, **+18%** | [3] | 3 pass, **1 miss** |
 | PRP-V21 | Tank in Coast: 1 h against Live, 24 h against a converged solution; gas vented in 5 days | 0.1%, 5 K | 0.002%, 0.002 K; 0.04% | Analytic | Pass |
 | PRP-V22 | Helium bottle, adiabatic, final temperature | 0.1% | −0.03% | Analytic | Pass |
-| PRP-V24 | Shock-cell length at $q$ 0.74 and 1.25, flow solution against the formula | 10% | +1.2%, **−10.3%** | Analytic | Pass; **miss** |
-| PRP-V24 | Outline formula against the flow solution, 4 values of $q$ | 10% | worst −3.7% | Analytic | Fit |
-| PRP-V24 | Mach disk position: flow solution; formula, worst of 11 points | 10% | −8.5%; −6.1% | [22] | Pass |
-| PRP-V25 | Core length: Mach 2.22 cold jet; engines of 150,000 and 80,000 lbf | 20% | −2.6%; +12%, **+67%** | [37]; [38] | 2 pass, **1 miss** |
-| PRP-V25 | Axis temperature 95, 137 and 180 ft below an engine | 20% | **+46%**, +1.3%, +1.1% | [38] | 2 pass, **1 miss** |
+| PRP-V24 | Shock-cell length at $q$ 0.74 and 1.25, steady flow solution against the formula: neck to neck; belly to belly | 10% | −2.4%, **+10.4%**; +7.6%, −2.2% | Analytic | 3 pass, **1 miss** |
+| PRP-V24 | Outline formula against the steady flow solution, 4 values of $q$ | 10% | worst +2.5% | Analytic | Fit |
+| PRP-V24 | Mach disk position: flow solution; formula, worst of 11 points | 10% | −8.8%; −6.1% | [22] | Pass |
+| PRP-V24 | Distance between the first two bright spots at $q$ 0.74 and 1.25, steady flow solution against the formula's cell | 10% | **−14.4%, −11.3%** | Analytic | **Miss** |
+| PRP-V24 | Where the first shocks cross on the axis of a Mach 2.5 air jet at $q$ 0.75, 0.95, 1.05, 1.27, 1.43 and 1.79, steady flow solution: 0.93, 1.25, 1.45, 1.77, 2.19 and 2.75 $D_e$; at 0.78 and 0.80 with walls that open by 10° and 15°: 1.17 and 1.38 $D_e$ | 10% | −2.8%, **−13.2%**, −9.3%, −1.3%, −5.8%, −2.6%; +6.8%, +0.8% | [86] | 7 pass, **1 miss** |
+| PRP-V24 | End of the first cell of a Mach 2.5 air jet, where the shock reaches the edge again, at $q$ 0.78, 0.93, 1.08, 1.24, 1.44 and 1.80, steady flow solution: 1.68, 2.04, 2.74, 3.14, 3.52 and 4.17 $D_e$ | 10% | −2.4%, −1.0%, −3.6%, −1.3%, +1.7%, +2.6% | [86] | Pass |
+| PRP-V24 | Length of that cell from the formula, at the same $q$ and at 4.13, 6.42 and 15.3: 5.93, 7.0 and 10.0 $D_e$ | 10% | **+52.9%, +40.4%, +14.4%**, +8.4%, +5.6%, +1.5%, **+13.6%, +22.4%, +36.1%** | [86] | 3 pass, **6 miss** |
+| PRP-V25 | Axis speed of a Mach 2.22 cold jet at 24.9, 30.9, 43.9, 65.7 and 90.9 exit radii: 0.958, 0.880, 0.664, 0.417 and 0.271 of the exit's | 20% | −3.7%, **−20.4%, −30.7%, −29.8%, −24.1%** | [37] | 1 pass, **4 miss** |
+| PRP-V25 | Core length: engines of 150,000 and 80,000 lbf, from drawings of typical jets | 20% | +12%, **+67%** | [38] | 1 pass, **1 miss** |
+| PRP-V25 | Axis temperature 95, 137 and 180 ft below an engine, from a drawing of a typical jet | 20% | **+46%**, +1.3%, +1.1% | [38] | 2 pass, **1 miss** |
 | PRP-V26 | Momentum and exhaust conserved along the jet | 2% | −0.7%, −1.3% | Analytic | Pass |
-| PRP-V27 | V-2 flame: hottest gas against 2,200 to 2,500 K | 150 K | +32 K from the middle | [28] | Pass |
-| PRP-V27 | V-2 shock cells: spacing at 700 and 1,400 ft/s; number | 20% | −13%, **+21%**; **3.4 against 8 or 9** | [28] | 1 pass, **2 miss** |
-| PRP-V28 | Kerosene brightness temperature; alcohol jet against the sky; solid motor emittance | 100 K; –; 13% | −16 K; 0.8 of the sky; +11% | [29], [32] | Fit |
-| PRP-V30 | Sound power: Space Launch System; Saturn V | 3 dB | +1.6; −0.2 | [40]; [39] | Pass; fit |
-| PRP-V30 | Loudest level: Space Launch System at 1.48, 12.1, 30.4, 49.5 km | 5 dB | +0.9, +1.7, **+9.4, +24.8** | [34] | 2 pass, **2 miss** |
-| PRP-V30 | Loudest level: Falcon 9 at 8.45 km, Saturn V at 5.6 km. Atlas on its stand at 1,067 m | 5 dB | −1.0, +0.1; +3.7 | [36], [39]; [26] | Pass |
-| PRP-V30 | Air absorption at 1 kHz | 5% | −1.1% | Memory | Pass |
+| PRP-V27 | V-2 flame: hottest gas against 2,200 to 2,500 K, measured on smaller engines of its kind | 150 K | +32 K from the middle | [28] | Pass |
+| PRP-V27 | V-2 in flight at 200 m/s: number of shock cells, 8 or 9 | 20% | **3.5** | [28] | **Miss** |
+| PRP-V28 | Kerosene brightness temperature, 2,000 K; alcohol jet against the sky; power given off by a solid motor's jet, mean of five firings, 43.2 W/cm² | 100 K; –; 13% | −16 K; 0.8 of the sky; −0.7% | [29], [32] | Fit |
+| PRP-V30 | Sound power: Space Launch System, 202.4 dB; first stage of the Saturn V on its stand, 202.7 dB | 3 dB | +1.6; +0.8 | [40] | Pass |
+| PRP-V30 | Loudest level of a launch: Space Launch System at 1.48, 12.1, 30.4 and 49.5 km: 136.1, 116.6, 100.4 and 80.5 dB | 5 dB | +0.8, +1.4, **+9.1, +24.4** | [34] | 2 pass, **2 miss** |
+| PRP-V30 | Loudest level of a launch: Falcon 9 at 8.45 km, 114.9 dB; Saturn V at 81.5, 183 and 366 m: 163.5, 155.3 and 152.0 dB | 5 dB | −1.4; −1.6, −0.5, −3.2 | [36]; [39] | Pass |
+| PRP-V30 | Loudest level of a launch: Atlas at 157 and 1,067 m: 137 and 116 dB | 5 dB | **+5.7, +9.6** | [26] | **Miss** |
+| PRP-V30 | Atlas held on its pad: 32 and 157 m behind it, 132 and 114 dB; 1,067 m at 45° from the exhaust, 100 dB | 5 dB | +1.8, **+9.7, +20.7** | [26] | 1 pass, **2 miss** |
+| PRP-V30 | Air absorption at 1 kHz, 10 °C and 70% humidity: 3.66 dB/km | 5% | −0.1% | [85] | Pass |
 | PRP-V32 | Combustion files against the check solver, 7 pairs at 60 points each: $c^{\ast}$ and vacuum $I$; mole fractions in the exhaust | 0.2%; 0.01 | worst 0.15%; 0.005 | [1] | Pass |
 | PRP-V32 | The same at 300 more points each, 200 of them where the gas changes fastest. Temperature, molar mass, $\gamma_s$, sound speed and frozen heat capacity in the chamber; equilibrium heat capacity | 0.5%; 5% | worst 0.44%; 3.0% | [1] | Pass |
 | PRP-V32 | The same points. $c^{\ast}$, vacuum $I$, frozen over shifting $I$, molar mass at the exit; pressure, temperature, Mach number and $\gamma_s$ at the exit; mole fractions there | 0.3%; 3%; 0.01 | worst 0.21%; 1.5%; 0.005 | [1] | Pass |
@@ -1398,9 +1423,15 @@ The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon 
 - **SPT-100D.** The coefficients come from the older SPT-100B.
 - **Chug.** The model asks for more pressure drop than the reference at every point, so it is conservative.
 - **Turbopumps of the RS-25.** The rule comes from pumps for chamber pressures up to 77 bar. The RS-25's run at far higher power for their weight. PRP-M4 uses only the exponent, so a miss in the size of the rule doesn't reach the mass of an engine.
-- **Shock cells.** At $q$ = 1.25 the flow solution's second cell is 10% shorter than the formula, which is why PRP-M21 shortens later cells. The V-2's report counted eight or nine cells 10 feet apart, and the model's core holds 3.4. Counting on to where the axis turns subsonic gives 5. Real cells outlast the core, so draw at least five in flight.
-- **Core length.** The 80,000 lbf engine exits at a fifth of an atmosphere, below the range of $q$ in PRP-M21, where the formula shouldn't be used.
+- **Bright spots.** In the steady solution the outline repeats at about the formula's length, but the bright spots follow each other 11 to 15% closer (PRP-M21).
+- **The first cell below outside pressure.** In photographs at $q$ = 0.78 and 0.93 the first cell ends much sooner than the formula's $L$. There the shock from the nozzle reaches the edge, and $L$ isn't the place for that. The steady solution has it just as early, and its necks follow each other by about $L$. The outline and the spots of PRP-M21 stay as they are. Their first neck lies 9% too near the nozzle for the worked engine.
+- **The angle of the wall.** In photographs and in the steady solution a wall that opens at the exit moves the first crossing of the shocks down. In the solution the worked engine's first spot moves by about 0.4 $D_e$ (PRP-M21). The formula has no term for it.
+- **Shock cells at height.** For a jet at Mach 2.5 the formula's first cell is right within 10% from $q$ = 1.2 to 1.8. At 4.1, 6.4 and 15 it is 14, 22 and 36% too long, so high up the spots after the first come out too far from the nozzle. Above $q$ = 2 a factor of $(q/2)^{-0.14}$ on $L$ would bring it within 4%. It isn't in PRP-M21 yet, because we read the photographs at one Mach number only.
+- **Number of shock cells.** The V-2's report counted eight or nine cells, and at 200 m/s the model's core holds 3.5. Counting on to where the axis turns subsonic gives 5. Real cells outlast the core, so draw at least five in flight. The "10 feet" of the report's page 5 are the spacing of waves that travel along the flame, not of cells.
+- **Axis of a cold jet.** From 31 exit radii on, the axis of the measured jet is faster than the model's, which has lost 20 to 31% too much. In a trial that is not in the script, a slower law fitted this jet, but made the axis under a rocket engine up to 83% too hot. Today it is right at two places of three. So the constants stay.
+- **Core length.** The report on this subject shows typical jets and doesn't say how it found them. The 80,000 lbf engine exits at a fifth of an atmosphere, below the range of $q$ in PRP-M21, where the formula shouldn't be used.
 - **Axis temperature at 95 ft.** The published curve is itself an estimate that seems to leave out afterburning. Without afterburning the model gives 998 K, with it 1,995 K, and the source 1,366 K.
+- **Sound of the Atlas.** In flight one Atlas was 6 dB quieter than the model at 157 m, at 2:20 at night in almost still air, and another one 10 dB at 1,067 m, at 10:53 in the morning. For its thrust the smaller Scout was as quiet as the Atlas, within about 4 dB [26]. So rockets of this size may turn less of their power into sound than the 0.5% that fits the large ones. On the pad the exhaust went into a closed bucket, with water sprayed in through its walls, which holds sound back better than the open one of PRP-M23. At 1,067 m warm ground, over which sound bends upward, may have done the rest (our guess). The first engine is smaller still and fires at night over an open deflector. Its levels stay as they are, because no measurement of an engine of its size was found.
 - **Sound beyond 15 km.** The model has no wind or temperature layers. At similar distances the same launch varied by 35 dB.
 
 ## 9. What is uncertain or speculative
@@ -1409,7 +1440,7 @@ The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon 
 - **Tuned with no data behind it:** side-load size, wear exponents, start timings, alcohol burnout flux, start exposures, reactor feedback, tank surface coefficients, vane wear, the efficiency lost in a short chamber, the prices of injector parts, tubes and boost pumps, the share of the walls in an engine's mass, the margins of sturdy engines and the vibration reading. The instability hazard rests on one engine family.
 - **Fuel-rich hydrocarbon turbine gas** is not in chemical equilibrium. The methane values are the weakest.
 - **Light.** The soot and sodium in each class of exhaust are chosen to look right against descriptions, not measured. A photograph with a known exposure, or one lux reading, would settle more than any calculation.
-- **The jet's end.** Mixing constants come from cold jets. Afterburning, buoyancy in the slow part of the flame, and a deflector close to the nozzle all change them.
+- **The jet's end.** Mixing constants are those of ordinary jets. Afterburning, buoyancy in the slow part of the flame, and a deflector close to the nozzle all change them.
 - **Water that touches the jet** is an input. How much of a deluge does so depends on the stand, and no figure from about 1950 was found.
 
 ## 10. Questions for other teams
@@ -1447,19 +1478,20 @@ Read for the exhaust, its light and its sound:
 25. Historic American Engineering Record NM-1B, [White Sands V-2 launching site](https://www.loc.gov/pictures/item/nm0140/), data pages.
 26. Mayes and Edge, *Noise measurements during captive and launch firings of a large rocket-powered vehicle*, NASA TN D-1502, 1962, [NTRS 19630000776](https://ntrs.nasa.gov/api/citations/19630000776/downloads/19630000776.pdf).
 27. Hwang and Gould, *Rocket exhaust ground cloud/atmospheric interactions*, NASA CR-2978, [NTRS 19780022772](https://ntrs.nasa.gov/api/citations/19780022772/downloads/19780022772.pdf). It reports that 0.64 is in use but not validated, and that one study found about 1.
-28. Edson, Ballistic Research Laboratories Report 708 on the V-2 flame, 1949, [DTIC AD0801723](https://apps.dtic.mil/sti/pdfs/AD0801723.pdf).
+28. Edson, Ballistic Research Laboratories Report 708 on the V-2 flame, 1949, [DTIC AD0801723](https://archive.org/details/DTIC_AD0801723). Pages 5, 23 and 44.
 29. *Molecular radiation and its application to diagnostic techniques*, conference at Marshall Space Flight Center, 1967, [NTRS 19680008613](https://ntrs.nasa.gov/api/citations/19680008613/downloads/19680008613.pdf).
 30. Huffaker, *Inhomogeneous radiant heat transfer from Saturn rocket exhaust plumes*, NASA TM X-53630, 1967, [NTRS 19670026897](https://ntrs.nasa.gov/api/citations/19670026897/downloads/19670026897.pdf).
 31. Raposo and others, *Flame bands: CO + O chemiluminescence as a measure of gas temperature*, 2021, [copy](https://www.differ.nl/sites/default/files/attachments/biblio/2021_4843.pdf).
-32. Naval Research Laboratory Report 6117 on light from Polaris motors, [DTIC AD0352827](https://apps.dtic.mil/sti/pdfs/AD0352827.pdf).
+32. Naval Research Laboratory Report 6117 on light from Polaris motors, [DTIC AD0352827](https://archive.org/details/DTIC_AD0352827). Table 1 and page 14.
 33. Hart, Gee and Cook, *Corrected frequency-dependent directivity indices for large solid rocket motors*, 2023, [copy](https://physics.byu.edu/docs/publication/11920). Read from figure 8 and shifted so that each curve averages 0 dB in power.
 34. Kellison and others, *Community-based noise measurements of the Artemis-I mission*, 2023, [copy](https://physics.byu.edu/docs/publication/11899).
 35. Russavage, Neilsen, Gee and Swift, *Rating the perception of jet noise crackle*, 2018, [copy](https://physics.byu.edu/docs/publication/3149).
-36. Pulsipher, Gee and Hart, *Far-field acoustic variability across twelve Falcon 9 launches near Vandenberg Space Force Base*, 2024, [copy](https://physics.byu.edu/docs/publication/12188).
-37. Eggers, NASA TN D-3601 on a Mach 2.22 jet, [copy](https://www.grc.nasa.gov/www/wind/valid/axinoz/NASA-TN-D-3601.pdf).
+36. Pulsipher, Gee and Hart, *Far-field acoustic variability across twelve Falcon 9 launches near Vandenberg Space Force Base*, Proceedings of Meetings on Acoustics 54, 2026, read at a meeting in May 2024, [copy](https://physics.byu.edu/docs/publication/12188).
+37. Eggers, NASA TN D-3601 on a Mach 2.22 jet, [copy](https://www.grc.nasa.gov/www/wind/valid/axinoz/NASA-TN-D-3601.pdf). Appendix B holds the measured speeds.
 38. Evans and Sparks, *Launch deflector design criteria and their application to the Saturn C-1 deflector*, NASA TN D-1275, 1963, [NTRS 19630004149](https://ntrs.nasa.gov/api/citations/19630004149/downloads/19630004149.pdf).
 39. Gee and others, *Saturn-V sound levels: A letter to the Redditor*, 2022, [copy](https://physics.byu.edu/docs/publication/8748).
 40. Kellison and Gee, *Sound power of NASA's lunar rockets: Space Launch System versus Saturn V*, 2023, [copy](https://par.nsf.gov/servlets/purl/10500729).
+86. Love, Grigsby, Lee and Woodling, *Experimental and theoretical studies of axisymmetric free jets*, NASA TR R-6, 1959, [NTRS 19980228067](https://ntrs.nasa.gov/api/citations/19980228067/downloads/19980228067.pdf). Figures 7 to 10. The values are read from the symbols of enlarged copies. The jet at 15° has a small flat shock and is compared with its place. Two jets below $q$ = 0.6 have flat shocks too and are left out of the table. There the solution, on few rings, has the shock 13% and about 40% too far from the nozzle.
 41. Cassidy, Johnson, Leveye and Miller, *The Mercury-Redstone Project*, NASA TM X-53107, 1964, [NTRS 19670028606](https://ntrs.nasa.gov/citations/19670028606), tables 8-1 and 8-2.
 
 Read for engines, tanks and small motors:
@@ -1503,6 +1535,7 @@ Read for the liquids and for limits of walls and tanks:
 76. NIST Chemistry WebBook, [ethanol](https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&Mask=4): latent heat of 42.3 kJ/mol at 298 K, the average of 12 values.
 77. Zhou, Che, Wu, Shen and He, *Thermal conductivity of DMSO + C2H5OH, DMSO + H2O, and DMSO + C2H5OH + H2O mixtures*, Journal of Chemical and Engineering Data 58, 663, 2013, in [NIST's ThermoML archive](https://trc.nist.gov/ThermoML/10.1021/je301171y.html). Values for 75% are interpolated between 70% and 80%.
 78. Special Metals, [Nickel 200 and 201](https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf). Yield strength of annealed Nickel 200 read from figure 3.
+85. ISO 9613-1:1993, *Acoustics: attenuation of sound during propagation outdoors, part 1*, [public sample](https://cdn.standards.iteh.ai/samples/17426/12264691d9ef4da4a78ff7cec41bb534/ISO-9613-1-1993.pdf). Table 1(g).
 
 Opened later, so their numbers are out of order:
 

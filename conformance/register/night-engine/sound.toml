@@ -102,7 +102,7 @@ note     = "The real jet takes over a second to die, so its roar has no sharp st
 [[check]]
 id       = "AUD-02"
 quantity = "level at A, left ear"
-expected = 134.8
+expected = 134.7
 within   = 2
 unit     = "dB"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
@@ -112,7 +112,7 @@ state    = "passing"
 [[check]]
 id       = "AUD-02"
 quantity = "level at A, right ear"
-expected = 134.8
+expected = 134.7
 within   = 2
 unit     = "dB"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
@@ -122,7 +122,7 @@ state    = "passing"
 [[check]]
 id       = "AUD-02"
 quantity = "level at B, outside, left ear"
-expected = 116.5
+expected = 116.7
 within   = 2
 unit     = "dB"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
@@ -132,7 +132,7 @@ state    = "passing"
 [[check]]
 id       = "AUD-02"
 quantity = "level at B, outside, right ear"
-expected = 116.5
+expected = 116.7
 within   = 2
 unit     = "dB"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
@@ -142,7 +142,7 @@ state    = "passing"
 [[check]]
 id       = "AUD-02"
 quantity = "level at C, left ear"
-expected = 106.7
+expected = 106.5
 within   = 2
 unit     = "dB"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
@@ -152,7 +152,7 @@ state    = "passing"
 [[check]]
 id       = "AUD-02"
 quantity = "level at C, right ear"
-expected = 106.7
+expected = 106.5
 within   = 2
 unit     = "dB"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
@@ -162,7 +162,7 @@ state    = "passing"
 [[check]]
 id       = "AUD-02"
 quantity = "level inside the bunker, left ear"
-expected = 68.0
+expected = 67.6
 within   = 2
 unit     = "dB"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"
@@ -172,7 +172,7 @@ state    = "passing"
 [[check]]
 id       = "AUD-02"
 quantity = "level inside the bunker, right ear"
-expected = 68.0
+expected = 67.6
 within   = 2
 unit     = "dB"
 source   = "docs/direction/scenes/night-engine-firing.md, section 8"

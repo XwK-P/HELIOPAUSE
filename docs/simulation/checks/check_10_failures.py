@@ -436,7 +436,9 @@ SW = ((0.2, 2.9, (7.2106, -2.1069, -0.3229, 0.1117, 0.0685)), (2.9, 23.8, (7.593
 
 def overpressure(Z):
     """Side-on overpressure in kPa at sea level, scaled distance in m/kg^(1/3)."""
-    Z = min(max(Z, 0.2), 198.5)
+    if Z > 198.5:                                                # past the end of the fit: the decay of a weak shock
+        return overpressure(198.5) * (Z / 198.5) ** -1.1
+    Z = max(Z, 0.2)
     for lo, hi, c in SW:
         if Z <= hi:
             x = math.log(Z)
@@ -444,7 +446,7 @@ def overpressure(Z):
 
 
 def z_for(p):
-    lo, hi = math.log(0.2), math.log(198.5)
+    lo, hi = math.log(0.2), math.log(1e5)
     for _ in range(50):
         mid = 0.5 * (lo + hi)
         if overpressure(math.exp(mid)) > p:
@@ -480,6 +482,8 @@ def m9_blast():
     for K, pub in ((9, 12.0), (18, 3.5), (24, 2.3), (30, 1.7), (40, 1.2), (50, 0.9)):
         case("FLR-V10", f"overpressure at K{K} (ft/lb^1/3)", overpressure(K * 0.396684) / psi, pub, 0.10, "psi", "memory")
     print("          scaled distance, m/kg^1/3, for 200, 100, 69, 35, 14, 7, 1 kPa: " + ", ".join(f"{z_for(p):.2f}" for p in (200, 100, 69, 35, 14, 7, 1)))
+    W = 1.5e6 / 4.184e6
+    info(f"the fit ends at {overpressure(198.5)*1e3:.0f} Pa; a burst of 1.5 MJ, {W:.2f} kg of TNT, reaches that at {198.5*W**(1/3):.0f} m and gives {(p := overpressure(1000/W**(1/3))*1e3):.0f} Pa at 1 km, a peak of {20*math.log10(p/20e-6):.0f} dB")
     for nm, m, Y in (("30 t LOX/RP-1, fallback on pad", 30e3, .10), ("500 t LOX/RP-1, fallback on pad", 500e3, .10), ("500 t LOX/RP-1, siting value", 500e3, (0.2*226.8+0.1*273.2)/500),
                      ("2,700 t mostly LOX/RP-1, fallback", 2.7e6, .10), ("4,900 t LOX/methane, fallback", 4.9e6, .10), ("100 t LOX/hydrogen, siting value", 1e5, .14)):
         W = Y * m

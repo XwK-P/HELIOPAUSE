@@ -48,7 +48,7 @@ I_START_PEAK, I_STOP_PEAK = 38600.0, 92300.0      # cd
 I_LEFTOVER = (9700.0, 1300.0)                     # cd at last flow and 3 s later
 VISIBILITY = 20000.0        # m
 T_AIR = 288.15              # K
-DB = {"A": 134.8, "B": 116.5, "C": 106.7, "bunker": 68.0, "bunker open": 97.0}
+DB = {"A": 134.7, "B": 116.7, "C": 106.5, "bunker": 67.6, "bunker open": 97.6}
 SKEW = {"A": 9.6, "B": 0.1, "C": 8.5}
 SHIMMER = (1e-4, 5e-4)      # rad
 # Engine clock, seconds after the ignition command

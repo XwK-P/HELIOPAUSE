@@ -27,10 +27,10 @@ Time 0 is the ignition command. Position A is 60 m from the nozzle, B is the bun
 | 0 | Igniter | A spark inside the nozzle, 50 cd from 0.05 s | Faint fizz |
 | 0.31 | First flame | A soft, sooty, yellow-orange flame, 0.29 m wide in a 0.48 m nozzle. Steam jets from the turbine exhaust. All frost falls in the next 2 s. | Arrives at 0.48 s: a soft thump |
 | 0.37 | Light peaks at 38,600 cd | Over three times the steady brightness | |
-| 0.60 | Nozzle runs full, at 40% pressure | The orange clears to pale yellow. Eight close, faint spots spread out along the jet. | Roar rising, 124 dB, with crackle |
-| 1.07 | 90% of rated pressure | Five spots, then four | 133 dB. A stutter at 100 to 230 Hz stops. |
+| 0.60 | Nozzle runs full, at 40% pressure | The orange clears to pale yellow. Eight close, faint spots spread out along the jet. | Roar rising, 123 dB, with crackle |
+| 1.07 | 90% of rated pressure | Five spots, then four | 132 dB. A stutter at 100 to 230 Hz stops. |
 | 1.30 | 109%, then steady by 2 s | White cloud pours from the deflector at 350 m/s and slows to a tenth of that by about 50 m | 135 dB |
-| 3.2 | Sound reaches C | | At C: silence, then 107 dB |
+| 3.2 | Sound reaches C | | At C: silence, then 106 dB |
 | 30.0 | Cutoff command | Spots draw closer together | Roar falls |
 | 30.4 | Below the limit for smooth burning | | Stutter returns, falling in pitch |
 | 30.9; 31.1 | Half pressure; flow leaves the nozzle wall | Jet narrows and turns orange | Pitch drops |
@@ -131,17 +131,17 @@ The flow separates from the nozzle wall below about a third of rated pressure. I
 
 ### The jet along its axis
 
-These are test values for a flow solver, from an inviscid solution at the worked exit state. Beyond 5 $D_e$ use the spot positions above: 1.0, 3.6, 6.0 and 8.2 $D_e$. Mixing weakens each later spot.
+These are test values for a flow solver, from a steady solution at the worked exit state, without friction and before air mixes in. The gas leaves parallel to the axis. Pressure, temperature and speed are means over the circle of radius $D_e/8$, 6 cm, around the axis. On the axis itself the shocks meet in a point, and how high the pressure peaks there depends on how finely a solver divides the jet. Beyond 5 $D_e$ use the spot positions above: 1.0, 3.6, 6.0 and 8.2 $D_e$. Mixing weakens each later spot.
 
 | $x/D_e$ | 0 | 0.5 | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 | 3.5 | 4.0 | 4.5 | 5.0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Pressure, atm | 0.77 | 0.77 | 1.72 | 1.16 | 0.94 | 0.69 | 0.84 | 1.26 | 1.17 | 0.94 | 0.80 |
-| Temperature, K | 2196 | 2197 | 2474 | 2337 | 2267 | 2168 | 2247 | 2369 | 2342 | 2275 | 2224 |
-| Speed, m/s | 2363 | 2362 | 2070 | 2222 | 2299 | 2401 | 2355 | 2190 | 2199 | 2278 | 2319 |
-| Outline radius over $D_e$ | 0.499 | 0.480 | 0.455 | 0.453 | 0.494 | 0.512 | 0.504 | 0.487 | 0.481 | 0.506 | 0.516 |
-| Core brightness from the side, over a jet without cells | 0.5 | 0.7 | 2.1 | 1.6 | 0.8 | 0.5 | 0.8 | 1.5 | 1.4 | 0.9 | 0.7 |
+| Pressure, atm | 0.77 | 0.77 | 1.65 | 1.18 | 0.96 | 0.72 | 0.78 | 1.30 | 1.24 | 1.13 | 0.53 |
+| Temperature, K | 2196 | 2196 | 2454 | 2347 | 2277 | 2186 | 2211 | 2384 | 2368 | 2336 | 2094 |
+| Speed, m/s | 2363 | 2363 | 2083 | 2207 | 2280 | 2371 | 2325 | 2166 | 2184 | 2218 | 2460 |
+| Outline radius over $D_e$ | 0.500 | 0.463 | 0.438 | 0.431 | 0.471 | 0.481 | 0.467 | 0.443 | 0.432 | 0.463 | 0.478 |
+| Core brightness from the side, over a jet without cells | 0.5 | 0.7 | 2.6 | 1.7 | 0.9 | 0.5 | 0.8 | 1.7 | 1.7 | 1.1 | 0.5 |
 
-A spot is therefore about four times as bright as the gap after it, before the burning layer around the jet adds its even glow. The totals here leave the cells out, which changes them by about 1%.
+The first spot is therefore about six times as bright as the gap after it, before the burning layer around the jet adds its even glow. The totals here leave the cells out, which changes them by about 5%.
 
 ### Light from the local gas
 
@@ -241,48 +241,48 @@ Level at steady burn in each one-third-octave band, dB:
 
 | Band, Hz | A, 60 m, 60° | B, 150 m, 120°, outside | C, 1,000 m, 75° | Bunker, glazed slits | Bunker, open slits |
 |---|---|---|---|---|---|
-| **Overall** | **135** | **116** | **107** | **68** | **97** |
+| **Overall** | **135** | **117** | **106** | **68** | **98** |
 | 16 | 108 | 85 | 79 | 55 | 66 |
-| 20 | 111 | 88 | 82 | 56 | 69 |
+| 20 | 110 | 88 | 82 | 56 | 69 |
 | 25 | 113 | 90 | 84 | 56 | 71 |
-| 31.5 | 115 | 92 | 86 | 57 | 73 |
-| 40 | 118 | 95 | 89 | 57 | 76 |
-| 50 | 120 | 97 | 91 | 57 | 78 |
+| 31.5 | 115 | 92 | 86 | 56 | 73 |
+| 40 | 117 | 94 | 88 | 56 | 75 |
+| 50 | 119 | 96 | 90 | 56 | 77 |
 | 63 | 121 | 98 | 92 | 56 | 79 |
-| 80 | 123 | 100 | 94 | 56 | 81 |
-| 100 | 124 | 102 | 95 | 56 | 83 |
-| 125 | 124 | 103 | 96 | 55 | 84 |
-| 160 | 124 | 104 | 96 | 54 | 85 |
-| 200 | 124 | 105 | 97 | 53 | 86 |
-| 250 | 124 | 106 | 97 | 52 | 87 |
+| 80 | 122 | 99 | 93 | 55 | 80 |
+| 100 | 123 | 101 | 94 | 55 | 82 |
+| 125 | 123 | 102 | 95 | 54 | 83 |
+| 160 | 124 | 103 | 96 | 53 | 84 |
+| 200 | 124 | 104 | 96 | 52 | 85 |
+| 250 | 124 | 105 | 96 | 51 | 86 |
 | 315 | 124 | 106 | 96 | 50 | 87 |
 | 400 | 123 | 106 | 96 | 48 | 87 |
-| 500 | 122 | 106 | 95 | 46 | 87 |
-| 630 | 121 | 106 | 94 | 44 | 87 |
-| 800 | 120 | 105 | 93 | 41 | 86 |
-| 1,000 | 119 | 104 | 91 | 38 | 85 |
-| 1,250 | 118 | 103 | 88 | 35 | 84 |
-| 1,600 | 117 | 102 | 85 | 32 | 83 |
-| 2,000 | 115 | 100 | 82 | 28 | 81 |
-| 2,500 | 114 | 99 | 81 | 25 | 80 |
-| 3,150 | 113 | 97 | 80 | 21 | 78 |
-| 4,000 | 111 | 95 | 79 | 17 | 76 |
-| 5,000 | 110 | 92 | 78 | 12 | 73 |
-| 6,300 | 107 | 89 | 77 | 7 | 70 |
-| 8,000 | 104 | 88 | 76 | 4 | 69 |
-| 10,000 | 101 | 87 | 75 | 1 | 68 |
+| 500 | 123 | 106 | 95 | 46 | 87 |
+| 630 | 122 | 106 | 95 | 44 | 87 |
+| 800 | 121 | 106 | 93 | 42 | 87 |
+| 1,000 | 120 | 105 | 92 | 39 | 86 |
+| 1,250 | 119 | 104 | 90 | 36 | 85 |
+| 1,600 | 118 | 103 | 87 | 33 | 84 |
+| 2,000 | 117 | 102 | 83 | 30 | 83 |
+| 2,500 | 116 | 101 | 80 | 27 | 82 |
+| 3,150 | 114 | 99 | 79 | 23 | 80 |
+| 4,000 | 113 | 96 | 78 | 19 | 77 |
+| 5,000 | 111 | 93 | 77 | 13 | 74 |
+| 6,300 | 108 | 89 | 76 | 7 | 70 |
+| 8,000 | 105 | 88 | 75 | 4 | 69 |
+| 10,000 | 102 | 87 | 74 | 1 | 68 |
 
-A concrete bunker leaves a deep rumble with glazed slits. Open slits let in 29 dB more. Position B lies behind the exhaust, where the roar is 10 dB weaker than in front and higher in pitch.
+A concrete bunker leaves a deep rumble with glazed slits. Open slits let in 30 dB more. Position B lies behind the exhaust, where the roar is 10 dB weaker than in front and higher in pitch.
 
 | Pressure, % of rated | Overall at A, dB | 31.5 Hz | 63 | 125 | 250 | 500 | 1k | 2k | 4k | 8k | Skewness at A |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 10 | 119 | 112 | 114 | 112 | 111 | 108 | 105 | 101 | 98 | 91 | 4.7 |
-| 17 | 124 | 114 | 119 | 116 | 116 | 114 | 111 | 107 | 103 | 97 | 9.1 |
-| 27 | 127 | 118 | 122 | 120 | 119 | 117 | 114 | 110 | 106 | 100 | 9.6 |
-| 40 | 129 | 116 | 121 | 123 | 122 | 120 | 117 | 113 | 109 | 103 | 9.6 |
-| 60 | 132 | 118 | 124 | 126 | 126 | 124 | 121 | 117 | 113 | 106 | 9.6 |
-| 80 | 133 | 120 | 125 | 127 | 127 | 126 | 123 | 119 | 115 | 108 | 9.6 |
-| 100 | 135 | 121 | 126 | 129 | 129 | 127 | 124 | 120 | 116 | 110 | 9.6 |
+| 10 | 119 | 111 | 114 | 111 | 111 | 109 | 106 | 103 | 99 | 91 | 4.7 |
+| 17 | 124 | 114 | 119 | 116 | 116 | 115 | 112 | 109 | 105 | 97 | 9.1 |
+| 27 | 127 | 118 | 121 | 119 | 119 | 117 | 115 | 112 | 107 | 100 | 9.6 |
+| 40 | 128 | 116 | 120 | 122 | 122 | 121 | 118 | 115 | 110 | 103 | 9.6 |
+| 60 | 131 | 118 | 123 | 125 | 125 | 124 | 121 | 118 | 114 | 107 | 9.6 |
+| 80 | 133 | 119 | 124 | 127 | 127 | 126 | 124 | 120 | 116 | 109 | 9.6 |
+| 100 | 135 | 120 | 126 | 128 | 129 | 127 | 125 | 122 | 118 | 110 | 9.6 |
 
 These are octave bands. The other places follow the same differences. Skewness is that of the pressure's rate of change: about 3 is continuous crackle. At full thrust it is 9.6 at A, 0.1 at B and 8.5 at C.
 
@@ -294,10 +294,10 @@ Delay is distance over 340.4 m/s: 0.18, 0.44 and 2.94 s. Each moment's sound fol
 |---|---|---|---|---|---|---|---|
 | As worked | 0.77 | 2.55 | 4 | 2,283 | 11,300 | 93.0 | 135 |
 | Stand at 1,200 m, 0.865 atm | 0.89 | 2.79 | 3 | 2,235 | 10,000 | 95.5 | 135 |
-| 0.5 atm outside: jet bulges, first spot 1.7 m down | 1.53 | 3.88 | 2 | 2,063 | 6,800 | 102 | 136 |
+| 0.5 atm outside: jet bulges, first spot 1.7 m down | 1.53 | 3.88 | 2 | 2,063 | 6,800 | 102 | 135 |
 | 80% pressure | 0.62 | 2.22 | 4 | 2,357 | 10,800 | 70.8 | 133 |
-| 60% | 0.47 | 1.84 | 5 | 2,452 | 10,300 | 48.6 | 132 |
-| 40% | 0.31 | 1.38 | 8 | 2,585 | 13,800 | 26.3 | 129 |
+| 60% | 0.47 | 1.84 | 5 | 2,452 | 10,300 | 48.6 | 131 |
+| 40% | 0.31 | 1.38 | 8 | 2,585 | 13,800 | 26.3 | 128 |
 | Mixture 1.1: cooler, dimmer | 0.70 | 2.51 | 4 | 1,884 | 4,900 | 91.8 | 135 |
 | Mixture 1.5: hotter, brighter | 0.82 | 2.63 | 4 | 2,471 | 15,600 | 93.6 | 135 |
 
@@ -327,13 +327,16 @@ The design script runs these. A *fit* used the answer to choose an input and is 
 | FIR-V1 | Exit diameter from published thrusts, m | 0.480 | 0.473 | +1.4% | 5% | [2] | Fit |
 | FIR-V2 | Pressure impulse, 10 ms against 1 ms steps, s | 30.35 | 30.35 | below 0.001% | 0.5% | Analytic | Pass |
 | FIR-V2 | Time to 90%, same, s | 1.070 | 1.069 | +0.001 | 0.02 | Analytic | Pass |
-| FIR-V3 | Cell length, flow solution against formula, $D_e$ | 2.46 | 2.55 | −3.7% | 10% | Analytic | Pass |
-| FIR-V3 | First bright spot, same, $D_e$ | 1.02 | 1.00 | +2.5% | 10% | Analytic | Pass |
+| FIR-V3 | Cell length, flow solution against formula, neck to neck; belly to belly, $D_e$ | 2.50; 2.75 | 2.55 | −2.3%; +7.7% | 10% | Analytic | Pass |
+| FIR-V3 | First bright spot, same, $D_e$ | 1.10 | 1.00 | **+10.1%** | 10% | Analytic | **Miss** |
+| FIR-V3 | From the first bright spot to the second, same, $D_e$ | 2.17 | 2.55 | **−15.0%** | 10% | Analytic | **Miss** |
 | FIR-V4 | V-2 stand of 1946, 57 kg/s of water on 130 kg/s of exhaust: outflow against the 1,300 K above which document 02 expects plates to fail, K | 1,910 | above 1,300 | | | [4] | Pass |
 | FIR-V5 | Sound power summed over bands and directions, dB | 177.0 | 177.2 | −0.3 | 0.5 | Analytic | Pass |
 | FIR-V6 | Heat taken up by water over heat given up | 0.9999 | 1 | −0.01% | 1% | Analytic | Pass |
 
-**The miss.** The real Viking engine used 15% more propellant for its thrust than this model says. The pump flow of 50 kg/s fits its propellant load (section 2). Its combustion was therefore poorer, about 85% efficient if the rest of the design matches, and not the 97.5% assumed. Build the game's engine with 44.9 kg/s, and don't tune the model to the Viking. For a Viking replica, set the combustion efficiency to 0.85. The V-2 comes within 5% of its quoted 203 s, but the thrust and flow in the same source give only 192 s, which the model would miss by 9%. The game's engine is therefore better than its relatives of the time.
+**The bright spots.** The first lies a tenth of a diameter farther out in the flow solution than in the formula, and the second follows it more closely. That solution has no mixing. In seven runs of a solution in time, with eddies at the edge, the two were 2.4 to 3.0 $D_e$ apart, and five of them came within 7% of the formula. No measured spot was found, so the page keeps the formula's places. One thing is left out. The nozzle's wall still opens by 14° at its end, and gas that fans out with it would have its first two spots farther down, at about 1.5 and 4.3 $D_e$ (rough). [PRP-M21](../02-propulsion.md#prp-m21-the-exhaust-jet) says more.
+
+**The Viking.** The real Viking engine used 15% more propellant for its thrust than this model says. The pump flow of 50 kg/s fits its propellant load (section 2). Its combustion was therefore poorer, about 85% efficient if the rest of the design matches, and not the 97.5% assumed. Build the game's engine with 44.9 kg/s, and don't tune the model to the Viking. For a Viking replica, set the combustion efficiency to 0.85. The V-2 comes within 5% of its quoted 203 s, but the thrust and flow in the same source give only 192 s, which the model would miss by 9%. The game's engine is therefore better than its relatives of the time.
 
 These are targets for the real implementation, and the expected values come from this page. They run in two ways:
 
@@ -346,7 +349,7 @@ The packets of the component tests:
 - **Kerosene:** the same engine at the same pressure. Section 4 has its thrust, flow, and exit Mach number, pressure and temperature. The isentropic exponent is 1.181, the gas constant 361 J/(kg K), the soot share 0.004, and the exhaust in moles H₂O 0.34, CO 0.36, CO₂ 0.15, H₂ 0.14 and H 0.01.
 - **All valves shut:** no flow and no tail-off.
 
-The row of FIR-V9 for the axis has no formula in PRP-M21. It asks the flow solution from which the drawn jet is made, before mixing.
+The row of FIR-V9 for the table along the axis has no formula in PRP-M21. It asks the flow solution from which the drawn jet is made, before mixing, with gas that leaves parallel to the axis.
 
 | Case | Quantity at steady burn unless stated | Expected | Allowed | Venue |
 |---|---|---|---|---|
@@ -358,14 +361,14 @@ The row of FIR-V9 for the axis has no formula in PRP-M21. It asks the flow solut
 | FIR-V8 | Impulse of the thrust after the cutoff command, in seconds of full thrust at sea level | 0.86 s | 10% | Headless mission |
 | FIR-V9 | Cell length; first bright spot | 1.22 m; 0.48 m | 10% | Component test |
 | FIR-V9 | Bright spots in the gap, each dimmer than the last | 4 | exact | Component test |
-| FIR-V9 | Pressure, temperature and outline along the axis, to 5 $D_e$ | Table in section 4 | 10% | Component test |
+| FIR-V9 | Pressure and temperature, as means within $D_e/8$ of the axis, and outline of the jet, to 5 $D_e$ | Table in section 4 | 10% | Component test |
 | FIR-V10 | Afterburning heat released at the plate | 46% | 5 points | Component test |
 | FIR-V10 | End of afterburning without a deflector | 15.3 $D_e$ | 15% | Component test |
 | FIR-V11 | Light of jet and impact: alcohol; kerosene | 11,300 cd; 3.50 million cd | 20% | Component test |
 | FIR-V11 | Lux at A; B; C, alcohol | 3.11; 0.489; 0.0093 | 20% | Component test |
 | FIR-V11 | Highest light after cutoff, over steady | 8.1 | 20% | Headless mission |
 | FIR-V12 | Outflow temperature; speed; steam made | 366 K; 352 m/s; 132 kg/s | 10 K; 10%; 5% | Component test |
-| FIR-V13 | Overall level at A; B; C; inside the bunker, glazed | 134.8; 116.5; 106.7; 68.0 dB | 2 dB | Component test |
+| FIR-V13 | Overall level at A; B; C; inside the bunker, glazed | 134.7; 116.7; 106.5; 67.6 dB | 2 dB | Component test |
 | FIR-V13 | Each one-third-octave band, 31.5 Hz to 8 kHz, at A, B and C | Table in section 4 | 3 dB | Component test |
 | FIR-V14 | Delay at A; at C | 0.176; 2.938 s | 0.02 s | Component test |
 | FIR-V14 | Skewness of the pressure rate at A | 9.6 | 30% | Component test |
@@ -378,8 +381,8 @@ The row of FIR-V9 for the axis has no formula in PRP-M21. It asks the flow solut
 - **The slow shutdown** is fitted to one flight of a larger engine, the Redstone's. Another Redstone, cut off on its pad, lost its pressure in 0.7 to 0.8 s. PRP-M7 therefore uses a fast schedule for a cutoff in the first 2 s of thrust, and the flash is then much shorter.
 - **The start**, including the 9% overshoot while the starter still pushes, is Tuned. So are the ±10% of chug and the size of the leftover flame.
 - **Water contact.** No figure was found for how much of a deluge touches the jet.
-- **Sound near the stand.** Directions come from free jets. A deflector and stand change them by several decibels.
-- **Diamonds after the second.** Photographs of the V-2 in flight show eight or nine cells, where the model's core holds 3.4 (PRP-V27). In this layout the deflector ends the jet after four, but a jet with no deflector should show at least five.
+- **Sound near the stand.** Directions come from free jets. A deflector and stand change them by several decibels. The levels themselves may be too high: the Atlas, the smallest rocket with measured sound in document 02, was 6 to 10 dB quieter in flight than the model (PRP-V30).
+- **Diamonds after the second.** Photographs of the V-2 in flight show eight or nine cells, where the model's core holds 3.5 (PRP-V27). In this layout the deflector ends the jet after four, but a jet with no deflector should show at least five.
 - **Inputs from memory** (unconfirmed): the V-2's area ratio of 3.42 in FIR-V1 and FIR-V4, though the 2.83 of PRP-V27 gives the same 209 s, and full moonlight at 0.25 lux. FIR-V4 also assumes that the V-2's exhaust drew in as much air as this engine's.
 
 ## 9. Sources
