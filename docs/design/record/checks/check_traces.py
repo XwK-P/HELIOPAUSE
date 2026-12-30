@@ -3,6 +3,7 @@
 and prints the traces of the fifteen ways to break the supplied engine (BEN 5.6).
 
     python3 check_traces.py            all checks, one line each
+    python3 check_traces.py --notes    the same, with two notes for whoever changes a table, which judge nothing
     python3 check_traces.py --traces   the traces and the table of missing sensors as they stand in REC 4.11
     python3 check_traces.py --write    writes both into 04-the-why-trace.md
 
@@ -379,7 +380,7 @@ def checks():
     use, weak = math.log(1.72 / 0.8), math.log(2.9 / 1.72)
     fails += ok('the example of 4.8: 59% and 41%', [] if (round(100 * use / (use + weak)), round(100 * weak / (use + weak))) == (59, 41) else [use, weak])
     n = sum(any(fits(k, c) for c in reach(w[1][e][0])) for w in WAYS for off in FITTED - ALWAYS for r in [walk(w, FITTED - {off})] if r for e in r[1] for k, _ in ALWAYS_DONE)
-    print(f'note  {n} orders and loads at their reference would stand in the second lists of 4.11 without the rule of 4.5')
+    if '--notes' in sys.argv: print(f'note  {n} orders and loads at their reference would stand in the second lists of 4.11 without the rule of 4.5')
     bad = [w[0] for w in WAYS if walk(w)[1] or len(walk(w)[0]) != len(w[1])]
     fails += ok('with the sensors as supplied and the inspection done, every trace is whole (BEN-18)', bad)
     want = {1: 'pump_speed', 11: 'throat_wall_temp', 13: 'vibration', 9: 'vibration'}
@@ -415,7 +416,7 @@ def checks():
         if len(said) > 1: bad.append((part, said))
     fails += ok('before the inspection, a gap says the same for every mechanism that the part can have', bad, f'{n} mechanisms')
     part = [w[0] for w in WAYS if walk(w, inspected=False)[1]]
-    print('note  before the inspection a gap is open in:', '; '.join(part) or 'none')
+    if '--notes' in sys.argv: print('note  before the inspection a gap is open in:', '; '.join(part) or 'none')
     return fails
 
 

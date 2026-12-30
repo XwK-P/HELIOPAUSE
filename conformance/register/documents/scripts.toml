@@ -1,0 +1,67 @@
+# The scripts that hold our design documents against each other, run by conformance/documents. They need Python 3.11.
+
+[[check]]
+id       = "REC-02"
+quantity = "lines that don't begin with pass, and exit codes other than 0"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/record/07-checks-and-open-points.md, section 7.1"
+venue    = "component test"
+state    = "target"
+note     = "The check says that every line says pass, so 0 say something else. An output without any pass counts as one that is wrong."
+
+[[check]]
+id       = "REC-02"
+quantity = "planted faults that a run doesn't show, and honest runs that show one"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/record/07-checks-and-open-points.md, section 7.1"
+venue    = "component test"
+state    = "target"
+note     = "A run whose complaints nobody reads would pass too. So a table is changed in a copy, and scripts of our own fail in five ways, one of them a line that says neither pass nor FAIL. None may look like a good one, and a good one must."
+
+[[check]]
+id       = "PAC-01"
+quantity = "lines that begin with FAIL, and exit codes other than 0"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06-checks-and-open-points.md, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The check wants the code 0 and no such line. An output without any pass counts as one that is wrong."
+
+[[check]]
+id       = "PAC-01"
+quantity = "planted faults that a run doesn't show, and honest runs that show one"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06-checks-and-open-points.md, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "As with REC-02, but a line that says neither pass nor FAIL is fine here."
+
+[[check]]
+id       = "TCH-01"
+quantity = "lines that begin with FAIL, and exit codes other than 0"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/teaching/04-checks-and-open-points.md, section 4.1"
+venue    = "component test"
+state    = "target"
+note     = "The check wants the code 0 and no such line. An output without any pass counts as one that is wrong."
+
+[[check]]
+id       = "TCH-01"
+quantity = "planted faults that a run doesn't show, and honest runs that show one"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/teaching/04-checks-and-open-points.md, section 4.1"
+venue    = "component test"
+state    = "target"
+note     = "As with REC-02, but a line that says neither pass nor FAIL is fine here."

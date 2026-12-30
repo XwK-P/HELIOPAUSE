@@ -1,0 +1,67 @@
+# The rules of the core, measured by conformance/core-rules on copies of our own repository in which something is planted.
+
+[[check]]
+id       = "RUN-15"
+quantity = "uses of what is banned that get through"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/02, section 14"
+venue    = "component test"
+state    = "target"
+note     = "The document says each fails the build, so none may get through, however it is written. Section 14 names the check for each rule, and that one has to refuse it: bare for the standard library, banned for the rest, and lints for code that these two can't see."
+
+[[check]]
+id       = "RUN-15"
+quantity = "honest code refused"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/02, section 14"
+venue    = "component test"
+state    = "target"
+note     = "The document says what is banned, and that a crate's own tests may use it. Code without any of it must pass bare, banned and lints, so none may be refused."
+
+[[check]]
+id       = "REN-02"
+quantity = "forbidden dependencies let through"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/03, section 2"
+venue    = "component test"
+state    = "target"
+note     = "The document says the build fails on each, so none may get through, also one that comes by way of another crate."
+
+[[check]]
+id       = "REN-02"
+quantity = "honest manifests refused"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/01, section 3"
+venue    = "component test"
+state    = "target"
+note     = "The document says who may depend on whom. A manifest that keeps to it must pass, so none may be refused."
+
+[[check]]
+id       = "TST-04"
+quantity = "changes of the core's source, the lock file or the compiler that keep the core version"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 3"
+venue    = "component test"
+state    = "target"
+note     = "The document says each changes the version, so none may keep it."
+
+[[check]]
+id       = "TST-04"
+quantity = "changes of something else that change the core version"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 3"
+venue    = "component test"
+state    = "target"
+note     = "The document says what the version is computed from, and that packs/base isn't part of it. So nothing else may change it, nor another folder."

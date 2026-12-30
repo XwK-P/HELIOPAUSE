@@ -63,12 +63,13 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | Campaign | `helio-command`, `helio-procedure`, `helio-belief`, `helio-world`, `helio-view`, `helio-seen`, `helio-design`, `helio-sched`, `helio-core` | Foundations, physics, earlier campaign crates |
 | Outside the core | `helio-content-load` (reads text files), `helio-save` (the campaign file), `helio-tiles` (which terrain to load, in what order), `helio-driver` (runs the core) | The core, but `helio-tiles` never sees `helio-core` |
 | Shell | `helio-render`, `helio-audio`, `helio-ui`, `helio-session` | Named crates only, see below |
-| Programs and tools | `helio`, `helio-game`, `helio-web` (a preview in the browser, not a platform we release on), `helio-shot` (takes pictures of a scene without a window), `helio-content-tiles` (makes a release's tiles of the ground), `helio-view-example` and `helio-seen-example` (recordings written by hand, [10](10-how-a-test-reaches-each-part.md), section 3), `xtask` (our own checks) | Everything. They connect the parts and hold no rules. Only `xtask` may use none of our crates but `conformance-register`, which uses none, so that no other code can judge |
+| Programs and tools | `helio`, `helio-game`, `helio-web` (a preview in the browser, not a platform we release on), `helio-shot` (takes pictures of a scene without a window), `helio-content-tiles` (makes a release's tiles of the ground), `xtask` (our own checks) | Everything. They connect the parts and hold no rules. Only `xtask` may use none of our crates but `conformance-register`, which uses none, so that no other code can judge |
 
 **A crate is created by the first change that needs it.** We built this whole graph as empty crates with the interface below: it compiles, has no cycles, and the core compiles without Rust's standard library.
 
 | Crate | What a builder needs to know |
 |---|---|
+| `helio-view-example`, `helio-seen-example` | Recordings written by hand, to build and test against ([10](10-how-a-test-reaches-each-part.md), section 3). They are parts of `helio-view` and `helio-seen`, and see no more than these |
 | `helio-packets` | The packets named in the [simulation foundations](../simulation/00-foundations.md), such as ENV, MASS and FORCE. Also a trait for each model one physics owner needs from another, such as heat into a tank; `helio-sched` passes the implementation in |
 | `helio-record` | What the simulation tells, and by what names: channel addresses and values (`ChannelId`, `Value`, `Estimate`), quantities, conditions, failures, events with their links, test rows, Calls and samples. Whoever writes, shows, saves or judges these depends on it, so that instruments don't need `helio-command` |
 | `helio-terrain` | The height function, tile decoding and `TileStore`, the tile cache |
@@ -89,7 +90,7 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | `helio-ui` (interface, consoles, maps) | Foundations, `helio-view`, `helio-command`, `helio-procedure`. **Never `helio-seen`**, so an instrument can't show the truth by mistake |
 | `helio-session` (one sitting: connects the driver, the controls and the camera, the same for the desktop game and the browser. Holds no rules, and the running campaign stays in `helio-driver`) | Everything above it |
 
-**How the rules are enforced.** `cargo xtask deps` compares every manifest with a table in the repository, `xtask/src/table.rs`, on every change. Foundation and physics crates also build for a target that has no standard library ([02](02-simulation-runtime.md), RUN-15), except `sim-surface`, whose geometry library may need it. A crate over the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`; the parts of one crate may depend on each other.
+**How the rules are enforced.** `cargo xtask deps` compares every manifest with a table in the repository, `xtask/src/table.rs`, on every change. What is drawn or read off an instrument may also not get at `helio-command` or `helio-core` by way of another crate. Every crate of the core also builds for a target that has no standard library, and uses nothing that differs between machines ([02](02-simulation-runtime.md), section 14), except `sim-surface`, whose geometry library may need the standard library. A crate over the size limit in [07](07-testing-and-build.md) is split into `<crate>-<part>`; the parts of one crate may depend on each other.
 
 ## 4. The interface between core and shell
 
