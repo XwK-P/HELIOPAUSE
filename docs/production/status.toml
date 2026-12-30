@@ -32,6 +32,11 @@ done = [
   # stays open for the nightly tests on Mac and Windows and for the comparison between machines
   "ground/benchmark",  # 2026-12-29, measured in the night engine's thread. X-03 passed: 115 frames a second on average on the Mac
   # mini, where 20 were needed (docs/tech/x01-night-engine.md)
+  "ground/doc-envelopes",  # merged 2026-12-30 (pull request 139), so the Record document is whole up to release 1
+  "seat/inputs",  # merged 2026-12-30 (pull request 128), a small follow-up in 141. It didn't have to wait for the Stand
+  "ground/doc-walls",  # merged 2026-12-29 (pull request 127, inside 125), so the teaching document is whole up to release 1
+  "ground/doc-families",  # merged 2026-12-29 (pull request 126). Two small changes follow: the larger first engine in the game design
+  # (132), and a few things that a family file can't hold as written
   "ground/doc-cockpit",  # merged 2026-12-29 (pull request 118). A small change follows ground/doc-families, whose names and
   # figures its four texts then use. The rest of the Procedures document is ground/doc-certification
   "ground/windows-kit",  # merged 2026-12-29 (pull request 106). Puyang gets its page with that day's price after ground/plume-cost
@@ -59,28 +64,29 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/doc-families"  # the second half of the Bench document
-branch = "claude/project-thread-5k1peb"
-since = 2026-12-27
-
-[[running]]
-id = "ground/doc-envelopes"  # the second half of the Record document
-branch = "claude/project-thread-cfmcvd"
-since = 2026-12-27
-waits_until = "nothing for the Stand can start. Until then it answers questions about the first half"
-
-[[running]]
-id = "ground/doc-walls"  # the second half of the teaching document
-branch = "claude/project-thread-b52gwr"
+id = "ground/doc-certification"  # in the Procedures thread, after a small change to ground/doc-cockpit
+branch = "claude/project-thread-xgloi4"
 since = 2026-12-29
+waits_until = "the merge job has let pull request 143 in"
 
 [[running]]
-id = "seat/inputs"  # in the simulation thread
+id = "ground/doc-sites"  # in a thread of its own. The two lines of the Handover's schedule come first
+branch = "claude/project-thread-835q00"
+since = 2026-12-30
+
+[[running]]
+id = "ground/doc-crew"  # in a thread of its own
+branch = "claude/project-thread-a35dt2"
+since = 2026-12-30
+
+[[running]]
+id = "orbit/inputs"  # in the simulation thread, begun because nothing for the Stand can start yet
 branch = "claude/project-thread-uu4ci9"
-since = 2026-12-29
+since = 2026-12-30
 
 [[running]]
-id = "ground/same-bits"
+id = "ground/same-bits"  # X-08 passed and is merged (pull request 111), and so are the throwaway landing (129) and the step of the
+# merge job that compares machines (131). Left: the start of the test orbits from helio-math (137)
 branch = "claude/project-thread-p4790g"
 since = 2026-12-29
 
@@ -159,3 +165,19 @@ tries = "One pull request, merged at the first try of the merge job, 71 minutes 
 [[cost]]
 id = "ground/doc-cockpit"
 tries = "One pull request, merged at the first try, about 25 minutes of testing and 80 in line. One fresh reader who saw only the documents, about 280,000 tokens, found 25 points, all worked in. The owners of its 15 new checks were settled with the production thread before."
+
+[[cost]]
+id = "ground/doc-families"
+tries = "One pull request, merged at the first try of the merge job. Before that, eight rounds with one fresh reader, until the reader said yes. The technical director read the last three corrections. It is four documents and a script that works out every number in them. While it was being written, Puyang decided that the first crew flies on a larger engine. The thread can't say what it cost in AI use."
+
+[[cost]]
+id = "ground/doc-walls"
+tries = "One draft and one pull request, which went in with the technical director's, because that one was built on it. Two fresh readers found 49 points, and one reviewer 15 and then 5. About three and a half hours from the start to the merge, one of them lost to the usage limit. The thread can't say what it cost in AI use. No player has tried any of it."
+
+[[cost]]
+id = "seat/inputs"
+tries = "One pull request, merged at the first try after two fresh readers, about five and a half hours after the package began. An hour of that was lost to the usage limit and nearly two were spent in line. The thread hasn't said what it cost in AI use."
+
+[[cost]]
+id = "ground/doc-envelopes"
+tries = "One version of the text and one round, about three hours, merged at the first try. Two fresh readers, a review with eight agents against its sources and the other documents, and a last reader left about 125 points to mend, most of them small. They took about 3.2 million tokens, 2.2 of them the review, which found about 75 of the points. In the thread's words, two readers with a narrow question each would do nearly the same next time."

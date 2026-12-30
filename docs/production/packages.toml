@@ -1371,7 +1371,7 @@ who = "technical director"
 size = "M"
 early = "allowed"
 what = "Packets, frames, scenes and views for one vehicle from pad to sea. Creates the empty crates, and example recordings of a whole flight with a gate, alerts and warnings, for the cockpit and the sound to be built against."
-needs = ["stand/game", "ask/seat-budget", "ground/doc-cockpit"]
+needs = ["stand/game", "ask/seat-budget", "ground/doc-cockpit", "ground/doc-envelopes"]
 owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
@@ -1900,9 +1900,9 @@ title = "Show the worst case"
 lane = "interface"
 who = "builder"
 size = "M"
-what = "A small Margin Sheet that a delegated flight must clear."
-needs = ["handover/interfaces", "ground/doc-families", "handover/tests"]
-owns = ["crates/helio-ui-bench", "crates/helio-design"]
+what = "A small Margin Sheet that a delegated flight must clear. Also the page of an Envelope in the Record, with the region that its flights have shown."
+needs = ["handover/interfaces", "ground/doc-families", "ground/doc-envelopes", "handover/tests"]
+owns = ["crates/helio-ui-bench", "crates/helio-design", "crates/helio-ui-record"]
 checks = ["BEN-33"]
 covers = ["margin-sheet"]
 
@@ -2329,12 +2329,13 @@ title = "Build the first two hours"
 lane = "interface"
 who = "builder"
 size = "L"
-what = "A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall."
+what = "A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall. Also the Earth's page of the Atlas and the first lines of the Chronicle, to which these hours lead."
 needs = [
   "orbit/workforce", "orbit/planner", "orbit/families", "orbit/launcher", "orbit/procedures",
   "ground/doc-walls", "ground/campaign", "orbit/tests",
 ]
 owns = [
+  "crates/helio-ui-record",
   "crates/helio-ui-help", "crates/helio-ui-manifest", "crates/helio-ui-start", "packs/base/text",
   "packs/base/procedures/sounding-rocket",
 ]
@@ -2492,7 +2493,7 @@ title = "Find eight players for a whole era"
 lane = "puyang"
 who = "Puyang"
 days = 21
-what = "Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours."
+what = "Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours, and half an hour on another day."
 needs = ["judge/orbit"]
 
 [[package]]
@@ -2521,7 +2522,7 @@ title = "Freeze the release interfaces"
 lane = "core"
 who = "technical director"
 size = "M"
-what = "The last large change to shared parts before release. Creates the empty crates."
+what = "The last large change to shared parts before release. Creates the empty crates. Settles how the build of the content gets the results of the tests, which the Record shows against real missions."
 needs = ["judge/orbit", "ask/feel-list"]
 owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
@@ -2883,6 +2884,7 @@ what = "1 January 1951 to the crossing: Studies, Commitments, capstones, Checkri
 needs = [
   "release/agency", "release/manifest", "release/crew", "release/way-home", "release/record", "release/library",
   "ground/campaign", "release/wiring", "release/worlds", "release/procedures",
+  "release/saves",
 ]
 owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
@@ -2987,7 +2989,7 @@ title = "Watch players finish the era"
 lane = "judge"
 who = "Puyang and players"
 days = 28
-what = "Eight players start and play 25 to 40 hours each over several weeks. Eight others play the first two hours."
+what = "Eight players start and play 25 to 40 hours each over several weeks. Eight others play the first two hours, and on another day sit down in a seat and fly an entry by hand."
 needs = ["release/game", "ask/era-players"]
 
 [[package]]
