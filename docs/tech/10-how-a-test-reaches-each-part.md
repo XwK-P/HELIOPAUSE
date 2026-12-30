@@ -140,6 +140,9 @@ A name that isn't in the table is refused with `UnknownName`, one that is missin
 - A number in brackets is what holds when the input is left out. Inputs in brackets after "or" stand in for the engine, the tank or the input before them, and what the model finds itself may always be left out.
 - *Traces* run over seconds. A profile along the jet or a spectrum is asked one `distance` or one `frequency` at a time.
 - A design that doesn't close answers `Impossible` with the id of its reason (sections 3.7, 4.6 and 5.1 of the same documents). In `sim-propulsion` only PRP-M4 and `firing` judge a whole design. Every other model there answers for whatever engine it is given, also one that the Bench would refuse, such as an F-1.
+- **PRP-M6 with a `coolant_share` below 1** begins its traces where the wall has settled under full flow, and that share holds from the first moment. Without one they begin cold, at `coolant_inlet_temp`.
+- **PRP-M7 lets the shaft pass the speed at which it bursts,** as the table on flame-out in [PRP-M7](../simulation/02-propulsion.md#prp-m7-start-throttle-and-shutdown) does. Only the Bench, and a run with breaking switched off, hold it there.
+- **PRP-M8 takes `gas_pressure` and `liquid_depth` for both tanks at once,** each liquid with its own density. Its `oxygen_inlet` and `fuel_inlet` are those at rated flow, and `settled_pressure_share` is where a starved engine comes to rest.
 - **More names than the Bench offers today.** `propellants`: `lox-rp1`, `lox-lh2`, `lox-lch4`, `nto-mmh`, `nto-udmh`, `nto-a50`. `cycle`: `pressure-fed`, `gas-generator`, `electric-pump`, `expander`, `oxygen-rich-staged`, `fuel-rich-staged`, `full-flow`.
 
 ### `sim-propulsion`
