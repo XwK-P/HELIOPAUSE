@@ -90,6 +90,23 @@ fn the_jet_goes_out_when_its_gas_stops() {
     assert_eq!(shown(&gpu, &r), 0.0, "light without gas");
 }
 
+/// ART-28 looks at a card with the exhaust dark.
+#[test]
+fn a_check_can_put_out_every_flame_and_spark() {
+    let Some(gpu) = gpu() else { return };
+    let (mut r, camera) = card(&gpu);
+    let mut seen = burning();
+    (seen.engines[0].igniter, seen.engines[0].lazy_flow) = (1.0, 0.3);
+    r.fire = 0.0;
+    for dt in [0.0, FRAME, FRAME] {
+        picture(&gpu, &mut r, &camera, &seen, dt);
+        assert_eq!(shown(&gpu, &r), 0.0, "light from a dark exhaust");
+    }
+    r.fire = 1.0;
+    picture(&gpu, &mut r, &camera, &seen, 0.0);
+    assert!(shown(&gpu, &r) > 0.0, "it stays dark");
+}
+
 #[test]
 fn hot_air_bends_the_view_and_only_over_the_fire() {
     let Some(gpu) = gpu() else { return };

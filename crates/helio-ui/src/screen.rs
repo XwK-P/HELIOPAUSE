@@ -47,8 +47,10 @@ pub enum Input {
     /// To the next control, or the one before it.
     Next,
     Before,
-    /// Uses the control that has the focus, as a click would.
-    Accept,
+    /// "Point and act" without a pointer: uses the control that has the focus, as a click would. A guard goes up, and the switch under
+    /// it is a control of its own, so a Commit takes a move of the focus between two of these. It is not "Accept", which takes what
+    /// the caption line offers and never Commits (docs/direction/30-interface.md, section 8).
+    Use,
     /// Moves a value by so many steps.
     Turn(i32),
     /// Out of what is open, one step.
