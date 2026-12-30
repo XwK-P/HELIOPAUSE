@@ -1,0 +1,275 @@
+# Hours and days.
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of a firing"
+expected = 727
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days of a firing"
+expected = 5.1
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "1 if the jobs of a firing aren't those of the table in its order"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+note     = "The check says the jobs of the table in 5.7, in its order."
+
+[[check]]
+id       = "BEN-17"
+quantity = "largest difference of a job of a firing in hours"
+at_most  = 1
+unit     = "%"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+note     = "The hours of Site, engine and tanks added up, because the table rounds the sums."
+
+[[check]]
+id       = "BEN-17"
+quantity = "largest difference of a job of a firing in days"
+at_most  = 1
+unit     = "%"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of a firing with another engine"
+expected = 847
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days of a firing with another engine"
+expected = 6.1
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days until the fire"
+expected = 2.6
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days from the fire until the stand is free"
+expected = 2.5
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days by which two days of waiting jobs move the fire"
+expected = 2
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+note     = "Two days of jobs are waiting, and both dates are later by these."
+
+[[check]]
+id       = "BEN-17"
+quantity = "days by which two days of waiting jobs move the free stand"
+expected = 2
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+note     = "Two days of jobs are waiting, and both dates are later by these."
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours and jobs that waiting jobs add to the bill"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+note     = "5.7 says the Bench and the bill go by the new firing alone."
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of repair if the engine breaks"
+expected = 320
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days of repair if the engine breaks"
+expected = 2.0
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of repair after an explosion"
+expected = 3000
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days of repair after an explosion"
+expected = 18.8
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of an engine of block 1 at level A"
+expected = 7829
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/01, section 1.7 and 1.9"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of an engine of block 1 at level B"
+expected = 5872
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/01, section 1.7 and 1.9"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of an engine of block 1 at level C"
+expected = 4893
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/01, section 1.7 and 1.9"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of an engine of block 1 at level D"
+expected = 3914
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/01, section 1.7 and 1.9"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours for drawings that a finished block costs"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/01, section 1.9"
+venue    = "component test"
+state    = "target"
+note     = "Only the first unit of a block pays for drawings and tools."
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of the first engine of design B at level C"
+expected = 8941
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/05, section 5.8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days of the first engine of design B at level C"
+expected = 27.9
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of the first engine of design B at level A"
+expected = 12073
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/05, section 5.8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "days of the first engine of design B at level A"
+expected = 37.7
+within_percent = 1
+unit     = "day"
+source   = "docs/design/articles/05, section 5.8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of drawings for holes of 2.5 mm"
+expected = 1082
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/01, section 1.9"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-17"
+quantity = "hours of drawings for holes of 2.5 mm, with design B built before and after the first engine"
+expected = 1082
+within_percent = 1
+unit     = "h"
+source   = "docs/design/articles/01, section 1.9"
+venue    = "component test"
+state    = "target"

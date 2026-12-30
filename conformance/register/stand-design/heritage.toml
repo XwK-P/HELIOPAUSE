@@ -1,0 +1,364 @@
+# What a change leaves as it was proven.
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.wall_material: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.damping: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.inducers: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.build: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.chamber_pressure: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.throat_diameter: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.area_ratio: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.mixture_ratio: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.contraction_ratio: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.characteristic_length: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.bell_length: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.film_cooling: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.wall_thickness: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.coolant_speed: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.orifice_diameter: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.injector_drop: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.pump_inlet_pressure: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine.peroxide_time: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine: values that can be changed and that no test changes"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.2 and 3.3"
+venue    = "component test"
+state    = "target"
+note     = "The check changes each value of both families, so none may be missing in the rows above."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine: subsystems that another number of sensors changes, and such blocks that are no new ones"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/01, section 1.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says a changed sensor count gives a new block and keeps all."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.contents: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.material: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.insulation: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.diameter: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.barrel_length: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.barrel_skin: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.dome_skin: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.relief_pressure: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.outlet_diameter: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank.line_length: subsystems that are wrongly kept or changed"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank: values that can be changed and that no test changes"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.2 and 4.3"
+venue    = "component test"
+state    = "target"
+note     = "The check changes each value of both families, so none may be missing in the rows above."
+
+[[check]]
+id       = "BEN-06"
+quantity = "tank: subsystems that another number of sensors changes, and such blocks that are no new ones"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/01, section 1.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says a changed sensor count gives a new block and keeps all."
+
+[[check]]
+id       = "BEN-06"
+quantity = "engine: subsystems that are wrongly kept or changed when two values change, and when none does"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/01, section 1.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 differences. A block that differs in two values keeps what neither of them touches, and one that is the same keeps all."

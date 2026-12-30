@@ -1,0 +1,311 @@
+# What `settle` promises, at seeded random drafts.
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: drafts that a second settle changes"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a second `settle` leaves the values unchanged. The supplied part and 1,000 drafts."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: settled values that are missing or off their range"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says each value is on its step and in its range. Steps are whole numbers here, so what is left to count is the range, a name that isn't offered and a value that isn't there."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: typed values that settle changes"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says no step to either side comes closer to what the player typed. A number that was typed itself comes back as it is."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: blocks that come back from text with other bits or another hash"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says the same bits and the same hash."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: drafts without held results that settle refuses for another reason than their wall"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given only where the held values have no solution or a wall can't be sized. These drafts hold nothing."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: held results that settle refuses though a design has them"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given only where a scan finds no solution either. Here one is known, because the results were read off it."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: held results for which settle finds another step than the nearest"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says no step to either side comes closer to what was typed. A single result is typed up to four tenths of a step beside the design it was read off, and several together as they were."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: drafts that a second settle changes"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a second `settle` leaves the values unchanged. The supplied part and 1,000 drafts."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: settled values that are missing or off their range"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says each value is on its step and in its range. Steps are whole numbers here, so what is left to count is the range, a name that isn't offered and a value that isn't there."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: typed values that settle changes"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says no step to either side comes closer to what the player typed. A number that was typed itself comes back as it is."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: blocks that come back from text with other bits or another hash"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says the same bits and the same hash."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: drafts without held results that settle refuses for another reason than their skin"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given only where the held values have no solution or a wall can't be sized. These drafts hold nothing."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: held results that settle refuses though a design has them"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given only where a scan finds no solution either. Here one is known, because the results were read off it."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: held results for which settle finds another step than the nearest"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says no step to either side comes closer to what was typed. A single result is typed up to four tenths of a step beside the design it was read off, and several together as they were."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: least room of a sized wall over what its rule asks for"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says no thinner than the rule asks for."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: least that a wall one step thinner lacks"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says less than one step thicker than the rule asks for, unless it is the thinnest there is. So one step less is too thin by its own rule."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: least room of a sized barrel over what its rule asks for"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says no thinner than the rule asks for."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: least that a barrel one step thinner lacks"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says less than one step thicker than the rule asks for, unless it is the thinnest there is. So one step less is too thin by its own rule."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: least room of a sized dome over what its rule asks for"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says no thinner than the rule asks for."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: least that a dome one step thinner lacks"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says less than one step thicker than the rule asks for, unless it is the thinnest there is. So one step less is too thin by its own rule."
+
+[[check]]
+id       = "CON-24"
+quantity = "engine: least that any wall lacks where settle finds none"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given only where a wall's rule asks for more than its range holds. So each wall of the range is too thin by its own rule."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: least that any barrel lacks where settle finds none"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given only where a wall's rule asks for more than its range holds. So each skin of the range is too thin by the rule."
+
+[[check]]
+id       = "CON-24"
+quantity = "tank: least that any dome lacks where settle finds none"
+at_least = 0
+unit     = "mm"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given only where a wall's rule asks for more than its range holds. So each skin of the range is too thin by the rule."
+
+[[check]]
+id       = "CON-24"
+quantity = "held results out of reach that aren't refused as out-of-range"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given where a scan of the held values finds no solution. For these the formulas of 3.11 and 4.5 say so."
+
+[[check]]
+id       = "CON-24"
+quantity = "article: drafts that are refused, or that lose a part or a joint"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Each part of these drafts closes alone and none holds a result of another, so none may be refused."
+
+[[check]]
+id       = "CON-24"
+quantity = "article: parts, finished blocks among them, that settle to other values than alone"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a part that is already a block comes back unchanged. On this stand nothing loads a part, so an open one settles as it does alone."
+
+[[check]]
+id       = "CON-24"
+quantity = "article: drafts that a second settle changes"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a second `settle` leaves the values unchanged. The supplied article and 1,000 drafts."
+
+[[check]]
+id       = "CON-24"
+quantity = "article: held burn times that settle refuses though a tank has them"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "As for the results of a part."
+
+[[check]]
+id       = "CON-24"
+quantity = "article: held burn times for which settle finds another step than the nearest"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "As for the results of a part."

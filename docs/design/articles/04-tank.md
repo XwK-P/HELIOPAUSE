@@ -49,7 +49,7 @@ It touches `insulation`.
 
 Pressures here and everywhere on the Bench are absolute, unless the name says "above" or "below the outside air".
 
-`barrel_skin` and `dome_skin` are the only numbers here that can be `auto`: the thinnest skin that STR-M2 allows for the relief pressure and the weight of the liquid, with the factors and the smallest gauge of STR-M2, rounded up to the step. The domes are ellipsoids 1/√2 radii deep, about 0.707. Their shape can't be changed at the Stand.
+`barrel_skin` and `dome_skin` are the only numbers here that can be `auto`: the thinnest skin that STR-M2 allows for the relief pressure and the weight of the liquid, with the factors and the smallest gauge of STR-M2, rounded up to the step. On a stand nothing speeds up, so the liquid weighs what it weighs at rest (a load factor of 1 in STR-M2), and it is counted over the whole height from dome to dome, as if the tank were full to the top. The domes are ellipsoids 1/√2 radii deep, about 0.707. Their shape can't be changed at the Stand.
 
 A tank is filled to 97% at most. The rest is gas space.
 
@@ -93,8 +93,8 @@ The supplied oxygen tank with one value changed.
 | `length` | m | Dome to dome, inside | barrel + 1.414 radii | 1.90 | 1.95 |
 | `dry_mass` | kg | Dry mass, without sensors | STR-M2, M3 | 67 | 68 |
 | `skin_needed` | mm | Barrel skin that the pressure needs | STR-M2 | 0.55 | 0.51 |
-| `burst_pressure` | bar | Bursts at, the weaker of barrel and domes | STR-M2 | 13.6 | 13.6 |
-| `crush_pressure` | bar | Crushed at, below the outside pressure. At most 1.013, because the outside air can't push harder. A tank without a barrel has this value | STR-M2 | 0.112 | 0.107 |
+| `burst_pressure` | bar | Bursts at, the weaker of barrel and domes | STR-M6 | 13.6 | 13.6 |
+| `crush_pressure` | bar | Crushed at, below the outside pressure. At most 1.013, because the outside air can't push harder. A tank without a barrel has this value | STR-M6 | 0.112 | 0.107 |
 | `rated_cycles` | | Fillings to relief pressure in its rated life | STR-M13: a quarter of its $N_f$ with $K_f$ = 2, for the barrel, loaded from zero to the relief pressure plus the weight of a full tank, less one atmosphere | 6,590,000 | 18,100,000 |
 | `boil_off` | g/s | Boil-off, full and vented | PRP-M22 bare, 10 g/s for each m². With foam, its conductivity (document 06): 0.74 g/s for each m² | 70 | 0 |
 | `sensor_count` | | Sensors fitted | 4.8 | 4 | 4 |
