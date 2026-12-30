@@ -53,7 +53,7 @@ The paths are the lessons. At the first static firing the light arrives, then th
 
 - **Must.** The Simulator sounds like the real thing, because it is a Console in rehearsal fed by what the agency believes (GDD 5.8).
 - **Must.** Nothing is heard from inside a place that is never shown. There is no control room murmur, no crowd and no applause (GDD 9.4). The loop is the only human presence.
-- **Must.** When the person whose seat the player has taken can no longer act, the sound of the cabin ends in that frame, together with the picture (Crew design 5.3). Nothing fades and nothing rings on. What is heard next is the Console on the ground. Its ear starts fresh: how far the cabin had closed the ear is not carried over (section 4). That the seat ends in that frame is settled. The cut to the Console is a proposal that waits for the executive producer (art direction, section 1.3), and this rule follows whatever is decided there.
+- **Must.** When the person whose seat the player has taken can no longer act, the sound of the cabin ends in that frame, together with the picture (Crew design 5.3). Nothing fades and nothing rings on. What is heard next is the Console on the ground. Its ear starts fresh: how far the cabin had closed the ear is not carried over (section 4). The cut is the art direction's (its section 1.3).
 
 ## 2. The world
 
