@@ -45,7 +45,7 @@ Grades: **A** is the manufacturer's own figure. **B** is flight data, or a publi
 | Spacecraft: SAOCOM 1A; CRS-11; CRS-12 | 3.05 t; 8.2 t; 8.4 t. The last two are the Dragon capsule and its cargo plus 1.3 t of propellant (unconfirmed). | [9], [10] | C, D |
 | Time from cutoff to upper-stage ignition | 11 s | [6] | A |
 | Speed and altitude against time | In the script, every 2 s | [3] | B |
-| Dynamic pressure and drag deceleration in flight | Derived from [3] with the US Standard Atmosphere 1976 | [3] | B, without that day's weather |
+| Dynamic pressure and drag deceleration in flight | The drag from the change of the webcast's speed, the pressure from its speed in the US Standard Atmosphere 1976 | [3] | B, the pressure without that day's weather |
 | Heating limit for ship landings | 200 kW/m² on a 0.5 m nose radius, from a reconstruction of SES-10 | [4] | B |
 | Drag, engines first | The table in [AER-M11](../04-aerodynamics-atmospheres-entry.md#aer-m11-engine-plumes-and-the-vehicles-own-flow) | Tuned | D |
 | Drag, nose first; pad coordinates | In the script (unconfirmed) | Tuned | D |

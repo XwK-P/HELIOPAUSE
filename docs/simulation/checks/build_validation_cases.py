@@ -76,12 +76,12 @@ AGAINST = {
                 "SWX-V1, SWX-V2, SWX-V4 to V7, SWX-V12, SWX-V13, SWX-V15, SWX-V17 to V20, SWX-V22, SWX-V23, SRF-V5, SRF-V8, SRF-V9, "
                 "SRF-V11 to V16, SRF-V19, SRF-V20b, SRF-V20c, FLR-V6, FLR-V7, FLR-V12, FLR-V13c, FLR-V14b, "
                 "FLR-V17 to V25, FLR-V27, FLR-V28, FLR-F1 to F3, FLR-F5, FLR-F6, IND-V2, IND-V12, IND-V15, IND-V16, "
-                "IND-V21, ADV-V3f, ADV-V6, WLD-V7, WLD-V8, WLD-V11, WLD-V14, WLD-V16, PRE-V18, FIR-V1, FIR-V4, SUB-V1 to V3, SUB-V5, SUB-V6, "
+                "IND-V21, ADV-V3f, ADV-V6, WLD-V7, WLD-V8, WLD-V11, WLD-V14, WLD-V16, PRE-V18, FIR-V4, SUB-V2, SUB-V3, SUB-V5, "
                 "MBR-V1 to V5, MBR-V10, ESC-V2, ESC-V3, ESC-V5, ESC-V7, ESC-V8, ESC-T1, ESC-T2, ESC-T4, APO-V1 to V8",
     # Published for a machine that exists, by its maker, its operator or a handbook: a rating, a capacity,
     # a mass, a size or a design value. Nobody says how it was measured, or on which one.
     "rating": "ORB-V4, PRP-V3, PRP-V6, PRP-V11, PRP-V35.4, PRP-V35.6, STR-V8, STR-V9, STR-V13, STR-V15, STR-V24, STR-V29, AER-V12, "
-              "GNC-V22, THP-V8, THP-V20, THP-V21, MBR-V9",
+              "GNC-V22, THP-V8, THP-V20, THP-V21, MBR-V9, FIR-V1, SUB-V1, SUB-V6",
     # Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook.
     "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V30.4, PRP-V32, "
              "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "

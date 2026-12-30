@@ -38,7 +38,7 @@ The list also says what each row is compared with, in its column `against`. Only
 
 A row of a mission page names its flight in the column `flight`, by the title in the paragraph "What we put in" of that page. A row that belongs to no single flight leaves it empty. In the column `tolerance`, "in expected" means that the expected value is itself a limit or holds the tolerance in its words, and "exact" that no difference is allowed. "none" marks a row that nobody judges.
 
-**What the list still lacks.** 31 rows with a result have no expected value in a column of its own, 28 of them in document 02, whose tables print only the error. 14 have no source in their row. Some quantities make sense only after the row above them ("the same in July"). The page of [Record 11](../design/record/11-against-the-real-world.md) needs all three, and leaves such a row out until its document is mended.
+**What the list still lacks.** Of the 324 rows that have a result and are compared with a measurement or a rating, 31 have no expected value in a column of its own, 28 of them in document 02, whose tables print only the error. 14 have no source in their row. Some quantities make sense only after the row above them ("the same in July"). The page of [Record 11](../design/record/11-against-the-real-world.md) needs all three, and leaves such a row out until its document is mended.
 
 ## 2. How many cases, and when
 

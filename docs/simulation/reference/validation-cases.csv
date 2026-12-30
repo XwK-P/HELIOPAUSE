@@ -725,9 +725,9 @@ ESC-T1,1,Voyager 1 at Jupiter on ORB-M1,"5 March 1979, 12:05 UTC; 4.89 radii","1
 ESC-T2,1,Pioneer 10 at Jupiter on ORB-M1,"4 December 1973, 02:25 UTC; 2.84 radii of 71,372 km","1 h, 0.1%",km,"[2], [10], JPL Horizons",component test,target,,,mission,measured,Pioneer 10,release 1,missions/escape-probe.md
 ESC-T3,1,"Position after 35 years of cruise at the fastest warp, against the same flight in Coast",Equal,10 km per year,,Foundations 4.3,component test,target,,,analytic,exact,,probe,missions/escape-probe.md
 ESC-T4,1,Voyager 1's heliopause crossing with the recorded solar cycle,25 August 2012,"2% of flight time, 0.7 years",,[5],component test,target,,,mission,measured,Voyager 1,release 1,missions/escape-probe.md
-FIR-V1,1,"V-2 engine, sea-level specific impulse, s",203,5%,s,[3],design script,pass,209.4,Pass,component,measured,,stand,missions/first-static-firing.md
-FIR-V1,2,"Viking engine, same, 95% alcohol, s",189,5%,s,"[1], [2]",design script,miss,218.1,Miss,component,measured,,stand,missions/first-static-firing.md
-FIR-V1,3,"Exit diameter from published thrusts, m",0.473,5%,m,[2],design script,fit,0.480,Fit,component,measured,,stand,missions/first-static-firing.md
+FIR-V1,1,"V-2 engine, sea-level specific impulse, s",203,5%,s,[3],design script,pass,209.4,Pass,component,rating,,stand,missions/first-static-firing.md
+FIR-V1,2,"Viking engine, same, 95% alcohol, s",189,5%,s,"[1], [2]",design script,miss,218.1,Miss,component,rating,,stand,missions/first-static-firing.md
+FIR-V1,3,"Exit diameter from published thrusts, m",0.473,5%,m,[2],design script,fit,0.480,Fit,component,rating,,stand,missions/first-static-firing.md
 FIR-V2,1,"Pressure impulse, 10 ms against 1 ms steps, s",30.35,0.5%,s,Analytic,design script,pass,30.35,Pass,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V2,2,"Time to 90%, same, s",1.069,0.02,s,Analytic,design script,pass,1.070,Pass,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V3,1,"Cell length, flow solution against formula, $D_e$",2.55,10%,,Analytic,design script,pass,2.46,Pass,analytic,exact,,stand,missions/first-static-firing.md
@@ -781,8 +781,8 @@ SUB-V5,3,"Peak load up; on entry, g",6.3; 11.1 [2],10%,g,[2],design script,pass,
 SUB-V5,4,"Weightless time; flight time, s",300 [2]; 937 [5],5%; 2%,s,[2] [5],design script,mixed,315.4; 945.5,Miss; pass,mission,measured,Mercury-Redstone 4,seat,missions/suborbital-mercury-redstone-3.md
 SUB-V5,5,"Mercury-Redstone 2: apogee; range, km",252.7; 672.3 [5],5%,km,[5],design script,pass,254.6; 681.8,"Pass, both",mission,measured,Mercury-Redstone 2,seat,missions/suborbital-mercury-redstone-3.md
 SUB-V5,6,"Mercury-Redstone 2: peak entry load, g; flight time, s",14.7 [2]; 999 [5],10%; 2%,s,[2] [5],design script,pass,"15.0; 1,002","Pass, both",mission,measured,Mercury-Redstone 2,seat,missions/suborbital-mercury-redstone-3.md
-SUB-V6,1,"V-2: highest speed, m/s","1,600 [7]",5%,m/s,[7],design script,miss,"1,490",Miss,mission,measured,V-2 at its longest range,seat,missions/suborbital-mercury-redstone-3.md
-SUB-V6,2,"V-2: range; peak altitude, km",320 [7]; 88 [8],10%,km,[7] [8],design script,miss,277.9; 76.1,"Miss, both",mission,measured,V-2 at its longest range,seat,missions/suborbital-mercury-redstone-3.md
+SUB-V6,1,"V-2: highest speed, m/s","1,600 [7]",5%,m/s,[7],design script,miss,"1,490",Miss,mission,rating,V-2 at its longest range,seat,missions/suborbital-mercury-redstone-3.md
+SUB-V6,2,"V-2: range; peak altitude, km",320 [7]; 88 [8],10%,km,[7] [8],design script,miss,277.9; 76.1,"Miss, both",mission,rating,V-2 at its longest range,seat,missions/suborbital-mercury-redstone-3.md
 SUB-V7,1,"Range and peak entry load, 50 ms against 25 ms steps",,0.01%; 0.1%,,see document,design script,pass,Equal to 0.01% and 0.1%,"Pass, both",analytic,exact,,seat,missions/suborbital-mercury-redstone-3.md
 CRW-V12,1,"Apollo 11 cabin pressure, suit stores used and time outside",Mission report,10%,,07,headless mission,target,,Target,component,measured,,later,07-life-support-and-crew.md
 CRW-V13,1,Space Station consumables per person and day over a year,Station records,5%,,07,headless mission,target,,Target,component,measured,,later,07-life-support-and-crew.md
@@ -798,4 +798,4 @@ FLR-V27,1,Craters on Station covers brought back to Earth,Published counts,Facto
 FLR-V28,1,Station parts replaced in orbit,Published counts,Factor 2,,10,component test,target,,Target,component,measured,,later,10-failures-and-reliability.md
 MBR-V8,1,Touchdown speed for four times the ignition error over once the error,2; computed 1.98,10%,,Square-root law,design script,fit,,Fit,analytic,exact,,later,missions/booster-recovery.md
 MBR-V9,1,"Expendable payload to a 200 km orbit, t",22.8; computed 24.3,5%,t,Published by the maker,design script,miss,,Miss,component,rating,,later,missions/booster-recovery.md
-SUB-V1,1,"Redstone A-7 engine at sea level and in vacuum, specific impulse, s",Published table and four flights,5%,s,"02, PRP-V31",component test,target,,Target,component,measured,,seat,missions/suborbital-mercury-redstone-3.md
+SUB-V1,1,"Redstone A-7 engine at sea level and in vacuum, specific impulse, s",Published table and four flights,5%,s,"02, PRP-V31",component test,target,,Target,component,rating,,seat,missions/suborbital-mercury-redstone-3.md
