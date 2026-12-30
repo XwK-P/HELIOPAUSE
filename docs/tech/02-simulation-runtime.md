@@ -190,7 +190,7 @@ A **flight job** computes one powered or atmospheric phase of any flight running
 
 **The schedule** ([design of Sites](../design/sites/01-the-schedule.md)). The World keeps the entries, the line at each Site and the booked jobs. It begins a job or a count by itself, at the first grid time at which the rules allow it. That is no command from outside, so the log doesn't hold it and a replay does it again ([04](04-saves-and-replay.md), section 2). Dates aren't kept. One function works them out by playing the same rules ahead on a copy, without physics, and it never looks at a flight job that has run early, so no date gives away how a flight ends. The World holds an entry whose window can't be met by the same function, so a change to it can alter results ([07](07-testing-and-build.md), section 3).
 
-From release 1 on several tests of one entry can be got ready and be under way at once, each on a place of its own ([1.4](../design/sites/01-the-schedule.md#14-the-states)). The World then keeps a state and booked jobs for each of them.
+From release 1 on several tests of one entry can be got ready at once, each on a place of its own, while others are under way ([1.4](../design/sites/01-the-schedule.md#14-the-states)). The World then keeps a state and booked jobs for each of them.
 
 **People** ([design of Sites, 5.3](../design/sites/05-people-and-work.md#53-when-the-number-changes)). How long a job takes hangs on how many people the agency has. When that number or the shares of the crews change, each job that runs keeps the part of it that is done, and the rest is worked out by the new number. The World adds to that part only at such a change, or when the job is struck, and never at a step, so neither the length of a step nor a save moves the end of a job. The function that works out dates never counts on a promise that is still open.
 
@@ -255,8 +255,8 @@ A band that is only drawn may arrive at any time. The band a flight is judged ag
 
 **The way home** of a crewed flight ([design of the Crew, 4.3](../design/crew/04-the-way-home.md#43-which-one-is-shown)) can end a gate, though never one that leads home, and it can raise an alert. So the World asks for it itself, at the grid times that follow from 4.3, and the answer is part of its state and the same on every computer. It starts from the agency's estimate and takes the plan's own return first, then the others from the earliest start on, up to the first one that counts. The clock waits until the answer is there. For each return it asks in this order:
 
-- **Two cheap questions:** do the cabin's clocks last until the splashdown, and can a ship be there in time? One quick run (document 15, PRE-M4) with every input at its mean gives time and place. Half a day has 720 starts for each text, and most of them end here.
-- **The path,** with the propellant, by quick runs, about 26 for a band. We estimate 40 ms of one core.
+- **The cheap questions:** has no part failed that it needs, do wear and dose allow it, do the cabin's clocks last until the splashdown, and can a ship be there in time? One quick run (document 15, PRE-M4) with every input at its mean gives time and place. Half a day has 720 starts for each text, and most of them end here.
+- **The path,** by quick runs, about 26 for a band. They judge the propellant, and the cheap questions once more in the worst case. We estimate 40 ms of one core.
 - **The load, the landing and the shield,** which need full runs. At the cost that simulation document 04 gives, 26 entries of 500 s take 20 to 40 s of one core. That is too much for every ten minutes of a flight, so a cheaper way is an open question below.
 
 If none counts, the return that 4.5 of that design speaks of goes through all of these, because its sentence names what closes it in an order of its own. What the go gate costs, which asks for a way home from every later point of the plan, has to be measured.

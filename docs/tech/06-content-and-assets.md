@@ -456,7 +456,7 @@ hours    = "60 h"
 shortest = "1 d"
 ```
 
-**What a Site costs** stands in `campaign-founding/1` and not in the Site file ([design of Sites, 8.10](../design/sites/08-the-sites-of-era-1.md#810-for-whoever-builds-it)). Each kind of Site has a table with the `pattern` that it is founded from, its `hours` and its `shortest` time. Under `values` stand the sizes that the player sets, each with `least`, `start`, `greatest` and which way is `better`. What is only fitted, such as access for a crew or a receiver, has a table of its own under `fit`, with hours, values and a `shortest` time in the same form. Its hours count only if it is fitted, and `always = true` marks what every Site of the kind has. An expression in such a table names values of that table and nothing else. So no comparison is needed for "if there is any".
+**What a Site costs** stands in `campaign-founding/1` and not in the Site file ([design of Sites, 8.10](../design/sites/08-the-sites-of-era-1.md#810-for-whoever-builds-it)). Each kind of Site has a table with the `pattern` that it is founded from, its `hours` and its `shortest` time. Under `values` stand the sizes that the player sets, each with `least`, `start`, `greatest` and which way is `better`. What is only fitted, such as access for a crew or a receiver, has a table of its own under `fit`, with hours, values and a `shortest` time in the same form. Without `shortest` it takes 90 days. Its hours count only if it is fitted, and `always = true` marks what every Site of the kind has. An expression in such a table names values of that table and nothing else. So no comparison is needed for "if there is any".
 
 ### 7.3 The design calculation
 
