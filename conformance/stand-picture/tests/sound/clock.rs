@@ -1,6 +1,7 @@
-//! AUD-27: a clock that runs fast or slow changes no pitch, and above ten times only the ambience is left.
+//! AUD-27: a clock that runs fast or slow changes no pitch, above ten times only the ambience is left, and while it stands still
+//! nothing.
 
-use conformance_register::{largest, report};
+use conformance_register::{largest, report, smallest};
 use conformance_stand_picture::ear::{PICTURE, Sound, normal, played, pressure};
 use conformance_stand_picture::pitch::{higher, tone};
 use conformance_stand_picture::scene::{MILD, SEA_LEVEL, Source, at_a, quiet, windy};
@@ -64,19 +65,26 @@ const END: f64 = 9.0;
 
 /// The loudest that a source adds to a light wind at 60 m, from real second `listened` on, once the clock has been turned up
 /// from normal to each of these speeds. `begins` is by the campaign's clock. Not a number if the source isn't heard at normal
-/// speed, or if nothing at all is heard with the fast clock, because the ambience should be.
+/// speed.
 fn left_over(source: Source, clocks: &[f64], begins: fn(f64) -> f64, listened: f64) -> f64 {
     let usual = |scene: &dyn Fn(f64) -> Seen| pressure(&played(2.0, PICTURE, at_a(), normal, scene));
     let heard = usual(&|t| source.since(0.5, windy(t))).parts_from(&usual(&windy));
     largest(clocks.iter().map(|fast| {
-        // not a limit: the moment at which the clock is turned up
-        let clock = |real: f64| if real < FASTER { 1.0 } else { *fast };
-        let with = pressure(&played(END, PICTURE, at_a(), clock, |t| source.since(begins(*fast), windy(t))));
-        let without = pressure(&played(END, PICTURE, at_a(), clock, windy));
-        let ambience = without.loudest(END - 2.0, END);
-        // not a limit: nothing at all to hear
-        if heard.is_nan() || ambience == 0.0 { f64::NAN } else { with.without(&without).loudest(listened, END) }
+        let with = pressure(&played(END, PICTURE, at_a(), turned_up(*fast), |t| source.since(begins(*fast), windy(t))));
+        let without = pressure(&played(END, PICTURE, at_a(), turned_up(*fast), windy));
+        if heard.is_nan() { f64::NAN } else { with.without(&without).loudest(listened, END) }
     }))
+}
+
+/// Normal speed, and this one from `FASTER` on.
+fn turned_up(fast: f64) -> impl Fn(f64) -> f64 {
+    move |real| if real < FASTER { 1.0 } else { fast } // not a limit: the moment at which the clock is turned up
+}
+
+#[test]
+fn above_ten_times_the_wind_goes_on() {
+    let wind = [12.0, 100.0, 100_000.0].map(|fast| pressure(&played(END, PICTURE, at_a(), turned_up(fast), windy)).loudest(FASTER + 4.0, END));
+    report("AUD-27", "loudest of a light wind above 10 times normal speed", smallest(wind));
 }
 
 /// What goes on has gone on from the start, and gets four seconds to fade out.
@@ -111,4 +119,45 @@ fn above_ten_times_nothing_that_happens_is_heard() {
     report("AUD-27", "loudest that is heard of a fireball above 10 times normal speed", happens(Source::Fireball));
     report("AUD-27", "loudest that is heard of a flame through a wall above 10 times normal speed", happens(Source::BurnThrough));
     report("AUD-27", "loudest that is heard of something shed above 10 times normal speed", happens(Source::Shed));
+}
+
+/// Normal speed again after one second at this speed.
+fn for_a_second(other: f64) -> impl Fn(f64) -> f64 {
+    move |real| if (FASTER..FASTER + 1.0).contains(&real) { other } else { 1.0 } // not a limit: that second
+}
+
+#[test]
+fn what_happened_under_a_fast_clock_is_not_made_up_for() {
+    // Half of the fast second is over when it happens, and its ten seconds in the list last until real second 8.
+    let hear = |scene: &dyn Fn(f64) -> Seen| pressure(&played(END, PICTURE, at_a(), for_a_second(12.0), scene));
+    let added = hear(&|t| Source::Burst.since(FASTER + 6.0, windy(t))).without(&hear(&windy));
+    let usual = |scene: &dyn Fn(f64) -> Seen| pressure(&played(2.0, PICTURE, at_a(), normal, scene));
+    let heard = usual(&|t| Source::Burst.since(0.5, windy(t))).parts_from(&usual(&windy));
+    report(
+        "AUD-27",
+        "loudest that is heard of a burst under a clock that is fast for one second, then or later",
+        if heard.is_nan() { f64::NAN } else { added.loudest(FASTER, END) },
+    );
+}
+
+#[test]
+fn the_roar_comes_back_with_its_pitch() {
+    let hear = |clock: &dyn Fn(f64) -> f64| {
+        let frames = played(END + LONG, PICTURE, at_a(), clock, |t| Source::Roar.since(0.0, quiet(SEA_LEVEL, MILD, t)));
+        let sound = pressure(&frames);
+        Sound { samples: sound.between(END, END + LONG).to_vec(), ..sound }.left()
+    };
+    let as_usual = hear(&normal);
+    let bent = [12.0, 0.0].map(|other| higher(&hear(&for_a_second(other)), &as_usual).abs());
+    println!("after 12 times and after a pause: {bent:.3?} %");
+    report("AUD-27", "largest change of the roar's pitch after a second at 12 times normal speed, and after a pause", largest(bent));
+}
+
+#[test]
+fn a_pause_is_silent() {
+    let everything = |t: f64| Source::GOES_ON.into_iter().fold(windy(t), |seen, source| source.since(0.0, seen));
+    let sound = pressure(&played(END, PICTURE, at_a(), turned_up(0.0), everything));
+    // not a limit: nothing at all to hear
+    let left = if sound.loudest(0.0, FASTER) == 0.0 { f64::NAN } else { sound.loudest(FASTER + 2.0, END) };
+    report("AUD-27", "loudest that is left of everything 2 s after the clock was stopped", left);
 }

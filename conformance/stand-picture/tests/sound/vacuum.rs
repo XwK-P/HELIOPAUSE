@@ -1,6 +1,6 @@
 //! CON-15: who stands outside in a vacuum hears nothing at all.
 
-use conformance_register::{largest, report};
+use conformance_register::{largest, report, smallest};
 use conformance_stand_picture::ear::{Frame, PICTURE, Sound, normal, played, pressure, speakers};
 use conformance_stand_picture::scene::{MILD, SEA_LEVEL, Source, at_a, at_b, at_c, close_by, quiet};
 use helio_audio::{Listener, Range};
@@ -16,6 +16,23 @@ fn in_vacuum(source: Source) -> f64 {
         let in_air = hear(SEA_LEVEL, &begins).parts_from(&hear(SEA_LEVEL, &|seen| seen));
         if in_air.is_nan() { f64::NAN } else { hear(0.0, &begins).loudest(0.0, 6.0) }
     }))
+}
+
+/// The loudest that a source adds at 60 m in air.
+fn in_air(source: Source) -> f64 {
+    let hear = |scene: &dyn Fn(Seen) -> Seen| pressure(&played(4.0, PICTURE, at_a(), normal, |t| scene(quiet(SEA_LEVEL, MILD, t))));
+    let loudest = hear(&|seen| source.since(1.0, seen)).without(&hear(&|seen| seen)).loudest(0.0, 4.0);
+    println!("{source:?}: {loudest:.2e} Pa");
+    loudest
+}
+
+#[test]
+fn everything_is_heard_in_air() {
+    report(
+        "CON-15",
+        "loudest pressure at 60 m in air from the quietest of the twelve sources",
+        smallest(Source::GOES_ON.into_iter().chain(Source::HAPPENS).map(in_air)),
+    );
 }
 
 #[test]

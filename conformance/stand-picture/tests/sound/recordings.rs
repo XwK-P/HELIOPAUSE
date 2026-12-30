@@ -23,7 +23,7 @@ fn ends_in(path: &Path, endings: &[&str]) -> bool {
 }
 
 /// Ways for a program to take in a file, while it is built or while it runs.
-const TAKES_IN: [&str; 6] = ["include_bytes!", "include_str!", "include!", "File::open", "fs::read", "OUT_DIR"];
+const TAKES_IN: [&str; 7] = ["include_bytes!", "include_str!", "include!", "std::fs", "File::", "OpenOptions", "OUT_DIR"];
 
 #[test]
 fn the_synthesizer_has_no_recording() {
@@ -38,7 +38,7 @@ fn the_synthesizer_has_no_recording() {
     report("AUD-28", "places where the synthesizer takes in a file", taken.iter().map(|(.., count)| *count as f64).sum());
 }
 
-/// Words in the name of a sound that say it is one of an engine or its exhaust.
+/// What says in the name of a sound that it is one of an engine or its exhaust, also as a part of a word.
 const ENGINE: [&str; 17] = [
     "engine",
     "rocket",
@@ -60,7 +60,7 @@ const ENGINE: [&str; 17] = [
 ];
 
 fn names_an_engine(text: &str) -> bool {
-    text.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|word| ENGINE.contains(&word.trim_end_matches('s')))
+    ENGINE.iter().any(|word| text.to_lowercase().contains(word))
 }
 
 #[test]
@@ -82,7 +82,8 @@ fn the_manifest_has_no_sound_of_an_engine() {
     }
     println!("in the manifest: {found:?}");
     report("AUD-28", "sounds of an engine in the manifest", found.len() as f64);
-    let named = shipped.iter().filter(|path| ends_in(path, &sounds) && names_an_engine(&path.to_string_lossy()));
+    let named =
+        shipped.iter().filter(|path| ends_in(path, &sounds) && names_an_engine(&path.strip_prefix(root()).expect("it is below the root").to_string_lossy()));
     let named: Vec<&PathBuf> = named.collect();
     println!("among the files: {named:?}");
     report("AUD-28", "recordings that are named after an engine among what ships", named.len() as f64);

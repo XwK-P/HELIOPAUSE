@@ -134,6 +134,16 @@ note     = "Silence is zero. The largest of listeners at 30, 60, 150 and 1,000 m
 
 [[check]]
 id       = "CON-15"
+quantity = "loudest pressure at 60 m in air from the quietest of the twelve sources"
+at_least = 2.0e-5
+unit     = "Pa"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check compares a vacuum with air, so each has to be heard in air. Taken is 20 micropascals, the threshold of hearing."
+
+[[check]]
+id       = "CON-15"
 quantity = "loudest pressure outside in a vacuum without a temperature, with everything going on"
 expected = 0
 within   = 0
@@ -584,6 +594,49 @@ state    = "target"
 note     = "The check says none. Taken is 20 micropascals, the threshold of hearing. The largest at 12 and 100 times normal speed."
 
 [[check]]
+id       = "AUD-27"
+quantity = "loudest that is heard of a burst under a clock that is fast for one second, then or later"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says that it isn't made up for. Taken is 20 micropascals, the threshold of hearing. The clock runs at 12 times normal speed for one second, the burst of 1.5 MJ happens in the middle of it, and the scene goes on for five seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest of a light wind above 10 times normal speed"
+at_least = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says that the ambience goes on. Taken is 20 micropascals, the threshold of hearing. The smallest at 12, 100 and 100,000 times normal speed, once the clock has run that fast for four seconds."
+
+[[check]]
+id       = "AUD-27"
+quantity = "largest change of the roar's pitch after a second at 12 times normal speed, and after a pause"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check allows 1%. No measurement if the roar doesn't come back."
+
+[[check]]
+id       = "AUD-27"
+quantity = "loudest that is left of everything 2 s after the clock was stopped"
+expected = 0
+within   = 2.0e-5
+unit     = "Pa"
+source   = "docs/direction/20-audio.md, section 12"
+venue    = "component test"
+state    = "target"
+note     = "The check says silent. Taken is 20 micropascals, the threshold of hearing. All that goes on at the stand at once, in a light wind."
+
+[[check]]
 id       = "AUD-28"
 quantity = "files among the synthesizer's source that hold no code"
 expected = 0
@@ -736,11 +789,63 @@ state          = "target"
 
 [[check]]
 id       = "AUD-31"
-quantity = "samples that differ if a burst stands in the list for ten seconds and not in one picture alone"
-expected = 0
+quantity = "times that a burst of 1.5 MJ is heard at 60 m"
+expected = 1
 within   = 0
 unit     = ""
 source   = "docs/direction/20-audio.md, section 12"
 venue    = "component test"
 state    = "target"
-note     = "The check says once. A burst that began anew with every picture that has it in its list would differ."
+note     = "The check says once. A blow counts if it reaches half of the highest pressure and begins more than 0.1 s after the one before, so a weaker echo is none. The burst stands in the list of events for its ten seconds."
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 1.5 MJ at 60 m at a quarter of normal speed"
+expected       = 0.83
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 1.5 MJ at 60 m at 10 times normal speed"
+expected       = 0.83
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 1.5 MJ at 60 m, 2 s after the clock ran at 12 times"
+expected       = 0.83
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 1.5 MJ at 60 m that happens again after a rewind"
+expected       = 0.83
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+note           = "The campaign goes back by 4 s, and the burst has the same number and time as before."
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 1.5 MJ at 60 m that happens while pictures are refused"
+expected       = 0.83
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+note           = "For half a second nobody takes the pictures that the game sends. The sound of the burst arrives after that."

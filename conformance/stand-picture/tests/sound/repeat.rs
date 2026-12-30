@@ -2,9 +2,10 @@
 
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::mpsc::channel;
 
 use conformance_register::{largest, report};
-use conformance_stand_picture::ear::{Frame, RATE, Sound, pressure, render, speakers};
+use conformance_stand_picture::ear::{Frame, RATE, Sound, pressure, render_bunches, show, speakers};
 use conformance_stand_picture::scene::{at_a, at_b, at_c};
 use helio_audio::{Listener, Range, Synth, scene_link, scene_values};
 use helio_seen_example::Recording;
@@ -51,7 +52,7 @@ fn another_program_sounds_the_same() {
         let bytes: Vec<u8> = sound.samples.iter().flat_map(|x| x.to_le_bytes()).collect();
         return std::fs::write(path, bytes).expect("the samples can be written");
     }
-    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("another-program.samples");
+    let path = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("another-program-{}.samples", std::process::id()));
     let this = std::env::current_exe().expect("a program knows where it is");
     let ended = Command::new(this).args(["repeat::another_program_sounds_the_same", "--exact"]).env(LEAVE_IT, &path).status();
     let left = std::fs::read(&path).unwrap_or_default(); // not a limit: `differ` takes nothing for no measurement
@@ -63,25 +64,55 @@ fn another_program_sounds_the_same() {
 }
 
 /// The game sends its pictures to the thread that makes the sound. Whatever is left out on the way is missing in the game,
-/// and in no other test, because those hand the pictures over directly.
-#[test]
-fn a_picture_that_is_sent_sounds_the_same() {
-    let sent = |recording: Recording, range: Range| {
-        let (mut sender, mut receiver) = scene_link();
-        sender.range = range;
-        let show = |synth: &mut Synth, (seen, listener, seconds): &Frame| {
-            sender.send(seen, listener, *seconds);
+/// and in no other test, because those hand the pictures over directly. Up to three pictures wait at once, as they do for a sound
+/// card that asks for its samples 50 times a second while the screen shows 144 pictures.
+const BUNCHES: [usize; 2] = [1, 3];
+
+fn differ_on_the_way(way: impl Fn(&[Frame], Range, usize) -> Sound) -> f64 {
+    largest(Recording::ALL.into_iter().zip(RANGES).flat_map(|(recording, range)| {
+        let frames = frames(recording, at_a());
+        BUNCHES.map(|bunch| {
+            let mut synth = Synth::new(RATE);
+            synth.range = range;
+            let direct = render_bunches(&mut synth, &frames, bunch, |synth, bunch| bunch.iter().for_each(|frame| show(synth, frame)), Synth::render);
+            direct.differ(&way(&frames, range, bunch))
+        })
+    }))
+}
+
+/// One thread sends each bunch, and only when it is done does this one take them.
+fn sent(frames: &[Frame], range: Range, bunch: usize) -> Sound {
+    let (mut sender, mut receiver) = scene_link();
+    sender.range = range;
+    let ((go, turn), (done, sent)) = (channel(), channel());
+    std::thread::scope(|threads| {
+        threads.spawn(move || {
+            for bunch in frames.chunks(bunch) {
+                turn.recv().expect("somebody waits for the pictures");
+                bunch.iter().for_each(|(seen, listener, seconds)| {
+                    sender.send(seen, listener, *seconds);
+                });
+                done.send(()).expect("somebody waits for the pictures");
+            }
+        });
+        let take = |synth: &mut Synth, _: &[Frame]| {
+            go.send(()).expect("the other thread sends");
+            sent.recv().expect("the other thread sends");
             synth.receive(&mut receiver);
         };
-        render(Synth::new(RATE), &frames(recording, at_a()), show, Synth::render)
+        render_bunches(&mut Synth::new(RATE), frames, bunch, take, Synth::render)
+    })
+}
+
+fn as_numbers(frames: &[Frame], range: Range, bunch: usize) -> Sound {
+    let take = |synth: &mut Synth, bunch: &[Frame]| {
+        bunch.iter().for_each(|(seen, listener, seconds)| synth.set_scene_values(scene_values(seen, listener, range, *seconds)));
     };
-    let as_numbers = |recording: Recording, range: Range| {
-        let show = |synth: &mut Synth, (seen, listener, seconds): &Frame| synth.set_scene_values(scene_values(seen, listener, range, *seconds));
-        render(Synth::new(RATE), &frames(recording, at_a()), show, Synth::render)
-    };
-    let differ = |way: &dyn Fn(Recording, Range) -> Sound| {
-        largest(Recording::ALL.into_iter().zip(RANGES).map(|(recording, range)| speakers(range, &frames(recording, at_a())).differ(&way(recording, range))))
-    };
-    report("AUD-30", "samples of the recordings that differ if another thread sends the pictures", differ(&sent));
-    report("AUD-30", "samples of the recordings that differ if the pictures come as plain numbers", differ(&as_numbers));
+    render_bunches(&mut Synth::new(RATE), frames, bunch, take, Synth::render)
+}
+
+#[test]
+fn a_picture_that_is_sent_sounds_the_same() {
+    report("AUD-30", "samples of the recordings that differ if another thread sends the pictures", differ_on_the_way(sent));
+    report("AUD-30", "samples of the recordings that differ if the pictures come as plain numbers", differ_on_the_way(as_numbers));
 }

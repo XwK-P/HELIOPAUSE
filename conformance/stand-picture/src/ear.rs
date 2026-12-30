@@ -76,16 +76,21 @@ impl Sound {
 }
 
 /// Runs a synthesizer through pictures. `show` hands it one, and `play` fills in the samples until the next.
-pub fn render(mut synth: Synth, frames: &[Frame], mut show: impl FnMut(&mut Synth, &Frame), play: fn(&mut Synth, &mut [f32])) -> Sound {
+pub fn render(synth: &mut Synth, frames: &[Frame], mut show: impl FnMut(&mut Synth, &Frame), play: fn(&mut Synth, &mut [f32])) -> Sound {
+    render_bunches(synth, frames, 1, |synth, bunch| bunch.iter().for_each(|frame| show(synth, frame)), play)
+}
+
+/// The same with so many pictures at a time, as a sound card asks for samples that last longer than a picture.
+pub fn render_bunches(synth: &mut Synth, frames: &[Frame], size: usize, mut show: impl FnMut(&mut Synth, &[Frame]), play: fn(&mut Synth, &mut [f32])) -> Sound {
     let rate = synth.sample_rate();
     let (mut samples, mut until) = (Vec::new(), 0.0);
-    for frame in frames {
-        show(&mut synth, frame);
-        until += frame.2;
+    for bunch in frames.chunks(size) {
+        show(synth, bunch);
+        until += bunch.iter().map(|frame| frame.2).sum::<f64>();
         let from = samples.len();
         // not a limit: a picture ends with the sample nearest to its time
         samples.resize(2 * (until * f64::from(rate)).round() as usize, 0.0);
-        play(&mut synth, &mut samples[from..]);
+        play(synth, &mut samples[from..]);
     }
     Sound { samples, rate }
 }
@@ -101,12 +106,12 @@ pub fn pressure(frames: &[Frame]) -> Sound {
 }
 
 pub fn pressure_at(rate: u32, frames: &[Frame]) -> Sound {
-    render(Synth::new(rate), frames, show, Synth::render_pressure)
+    render(&mut Synth::new(rate), frames, show, Synth::render_pressure)
 }
 
 /// What the speakers get, 1 for the loudest that they can play.
 pub fn speakers(range: Range, frames: &[Frame]) -> Sound {
     let mut synth = Synth::new(RATE);
     synth.range = range;
-    render(synth, frames, show, Synth::render)
+    render(&mut synth, frames, show, Synth::render)
 }

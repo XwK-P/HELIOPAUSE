@@ -68,12 +68,14 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | The sound | `stand/sound` | `helio_audio::Synth` | A `Seen` for each picture, a listener | Samples, or pressure in pascals |
 | One sitting with the whole game, without a window | `stand/game` | `helio_session::sitting::Sitting` | What the hand does, and real seconds | Everything drawn, the picture's input, the campaign, the log of the sitting |
 
-**How the sound learns the speed of the clock.** Nothing tells it. The speed is how far `Seen.time` moves from one picture to the next, over the `dt_until_next` of the first of the two. Two cases need care:
+**How the sound learns the speed of the clock.** Nothing tells it. The speed is how far `Seen.time` moves from one picture to the next, over the seconds between the two, which are the `dt_until_next` of the first. Until the second picture the speed isn't known, and the sound takes it as normal. Each kind of speed has its own rule ([audio direction](../direction/20-audio.md), section 8):
 
-- Until the second picture the speed isn't known, and the sound takes it as normal.
-- When `SceneSender::send` has refused a picture, the next one owes its time too, so the seconds of both count.
+- **Slower or up to ten times faster than normal:** events come slower or faster, and nothing changes its pitch.
+- **Above ten times:** only the ambience remains. A jump ahead, as when a flight is opened again, reads like this for one picture, and that is right.
+- **Zero:** the game is paused, and everything falls silent, the ambience too. Nobody else mutes a pause.
+- **Backward:** the campaign went back, as in a rewind to a gate. The sound starts over as with a new scene. What was on its way is gone, and an event that happens again is heard again, though its number may be the same as before.
 
-A jump in time, as when a flight is opened again, then reads as a fast clock for one picture. That is right: only the ambience remains. Slower than normal is a case of its own ([audio direction](../direction/20-audio.md), section 8): events come slower, and the pitch stays.
+**Pictures that the link refuses.** If `SceneSender::send` had no room for some pictures, the seconds between the last one that got through and the next one that does are those of the last one and of all the refused. The link has to tell these seconds apart from the time for which the new picture stays. Otherwise a few refused pictures read as a fast clock, and whatever happens in that moment is lost.
 
 **How a screen is read.** `Screen::show` takes in what there is to show, `Screen::input` what the hand does, and `Screen::drawn` gives every piece with its role, its thing, its place and its color, every control with its id and the reason why it can't act, and the place of every name that a bracket can stand around. So a test finds a needle by its channel, reads its angle, presses the switch by its id, and reads the `Request` that came of it. Places are in points from the upper left corner of the window. Where everything has to stand on the worked Consoles of the design, `docs/design/procedures/checks/check_procedures.py rects` prints in cells.
 
