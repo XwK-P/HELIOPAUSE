@@ -10,7 +10,8 @@ const POUND: f64 = 0.453_592_37;
 /// Power in hp and speed in rpm.
 type Pump = (f64, f64);
 
-/// Turbopumps of NASA SP-8107, tables I to III: weight in lb, and their pumps.
+/// Turbopumps of NASA SP-8107, tables I to III: weight in lb, and their pumps. For the LR87-AJ-3, the LR91-AJ-3 and the Agena
+/// the tables give one power for both pumps. It is shared out here by flow times head.
 #[rustfmt::skip]
 const TURBOPUMPS: [(&str, f64, &[Pump]); 13] = [
     ("A-7", 332.0, &[(320.0, 4718.0), (418.0, 4718.0)]),

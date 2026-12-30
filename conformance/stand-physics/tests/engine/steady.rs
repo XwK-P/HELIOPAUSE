@@ -51,6 +51,7 @@ fn the_turbine_drinks_from_start_to_cutoff() {
     let flow = |from: f64, to: f64| aboard * (level.at(from) - level.at(to)) / (to - from);
     let steady = flow(5.0, 25.0);
     report("PRP-V41", "peroxide through the turbine at full thrust, whole run on the stand", steady);
+    report("PRP-V41", "peroxide that the whole run on the stand takes", aboard * (level.at(0.0) - level.at(35.0)));
     report("PRP-V41", "the peroxide begins to flow, after the start command", level.falls_to(level.at(0.0) - 0.001 * steady / aboard, 0.0));
     let end = level.at(35.0) + 0.001 * steady / aboard;
     report("PRP-V41", "the peroxide stops, after the cutoff command", level.falls_to(end, 5.0) - 30.0);

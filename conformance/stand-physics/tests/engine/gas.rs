@@ -137,7 +137,7 @@ fn decompose(strength: f64) -> Reply {
 
 #[test]
 fn peroxide_drives_the_turbine() {
-    // 750 °F at the turbine of the Redstone's engine.
+    // 740 °F at the turbine of the Redstone's engine.
     report("PRP-V34", "gas from 76% peroxide, as at the Redstone's turbine", decompose(0.76).number("chamber_temperature"));
     let table = Table::read(include_str!("../../data/peroxide.csv"));
     let replies: Vec<_> = table.rows.iter().map(|row| (row, decompose(table.number(row, "peroxide_strength")))).collect();

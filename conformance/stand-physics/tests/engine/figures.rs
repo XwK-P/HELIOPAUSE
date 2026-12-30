@@ -38,7 +38,9 @@ fn the_parts_of_the_impulse() {
     row("efficiency of the kinetics", engine.number("kinetic_efficiency"));
     row("efficiency of the boundary layer", engine.number("boundary_layer_efficiency"));
     row("efficiency of the divergence", engine.number("divergence_efficiency"));
-    let turbine = ask(&EXAMPLE.ask("PRP-M5"));
+    // The pressures are the defaults of PRP-M5 for an engine that is only a list of numbers.
+    let pumps = EXAMPLE.ask("PRP-M5").with("oxygen_pump_pressure", 145.25 * BAR).with("fuel_pump_pressure", 165.25 * BAR);
+    let turbine = ask(&pumps);
     row("share of the flow through the turbine", turbine.number("turbine_flow") / engine.number("total_flow"));
     row("impulse of the turbine's exhaust", turbine.number("turbine_impulse"));
 }
@@ -65,6 +67,12 @@ fn the_first_engine_at_full_thrust() {
     let drawn = ask(&question("PRP-M4"));
     row("mass", drawn.number("dry_mass"));
     row("peroxide aboard", drawn.number("peroxide_mass"));
+    row("peroxide aboard for 30 s", ask(&question("PRP-M4").with("peroxide_time", 30.0)).number("peroxide_mass"));
+    row("length from the injector to the throat", drawn.number("chamber_length"));
+    row("outer wall at the throat", drawn.number("outer_wall") * 1e3);
+    row("holes in the injector", drawn.number("injector_holes"));
+    row("hot wall above the throat", drawn.number("chamber_area"));
+    row("hot wall below the throat", drawn.number("nozzle_area"));
     row(
         "load on the pumps over their power by their speed",
         drawn.number("turbopump_torque") / (power.number("pump_power") / ask(&question("PRP-M8")).number("pump_speed")),
@@ -113,7 +121,8 @@ fn what_the_pumps_need_at_their_inlets() {
     }
 }
 
-/// A wide, short line under half a meter of liquid, so that the gas over it sets the inlet. Oxygen at its boiling point has a
+/// A wide, short line under half a meter of liquid, so that the gas over it sets the inlet. Both tanks have the same gas
+/// pressure, so what the pumps start from falls with it, as PRP-M7 says. Oxygen at its boiling point has a
 /// vapor pressure of 1.013 bar. The alcohol's pump has enough down to 40% of the oxygen's need, and below that both are short.
 #[test]
 fn a_starved_pump_settles_lower() {
@@ -126,7 +135,7 @@ fn a_starved_pump_settles_lower() {
         let engine = at(gas);
         report("PRP-V45", &format!("pressure in the chamber with {name} of the oxygen pump's need"), engine.number("settled_pressure_share"));
     }
-    report("PRP-V45", "pressure in the chamber with enough at both inlets", rated.number("settled_pressure_share"));
+    report("PRP-V45", "pressure in the chamber with 3 bar in both tanks", rated.number("settled_pressure_share"));
     let margin = (rated.number("oxygen_inlet") - vapor) / need;
     report("PRP-V45", "suction margin of the oxygen pump over its inlet by its need", rated.number("oxygen_suction_margin") / margin);
 }

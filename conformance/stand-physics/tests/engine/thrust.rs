@@ -97,4 +97,9 @@ fn thrust_follows_the_outside_pressure() {
     }
     report("PRP-V37", "thrust of the nozzle in vacuum", vacuum.number("nozzle_thrust") / 1e3);
     report("PRP-V37", "flow at sea level over flow in vacuum", at(SEA_LEVEL).number("total_flow") / vacuum.number("total_flow"));
+    let margin = |outside: f64| ask(&question("PRP-M3").with("outside_pressure", outside)).number("separation_margin");
+    report("PRP-V37", "hold on the nozzle's wall at half an atmosphere over that at sea level", margin(0.5 * SEA_LEVEL) / margin(SEA_LEVEL));
+    let low = |outside: f64| ask(&question("PRP-M3").with("throttle", 0.17).with("mixture_ratio", 1.22).with("outside_pressure", outside));
+    report("PRP-V37", "at 17% of its pressure the nozzle flows full in vacuum", low(0.0).says("flows_full", "yes"));
+    report("PRP-V37", "at 17% of its pressure the jet leaves the wall at sea level", low(SEA_LEVEL).says("flows_full", "no"));
 }

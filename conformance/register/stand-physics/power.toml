@@ -2,6 +2,26 @@
 # Measured by conformance/stand-physics, engine/power.rs.
 
 [[check]]
+id       = "PRP-V37"
+quantity = "power of an oxygen pump over flow by pressure rise by efficiency"
+expected = 1
+within_percent = 0.1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "power of a fuel pump over flow by pressure rise by efficiency"
+expected = 1
+within_percent = 0.1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
 id       = "PRP-V6"
 quantity = "pump power of the F-1"
 expected = 52300
@@ -54,7 +74,7 @@ unit     = "hp"
 source   = "docs/simulation/02, section 8, [42]"
 venue    = "component test"
 state    = "target"
-note     = "NASA SP-8107, table I: 320 for the oxygen pump and 418 for the fuel pump."
+note     = "NASA SP-8107, table II: 320 for the oxygen pump and 418 for the fuel pump."
 
 [[check]]
 id       = "PRP-V6"

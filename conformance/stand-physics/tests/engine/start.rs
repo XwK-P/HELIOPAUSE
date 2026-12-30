@@ -99,6 +99,32 @@ fn an_early_cutoff_is_a_quick_one() {
     }
 }
 
+/// Asked for less or more than its rated pressure from the start, the engine settles there. Another engine settles at its own.
+#[test]
+fn settles_at_what_it_is_asked_for() {
+    for (throttle, name) in [(0.7, "0.7"), (1.07, "1.07")] {
+        let run = ask(&question("PRP-M7").with("duration", 12.0).with("throttle", throttle));
+        report("PRP-V42", &format!("pressure at the end of 12 s, asked for {name}"), run.number("settled_pressure_share"));
+    }
+    let run = ask(&named("RS-25").ask("PRP-M7").with("duration", 12.0));
+    report("PRP-V42", "pressure in the RS-25 11 s after the start command", run.trace("chamber_pc").at(11.0) / BAR);
+    let run = engine_alone(30.0);
+    let trace = run.trace("pump_speed");
+    let speed = ask(&question("PRP-M8")).number("pump_speed");
+    let highest = trace.at(trace.time_of_highest()) / speed;
+    report("PRP-V42", "highest speed of the shaft over the highest of its trace", run.number("highest_speed_ratio") / highest);
+}
+
+/// A run of another length stops in the same way. The tanks are fuller then, which moves these by less than the limit.
+#[test]
+fn a_shorter_run_stops_alike() {
+    let run = |duration: f64| ask(&question("firing").with("duration", duration));
+    let (short, long) = (run(20.0), run(30.0));
+    for (name, quantity) in [("time_to_half", "to half the pressure"), ("time_to_10", "to 10% of it"), ("thrust_impulse_after_cutoff", "impulse")] {
+        report("PRP-V42", &format!("after a cutoff at 20 s over one at 30 s, {quantity}"), short.number(name) / long.number(name));
+    }
+}
+
 /// The file of 412 moments. A moment counts as met if the run passes through its value within 0.02 s of it, or 0.05 s on the
 /// stand, where the tanks don't give exactly the rated pressure.
 #[test]

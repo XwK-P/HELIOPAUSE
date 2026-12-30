@@ -7,7 +7,7 @@ quantity = "thrust of the nozzle, engine alone"
 expected = 93.0
 within_percent = 1
 unit     = "kN"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -17,7 +17,7 @@ quantity = "thrust of the nozzle, whole run on the stand"
 expected = 93.0
 within_percent = 1
 unit     = "kN"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "headless mission"
 state    = "target"
 
@@ -27,7 +27,7 @@ quantity = "flow of oxygen and alcohol, engine alone"
 expected = 44.9
 within_percent = 1
 unit     = "kg/s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -37,7 +37,7 @@ quantity = "flow of oxygen and alcohol, whole run on the stand"
 expected = 44.9
 within_percent = 1
 unit     = "kg/s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "headless mission"
 state    = "target"
 
@@ -47,7 +47,7 @@ quantity = "exit pressure"
 expected = 0.767
 within_percent = 5
 unit     = "atm"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -57,7 +57,7 @@ quantity = "speed of the jet at outside pressure"
 expected = 2275
 within_percent = 3
 unit     = "m/s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -67,7 +67,7 @@ quantity = "hot side of the throat wall, engine alone"
 expected = 835
 within   = 10
 unit     = "K"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -77,7 +77,7 @@ quantity = "hot side of the throat wall, whole run on the stand"
 expected = 835
 within   = 10
 unit     = "K"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "headless mission"
 state    = "target"
 
@@ -164,9 +164,19 @@ state    = "target"
 [[check]]
 id       = "PRP-V41"
 quantity = "the peroxide stops, after the cutoff command"
-expected = 1.2
+expected = 1.15
 within   = 0.05
 unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V41"
+quantity = "peroxide that the whole run on the stand takes"
+expected = 19.7
+within_percent = 2
+unit     = "kg"
 source   = "docs/simulation/02, section 8"
 venue    = "headless mission"
 state    = "target"

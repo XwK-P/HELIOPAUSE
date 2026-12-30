@@ -62,7 +62,7 @@ quantity = "impulse of the pressure with steps of 10 ms"
 expected = 30.35
 within_percent = 0.5
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -72,7 +72,7 @@ quantity = "impulse of the pressure with steps of 1 ms"
 expected = 30.35
 within_percent = 0.5
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -82,7 +82,7 @@ quantity = "time to 90% with steps of 10 ms"
 expected = 1.07
 within   = 0.02
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 note     = "The page of the first firing writes this time as 1.070 s."
@@ -93,7 +93,7 @@ quantity = "time to 90% with steps of 1 ms"
 expected = 1.069
 within   = 0.02
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -254,7 +254,7 @@ quantity = "start command to 90% of the pressure, engine alone"
 expected = 1.07
 within   = 0.05
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -264,7 +264,7 @@ quantity = "cutoff command to half the pressure, engine alone"
 expected = 0.91
 within   = 0.1
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -274,7 +274,7 @@ quantity = "cutoff command to 10% of the pressure, engine alone"
 expected = 2.04
 within   = 0.1
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "component test"
 state    = "target"
 
@@ -284,7 +284,7 @@ quantity = "start command to 90% of the pressure, whole run on the stand"
 expected = 1.07
 within   = 0.05
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "headless mission"
 state    = "target"
 
@@ -294,7 +294,7 @@ quantity = "cutoff command to half the pressure, whole run on the stand"
 expected = 0.91
 within   = 0.1
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "headless mission"
 state    = "target"
 
@@ -304,7 +304,7 @@ quantity = "cutoff command to 10% of the pressure, whole run on the stand"
 expected = 2.04
 within   = 0.1
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "headless mission"
 state    = "target"
 
@@ -314,7 +314,7 @@ quantity = "impulse of the thrust after the cutoff command, in seconds of full t
 expected = 0.86
 within_percent = 10
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "headless mission"
 state    = "target"
 
@@ -371,6 +371,76 @@ state    = "target"
 
 [[check]]
 id       = "PRP-V42"
+quantity = "pressure at the end of 12 s, asked for 0.7"
+expected = 0.7
+within_percent = 0.5
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "pressure at the end of 12 s, asked for 1.07"
+expected = 1.07
+within_percent = 0.5
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "pressure in the RS-25 11 s after the start command"
+expected = 206.4
+within_percent = 0.5
+unit     = "bar"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "highest speed of the shaft over the highest of its trace"
+expected = 1
+within_percent = 0.5
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "after a cutoff at 20 s over one at 30 s, to half the pressure"
+expected = 1
+within_percent = 2
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "after a cutoff at 20 s over one at 30 s, to 10% of it"
+expected = 1
+within_percent = 2
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "after a cutoff at 20 s over one at 30 s, impulse"
+expected = 1
+within_percent = 2
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
 quantity = "pressure gone after a cutoff 1.2 s into the thrust"
 expected = 0.7
 within   = 0.05
@@ -408,7 +478,7 @@ unit     = "%"
 source   = "docs/simulation/02, section 8"
 venue    = "component test"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -419,7 +489,7 @@ unit     = "%"
 source   = "docs/simulation/02, section 8"
 venue    = "component test"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -430,7 +500,7 @@ unit     = "%"
 source   = "docs/simulation/02, section 8"
 venue    = "component test"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -441,7 +511,7 @@ unit     = "%"
 source   = "docs/simulation/02, section 8"
 venue    = "component test"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -452,7 +522,7 @@ unit     = "%"
 source   = "docs/simulation/02, section 8"
 venue    = "component test"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -463,7 +533,7 @@ unit     = "%"
 source   = "docs/simulation/02, section 8"
 venue    = "headless mission"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -474,7 +544,7 @@ unit     = "kg/s"
 source   = "docs/simulation/02, section 8"
 venue    = "headless mission"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -485,7 +555,7 @@ unit     = "kg/s"
 source   = "docs/simulation/02, section 8"
 venue    = "headless mission"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -496,7 +566,7 @@ unit     = "kN"
 source   = "docs/simulation/02, section 8"
 venue    = "headless mission"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -507,7 +577,7 @@ unit     = "K"
 source   = "docs/simulation/02, section 8"
 venue    = "headless mission"
 state    = "target"
-note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+note     = "The file is docs/simulation/reference/first-static-firing.csv. The test reports the worst distance, so 0 is wanted."
 
 [[check]]
 id       = "PRP-V43"
@@ -695,7 +765,7 @@ quantity = "light of the exhaust before the start"
 expected = 0
 within   = 0
 unit     = "cd"
-source   = "docs/simulation/missions/first-static-firing, section 5"
+source   = "docs/simulation/missions/first-static-firing, section 7"
 venue    = "headless mission"
 state    = "target"
 note     = "The document asks for exactly 0."

@@ -31,8 +31,8 @@ fn usual_length(propellants: &str) -> f64 {
 }
 
 impl Engine {
-    /// A question about this engine. Injector, bell and holes are the usual ones, which change nothing in PRP-M2, and the
-    /// contraction ratio follows the thrust as in PRP-M4.
+    /// A question about this engine. Its injector, bell and holes are the first engine's: in PRP-M2 they only change
+    /// what the pumps of an open cycle take, which is little. The contraction ratio follows the thrust as in PRP-M4.
     pub fn ask(&self, model: &str) -> Question {
         question(model)
             .with("propellants", self.propellants)

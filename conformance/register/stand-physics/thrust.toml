@@ -414,7 +414,7 @@ quantity = "specific impulse at sea level of the V-2's engine"
 expected = 203
 within_percent = 5
 unit     = "s"
-source   = "docs/simulation/missions/first-static-firing, section 5, [3]"
+source   = "docs/simulation/missions/first-static-firing, section 7, [3]"
 venue    = "component test"
 state    = "target"
 
@@ -424,7 +424,7 @@ quantity = "exit diameter of the first engine against the Viking's"
 expected = 0.473
 within_percent = 5
 unit     = "m"
-source   = "docs/simulation/missions/first-static-firing, section 5, [2]"
+source   = "docs/simulation/missions/first-static-firing, section 7, [2]"
 venue    = "component test"
 state    = "target"
 
@@ -565,3 +565,35 @@ unit     = ""
 source   = "docs/simulation/02, section 8"
 venue    = "component test"
 state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "hold on the nozzle's wall at half an atmosphere over that at sea level"
+expected = 2
+within_percent = 0.1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "at 17% of its pressure the nozzle flows full in vacuum"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the model says so, 0 if it says the other."
+
+[[check]]
+id       = "PRP-V37"
+quantity = "at 17% of its pressure the jet leaves the wall at sea level"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the model says so, 0 if it says the other."

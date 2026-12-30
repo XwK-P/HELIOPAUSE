@@ -782,13 +782,13 @@ state    = "target"
 [[check]]
 id       = "PRP-V34"
 quantity = "gas from 76% peroxide, as at the Redstone's turbine"
-expected = 672
+expected = 666.5
 within_percent = 2
 unit     = "K"
 source   = "docs/simulation/02, section 8, [42]"
 venue    = "component test"
 state    = "target"
-note     = "NASA SP-8107, table III, gives 750 °F."
+note     = "NASA SP-8107, table III, gives 740 °F."
 
 [[check]]
 id       = "PRP-V34"

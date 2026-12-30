@@ -313,6 +313,66 @@ state    = "target"
 
 [[check]]
 id       = "PRP-V44"
+quantity = "first engine, length from the injector to the throat"
+expected = 0.389
+within_percent = 1
+unit     = "m"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V44"
+quantity = "first engine, outer wall at the throat"
+expected = 1.0
+within_percent = 1
+unit     = "mm"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V44"
+quantity = "first engine, holes in the injector"
+expected = 101
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V44"
+quantity = "first engine, hot wall above the throat"
+expected = 0.49
+within_percent = 1
+unit     = "m²"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V44"
+quantity = "first engine, hot wall below the throat"
+expected = 0.438
+within_percent = 1
+unit     = "m²"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V44"
+quantity = "first engine, peroxide aboard for 30 s"
+expected = 19.7
+within_percent = 1
+unit     = "kg"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V44"
 quantity = "first engine, push of the turbine's exhaust"
 expected = 0.65
 within_percent = 1
@@ -505,7 +565,7 @@ state    = "target"
 [[check]]
 id       = "PRP-V45"
 quantity = "pressure in the chamber with 90% of the oxygen pump's need"
-expected = 0.94
+expected = 0.925
 within   = 0.01
 unit     = ""
 source   = "docs/simulation/02, section 8"
@@ -515,7 +575,7 @@ state    = "target"
 [[check]]
 id       = "PRP-V45"
 quantity = "pressure in the chamber with 80% of the oxygen pump's need"
-expected = 0.88
+expected = 0.86
 within   = 0.01
 unit     = ""
 source   = "docs/simulation/02, section 8"
@@ -525,7 +585,7 @@ state    = "target"
 [[check]]
 id       = "PRP-V45"
 quantity = "pressure in the chamber with 70% of the oxygen pump's need"
-expected = 0.81
+expected = 0.79
 within   = 0.01
 unit     = ""
 source   = "docs/simulation/02, section 8"
@@ -535,7 +595,7 @@ state    = "target"
 [[check]]
 id       = "PRP-V45"
 quantity = "pressure in the chamber with 60% of the oxygen pump's need"
-expected = 0.73
+expected = 0.71
 within   = 0.01
 unit     = ""
 source   = "docs/simulation/02, section 8"
@@ -545,7 +605,7 @@ state    = "target"
 [[check]]
 id       = "PRP-V45"
 quantity = "pressure in the chamber with 50% of the oxygen pump's need"
-expected = 0.65
+expected = 0.63
 within   = 0.01
 unit     = ""
 source   = "docs/simulation/02, section 8"
@@ -555,7 +615,7 @@ state    = "target"
 [[check]]
 id       = "PRP-V45"
 quantity = "pressure in the chamber with 40% of the oxygen pump's need"
-expected = 0.55
+expected = 0.53
 within   = 0.01
 unit     = ""
 source   = "docs/simulation/02, section 8"
@@ -565,7 +625,7 @@ state    = "target"
 [[check]]
 id       = "PRP-V45"
 quantity = "pressure in the chamber with 20% of the oxygen pump's need"
-expected = 0.33
+expected = 0.31
 within   = 0.01
 unit     = ""
 source   = "docs/simulation/02, section 8"
@@ -574,8 +634,8 @@ state    = "target"
 
 [[check]]
 id       = "PRP-V45"
-quantity = "pressure in the chamber with enough at both inlets"
-expected = 1
+quantity = "pressure in the chamber with 3 bar in both tanks"
+expected = 1.016
 within   = 0.01
 unit     = ""
 source   = "docs/simulation/02, section 8"
