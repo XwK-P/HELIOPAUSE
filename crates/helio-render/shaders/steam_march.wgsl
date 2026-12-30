@@ -108,7 +108,11 @@ fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Lo
     if fresh && (*m).open > 0.8 {
         plain = true;
         (*m).second = hides(p + aside * far, far, footprint);
-        if FINEST && large < 1.0 { (*m).third = (1.0 - large) * hides(p + l * 1.5 * eddy, eddy, footprint); }
+        // Without one, the shade of a shred in front would lie on the column behind it.
+        if FINEST {
+            (*m).third = 0.0;
+            if large < 1.0 { (*m).third = (1.0 - large) * hides(p + l * 1.5 * eddy, eddy, footprint); }
+        }
         plain = false;
     }
     let second = max((*m).second, 0.9 * (*m).third);
