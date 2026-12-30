@@ -14,7 +14,8 @@ use crate::{Fact, Says};
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Texts {
     pub language: String,
-    /// Every template by its key. What goes into it stands in braces.
+    /// Every template by its key. What goes into it stands in braces by its place, as in `{measured}`. `{+gap}` puts a sign before
+    /// the number, unless it is shown as 0. The minus is "−".
     pub words: BTreeMap<String, String>,
     /// In the order in which they are tried.
     pub steps: Vec<Step>,
