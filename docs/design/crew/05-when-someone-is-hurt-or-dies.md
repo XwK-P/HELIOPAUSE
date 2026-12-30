@@ -40,7 +40,7 @@ The simulation knows at every moment how each person is. The game shows only wha
 4. **Nobody could be alive.** Nothing has been heard from them, and in a cabin that nobody can have left the late edge of the later of the two clocks `oxygen` and `carbon-dioxide` has passed (BEN 10.6), with 6 hours (F) added for the cabin's own air, which that sheet doesn't count on. The clocks are those of the last forecast that reached the ground, and the plan's own if none did. Nothing has to have been asked: with the link gone for good nobody can answer, and this way holds as well.
 
 - **None of these four says it of somebody whom the simulation has alive.** Each is what the agency may conclude, and the agency can be wrong in the one direction that costs nothing: if the person lives, the state stays "Doesn't answer", nobody is called dead, and the agency waits. So a very sturdy person who lived through a blow of 3.7, and a cabin whose air ran out where the simulation stops at unconsciousness, are not deaths.
-- **Until then nothing gives it away.** A cabin in which somebody has fainted and one in which somebody has died look the same: on the Console, in the list, in the words, in the steps of the clock. PPL-05 tests this with pairs of flights.
+- **Until then nothing gives it away.** A cabin in which somebody has fainted and one in which somebody has died look the same: on the Console, in the list, in the words, in the steps of the clock. PPL-05 tests this with three runs of each case.
 - **A person who is awake sees themself.** If the player is in their seat, there is nothing to report.
 - **When a death is learned late,** the date of the death is the one that is known: the moment of the breakup, the last sign of life, or "by 13 June" for the fourth way.
 
