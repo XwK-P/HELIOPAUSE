@@ -13,6 +13,7 @@ The Bench is the place where the player designs (GDD 2.5). It draws, and does no
 | **The Margin Sheet** | 1.6 | its head, and the first three lines that are past or close. The rest are counted: "and 5 more past their limits" |
 | **The Lines** | The predicted traces of the plan, each with its band: at first chamber pressure, thrust, throat wall, and both levels. Any channel of the Console can be added | yes |
 | **The bill** | Work and days: to build this unit, to the next firing, and for a firing and its turnaround, with the date on the calendar | its totals |
+| **What is booked** | Each unit, firing and flight that is booked for this design, with its name, its line and its controls (SIT 1.6). Only in a campaign, and only until the Manifest appears with the first hand-over (SIT 1.1) | the one that comes next |
 | **What a test would teach** | 2.6 | in reach |
 | **The Commit to build** | 2.7 | in reach |
 | **To the stand, to the Simulator** | Two controls that take article, unit and plan along. The Commit that starts the count, and mounts what isn't on the stand yet, is on the Console (5.4) | yes |

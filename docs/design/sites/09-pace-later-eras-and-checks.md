@@ -165,18 +165,17 @@ IFC-26 checks the two dates of the big antenna and the probe on one row. REC-45 
 
 ## 9.8 What this half needs from others
 
+What it asked of the Bench, the Record, the teaching and the simulation stands in their documents now. The rest:
+
 **The campaign**
 
 - **CAM 1.3, the list of Studies:** eight of the nine ask for a single fact, so the rule "lack exactly one fact" shows nearly all of them on the first day. 7.3 counts a Study as a fact where nobody gets the fact without it. If that is right, one sentence in CAM 1.3 should say so.
-- **CAM 2.7, two rows of its table:** the assembly building also grows by a training building, from rung 10 on (8.8). And the ship grows by a second ship and not by a search range (8.7).
+- **CAM 2.7, the recovery ship** "grows by" its search range there. Here a second ship does that (8.7).
 - **CAM 2.7, "what the Record holds":** no Site of Era I asks for a fact here. Hours alone hold them back (8.1).
 
 **Articles and the Bench**
 
-- **`designers` and `builders`** in `[crews]` of the assembly building (BEN 5.3), 20 and 40 people with 8 h (5.1), and its height and diameter, 20 m and 2.5 m.
-- **The evening on which the campaign opens** (BEN 5.9) is that of 31 December by the Sun at the Site. In UTC, which the game shows, it is 1 January 1951 already (5.7).
-- **The room of two bays** in what the Bench predicts for a vehicle: its parts are built side by side (5.4).
-- **A place for the line of an entry** on the Bench until the Manifest appears (1.1): under the design of its engine or vehicle, with its name, its line and its controls.
+- **BEN 5.1 and 7.7 say that each part can be built.** From release 1 on a part has to fit into a bay (5.4), so one that is too high or too wide for all of them can't be ordered until a larger bay stands.
 
 **Technical design**
 
@@ -184,21 +183,6 @@ IFC-26 checks the two dates of the big antenna and the probe on one row. REC-45 
 - **What a grade is read from** (5.8), in the list of what the World holds of the Record (document 04, section 2).
 - **Several tests of one entry that are got ready at once** (1.4), in document 02.
 - **`[position]` of a Site** that names a vehicle in place of a body, from Era II on (9.2).
-
-**The Record**
-
-- **The kind `reading`** of a promise asks a row of the Atlas for the width of its band (6.1). REC 9.2 has the rows.
-- **A fourth form of kind 15** in REC 10.2 for a promise that is dropped (6.1): "Dropped: {its own words}. {Name} had left before it was made."
-- **The evening of 1 January 1951** in REC 1 is that of 31 December at the Site, as above.
-- **REC 12's question** when a Commitment is made, kept and missed is answered in 6.7, and the reserves in 9.3.
-
-**Teaching**
-
-- **The first minute of a campaign** is 1 January 1951, 00:22 UTC (5.7), when it is dark at the Site. The example in TCH 3 has 21:00, when the Sun is up there.
-
-**The simulation**
-
-- **Land and sea** by 8.9: the class of the tile, and on a coast the height grid. SIM 09 has one class for each degree, which is too coarse for a coast by itself.
 
 **The interface direction** has the mark of a promise (IFC 4.4), and 2.2 gives it a row. The part "Studies" of the Manifest is in 2.1.
 

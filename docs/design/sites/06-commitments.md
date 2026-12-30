@@ -12,7 +12,7 @@ A Commitment is one sentence with a date: "{goal} by {date}". The goal is one of
 | `test` | One test of a block with a Procedure and the values of its plan: "First hop 3 flies", "The large engine is fired for 60 s" | such a test counts, see below |
 | `series` | `n` flights, 2 to 100, of one block, of one Procedure, of units that are named, or of any kind. "Six flights this year on two boosters" | the `n`-th counts |
 | `work` | A unit, a Study or a Site is finished | the job ends |
-| `reading` | A row of the Atlas known to within a width that the player sets, at most half of today's. "The air at 200 km to within 10%" | the band of the row is no wider |
+| `reading` | A row of the Atlas known to within a width that the player sets, at most half of today's. "The air at 200 km to within 10%" | the band of the row is no wider (REC 9.2) |
 
 **When a test counts.** It has to come to its end, and to be on record.
 

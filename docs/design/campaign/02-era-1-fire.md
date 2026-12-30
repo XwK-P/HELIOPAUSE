@@ -238,7 +238,7 @@ The game design document lists the Sites of release 1: the test stand, the assem
 | Site | From | Why then | It grows by |
 |---|---|---|---|
 | Test stand | The first day | The first five minutes | Thrust rating, run time, the propellants it can store, a second position |
-| Assembly building | The first day | Serial numbers are built here | Bays and height |
+| Assembly building | The first day | Serial numbers are built here | Bays and height, and from rung 10 on a building in which pilots train ([design of Sites, 8.8](../sites/08-the-sites-of-era-1.md#88-for-the-crew)) |
 | Pad and range | The first day, as a small pad for sounding rockets | The first flight | An orbital pad for rung 7, crew access for rung 13, storage for liquid hydrogen if the player wants it, a second pad |
 | Range tracking station | The first day | Telemetry to the horizon | Radar, receivers |
 | Downrange tracking stations | Rung 6, after a signal is lost over the horizon | A satellite at 400 km is over one station for at most 6.2 minutes (SIM 05) | Number, antenna size, receivers |

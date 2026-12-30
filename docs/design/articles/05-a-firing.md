@@ -138,8 +138,10 @@ longitude = "-80.58 deg"
 height    = "3 m"
 
 [crews]
-assembly = { people = 40, each = "8 h" }
-fitters  = { people = 40, each = "8 h" }     # so that a sensor doesn't wait behind a build
+assembly  = { people = 40, each = "8 h" }
+fitters   = { people = 40, each = "8 h" }    # so that a sensor doesn't wait behind a build
+designers = { people = 20, each = "8 h" }    # they do the Studies of a campaign (SIT 7.1)
+builders  = { people = 40, each = "8 h" }    # they found Sites and change them (SIT 8.1)
 
 [jobs.build]                        # one unit at a time
 crew     = "assembly"
@@ -163,6 +165,18 @@ shortest = "2 d"
 [jobs.refit]                        # 10.4
 crew     = "fitters"
 shortest = "0.5 d"
+```
+
+**What its bay takes** is a part up to 20 m high and 2.5 m across. Nothing asks for that before release 1, when a second bay can be founded and a part goes to one that is high and wide enough for it (SIT 5.4, 8.3). From then on the file has these lines too:
+
+```toml
+[works.bay]
+type   = "base.assembly-bay"        # two values and no channels
+places = 1
+
+[works.bay.values]
+height   = "20 m"
+diameter = "2.5 m"
 ```
 
 **The stand's own channels.** They stay when the article leaves, so they cost nothing on the Margin Sheet.
@@ -456,7 +470,7 @@ The Bench needs this to draw its first bands. The numbers come from PRE-M1 to M3
 - **Heritage of engine block 1:** units 1 to 6, each fired once for 30 s at full thrust on this stand, and gone since. That puts the 99% band of a unit that has never been fired at ±2.04% in thrust and ±1.62% in specific impulse.
 - **Heritage of the two tanks:** oxygen tank number 1 and alcohol tank number 2 served all six firings, so each has been filled six times. Both have been weighed.
 - **On hand:** four units of engine block 1, serial numbers 7 to 10, never fired. Number 7 is on the stand, the others are in the assembly building. The two tanks are on the stand.
-- **The campaign opens** on the evening of 1 January with `mount`, `check_out`, `load` and `count` done. The run begins at that moment, so the first firing comes at minute 4 (5.4, CAM 2.5). Nothing before the fire is charged for it. What follows is: `make_safe`, `read_data`, `inspect` and `refit`, 344 h and 2.5 days.
+- **The campaign opens** on 1 January 1951 at 00:22 UTC, which is 19:00 on the evening of 31 December by the Sun at the Site (SIT 5.7), with `mount`, `check_out`, `load` and `count` done. The run begins at that moment, so the first firing comes at minute 4 (5.4, CAM 2.5). Nothing before the fire is charged for it. What follows is: `make_safe`, `read_data`, `inspect` and `refit`, 344 h and 2.5 days.
 - **The first firing** brings number 7 to ±0.72% and ±0.99%. The next unit is still at ±2.02% and ±1.61%, because units differ.
 
 So the first firing visibly narrows the band of this engine. Firing it a second time teaches little: ±0.72% becomes ±0.68%. From the fifth firing on it teaches nothing new. The Bench says all of this before the player spends five days ([2.6](02-the-bench.md#26-what-a-test-would-teach)).

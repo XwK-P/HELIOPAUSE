@@ -38,6 +38,7 @@ The numbers here are examples. The measuring unit is the last one that narrowed 
 - **A row opens to its history:** the published value, then a line for each measurement that narrowed the band by a tenth or more: date, unit, instrument, the band after it. A plot draws the bands one under the other. At most 16 lines are kept with each quantity, and when it is full, the one that narrowed least goes (first figure).
 - **What an instrument gets wrong in general** is part of the estimate, so three flybys leave a wider band than one flyby and one probe. The history shows it: the second line of the same kind moved almost nothing.
 - **"Why so wide?"** works on each row (8.6), and names what hasn't been measured.
+- **A promise can ask for a width** ([design of Sites, 6.1](../sites/06-commitments.md#61-what-can-be-promised)): "The air at 200 km to within 10%". That is half of the band as a share of the value in its middle, or in the unit of the row where a share says nothing, as with a year. With two explanations it counts from the lowest end of the two bands to the highest.
 
 ## 9.3 When a reading enters
 

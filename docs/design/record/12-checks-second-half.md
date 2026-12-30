@@ -100,7 +100,7 @@ REC-01 stays as it is. It counts the names of the first half, as the Stand freez
 
 **The interface direction.** The form of 8.5, a band over a scale with the stretch that has been shown and three stretches in words. An exception to its 4.5: outside the region of an Envelope the dots of the runs stand too, and those that cover nothing are of half the size (8.4). That its rows for ground that isn't modeled are final (its section 5).
 
-**Sites, logistics and the Manifest.** Reserves of a station and a colony, what is life-critical there, and the entry of 10.6. When a Commitment is made, kept and missed.
+**Sites, logistics and the Manifest.** [Its document](../sites/README.md) has answered all of it: the reserves of a station and a colony and what is life-critical there in 9.3, the entry of 10.6 in 9.2, and when a Commitment is made, kept, missed or dropped in 6.1 and 6.7.
 
 **The simulation** fills three things into its list of cases for the page against the real world: the real flight a row belongs to, whether it is compared with a measurement or with an exact solution, and a figure for each tolerance (11.3).
 
