@@ -325,7 +325,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 
 ### PRE-M9 Range of demonstrated conditions
 
-**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 17 measured conditions below, divided by their length scales. They are taken over the part of the flight that this procedure ran.
+**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 17 measured conditions below, divided by their length scales. They are taken over the part of the flight that this procedure ran. What adds up over a life, such as burn time, starts and dose, is taken at the end of that part.
 
 | Condition | Length scale | Harsher is | Moves a hidden offset |
 |---|---|---|---|
@@ -347,7 +347,7 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 
 **The first 13 conditions move hidden offsets** ([PRE-M1](#pre-m1-three-kinds-of-offset)). The next four are for flights that go far out or last for years, and decide only whether a flight counts as demonstrated. A vehicle that stays near the Earth is at 1 au. Beyond 10 au sunlight adds less than a tenth of a warm probe's heat, so going farther asks nothing new of a probe with its own generators. One that lives on solar arrays has its power on the margin sheet, and that has to clear its limit in any case (PRE-M6). The weaker signal is in the link margin. The signal also takes longer to arrive, but that time is known exactly, so no flight has to show it.
 
-**What must match** doesn't enter the distance. A flight is compared only with stored flights that have the same two Sites and the same flag for a crew. So flights without a crew never cover the first flight of a procedure with one, and flights from one Site never cover the first from another, whose water, gas and weather are its own. A landing at one Site shows nothing about another either, with other ground, air and guidance. Two Sites are never one, even on the same coast.
+**What must match** doesn't enter the distance. A flight is compared only with stored flights that have the same two Sites and the same flag for a crew. So flights without a crew never cover the first flight of a procedure with one, and flights from one Site never cover the first from another, whose water, gas and weather are its own. A landing at one Site shows nothing about another either, with other ground, air and guidance. Two Sites are never one, even on the same coast. A stored flight also doesn't count for a plan if a limit in the text of the procedure is looser now than it was on that flight.
 
 **One list serves everything that flies,** so nobody has to say what kind a procedure is. A condition that its part of the flight didn't touch stands where it asks nothing. That is 0 for payload, loads, winds, wear, heat, touchdown and dose, 1 au for both distances and 10 dB for the link. The two temperatures are left out for all flights when the plan has none, for example because its day isn't fixed. When the plan has one, a stored flight that never read it isn't compared. The time since launch or refurbishment always has a value. These stand-ins serve only this comparison and never the hidden offset. A part that starts away from any Site, or ends in a splashdown or a landing away from one, has no Site there. It is compared only with flights that have none there either.
 
@@ -361,7 +361,7 @@ Along one condition, the range reaches 0.49 lengths beyond a single flight, whic
 
 **Milder conditions count as covered.** For conditions where harsher is higher, also compute $\nu$ at the points obtained by raising $\mathbf z$ to each stored flight's harsher values. Where harsher is lower, lower $\mathbf z$ instead. Use the smallest result. This decides only whether a flight counts as demonstrated. It doesn't narrow the band.
 
-**When the list is full,** the flight that the others cover best is dropped, be it a stored one or the new one. That is the one with the smallest $\nu$ against the others of its group, milder conditions counted as covered, and of equal ones the oldest. A group has the same Sites, the same flag and the same limits in the text of the procedure. So a flight under strict limits never pushes out one under looser limits, which counts for more plans. Dropping one of the two flights that lie closest to each other would be simpler, but it loses much more of the range when the flights are far apart.
+**When the list is full,** the flight that the others cover best is dropped, be it a stored one or the new one. That is the one with the smallest $\nu$, milder conditions counted as covered, and of those within $10^{-9}$ of the smallest the oldest. Here $\nu$ is taken against the other flights that count wherever this one counts: the same Sites, the same flag, and no limit in the text of the procedure stricter than its own. Without any such flight it is 1. So a flight under looser limits can cover one under stricter limits, but never the reverse. Dropping one of the two flights that lie closest to each other would be simpler, but it loses much more of the range when the flights are far apart.
 
 **A procedure for a test stand** has other conditions, which decide only whether a firing counts as demonstrated and move no offset:
 
@@ -593,7 +593,7 @@ The band on a predicted path is the navigation covariance of document 05 carried
 | Factor of the drawn band, 200 channels × 200 samples | 1 value | 77 billion operations | Once per flight plan, in the background |
 | Gap test | 1 counter per channel | 10 operations per channel | 10 Hz |
 | Fault scores (PRE-M13), 60 faults × 30 readings | None; signatures are document 10's | 0.12 million operations | 1 Hz while a gap event is open |
-| Demonstrated range | 32 points × 17 values, two Sites and a flag, 5 kB | 0.1 million operations per query | On plan change |
+| Demonstrated range | 32 points × 17 values, two Sites, a flag and the limits in the text, about 5 kB | 0.1 million operations per query | On plan change |
 | Quick run, 90 steps | 10 values | about 0.1 million operations | Batches of 2n |
 | Full run, 9-minute ascent | One vehicle copy | 54,000 steps of 10 ms | 48 per prediction, up to 31 per cause test, about 15 per last good moment |
 
