@@ -15,6 +15,7 @@ We flew the published entry state of seven real vehicles through these models. P
 | Boosters steering with grid fins, engines firing into the oncoming air | AER-M10, M11 |
 | The entry corridor: too steep breaks the crew, too shallow skips out | AER-M13 |
 | Glow, char, recession, and a bondline that is hottest minutes after peak heating | AER-M14, M15, M17 |
+| A bright shield, a pink glow at the window and a tail across the night sky | AER-M21 |
 | A radio blackout that starts and ends for a reason | AER-M18 |
 | A small hole in a heat shield that turns into a lost vehicle | AER-M16, M19 |
 | Parachutes that tear when opened too fast | AER-M12 |
@@ -41,6 +42,7 @@ Not covered here: dust carried in on suits (document 09), temperature inside the
 | Parachutes | F2 with an opening-load factor | Established | The opening load decides survival | 5% on one independent flight. For reefed ringsails 5 to 12% on average, and −29 to +44% on single drops |
 | Blackout | F1 table | Established peak, Tuned at the antenna | The player needs to know when it starts and ends | A factor of 2 or more in electron density, or 5 to 15 s in time (estimate) |
 | Breakup and demise | F2 per fragment | Tuned | Debris footprints matter, fragment shapes don't | Breakup altitude within 5 km (estimate) |
+| Light at entry | F1 | Fitted to one computed flight, Tuned behind the body and on other worlds | The picture has to follow the heating | A factor of 2 to 3 in brightness at the Earth |
 | Sonic boom | F1 | Established, one number fitted | A crew that waits for a capsule hears it before it lands | A factor of 1.4 for a capsule, 2 to 3 for a climbing rocket |
 
 Left out: unsteady buffet as a computed flow (document 03 gets a buffet pressure table), ice accretion, flow between separating bodies beyond a drag factor, and distortion of light by the shock layer. As a result, two vehicles closer than one diameter disturb each other only through the neighbor table in AER-M10.
@@ -724,7 +726,7 @@ Material values are textbook figures (unconfirmed). Two titanium pressure sphere
 
 $$\Delta p=2K_p\sqrt{p_vp_g}\,(Ma^2-1)^{1/8}h_e^{-3/4}\,G,\qquad \Delta t=K_t\,\frac{3.42}{a_v}\,\frac{Ma}{(Ma^2-1)^{3/8}}\,h_e^{1/4}\,G,\qquad h_e=D_s\frac{\sqrt{Ma^2-1}}{Ma}$$
 
-$p_v$ and $p_g$ are the pressures at the body and at the ground, and $D_s$ is the straight distance to the listener (m). The factor 2 is the reflection from the ground. It is 1 for a listener more than 50 m up. The body enters through $G=k\sqrt A/l_e^{1/4}$, with $A$ its largest cross-section (m²) and $l_e$ the length over which that area builds up (m).
+$p_v$ and $p_g$ are the pressures at the body and at the ground, and $D_s$ is the straight distance to the listener (m). The factor 2 is the reflection from the ground. It is 1 for a listener more than 50 m up. Strength and time hold for a listener at rest in the air. A camera that keeps its place beside the body flies along with it, so the cone never crosses it and it hears no boom. The body enters through $G=k\sqrt A/l_e^{1/4}$, with $A$ its largest cross-section (m²) and $l_e$ the length over which that area builds up (m).
 
 | Body | $A$ | $l_e$ | $k$ |
 |---|---|---|---|
@@ -741,6 +743,35 @@ $K_p$ is $P/\sqrt I$ at the ground, divided by the same quantity for uniform air
 **What it means for the player.** An Apollo capsule laid down 9 to 38 Pa on ships under its path, two bangs 0.14 to 0.5 s apart [60, 61]. The model gives the rise of those five booms within a factor of 1.4. Its times are 23% long on average and twice too long at one ship (AER-V50, V51). A capsule of Mercury's size makes about 25 Pa from 25 km at Mach 4 and 77 Pa from 15 km at Mach 1.3. That is a double thump, heard minutes before the splash. None of these breaks anything, since even a weak window stands 280 Pa ([document 10](10-failures-and-reliability.md)). A climbing rocket is louder, because its plume is far wider than the rocket. Under the climb of Apollo 16, ships 69 and 92 km from the pad felt 134 and 111 Pa [61]. On Apollo 15 one felt 50 Pa, 79 km out by its printed position and 87 km by the report's text [60]. The front of a boom takes 4 to 43 ms to rise in those records. The game draws it in that range for each boom (Tuned), and a short front sounds sharper.
 
 **What it gets wrong.** For those three ships the model gives 189, 120 and 149 Pa, too loud by factors of 1.4, 1.1 and 3. The 2.2 and 1.3 come from one worked example of the method's report, which has 184 Pa for the first ship [59], so 189 Pa is that example again and no test. The other two use our own estimate of the climb after that point. The focus of a turning or accelerating body is left out. It can double the rise in a narrow strip, and the first ship lay very close to one, where the second lay well past it [61]. The boom of lift is left out too. A third ship of Apollo 16, 130 km out, felt 42 Pa from about the moment when the first stage was dropped, and we didn't work it out. Away from a focus, take the boom of a climbing rocket as an upper bound.
+
+### AER-M21. Light from hot gas and hot shield
+
+**F1. Fitted to one flight computed by NASA, Tuned in the wake.** No state. Three things shine during an entry: the shield, the gas in front of it, and what trails behind. The simulation passes their light to the picture, so that the glow follows the heating.
+
+**The shield** is a hot body. Each zone sends out $\varepsilon B_\lambda(T_w)$, with $B_\lambda$ Planck's law and $\varepsilon$ and $T_w$ from AER-M17 (Established). A black surface has these luminances, which give the light per area as the eye weighs it. The colors are shares of red, green and blue light, in the linear values that screens use.
+
+| Surface | 1,500 K | 1,800 K | 2,000 K | 2,500 K | 3,000 K | 3,400 K |
+|---|---|---|---|---|---|---|
+| Luminance, cd/m² | 7.8e3 | 1.2e5 | 4.7e5 | 5.6e6 | 3.0e7 | 8.2e7 |
+| Color | 1 : 0.15 : 0 | 1 : 0.22 : 0 | 1 : 0.27 : 0.01 | 1 : 0.38 : 0.07 | 1 : 0.49 : 0.15 | 1 : 0.56 : 0.24 |
+
+**The gas** between the shock and the shield is transparent in visible light, so it shines through its whole depth. Seen from the front its mean luminance is
+
+$$L_g=6.0\times10^5\,\frac{\text{cd}}{\text{m}^2}\left(\frac{\rho}{4\times10^{-4}}\right)^{0.64}\left(\frac{V}{10{,}700}\right)^{8.8}\frac{R_e}{0.2}$$
+
+with $\rho$ and $V$ of the air ahead in SI units and $R_e$ the effective nose radius of AER-M14. Its color is a pale pink, 1 : 0.4 : 0.55, above 9 km/s and a strong pink that leans to violet, 1 : 0.26 : 0.74, below 7 km/s. In between it changes in proportion to the speed. The red comes from nitrogen molecules and the violet from their ions. A transparent gas shines equally in every direction. So its strength in candela is $L_g$ times the frontal area from wherever it is seen, unless the body stands in the way.
+
+The formula is fitted to spectra that NASA computed for the return of the Hayabusa capsule [64], which is 0.4 m across and was seen from 21° to 43° off its nose. It meets their light at five heights from 74 to 45 km, from 11.7 to 7.2 km/s, within 14%. That is against our own reading of their figure, which follows the foot of the bands and leaves out most lines of single atoms, so the true sum may be a quarter higher. The proportion to $R_e$ is our own step from there to other sizes: the depth of a transparent layer grows with the nose radius.
+
+**Outside the fit** (all Tuned). It covers $\rho$ from 4.6e−5 to 2.0e−3 kg/m³. For other densities and below 7.2 km/s the formula goes on as it is. Above 11.7 km/s take $L_g$ at that speed and raise it as the radiative heating of AER-M14 rises from there, in the same air and with the same nose. For other worlds we have no source. There the gas has 1 cd/m² for each W/m² of the radiative heating of AER-M14. For a nose of 1 m at 60 km above the Earth this ratio is about 11 at 9 km/s and 0.8 at 14 km/s. The color is the violet of cyanogen, 0.5 : 0.35 : 1, at Mars, Venus and Titan, and the pink of hydrogen, 1 : 0.3 : 0.5, at the giant planets.
+
+**Behind the body** the gas is cooler and thin. Moving the edge of NASA's calculation back by one capsule length changed nothing worth noting. So the wake starts with $0.05\,L_g$ at the shoulder and fades with a length of three body diameters. A crew sees it through a window that looks aft. It has the color of the gas ahead down to 7 km/s and turns to an orange pink, 1 : 0.4 : 0.3, at 5 km/s. A crew member of the Shuttle described that change [65].
+
+**The trail** is air that has been through the shock and glows on, behind every body and whatever its shield is made of. A watcher in Texas saw the Shuttle come home before dawn in February 1984. Its head was as bright as Jupiter. The trail was orange at first and then yellow, about 185 km long, and still there after 30 to 40 s [65]. Each second of flight lays down 1/150 of the strength that the gas has at that moment, in candela and in the color 1 : 0.4 : 0.1. It fades with a time constant of 15 s, so a steady trail holds a tenth in all. It is as wide as the body at first and widens by 10 m/s. A shield that loses char also sheds grains. They add a shorter and brighter tail: a tenth of the shield's own light, in its color, spread over the last 0.2 s of the path (all Tuned).
+
+**What it means for the player.** On a small capsule at 58 km and 10.7 km/s the shield, near 3,000 K, is about 45 times as bright as the gas. On one of Apollo's size it is only 2.5 times as bright, so the gas shows. In a return from low orbit a capsule like Mercury has a shield near 1,900 K, which is a hundred times dimmer than one at 3,000 K and a deeper orange, and the pink gas has a little under half its light.
+
+**What it gets wrong.** NASA's spectra leave out cyanogen, which forms where the shield burns away and adds violet light near 388 and 420 nm. An aircraft measured the same flight. Between 550 and 700 nm the sum of gas and shield computed by NASA is 1.3 to 1.8 times what was measured at 58 km, and up to 1.3 times at 51 km. Our own chain, with a shield of the PICA class in place of Hayabusa's denser one, gives 3.2 and 1.8 times at 600 nm, after the air between the two has taken a quarter of the light. The wall temperature decides that, since 100 K change this light by about 30%. AER-V53 asks for the comparison with the right shield. The gas was never tested alone. The nearest thing is the Shuttle over Texas, seen by eye [65]. It flew at 4.9 km/s, about 60 km up and 190 km from the watcher. With a frontal area of 240 m² and an $R_e$ of 1 m, both our estimates, the formula gives magnitude −2.1 before the air has taken its share, and Jupiter had −2. The hot nose and wing edges add light of the same order, so this shows only the order of magnitude.
 
 ## 6. Behavior under time warp
 
@@ -772,7 +803,7 @@ with $a$ here the semi-major axis, $v$ the inertial speed and the average taken 
 
 | Packet | Read | Written |
 |---|---|---|
-| ENV | Position, velocity, gravity, solar hour angle (01); daily and 81-day F10.7 and 3-hour Kp (08), used at Earth only | Density, temperature, pressure, sound speed, wind and gust, composition, dust optical depth and fall rate, cloud state, surface electric field, sea state, $L_{plasma}$ in dB per antenna. Each sonic boom as an event: listener, time, rise, duration and time of the front (AER-M20) |
+| ENV | Position, velocity, gravity, solar hour angle (01); daily and 81-day F10.7 and 3-hour Kp (08), used at Earth only | Density, temperature, pressure, sound speed, wind and gust, composition, dust optical depth and fall rate, cloud state, surface electric field, sea state, $L_{plasma}$ in dB per antenna. Each sonic boom as an event: listener, time, rise, duration and time of the front (AER-M20). Luminance and color of the gas ahead, the wake and the tail (AER-M21) |
 | MASS | Mass, center of mass, inertia | Mass lost to ablation |
 | PLUME | Position, thrust, exit pressure, exit radius and propellant class per engine (02) | |
 | FORCE | | Aerodynamic force and moment, and parachute force at its attachment, one entry each. Normal force and its slope for 24 segments. Outside pressure and cavity pressure for each external panel, and base pressure. In Campaign, drag area over mass per attitude mode and density as a function to call. |
@@ -942,6 +973,7 @@ Tolerances that differ from the foundations: 30% for the radiative cross-check, 
 | AER-V38 | Component | Grid-fin and panel tables against published wind-tunnel data | 15% |
 | AER-V39 | Component | Base heating of the Saturn V first stage against its flight evaluation reports [39] | A factor of 2 |
 | AER-V52 | Component | Drag of the finned RM-10 research body from Mach 0.8 to 2, against NACA Report 1160 | 15% |
+| AER-V53 | Component | Light of the Hayabusa capsule at the aircraft that watched it, at 600 nm: 5.4 × 10⁻¹⁰ W/(m² nm) from 240 km when the capsule was at 58 km, and 1.03 × 10⁻⁹ from 199 km when it was at 51 km [64]. It was seen 28.6° and 34.7° off its nose, and the air between took a quarter of the light. The material table first needs a dense carbon–phenolic shield | A factor of 2 |
 | AER-V41 | Component | Density at 210 km in the small magnetic storm of February 3 and 4, 2022, which cost most of a batch of Starlink satellites, shared with SWX-V23. The model gives 13% more density at Kp 5 than at Kp 2. | 30% |
 
 ## 9. What is uncertain or speculative
@@ -1106,3 +1138,5 @@ Stagnation-point radiative flux in MW/m² for an adiabatic, inviscid shock layer
 61. H. R. Henderson, D. A. Hilton, [*Sonic-Boom Ground Pressure Measurements From the Launch and Reentry of Apollo 16*](https://ntrs.nasa.gov/citations/19740023384), NASA TN D-7606, 1974. Read.
 62. NASA SP-8021, [*Models of Earth's Atmosphere (90 to 2500 km)*](https://ntrs.nasa.gov/citations/19730018598), 1973. Read in part.
 63. GFZ Helmholtz Centre for Geosciences, [*Kp, ap, Ap, SN and F10.7 since 1932*](https://kp.gfz.de/en/data), source 33 of [document 08](08-space-weather-and-radiation.md). License CC BY 4.0, except for the sunspot numbers, which we don't use. Kp from J. Matzka and others, *The geomagnetic Kp index and derived indices of geomagnetic activity*, 2021. F10.7 from the Dominion Radio Astrophysical Observatory and Natural Resources Canada. Read December 2026.
+64. M. W. Winter and others, *Radiation modeling for the reentry of the Hayabusa sample return capsule*, 2012, [NTRS 20120011648](https://ntrs.nasa.gov/citations/20120011648). Figures 2, 9, 11, 19 and 23 and table 1, read by eye.
+65. P. D. Maley, [*Observing U.S. Manned Orbiters*](https://pauldmaley.com/shuttle/), on the return of STS-11 on 11 February 1984. Read December 2026.
