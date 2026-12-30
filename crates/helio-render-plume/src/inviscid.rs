@@ -53,8 +53,8 @@ type Flux = [f64; 4];
 /// swell the jet at the lip and put every spot 0.2 to 0.3 m too low.
 ///
 /// Without `mass_flow` there is no jet, and every `edge` is 0. In very thin air, and in a vacuum, the outermost gas turns too far to
-/// be followed downstream. `edge` then leaves it out, but one exit diameter behind the nozzle it still never shrinks as the outside
-/// pressure falls, down to none at all. Whatever the pressure, every number is finite.
+/// be followed downstream. `edge` then leaves it out, but one exit diameter behind the nozzle it still grows as the outside pressure
+/// falls, down to none at all. Whatever the pressure, every number is finite.
 pub fn march(plume: &Plume, length: f64, slices: usize, wear: Wear) -> Vec<Slice> {
     if plume.mass_flow <= 0.0 {
         let nothing = |i| Slice { x: length * i as f64 / slices as f64, edge: 0.0, cells: vec![Gas::default(); CELLS] };

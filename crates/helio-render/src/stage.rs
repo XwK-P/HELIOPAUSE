@@ -74,8 +74,8 @@ impl Sight {
     }
 
     /// One more picture, `dt` seconds after the one before: of this light, in cd/m² of red, green and blue as Rec. 709 has them, row
-    /// by row from the top. The eye goes by what it has measured, and that is every look before this one. So it knows a new light
-    /// from the second look on. What comes back is what the screen sends out, as from `film`.
+    /// by row from the top. The eye goes by what it measured in the look before this one, so it knows a new light from the second
+    /// look on. What comes back is what the screen sends out, as from `film`.
     pub fn look(&mut self, light: &[[f32; 3]], dt: f32) -> Vec<[f32; 3]> {
         let _ = (light, dt);
         unimplemented!("stand/picture")
