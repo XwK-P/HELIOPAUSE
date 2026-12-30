@@ -105,7 +105,7 @@ const STILL_TRUST: f32 = 0.75;
 // block would find another answer, and the blocks would show. Tuned by judgment.
 const APART: i32 = 3;
 const FIRE: f32 = 0.15;           // all of the jet but its rim is brighter than this, and the steam beside it isn't. Tuned by judgment
-const LAMP: f32 = 3.0;            // so is a lamp, and so many times brighter than all beside the pixel. Tuned to a floodlight that the cloud passes
+const LAMP: f32 = 3.0;            // so is a lamp, and so many times brighter than all beside the pixel. Tuned by judgment
 const CLEARANCE: f32 = 2.0;       // m; what the cloud's surface comes nearer to may be hidden any moment. Tuned by judgment
 const STIRRED_BLEND: f32 = 0.6;   // share of the newest frame while the light jumps
 

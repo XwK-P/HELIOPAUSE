@@ -70,8 +70,8 @@ const FACING: f32 = 0.25;
 const FINEST_SHADE: f32 = 0.26;    // m; from here on `billow_layer` drops its third look
 
 // How the billows take the light, in shares of it: usually, and with the finest billows. The darker a cloud's creases and
-// the brighter its crests, the clearer each billow stands out, and the whole sends the same light to the camera. Tuned to a
-// cloud of a test stand at night in the photographs of docs/direction/references.
+// the brighter its crests, the clearer each billow stands out, and the whole sends the same light to the camera. Tuned by
+// judgment to a test stand's cloud at night in the photographs of docs/direction/references.
 override SHADED: f32 = select(0.7, 0.92, FINEST);       // what the next billow takes at most
 override UNLIT: f32 = select(0.3, 0.1, FINEST);         // what is left of the scattered light deep between billows,
 override LIT: f32 = select(1.0, 1.3, FINEST);           // and what a crest in the light gets of it
