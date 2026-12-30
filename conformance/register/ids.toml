@@ -830,8 +830,8 @@ SAV-26 = { in = "docs/tech/04-saves-and-replay.md", words = "c1650a93" }
 SAV-27 = { in = "docs/tech/04-saves-and-replay.md", words = "2df5d6b3" }
 SAV-28 = { in = "docs/tech/04-saves-and-replay.md", words = "46600564" }
 SIT-01 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "e0e12c12" }
-SIT-02 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "6daa156b" }
-SIT-03 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "757f4826" }
+SIT-02 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "2e87d953" }
+SIT-03 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "4f92b50f" }
 SIT-04 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "8afbfb35" }
 SIT-05 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "3950f523" }
 SIT-06 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "ea7d03f0" }
