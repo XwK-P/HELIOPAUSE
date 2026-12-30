@@ -25,7 +25,6 @@ embed!(
     "plume",
     "plume_march",
     "taa",
-    "taa_cs",
     "glare",
     "meter",
     "bounce",

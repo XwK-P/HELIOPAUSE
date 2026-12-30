@@ -51,6 +51,7 @@ fn bend_fs(in: Fullscreen) -> @location(0) vec4f {
 // Share of its light that this place keeps. The strictest limit close by holds, or a bright place would leak past
 // the edge of its cell.
 fn kept(uv: vec2f) -> f32 {
+    if frame.calmed == 0.0 { return 1.0; }
     let t = 1.0 / vec2f(textureDimensions(allowed));
     var share = textureSampleLevel(allowed, linear_clamp, uv, 0.0).z;
     for (var i = 0; i < 4; i++) {

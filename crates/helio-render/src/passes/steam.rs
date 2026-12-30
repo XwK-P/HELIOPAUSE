@@ -16,7 +16,7 @@ use crate::profile::{Profiler, Work};
 const GRID: TextureFormat = TextureFormat::Rgba16Float;
 /// The cloud moves in steps of this length, s, at any rate of pictures, so that it looks the same on every machine. A
 /// picture between two steps shows it carried on by its own flow. Tuned by judgment.
-static STEP: std::sync::LazyLock<f32> = std::sync::LazyLock::new(|| 1.0 / crate::attempt("STEP", 30.0));
+const STEP: f32 = 1.0 / 30.0;
 /// The parts of a step's work, and the share of its time after which each is due. At 60 pictures a second the first falls
 /// on one picture and the others on the next, and at 90 every picture has one.
 const WORK: [(Part, f32); 3] = [(Part::Push, 0.3), (Part::Solve, 0.65), (Part::Finish, 1.0)];
@@ -210,7 +210,7 @@ impl Steam {
         let dt = dt.clamp(0.0, LONGEST_PICTURE);
         self.state.since += dt;
         self.state.passed = dt;
-        while let Some((part, _)) = WORK.get(self.done).filter(|(_, due)| self.state.since > (due - 1e-3) * *STEP) {
+        while let Some((part, _)) = WORK.get(self.done).filter(|(_, due)| self.state.since > (due - 1e-3) * STEP) {
             if self.done == 0 {
                 self.observe(seen);
                 gpu.queue.write_buffer(&self.next_buffer, 0, bytemuck::bytes_of(&self.next));
@@ -231,7 +231,7 @@ impl Steam {
     /// The step in the making becomes what the picture shows.
     fn finish(&mut self) {
         self.next.tick += 1.0;
-        let (since, passed, clusters) = (self.state.since - *STEP, self.state.passed, self.state.clusters);
+        let (since, passed, clusters) = (self.state.since - STEP, self.state.passed, self.state.clusters);
         self.state = SteamUniform { since, passed, clusters, ..self.next };
         self.done = 0;
     }
@@ -239,10 +239,10 @@ impl Steam {
     fn observe(&mut self, seen: &Seen) {
         let s = &mut self.next;
         let engine = seen.engines.first().copied().unwrap_or_default();
-        s.time += *STEP;
-        s.dt = *STEP;
+        s.time += STEP;
+        s.dt = STEP;
         s.level = crate::jet_strength(&engine).clamp(0.0, 1.5) as f32;
-        s.reach = if s.level > 0.001 { (s.reach * s.reach + TIP * s.level.sqrt() * *STEP).sqrt() } else { 0.0 };
+        s.reach = if s.level > 0.001 { (s.reach * s.reach + TIP * s.level.sqrt() * STEP).sqrt() } else { 0.0 };
         s.deluge = (seen.stand.deluge_flow / 200.0) as f32;
         s.vent = (seen.stand.tank_vent / 0.05).clamp(0.0, 1.0) as f32;
         s.chill = (engine.chill_flow / 1.0).clamp(0.0, 1.0) as f32;
@@ -257,7 +257,7 @@ impl Steam {
                 let n = count as f32 * 2.0 + layer as f32;
                 s.layer_shift[layer] = Vec4::new(n * 5.17, n * 3.31, n * 7.73, 0.0) % 13.0;
             }
-            s.layer_age[layer] += *STEP;
+            s.layer_age[layer] += STEP;
             s.layer_weight[layer] = weight;
         }
     }
@@ -321,7 +321,7 @@ impl Solver {
         self.smooth(pass, last, 12);
         for (depth, (size, group)) in self.levels.iter().enumerate().take(last).rev() {
             dispatch(pass, &self.add_correction, &[(1, group)], *size);
-            self.smooth(pass, depth, if depth == 0 { crate::attempt("POST", 2.0) as u32 } else { 2 });
+            self.smooth(pass, depth, 2);
         }
     }
 

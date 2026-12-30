@@ -23,11 +23,14 @@ fn squeeze(color: vec3f) -> vec3f {
 }
 fn release(c: vec3f) -> vec3f { return c * SQUEEZE_FROM / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }
 
-// Where this pixel's content was in the last frame. What was drawn this time is shifted by the jitter.
-fn previous_uv(uv: vec2f, depth: f32) -> vec2f {
-    let clip = vec4f(vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0) + frame.jitter, max(depth, 1e-7), 1.0);
-    let w = frame.inv_view_proj * clip;
-    let q = frame.prev_view_proj * vec4f(w.xyz / w.w, 1.0);
+// The place that the picture shows at `uv`, as a homogeneous point. What was drawn this time is shifted by the jitter.
+fn seen_at(uv: vec2f, depth: f32) -> vec4f {
+    return frame.inv_view_proj * vec4f(vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0) + frame.jitter, max(depth, 1e-7), 1.0);
+}
+
+// Where the last frame showed that place.
+fn previous_uv(there: vec4f) -> vec2f {
+    let q = frame.prev_view_proj * vec4f(there.xyz / there.w, 1.0);
     return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5;
 }
 
@@ -126,16 +129,21 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
         hidden += seen.a * w;
         brightest = max(brightest, c.x);
         darkest = min(darkest, c.x);
-        closest = max(closest, textureLoad(scene_depth, q, 0));
+    }
+    // The nearest depth of the same nine pixels, which four reads of 2 by 2 cover.
+    for (var k = 0; k < 4; k++) {
+        let four = textureGather(scene_depth, nearest_clamp, (vec2f(pixel + vec2i(k & 1, k >> 1))) / frame.size);
+        closest = max(closest, max(max(four.x, four.y), max(four.z, four.w)));
     }
     let weight = 1.0 / (dot(across, vec3f(1.0)) * dot(down, vec3f(1.0)));
     now *= weight;
     hidden = 1.0 - hidden * weight;
-    var before = previous_uv(in.uv, closest);
+    let there = seen_at(in.uv, closest);
+    var before = previous_uv(there);
     let steam = steam_nearby(in.uv);
     // A wire in front of the cloud stays where it is while the cloud drifts by behind it, and so does the fire's edge.
     var solid = 1e9;
-    if closest > 0.0 { solid = distance(world_from_depth(in.uv, closest), frame.camera); }
+    if closest > 0.0 { solid = distance(there.xyz / there.w, frame.camera); }
     let clearance = steam.w / max(steam.z, 1e-3) - solid;
     let in_front = clearance > 0.0;
     // The fire's own edge moves by pixels from picture to picture, is smooth by itself, and nobody knows where it was.

@@ -82,10 +82,14 @@ fn left(sum: Arrived, s: Shaded) -> vec3f {
     return s.diffuse / PI * (1.0 - s.f0) * sum.matt + s.f0 * sum.shine + sum.pale;
 }
 
-// Light that a surface facing `n` gets from the air around a light in direction `l`, as if all the sky held haze
-// that scatters like that before the camera. Times haze and intensity, over the distance. Without it, ground behind
-// a rise would be black under a glowing sky. Fitted to within 0.01 to the sum over the sky for four ways of facing.
-fn from_lit_air(n: vec3f, l: vec3f) -> f32 { return 0.092 * (1.0 + n.y) * exp(1.7 * dot(n, l)); }
+// Light that a surface at `p` facing `n` gets from the air around the fire, as if all the sky held haze that scatters
+// like that before the camera. Without it, ground behind a rise would be black under a glowing sky. Fitted to within
+// 0.01 to the sum over the sky for four ways of facing. It is so faint that the fire counts as one light.
+fn from_lit_air(p: vec3f, n: vec3f) -> vec3f {
+    let to = frame.fire_middle.xyz - p;
+    let near = inverseSqrt(max(dot(to, to), 0.25));
+    return frame.haze * frame.fire_light.rgb * (0.092 * (1.0 + n.y) * exp(1.7 * dot(n, to) * near) * near);
+}
 
 // What standing water shows. The film of water is never quite flat, so each frame looks along a
 // slightly different normal, and the average is a broad, broken streak.
@@ -130,8 +134,9 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     let start = p + n * 0.02;
     let shadows = steam_shadows(p);
 
+    // The parts of the fire are a few meters apart, over which clear air takes less than a thousandth.
+    let clear = through_air(distance(p, frame.fire_middle.xyz));
     var sum = Arrived();
-    var hazy = vec3f(0.0);
     for (var i = 0u; i < frame.emitter_count; i++) {
         let e = frame.emitters[i];
         let to = e.position - p;
@@ -140,12 +145,11 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         let nl = dot(n, l);
         let r2 = max(square, e.radius * e.radius);
         let near = inverseSqrt(r2);
-        hazy += e.intensity * (from_lit_air(n, l) * near);
         if nl <= 0.0 && !wire { continue; }
         let spin = fract(noise.xyz + f32(i) * vec3f(0.618, 0.755, 0.570)) * 2.0 - 1.0;
         let vis = surface_visibility(i, start, n, l, nl, spin);
         if vis <= 0.0 { continue; }
-        let light = e.intensity * (vis * shadows[fire_part(i)] * through_air(r2 * near) * near * near);
+        let light = e.intensity * (vis * shadows[fire_part(i)] * clear * near * near);
         arrive(&sum, s, light, nl, dot(v, l), clamp(e.radius * near * 0.5, 0.0, 0.5));
     }
     for (var i = 0u; i < frame.lamp_count; i++) {
@@ -160,7 +164,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         let light = frame.lamps[i].intensity * (beam * vis * through_air(square * near) * near * near);
         arrive(&sum, s, light, nl, dot(v, l), 0.01);
     }
-    var light = left(sum, s) + s.diffuse / PI * (frame.haze * hazy);
+    var light = left(sum, s) + s.diffuse / PI * from_lit_air(p, n);
     var mirror_light = vec3f(0.0);
     if wet > 0.0 && frame.mirror < 0.5 && n.y > 0.8 {
         let facing = clamp(nv, 0.0, 1.0);

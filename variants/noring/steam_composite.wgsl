@@ -38,6 +38,12 @@ fn add_ray(sum: ptr<function, Sum>, ray: vec4f, start: f32, half: f32, end: f32,
 
 // Both parts at `uv`, in front of a surface `far` away.
 fn steam_around(uv: vec2f, far: f32) -> Around {
+    // Mostly the four nearest rays all end where the pixel's surface lies, and the mean of the four is right.
+    let middle = uv - frame.ray_corner / vec2f(textureDimensions(part_span));
+    let ends = abs(textureGather(0, part_span, linear_clamp, middle) - far);
+    if max(max(ends.x, ends.y), max(ends.z, ends.w)) < SAME * far {
+        return Around(textureSampleLevel(lit_front, linear_clamp, middle, 0.0), textureSampleLevel(lit_back, linear_clamp, middle, 0.0));
+    }
     let last = vec2i(textureDimensions(part_span)) - 1;
     let at = uv * vec2f(textureDimensions(part_span)) - 0.5 - frame.ray_corner;
     let base = vec2i(floor(at));
@@ -60,6 +66,7 @@ fn steam_around(uv: vec2f, far: f32) -> Around {
     }
     return Around(front.total / front.weight, back.total / back.weight);
 }
+const SAME: f32 = 0.03;     // share of the distance. Tuned by judgment
 const RING = array<vec2i, 12>(
     vec2i(-1, -1), vec2i(0, -1), vec2i(1, -1), vec2i(2, -1), vec2i(-1, 0), vec2i(2, 0),
     vec2i(-1, 1), vec2i(2, 1), vec2i(-1, 2), vec2i(0, 2), vec2i(1, 2), vec2i(2, 2));

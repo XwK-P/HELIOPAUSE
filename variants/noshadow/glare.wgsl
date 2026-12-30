@@ -26,6 +26,16 @@ fn glare_down(@builtin(global_invocation_id) id: vec3u) {
     textureStore(result, id.xy, vec4f(halved(middle(id)), 1.0));
 }
 
+// The mean of 4 by 4 pixels, which misses none.
+@compute @workgroup_size(8, 8)
+fn glare_quarter(@builtin(global_invocation_id) id: vec3u) {
+    if any(id.xy >= textureDimensions(result)) { return; }
+    let uv = middle(id);
+    let t = 1.0 / vec2f(textureDimensions(source));
+    let light = at(uv + t * vec2f(-1.0, -1.0)) + at(uv + t * vec2f(1.0, -1.0)) + at(uv + t * vec2f(-1.0, 1.0)) + at(uv + t * vec2f(1.0, 1.0));
+    textureStore(result, id.xy, vec4f(0.25 * light, 1.0));
+}
+
 // How far the fire has moved across the picture since the last frame, as a share of the picture's size.
 fn fire_moved() -> vec2f {
     let now = frame.view_proj_steady * vec4f(frame.impact, 1.0);

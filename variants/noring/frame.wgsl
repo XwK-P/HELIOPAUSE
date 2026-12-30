@@ -67,8 +67,11 @@ struct Frame {
     reflected: f32,              // what the light of the reflection is multiplied by: the exposure over the one it has
     steam_lit: f32,              // the same for the light inside the steam
     steam_kindled: f32,          // light of the fire and the lamps over what it was when that was last worked out
-    spare: vec2f,
+    calmed: f32,                 // 1 with reduced flash on, else 0
+    spare: f32,
     lip_glow: vec4f,             // color of the glow of the nozzle's hot lip, and its strength in cd/m²
+    fire_middle: vec4f,          // the middle of all the fire's light,
+    fire_light: vec4f,           // and that light, candela
     emitters: array<Emitter, 10>,
     lamps: array<Lamp, 8>,
 }
