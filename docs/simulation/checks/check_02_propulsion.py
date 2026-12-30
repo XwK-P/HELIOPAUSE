@@ -1581,12 +1581,16 @@ def main():
     for nm, pts in runs.items():
         q, p = np.array(pts).T; p = p/p[-1] if nm[:5] == 'start' else p/p[0]
         if nm[:5] == 'start':
-            seen = np.interp(T_, q, p); t90 = [T_[np.argmax(v > .9)] for v in (m, seen)]; end = q[-1]; imp = [np.trapezoid(v[T_ <= end+1e-9], T_[T_ <= end+1e-9]) for v in (m, seen)]; fit = nm.endswith('first')
+            seen = np.interp(T_, q, p); t90 = [T_[np.argmax(v > .9)] for v in (m, seen)]; end = q[-1]; imp = [np.trapezoid(v[T_ <= end+1e-9], T_[T_ <= end+1e-9]) for v in (m, seen)]; fit = nm != 'start / in space / again'      # all six curves were in view when the times were chosen
             print(f"  {nm}: 42% of the pressure after {T_[np.argmax(m > .42)]:.2f} s, measured {T_[np.argmax(seen > .42)]:.2f}; impulse to {end:.0f} s {imp[0]:.2f}, measured {imp[1]:.2f} s of full thrust")
             check('PRP-V16', f'{nm}, time to 90%', *t90, .10, 'C', 's', fit=fit); check('PRP-V16', f'{nm}, impulse', *imp, .10, 'C', 's', fit=fit)
         else:
             t, g_ = engine_run(stopping('expander'), 2., .001, tau, y0=1.); check('PRP-V16', f'{nm}, impulse after cutoff', g_.sum()*.001, np.trapezoid(p, q), .10, 'C', 's', fit=True)
             print(f"  {nm}: half the pressure after {t[np.argmax(g_ < .5)]:.3f} s, measured {np.interp(-.5, -p, q):.3f}; 10% after {t[np.argmax(g_ < .1)]:.3f} s, measured {np.interp(-.1, -p, q):.3f}")
+
+    nine = orbit_rows('rl10_start_times.csv'); t42 = T_[np.argmax(m > .42)]; seen = np.array([w['measured_s'] for w in nine])
+    check('PRP-V16', 'nine starts, mean time to 42%', t42, seen.mean(), .10, 'C', 's', fit=True)
+    print('  each of them: '+', '.join(f"{w['start']} {100*(t42/w['measured_s']-1):+.0f}%" for w in nine))
 
     head('PRP-V15 chug limit against the RocketIsp curve fit; acoustics; pump suction')
     for z in (.5, 1., 2., 4.):
@@ -1682,7 +1686,7 @@ def main():
         q, fill, a_, b_ = (w[k] for k in ('heat_W_m2', 'liquid_percent', 'from_kPa', 'to_kPa')); r_ = []
         for c_ in (REST, THRUST):
             t_, Q_ = closed(q, fill, 103.4e3); t_.coast(1e7, c_, pstop=1e3*a_, **Q_); r_.append((b_-a_)/(t_.coast(1e7, c_, pstop=1e3*b_, **Q_)[0]/3600))
-        check('PRP-V18', f'{fill:.0f}% full, {q} W/m2, steady rise', r_[0], w['measured_kPa_h'], .20, 'C', 'kPa/h', fit=fill == 83); print(f"    with the coefficients under thrust {r_[1]:.3f} kPa/h, {100*(r_[1]/w['measured_kPa_h']-1):+.0f}%; one temperature for all {100*(w['uniform_kPa_h']/w['measured_kPa_h']-1):+.0f}%")
+        check('PRP-V18', f'{fill:.0f}% full, {q} W/m2, steady rise', r_[0], w['measured_kPa_h'], .20, 'C', 'kPa/h', fit=True); print(f"    with the coefficients under thrust {r_[1]:.3f} kPa/h, {100*(r_[1]/w['measured_kPa_h']-1):+.0f}%; one temperature for all {100*(w['uniform_kPa_h']/w['measured_kPa_h']-1):+.0f}%")
     seen = {}
     for w in orbit_rows('hydrogen_tank.csv'): seen.setdefault((w['heat_W_m2'], w['liquid_percent']), []).append((w['time_h'], w['pressure_kPa']))
     for (q, fill), pts in seen.items():

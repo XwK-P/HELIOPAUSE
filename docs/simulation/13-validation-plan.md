@@ -38,7 +38,7 @@ The list also says what each row is compared with, in its column `against`. Only
 
 A row of a mission page names its flight in the column `flight`, by the title in the paragraph "What we put in" of that page. A row that belongs to no single flight leaves it empty. In the column `tolerance`, "in expected" means that the expected value is itself a limit or holds the tolerance in its words, and "exact" that no difference is allowed. "none" marks a row that nobody judges.
 
-**What the list still lacks.** Of the 326 rows that have a result and are compared with a measurement or a rating, 38 have no expected value in a column of its own, 35 of them in document 02, whose tables print only the error. 14 have no source in their row. Some quantities make sense only after the row above them ("the same in July"). The page of [Record 11](../design/record/11-against-the-real-world.md) needs all three, and leaves such a row out until its document is mended.
+**What the list still lacks.** Of the 327 rows that have a result and are compared with a measurement or a rating, 39 have no expected value in a column of its own, 36 of them in document 02, whose tables print only the error. 14 have no source in their row. Some quantities make sense only after the row above them ("the same in July"). The page of [Record 11](../design/record/11-against-the-real-world.md) needs all three, and leaves such a row out until its document is mended.
 
 ## 2. How many cases, and when
 
@@ -51,17 +51,17 @@ The milestones are those of the production plan. A row can hold several comparis
 | Stand | 64 | 0 | 4 | 10 | 14 | 22 | 114 |
 | Seat | 79 | 0 | 18 | 14 | 1 | 6 | 118 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
-| Orbit | 76 | 0 | 12 | 24 | 4 | 25 | 141 |
+| Orbit | 74 | 0 | 12 | 27 | 4 | 25 | 142 |
 | Release 1 | 80 | 2 | 24 | 42 | 3 | 22 | 173 |
 | Later | 113 | 1 | 52 | 34 | 2 | 41 | 243 |
-| **All** | 421 | 3 | 110 | 124 | 24 | 125 | 807 |
+| **All** | 419 | 3 | 110 | 127 | 24 | 125 | 808 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
 | Document | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | [01-orbital-mechanics](01-orbital-mechanics.md) | 39 | 0 | 1 | 4 | 3 | 12 | 59 |
-| [02-propulsion](02-propulsion.md) | 39 | 0 | 2 | 13 | 16 | 3 | 73 |
+| [02-propulsion](02-propulsion.md) | 37 | 0 | 2 | 16 | 16 | 3 | 74 |
 | [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 14 | 0 | 8 | 61 |
 | [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 31 | 3 | 12 | 8 | 0 | 12 | 66 |
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 9 | 0 | 14 | 60 |
@@ -79,7 +79,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 421 | 3 | 110 | 124 | 24 | 125 | 807 |
+| **All** | 419 | 3 | 110 | 127 | 24 | 125 | 808 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
@@ -141,7 +141,7 @@ The tables that the Stand needs are made. Combustion tables for seven pairs of p
 
 Most tables of the Seat are made too, and are in [oracles/seat](../../oracles/seat/README.md): winds and monthly temperatures at the launch sites, the ground on clear days, water landings of capsules, the drag of noses through the speed of sound, sonic booms, and noise in a cabin.
 
-The first tables for orbit and return are in [oracles/orbit](../../oracles/orbit/README.md): five storable propellants, starts and stops of a hydrogen engine, a closed hydrogen tank, and three months in which the Space Station sank.
+The first tables for orbit and return are in [oracles/orbit](../../oracles/orbit/README.md): five storable propellants, starts and stops of a hydrogen engine, a closed hydrogen tank, and three spans of 25 to 30 days in which the Space Station sank.
 
 | First needed by | Table or data | Made from | Used in |
 |---|---|---|---|

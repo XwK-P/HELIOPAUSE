@@ -96,7 +96,8 @@ def udmh_parts(t):
     rho = to_critical(t, 523.0, 275.0, [(a, low(a)) for a in np.arange(216.0, 334.0, 6)] + high)
     cold = [(a, MMHG * 10 ** (6.73578 - 875.89 / a - 140001 / a ** 2)) for a in np.arange(238.0, 270.0, 5)]                                # [3]
     warm = [(a, MMHG * 10 ** (8.2611 - 1807.6 / a)) for a in np.arange(273.0, 391.0, 5)]                                                   # [4]
-    return rho, wagner(t, 523.0, 53.5 * ATM, cold + warm), watson(t, 8366 * 4.184 / 0.060102, 298.15, 523.0)                               # [3], [4]
+    hot = [(a, ATM * 10 ** (4.9439 - 1659.84 / a)) for a in np.arange(338.0, 464.0, 5)]                                                    # [3], equation 2.5-2
+    return rho, wagner(t, 523.0, 59.0 * ATM, cold + warm + hot), watson(t, 8366 * 4.184 / 0.060102, 298.15, 523.0)                               # [3], [4]
 
 
 def udmh():
@@ -106,7 +107,7 @@ def udmh():
     k = 418.4 * (6.7975e-4 - 1.0187e-6 * t)                                                                                                # [3], 255 to 395 K
     mu = beyond(t, lambda a: -0.25411 - 623.532 / a + 181151.8 / a ** 2, 333.0)                                                            # [3], 218 to 333 K
     return "Unsymmetrical dimethylhydrazine, UDMH", t, (rho, pv, latent, cp, k, mu), (
-        "Density measured from 212 to 333 K and at 373 to 463 K, heat capacity to 344 K, conductivity from 255 to 395 K, viscosity to 333 K [3], vapor pressure from 238 to 390 K [3, 4].",)
+        "Density measured from 212 to 333 K and at 373 to 463 K, heat capacity to 344 K, conductivity from 255 to 395 K, viscosity to 333 K [3], vapor pressure from 238 to 463 K [3, 4].",)
 
 
 def mmh():
@@ -115,7 +116,7 @@ def mmh():
     high = [(377, 795), (423, 741), (453, 702), (483, 658), (515, 610), (543, 563)]                                                        # read from figure 2.4-4 of [3]
     rho = to_critical(t, 585.0, 290.0, [(a, low(a)) for a in np.arange(221.0, 358.0, 6)] + high)
     pv = np.where(t < 360.8, MMHG * 10 ** (7.11158 - 1104.571 / t - 152227.6 / t ** 2), ATM * 10 ** (4.5106 - 1355.07 / t - 98237.8 / t ** 2))   # [3]
-    cp = CAL * (0.6528 - 1.7284e-5 * t + 3.9142e-7 * t ** 2)                                                                               # [3], 221 to 397 K
+    cp = CAL * (0.6528 - 1.7284e-5 * t + 5.9142e-7 * t ** 2)                                                                               # [3], figure 2.4-12, 221 to 397 K. The text misprints 3.9142
     k = 418.4 * (3.4025e-4 + 2.200e-6 * t - 4.545e-9 * t ** 2)                                                                             # [3], 256 to 425 K
     mu = beyond(t, lambda a: -7.9944 + 6123.96 / a - 1.7458e6 / a ** 2 + 1.8509e8 / a ** 3, 353.0)                                         # [3], 221 to 353 K
     return "Monomethylhydrazine, MMH", t, (rho, pv, watson(t, 9648 * 4.184 / 0.0460724, 298.15, 585.0), cp, k, mu), (                      # [3]
