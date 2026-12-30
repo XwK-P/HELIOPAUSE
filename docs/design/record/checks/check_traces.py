@@ -334,7 +334,7 @@ def checks():
     ok = lambda name, bad, note='': print(f"{'pass' if not bad else 'FAIL'}  {name}{'  ' + note if note else ''}{'  ' + str(bad)[:300] if bad else ''}") or bool(bad)
     fails = 0
     sim = table(SIM15, 'Type', 'Event', 'Owner')
-    fails += ok('types are 1 to 45, as in PRE-M10', [n for n in range(1, 46) if n not in TYPES] + [r[0] for r in sim if int(r[0]) not in TYPES], f'{len(TYPES)} types')
+    fails += ok('types are 1 to 46, as in PRE-M10', [n for n in range(1, 47) if n not in TYPES] + [r[0] for r in sim if int(r[0]) not in TYPES], f'{len(TYPES)} types')
     ids = [t['id'] for t in TYPES.values()]
     fails += ok('no event id twice', [i for i in ids if ids.count(i) > 1])
     bad = [k for k in SEVERITY if k.split('/')[0] not in NO or ('/' in k and k.split('/')[1] not in TYPES[NO[k.split('/')[0]]]['words'])]

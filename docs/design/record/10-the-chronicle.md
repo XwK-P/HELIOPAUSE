@@ -226,7 +226,7 @@ One pass over the days from the latest back to the earliest finds the first `a` 
 - **What it did unheard isn't known.** The page of a silent probe says from the day on which it fell silent: "By its path it crosses the edge between 1996 and 2058." When the last year of that band is over, it says: "By its path it crossed the edge between 1996 and 2058. Nobody heard it." So the page tells nothing on the day of the crossing itself. Fact 23 isn't true until its recorder is read, if it has one. Then it comes true, on the day of the finding.
 - **It coasts on,** and its page has its distance by its path for ever.
 
-**A person's death.** The words are the Crew document's. What this document fixes is how they stand: one line, with the full name, at the place of the day, never put together with others and never left out. Nothing else of that day stands above it, whatever the order of 10.2 says. First wording: "{Name} died in the loss of {vehicle}." In a vehicle that wasn't lost: "{Name} died aboard {vehicle}, on {world}." Their page stays, with all they did.
+**A person's death.** The words are the Crew document's. What this document fixes is how they stand: one line, with the full name, at the place of the day, never put together with others and never left out. Nothing else of that day stands above it, whatever the order of 10.2 says. In the loss of a vehicle: "{Name} died in the loss of {vehicle}." In one that wasn't lost: "{Name} died aboard {vehicle}." with ", on {world}" if it stands on one. The other cases are in the [document on the Crew, 5.6](../crew/05-when-someone-is-hurt-or-dies.md#56-what-stands-in-the-record). Their page stays, with all they did.
 
 ## 10.8 The Almanac, and other beginnings
 

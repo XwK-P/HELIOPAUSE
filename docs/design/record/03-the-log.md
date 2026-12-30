@@ -112,7 +112,7 @@ Nothing used this field so far. It decides where a trace starts and whether an I
 | 6 | A person died | `health/died` |
 
 - **`failed` has 2 instead of 3** where the part can be replaced without scrapping its unit. At the Stand no part of an engine can.
-- **`health/fell-ill` and `was-injured`** have 1 when it passes by itself or needs no more than the kit aboard, 2 when the person can't work for the rest of the flight, and 5 when it threatens their life or lasts. Space sickness has 1.
+- **`health/fell-ill` and `was-injured`** have 1 when it passes by itself or needs no more than the kit aboard, 2 when the person can't work for the rest of the flight, and 5 when it threatens their life or lasts longer than 30 days after the flight ([Crew, 5.7](../crew/05-when-someone-is-hurt-or-dies.md#57-hurt-or-ill)). Space sickness has 1.
 
 ## 3.4 The types
 
@@ -148,7 +148,7 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 | 26 | `cabin-pressure` | cabin or suit | `cabin-pressure` (Pa) | as 3; limit; planned | 1 fell, 2 back-within, 3 cut-short | – |
 | 27 | `cabin-air` | cabin or suit | `carbon-dioxide`, `oxygen-share` or `humidity` | as 3; limit; planned | 1 passed, 2 back-within, 3 cut-short | – |
 | 28 | `part-failed` | any other part | mechanism | as 4 | 1 failed, 2 works-worse, 3 works-again | – |
-| 29 | `crew-limit` | person | `dose`, `workload` | as 3; limit; predicted | 1 passed, 2 back-within, 3 cut-short | – |
+| 29 | `crew-limit` | person | `dose`, `workload`, or `load-over-limit` for the load on the body | as 3; limit; predicted | 1 passed, 2 back-within, 3 cut-short | – |
 | 30 | `health` | person | mechanism, `dose`, or empty if unknown | – | 1 fell-ill, 2 was-injured, 3 died, 4 recovered | the cause |
 | 31 | `slip` | person | the control or the value | what was entered; –; what was meant | 1 skipped, 2 wrong-switch, 3 wrong-value | the step |
 | 32 | `command` | the control that was moved | plain, 1 to 22 of 3.9 | new value; –; value before | 1 by-hand, 2 by-procedure, 3 by-rule | the line, or the Console and person |
@@ -165,6 +165,7 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 | 43 | `ground-work` | unit, part or Site | what was measured, plain, or empty | finding; limit for passing; expected | 1 built, 2 inspected, 3 tested, 4 repaired, 5 moved, 6 loaded, 7 sensor-fitted, 8 sensor-removed, 9 calibrated, 10 scrapped, 11 replica-tested | the job, or the finding |
 | 44 | `decision` | block, plan, Procedure or Inquiry | the kind of the value, plain | chosen; –; the reference value (4.8) | 1 design, 2 plan, 3 procedure, 4 waiver, 5 inquiry-closed, 6 reading-refused, 7 block-frozen, 8 waiver-refused | the value's name |
 | 45 | `observation` | the sensor, person or job | what the instrument reads (4.4) | what was read; the event's limit in the same quantity, if it may be printed; reading of the neighbors | those of 3.2 | the Console or Site |
+| 46 | `person` | person | – | – | 1 joined, 2 trained, 3 last-flight, 4 took-post, 5 left | the Commit, the job, or the position or Site |
 
 - **At a crossing, the value equals the limit.** That is the wrong number to print, because "reached 1,100 K, past its limit of 1,100 K" says nothing. The row that ends the state holds the true worst value, which nobody may see. Each instrument that saw the state adds an observation of that row with the worst value that *it* read, and the sentence uses that. While the state is still open, it uses the worst read so far.
 - **A start and a shutdown pass through some limits every time,** and that is no event. Every engine chugs on the way up and shakes its nozzle. So a crossing of `chug`, `separation`, `oxygen-suction` or `fuel-suction` is logged only between the end of the start and the stop order, which is where the Margin Sheet judges those lines (BEN 5.5). The start has ended when the chamber has reached 90% of the pressure asked for (4.4), and at the latest after 3 s or twice the time that this engine takes to 90% by PRP-M7's table, whichever is longer. For the engines of the Stand that is 3 s. If one of these limits is past at that moment, the row is written then. If it breaks its part before that, the row is written just before the row of the broken part.
@@ -187,6 +188,7 @@ The numbers are PRE-M10's. The ids, the words and what each field holds are fixe
 - **`built`** is the parent of whatever is peculiar to one unit: a flaw from the workshop (FLR-M6), or a limit, a life or an offset that differs from the average.
 - **`reading-refused`** is a reading so far off that the agency didn't take it in (PRE-M3). The test's page shows it.
 - **`rested-unmodeled` and `struck-unmodeled`** are a touch on ground that the installed release doesn't model (9.7). Neither causes anything. Only an observation, and the row that ends the state, link to them.
+- **`person`** came with the [document on the Crew](../crew/README.md) and with release 1. Its rows are known when they are made and have severity 0. Falling ill, being hurt, dying and recovering stay with type 30.
 - **`waiver` and `waiver-refused`** are several rows with one time, and the go of the signature is the parent of each. There is one for each condition that is outside its Envelope (8.3): `quantity` is the condition, `value` what is planned, `expected` how far it was shown. One more is for the line of the Margin Sheet that comes closest to its limit in the worst case, with that worst case and the `limit`. For a Site, a landing Site and a block that hasn't flown, `value` and `expected` are the numbers of two names, as with `choice`. For `crew-aboard` they are 0 and 1, or 1 and 0. For a condition without a harsher side `expected` is the end of a stretch that lies nearest to the plan, or the planned value itself if that lies within one. It is empty for one that was never read. `detail` names the Procedure. When nobody answered in time there is no row.
 
 ## 3.5 Links, and which event may cause which
@@ -230,6 +232,7 @@ The groups of parents:
 | 43 | 32, 33, 35, 43, 44, 45 |
 | 44 | 32, 33, 42, 43, 44, 45 |
 | 45 | `observed` links only, to every type but 45, and to 45 when it is the arrival of a report |
+| 46 | 29, 30, 35, 43, 44, 46 |
 
 **A link of the kind `ends`** is outside this table. It is allowed between the two rows of one state of 3.6 and nowhere else, whatever their types.
 

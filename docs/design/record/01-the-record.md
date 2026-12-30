@@ -109,6 +109,7 @@ One row for each test or flight. While the test runs, its row stands in the Worl
 | `charged` | Hours and days of its own jobs, also of those that the crew still has to do after it |
 | `flags` | A first, flown by hand ([Procedures, 4.3](../procedures/04-running-a-test.md)), on an override (a row `go-past-limit` whose limit a gate set, and not a line of the Margin Sheet), pinned by the player, from before the campaign (6.7) |
 | `recording` | The name of its full record, if it is kept (technical design 04, section 7) |
+| `aboard` | For each seat the person, and at the end how they were, their dose and the highest load ([Crew, 7.2](../crew/07-building-it.md#72-rows-commands-and-events)). Empty without a crew |
 
 **A run,** an entry of `runs`:
 
