@@ -10,6 +10,7 @@ pub fn contour(throat_diameter: f64, area_ratio: f64, contraction: f64, characte
     let cone = (chamber - throat) / 30f64.to_radians().tan();
     let pi = std::f64::consts::PI;
     let in_cone = pi * cone / 3.0 * (chamber * chamber + chamber * throat + throat * throat);
+    // not a limit: a short chamber has no cylinder, only the cone
     let cylinder = f64::max(0.0, (characteristic_length * pi * throat * throat - in_cone) / (pi * chamber * chamber));
     let (start, end) = angles(area_ratio);
     let length = bell * (exit - throat) / 15f64.to_radians().tan();
@@ -44,6 +45,7 @@ fn angles(area_ratio: f64) -> (f64, f64) {
         let ((e0, s0, x0), (e1, s1, x1)) = (two[0], two[1]);
         // not a limit: finds the stretch of the table
         if area_ratio <= e1 {
+            // not a limit: the first line of the table holds before it
             let part = f64::max(0.0, (place - e0.ln()) / (e1.ln() - e0.ln()));
             return radians(s0 + (s1 - s0) * part, x0 + (x1 - x0) * part);
         }

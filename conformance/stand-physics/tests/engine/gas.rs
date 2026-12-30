@@ -57,9 +57,7 @@ impl Worst {
         let chosen = |row: &Vec<String>| table.text(row, "set") == set && pair.is_none_or(|p| table.text(row, "propellants") == p);
         let rows: Vec<_> = table.rows.iter().filter(|row| chosen(row)).cloned().collect();
         let at = |row: &[String], column: &str| table.number(row, column);
-        let state = |row: &Vec<String>| {
-            burn(table.text(row, "propellants"), at(row, "mixture_ratio"), at(row, "chamber_pressure"), at(row, "area_ratio"))
-        };
+        let state = |row: &Vec<String>| burn(table.text(row, "propellants"), at(row, "mixture_ratio"), at(row, "chamber_pressure"), at(row, "area_ratio"));
         Worst { replies: rows.iter().map(state).collect(), rows, table }
     }
 
@@ -72,9 +70,7 @@ impl Worst {
     fn share(&self) -> f64 {
         let names = ["h2o", "co2", "co", "h2", "n2", "o2", "oh", "h", "o", "no", "ch4"].map(|gas| format!("share_{gas}"));
         let pairs = self.rows.iter().zip(&self.replies);
-        largest(pairs.flat_map(|(row, reply)| {
-            names.each_ref().map(|name| (reply.number(name) - self.table.number(row, name)).abs())
-        }))
+        largest(pairs.flat_map(|(row, reply)| names.each_ref().map(|name| (reply.number(name) - self.table.number(row, name)).abs())))
     }
 }
 

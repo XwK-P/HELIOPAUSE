@@ -7,7 +7,7 @@ use conformance_stand_physics::{BAR, Reply, ask, question};
 const HORSEPOWER: f64 = 745.7;
 const POUND: f64 = 0.453_592_37;
 
-/// Turbopumps of NASA SP-8107, tables I and II: weight in lb, and power in hp and speed in rpm of each pump.
+/// Turbopumps of NASA SP-8107, tables I to III: weight in lb, and power in hp and speed in rpm of each pump.
 #[rustfmt::skip]
 const TURBOPUMPS: [(&str, f64, &[(f64, f64)]); 13] = [
     ("A-7", 332.0, &[(320.0, 4718.0), (418.0, 4718.0)]),
@@ -41,15 +41,16 @@ fn turbopumps_weigh_what_they_weighed() {
     report("PRP-V35", "mass of the RS-25's hydrogen turbopump", hydrogen / POUND);
 }
 
-/// Turbopumps and whole engines, both in kg. The RS-25 and the J-2 have two turbopumps each.
+/// Turbopumps and whole engines, both in kg. The RS-25 and the J-2 have two turbopumps each. The H-1 weighed 881 kg as an inboard
+/// engine and 909 as an outboard one.
 #[test]
 fn turbopumps_are_a_fifth_of_the_engine() {
     let share = ask(&question("PRP-M4")).number("turbopump_share");
     let engines = [
         (3150.0 * POUND, 8444.0),
-        (520.0 * POUND, 990.0),
+        (520.0 * POUND, 895.0),
         (674.0 * POUND, 1788.0),
-        (76.1 * POUND, 141.0),
+        (76.1 * POUND, 135.0),
         (1256.0 * POUND, 3177.0),
         (332.0 * POUND, 1479.0 * POUND),
     ];
@@ -78,6 +79,7 @@ impl Drawing {
             ("injector_drop", random.between(0.1, 0.4)),
             ("coolant_speed", random.between(6.0, 20.0)),
             ("wall_thickness", random.between(1.0e-3, 6.0e-3)),
+            // not a limit: the Bench offers no more than half of the chamber pressure
             ("pump_inlet_pressure", f64::min(pressure / 2.0, random.between(1.3, 6.0) * BAR)),
         ];
         Drawing { build, values }
@@ -122,7 +124,8 @@ fn no_drawing_is_a_bargain() {
         let over = mass / engine.number("mass_of_fit");
         lightest.push(over);
         heaviest[usize::from(drawing.build != "sturdy")].push(over);
-        for (name, factor) in [("bell_length", 1.05), ("injector_drop", 1.05), ("coolant_speed", 1.05), ("wall_thickness", 1.05), ("pump_inlet_pressure", 0.95)] {
+        for (name, factor) in [("bell_length", 1.05), ("injector_drop", 1.05), ("coolant_speed", 1.05), ("wall_thickness", 1.05), ("pump_inlet_pressure", 0.95)]
+        {
             let changed = drawing.with(name, factor).weigh();
             if !changed.refused() {
                 saved.push(100.0 * (1.0 - changed.number("dry_mass") / mass));

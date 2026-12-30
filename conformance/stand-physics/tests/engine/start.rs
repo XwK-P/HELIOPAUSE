@@ -77,7 +77,7 @@ fn starts_and_stops_on_time() {
     report("PRP-V42", "highest pressure after the start command", pressure.time_of_highest());
     let settled = pressure.between(2.0, 29.9);
     let swing = largest(settled.values().map(|value| (value / RATED_PRESSURE - 1.0).abs()));
-    report("PRP-V42", "farthest from the rated pressure between 2 s and the cutoff", swing);
+    report("PRP-V42", "farthest from the rated pressure between 2 s and the cutoff", 100.0 * swing);
     report("PRP-V42", "last flow after the cutoff command", pressure.falls_to(0.0005 * RATED_PRESSURE, 30.0) - 30.0);
 }
 
@@ -114,12 +114,12 @@ fn follows_the_file_moment_by_moment() {
         largest(inner.map(|(time, value)| trace.misses(value, time - slip, time + slip)))
     };
     let shaft = ask(&question("PRP-M8")).number("pump_speed");
-    report("PRP-V43", "chamber pressure, engine alone, worst moment", worst(&alone, "chamber_pc", "pc_bar", BAR, 0.02) / RATED_PRESSURE);
-    report("PRP-V43", "speed of the shaft, engine alone, worst moment", worst(&alone, "pump_speed", "shaft_speed", shaft, 0.02) / shaft);
-    report("PRP-V43", "opening of the oxygen valve, engine alone, worst moment", worst(&alone, "oxygen_valve", "valve_oxygen", 1.0, 0.02));
-    report("PRP-V43", "opening of the alcohol valve, engine alone, worst moment", worst(&alone, "fuel_valve", "valve_alcohol", 1.0, 0.02));
-    report("PRP-V43", "opening of the turbine valve, engine alone, worst moment", worst(&alone, "turbine_valve", "valve_turbine", 1.0, 0.02));
-    report("PRP-V43", "chamber pressure on the stand, worst moment", worst(&stand, "engine.chamber_pc", "pc_bar", BAR, 0.05) / RATED_PRESSURE);
+    report("PRP-V43", "chamber pressure, engine alone, worst moment", 100.0 * worst(&alone, "chamber_pc", "pc_bar", BAR, 0.02) / RATED_PRESSURE);
+    report("PRP-V43", "speed of the shaft, engine alone, worst moment", 100.0 * worst(&alone, "pump_speed", "shaft_speed", shaft, 0.02) / shaft);
+    report("PRP-V43", "opening of the oxygen valve, engine alone, worst moment", 100.0 * worst(&alone, "oxygen_valve", "valve_oxygen", 1.0, 0.02));
+    report("PRP-V43", "opening of the alcohol valve, engine alone, worst moment", 100.0 * worst(&alone, "fuel_valve", "valve_alcohol", 1.0, 0.02));
+    report("PRP-V43", "opening of the turbine valve, engine alone, worst moment", 100.0 * worst(&alone, "turbine_valve", "valve_turbine", 1.0, 0.02));
+    report("PRP-V43", "chamber pressure on the stand, worst moment", 100.0 * worst(&stand, "engine.chamber_pc", "pc_bar", BAR, 0.05) / RATED_PRESSURE);
     report("PRP-V43", "flow of oxygen on the stand, worst moment", worst(&stand, "engine.oxygen_flow", "flow_oxygen_kg_s", 1.0, 0.05));
     report("PRP-V43", "flow of alcohol on the stand, worst moment", worst(&stand, "engine.fuel_flow", "flow_alcohol_kg_s", 1.0, 0.05));
     report("PRP-V43", "thrust on the stand, worst moment", worst(&stand, "stand.thrust", "thrust_kN", 1e3, 0.05) / 1e3);
@@ -170,10 +170,10 @@ fn a_shut_engine_is_still() {
     let still = [(0.0, "before the start"), (34.0, "after the last valve has shut")];
     for (time, name) in still {
         let at = |channel: &str| stand.trace(channel).at(time).abs();
-        report("FIR-V15", &format!("flow of oxygen {name}"), at("engine.oxygen_flow"));
-        report("FIR-V15", &format!("flow of alcohol {name}"), at("engine.fuel_flow"));
-        report("FIR-V15", &format!("chamber pressure {name}"), at("engine.chamber_pc"));
-        report("FIR-V15", &format!("thrust {name}"), at("stand.thrust"));
+        report("PRP-V42", &format!("flow of oxygen {name}"), at("engine.oxygen_flow"));
+        report("PRP-V42", &format!("flow of alcohol {name}"), at("engine.fuel_flow"));
+        report("PRP-V42", &format!("chamber pressure {name}"), at("engine.chamber_pc"));
+        report("PRP-V42", &format!("thrust {name}"), at("stand.thrust"));
     }
     report("FIR-V15", "light of the exhaust before the start", stand.trace("light").at(0.0).abs());
 }

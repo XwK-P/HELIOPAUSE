@@ -1,0 +1,701 @@
+# PRP-M7, FIR-V2, V8 and V15: start, shutdown and what lies between, moment by moment. Measured by
+# conformance/stand-physics, engine/start.rs.
+
+[[check]]
+id       = "PRP-V8"
+quantity = "impulse of 12 s with steps of 10 ms over that with 1 ms, peroxide turbine"
+expected = 1
+within_percent = 0.5
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 is no difference."
+
+[[check]]
+id       = "PRP-V8"
+quantity = "impulse of 12 s with steps of 10 ms over that with 1 ms, expander"
+expected = 1
+within_percent = 0.5
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 is no difference."
+
+[[check]]
+id       = "PRP-V8"
+quantity = "impulse of 12 s with steps of 10 ms over that with 1 ms, oxygen-rich staged"
+expected = 1
+within_percent = 0.5
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 is no difference."
+
+[[check]]
+id       = "PRP-V8"
+quantity = "impulse of 12 s with steps of 10 ms over that with 1 ms, fuel-rich staged"
+expected = 1
+within_percent = 0.5
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 is no difference."
+
+[[check]]
+id       = "PRP-V8"
+quantity = "impulse of 12 s with steps of 10 ms over that with 1 ms, full flow"
+expected = 1
+within_percent = 0.5
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 is no difference."
+
+[[check]]
+id       = "FIR-V2"
+quantity = "impulse of the pressure with steps of 10 ms"
+expected = 30.35
+within_percent = 0.5
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V2"
+quantity = "impulse of the pressure with steps of 1 ms"
+expected = 30.35
+within_percent = 0.5
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V2"
+quantity = "time to 90% with steps of 10 ms"
+expected = 1.07
+within   = 0.02
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+note     = "The page of the first firing writes this time as 1.070 s."
+
+[[check]]
+id       = "FIR-V2"
+quantity = "time to 90% with steps of 1 ms"
+expected = 1.069
+within   = 0.02
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "time from the first thrust to 90%, peroxide turbine"
+expected = 0.77
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "impulse of the pressure after cutoff, peroxide turbine"
+expected = 1.05
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "time from the first thrust to 90%, expander"
+expected = 1.89
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "impulse of the pressure after cutoff, expander"
+expected = 0.085
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "time from the first thrust to 90%, oxygen-rich staged"
+expected = 2.52
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "impulse of the pressure after cutoff, oxygen-rich staged"
+expected = 0.45
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "time from the first thrust to 90%, fuel-rich staged"
+expected = 3.93
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "impulse of the pressure after cutoff, fuel-rich staged"
+expected = 0.45
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "time from the first thrust to 90%, full flow"
+expected = 2.22
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "impulse of the pressure after cutoff, full flow"
+expected = 0.42
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "time from the first thrust to 90%, gas generator"
+expected = 0.77
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "impulse of the pressure after cutoff, gas generator"
+expected = 0.37
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V31"
+quantity = "impulse of the Redstone A-7 after cutoff, longer schedule"
+expected = 1.0
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8, [41]"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V31"
+quantity = "pressure of the Redstone A-7 gone after a cutoff on its pad, shorter schedule"
+expected = 0.73
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8, [41]"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V31"
+quantity = "pressure of the Redstone A-7 gone after a cutoff on its pad, longer schedule"
+expected = 0.73
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/02, section 8, [41]"
+venue    = "component test"
+state    = "target"
+note     = "A known miss: the document is off by 326%. The game uses the shorter schedule for such a cutoff."
+
+[[check]]
+id       = "FIR-V8"
+quantity = "start command to 90% of the pressure, engine alone"
+expected = 1.07
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V8"
+quantity = "cutoff command to half the pressure, engine alone"
+expected = 0.91
+within   = 0.1
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V8"
+quantity = "cutoff command to 10% of the pressure, engine alone"
+expected = 2.04
+within   = 0.1
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V8"
+quantity = "start command to 90% of the pressure, whole run on the stand"
+expected = 1.07
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "FIR-V8"
+quantity = "cutoff command to half the pressure, whole run on the stand"
+expected = 0.91
+within   = 0.1
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "FIR-V8"
+quantity = "cutoff command to 10% of the pressure, whole run on the stand"
+expected = 2.04
+within   = 0.1
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "FIR-V8"
+quantity = "impulse of the thrust after the cutoff command, in seconds of full thrust"
+expected = 0.86
+within_percent = 10
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "first pressure in the chamber after the start command"
+expected = 0.31
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "highest pressure of a start over the rated one"
+expected = 1.09
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "highest pressure after the start command"
+expected = 1.3
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "farthest from the rated pressure between 2 s and the cutoff"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The test reports the largest distance in percent of the rated pressure, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "last flow after the cutoff command"
+expected = 3.2
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "pressure gone after a cutoff 1.2 s into the thrust"
+expected = 0.7
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "pressure gone after a cutoff 1.9 s into the thrust"
+expected = 0.7
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V42"
+quantity = "pressure gone after a cutoff 2.1 s into the thrust"
+expected = 3.07
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V43"
+quantity = "chamber pressure, engine alone, worst moment"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "speed of the shaft, engine alone, worst moment"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "opening of the oxygen valve, engine alone, worst moment"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "opening of the alcohol valve, engine alone, worst moment"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "opening of the turbine valve, engine alone, worst moment"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "chamber pressure on the stand, worst moment"
+expected = 0
+within   = 1
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "flow of oxygen on the stand, worst moment"
+expected = 0
+within   = 0.3
+unit     = "kg/s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "flow of alcohol on the stand, worst moment"
+expected = 0
+within   = 0.3
+unit     = "kg/s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "thrust on the stand, worst moment"
+expected = 0
+within   = 1.5
+unit     = "kN"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "throat wall on the stand, worst moment"
+expected = 0
+within   = 10
+unit     = "K"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The file is in oracles/stand. The test reports the worst distance, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V43"
+quantity = "radius of the jet at the nozzle at 5% on the way up"
+expected = 0.147
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V43"
+quantity = "radius of the jet at the nozzle at 28% on the way up"
+expected = 0.216
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V43"
+quantity = "radius of the jet at the nozzle at 40% on the way up"
+expected = 0.24
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V43"
+quantity = "radius of the jet at the nozzle at full pressure"
+expected = 0.24
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V43"
+quantity = "radius of the jet at the nozzle at 31% on the way down"
+expected = 0.234
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V43"
+quantity = "radius of the jet at the nozzle at 17% on the way down"
+expected = 0.163
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V43"
+quantity = "radius of the jet at the nozzle at 10% on the way down"
+expected = 0.147
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V35"
+quantity = "pressure with the turbine valve at 1.1"
+expected = 1.07
+within_percent = 0.1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The root of the equations at rest, 1.070 in the column of results."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "pressure with the turbine valve at 1.1 over the root of the equations"
+expected = 1
+within_percent = 0.1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 is agreement with the root."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "flow of oxygen before the start"
+expected = 0
+within   = 0
+unit     = "kg/s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "flow of alcohol before the start"
+expected = 0
+within   = 0
+unit     = "kg/s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "chamber pressure before the start"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "thrust before the start"
+expected = 0
+within   = 0
+unit     = "N"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "flow of oxygen after the last valve has shut"
+expected = 0
+within   = 0
+unit     = "kg/s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "flow of alcohol after the last valve has shut"
+expected = 0
+within   = 0
+unit     = "kg/s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "chamber pressure after the last valve has shut"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V42"
+quantity = "thrust after the last valve has shut"
+expected = 0
+within   = 0
+unit     = "N"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "FIR-V15"
+quantity = "light of the exhaust before the start"
+expected = 0
+within   = 0
+unit     = "cd"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "headless mission"
+state    = "target"
+note     = "The document asks for exactly 0."

@@ -1,0 +1,122 @@
+# PRP-M4: what an engine weighs. Measured by conformance/stand-physics, engine/mass.rs.
+
+[[check]]
+id       = "PRP-V35"
+quantity = "mass of 13 turbopumps from their torque, root mean square of the difference"
+expected = 0
+within   = 25
+unit     = "%"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "mass of the RS-25's oxygen turbopump"
+expected = 555
+within_percent = 30
+unit     = "lb"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "NASA SP-8107, table I, as designed in 1973."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "mass of the RS-25's hydrogen turbopump"
+expected = 701
+within_percent = 30
+unit     = "lb"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "NASA SP-8107, table I, as designed in 1973. A known miss: the document is off by 68%."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "share of the turbopumps in the mass of six engines, worst difference"
+expected = 0
+within   = 0.06
+unit     = ""
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two shares, so 0 is wanted. A known miss since the masses of two engines were mended: the document is off by 0.064."
+
+[[check]]
+id       = "PRP-V39"
+quantity = "engines drawn at random that close and give a mass"
+expected = 300
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "As many as the document draws, or the other rows of this check judge less."
+
+[[check]]
+id       = "PRP-V39"
+quantity = "lightest engine over its fit"
+at_least = 0.55
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V39"
+quantity = "heaviest sturdy engine over its fit"
+at_most  = 2.0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V39"
+quantity = "heaviest engine of another build over its fit"
+at_most  = 3.0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V39"
+quantity = "most that one step toward a price takes off an engine"
+at_most  = 0.1
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V39"
+quantity = "mass by the fit at 111 kN, 16 bar and an area ratio of 4, sturdy"
+expected = 207
+within_percent = 1
+unit     = "kg"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V39"
+quantity = "mass by the fit at 111 kN, 16 bar and an area ratio of 4, conventional"
+expected = 161
+within_percent = 1
+unit     = "kg"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V39"
+quantity = "mass by the fit at 111 kN, 16 bar and an area ratio of 4, light"
+expected = 85
+within_percent = 1
+unit     = "kg"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"

@@ -93,6 +93,7 @@ impl Reply {
         if found.is_none() && self.answer.is_ok() {
             println!("{} gives no trace {name}", self.model);
         }
+        // not a limit: every reading of an empty trace is not a number
         Trace(found.map(<[_]>::to_vec).unwrap_or_default())
     }
 

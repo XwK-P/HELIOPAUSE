@@ -1,0 +1,879 @@
+# PRP-M1: what the propellants burn to, and what peroxide falls apart into. Measured by conformance/stand-physics, engine/gas.rs.
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of kerosene as in the F-1"
+expected = 1807.0
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of kerosene as in the F-1"
+expected = 334.38
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of hydrogen as in the J-2"
+expected = 2335.7
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of hydrogen as in the J-2"
+expected = 445.78
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of hydrogen as in the RS-25"
+expected = 2320.8
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of hydrogen as in the RS-25"
+expected = 462.76
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of hydrogen as in the RL10B-2"
+expected = 2304.6
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of hydrogen as in the RL10B-2"
+expected = 481.21
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of methane as in the Raptor 2"
+expected = 1851.0
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of methane as in the Raptor 2"
+expected = 367.98
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of kerosene as in the RD-180"
+expected = 1810.0
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of kerosene as in the RD-180"
+expected = 358.42
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of UDMH as in the RD-253"
+expected = 1732.8
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of UDMH as in the RD-253"
+expected = 332.85
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of Aerozine-50 as in the Apollo descent engine"
+expected = 1741.9
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of Aerozine-50 as in the Apollo descent engine"
+expected = 335.89
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of the wall layer of the F-1"
+expected = 1434.1
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of the wall layer of the F-1"
+expected = 264.01
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of the wall layer of the RD-180"
+expected = 1522.2
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of the wall layer of the RD-180"
+expected = 290.74
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of the wall layer of the Raptor 2"
+expected = 1560.3
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of the wall layer of the Raptor 2"
+expected = 301.14
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of the wall layer of the Apollo descent engine"
+expected = 1666.8
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of the wall layer of the Apollo descent engine"
+expected = 309.88
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of alcohol as in the Redstone A-7"
+expected = 1653.0
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of alcohol as in the Redstone A-7"
+expected = 270.83
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "characteristic velocity of the wall layer of the Redstone A-7"
+expected = 1474.3
+within_percent = 0.2
+unit     = "m/s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V1"
+quantity = "ideal impulse in vacuum of the wall layer of the Redstone A-7"
+expected = 237.73
+within_percent = 0.2
+unit     = "s"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "Computed with NASA's CEA 3.3.4 for these conditions. The list CEA of docs/simulation/checks/check_02_propulsion.py holds it."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "characteristic velocity, worst of 60 states of lox-ethanol75"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "ideal impulse in vacuum, worst of 60 states of lox-ethanol75"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "share of a gas at the exit, worst of 60 states of lox-ethanol75"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two mole fractions, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "characteristic velocity, worst of 60 states of lox-rp1"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "ideal impulse in vacuum, worst of 60 states of lox-rp1"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "share of a gas at the exit, worst of 60 states of lox-rp1"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two mole fractions, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "characteristic velocity, worst of 60 states of lox-lch4"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "ideal impulse in vacuum, worst of 60 states of lox-lch4"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "share of a gas at the exit, worst of 60 states of lox-lch4"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two mole fractions, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "characteristic velocity, worst of 60 states of lox-lh2"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "ideal impulse in vacuum, worst of 60 states of lox-lh2"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "share of a gas at the exit, worst of 60 states of lox-lh2"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two mole fractions, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "characteristic velocity, worst of 60 states of nto-mmh"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "ideal impulse in vacuum, worst of 60 states of nto-mmh"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "share of a gas at the exit, worst of 60 states of nto-mmh"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two mole fractions, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "characteristic velocity, worst of 60 states of nto-udmh"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "ideal impulse in vacuum, worst of 60 states of nto-udmh"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "share of a gas at the exit, worst of 60 states of nto-udmh"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two mole fractions, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "characteristic velocity, worst of 60 states of nto-a50"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "ideal impulse in vacuum, worst of 60 states of nto-a50"
+expected = 0
+within   = 0.2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "share of a gas at the exit, worst of 60 states of nto-a50"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two mole fractions, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "chamber temperature, worst of 2,100 hard states"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "molar mass in the chamber, worst of 2,100 hard states"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "isentropic exponent in the chamber, worst of 2,100 hard states"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "sound speed in the chamber, worst of 2,100 hard states"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "frozen heat capacity in the chamber, worst of 2,100 hard states"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "equilibrium heat capacity in the chamber, worst of 2,100 hard states"
+expected = 0
+within   = 5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "characteristic velocity, worst of 2,100 hard states"
+expected = 0
+within   = 0.3
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "ideal impulse in vacuum, worst of 2,100 hard states"
+expected = 0
+within   = 0.3
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "frozen over shifting impulse, worst of 2,100 hard states"
+expected = 0
+within   = 0.3
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "molar mass at the exit, worst of 2,100 hard states"
+expected = 0
+within   = 0.3
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "exit pressure, worst of 2,100 hard states"
+expected = 0
+within   = 3
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "exit temperature, worst of 2,100 hard states"
+expected = 0
+within   = 3
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "exit Mach number, worst of 2,100 hard states"
+expected = 0
+within   = 3
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "isentropic exponent at the exit, worst of 2,100 hard states"
+expected = 0
+within   = 3
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "viscosity in the chamber against kinetic theory, worst of 2,100 hard states"
+expected = 0
+within   = 25
+unit     = "%"
+source   = "docs/simulation/02, section 8, [67]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V32"
+quantity = "share of a gas at the exit, worst of 2,100 hard states"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two mole fractions, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V2"
+quantity = "worse of characteristic velocity and impulse in the two worst places"
+expected = 0
+within   = 0.25
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V2"
+quantity = "ideal impulse in both streams of 22 engines, worst"
+expected = 0
+within   = 0.1
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V38"
+quantity = "impulse from characteristic velocity and thrust coefficient over the ideal one"
+expected = 1
+within_percent = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V38"
+quantity = "a mixture inside the table is told as inside"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the model says so, 0 if it says the other."
+
+[[check]]
+id       = "PRP-V38"
+quantity = "a mixture past the table is told as outside"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the model says so, 0 if it says the other."
+
+[[check]]
+id       = "PRP-V38"
+quantity = "characteristic velocity past the edge of the table over that at the edge"
+expected = 1
+within_percent = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V34"
+quantity = "gas from 76% peroxide, as at the Redstone's turbine"
+expected = 672
+within_percent = 2
+unit     = "K"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "NASA SP-8107, table III, gives 750 °F."
+
+[[check]]
+id       = "PRP-V34"
+quantity = "temperature of decomposed peroxide, worst of 16 strengths"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V34"
+quantity = "molar mass of decomposed peroxide, worst of 16 strengths"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V34"
+quantity = "isentropic exponent of decomposed peroxide, worst of 16 strengths"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V34"
+quantity = "heat capacity of decomposed peroxide, worst of 16 strengths"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V34"
+quantity = "sound speed of decomposed peroxide, worst of 16 strengths"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V34"
+quantity = "share of steam of decomposed peroxide, worst of 16 strengths"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [1]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V34"
+quantity = "characteristic velocity of decomposed peroxide, worst of 16 strengths"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V34"
+quantity = "viscosity against kinetic theory of decomposed peroxide, worst of 16 strengths"
+expected = 0
+within   = 25
+unit     = "%"
+source   = "docs/simulation/02, section 8, [67]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."

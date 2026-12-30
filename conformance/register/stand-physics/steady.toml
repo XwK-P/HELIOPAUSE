@@ -1,0 +1,194 @@
+# PRP-M6 and FIR-V7: the first engine at full thrust, alone and in a whole run on the stand. Measured by
+# conformance/stand-physics, engine/steady.rs.
+
+[[check]]
+id       = "FIR-V7"
+quantity = "thrust of the nozzle, engine alone"
+expected = 93.0
+within_percent = 1
+unit     = "kN"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V7"
+quantity = "thrust of the nozzle, whole run on the stand"
+expected = 93.0
+within_percent = 1
+unit     = "kN"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "FIR-V7"
+quantity = "flow of oxygen and alcohol, engine alone"
+expected = 44.9
+within_percent = 1
+unit     = "kg/s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V7"
+quantity = "flow of oxygen and alcohol, whole run on the stand"
+expected = 44.9
+within_percent = 1
+unit     = "kg/s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "FIR-V7"
+quantity = "exit pressure"
+expected = 0.767
+within_percent = 5
+unit     = "atm"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V7"
+quantity = "speed of the jet at outside pressure"
+expected = 2275
+within_percent = 3
+unit     = "m/s"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V7"
+quantity = "hot side of the throat wall, engine alone"
+expected = 835
+within   = 10
+unit     = "K"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V7"
+quantity = "hot side of the throat wall, whole run on the stand"
+expected = 835
+within   = 10
+unit     = "K"
+source   = "docs/simulation/missions/first-static-firing, section 5"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V40"
+quantity = "heat into the throat wall"
+expected = 8.68
+within_percent = 2
+unit     = "MW/m²"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V40"
+quantity = "heat flux at which the alcohol's film breaks"
+expected = 12.99
+within_percent = 2
+unit     = "MW/m²"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V40"
+quantity = "cold side of the throat wall over the boiling point of the alcohol"
+expected = 5
+within   = 0.5
+unit     = "K"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V40"
+quantity = "mixture ratio at steady burn, whole run on the stand"
+expected = 1.3
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V40"
+quantity = "throat wall has made 90% of its way, after the start command"
+expected = 1.65
+within   = 0.1
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V41"
+quantity = "peroxide through the turbine at full thrust, by the balance of the pumps"
+expected = 0.656
+within_percent = 2
+unit     = "kg/s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V41"
+quantity = "peroxide through the turbine at full thrust, whole run on the stand"
+expected = 0.656
+within_percent = 2
+unit     = "kg/s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V41"
+quantity = "the peroxide begins to flow, after the start command"
+expected = 0.3
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V41"
+quantity = "the peroxide stops, after the cutoff command"
+expected = 1.2
+within   = 0.05
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "headless mission"
+state    = "target"
+
+[[check]]
+id       = "PRP-V7"
+quantity = "heat into the throat wall of the RS-25"
+expected = 163
+within_percent = 20
+unit     = "MW/m²"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "From memory. NASA TP-2694 gives the same as an order of magnitude."
+
+[[check]]
+id       = "PRP-V7"
+quantity = "heat that the hydrogen of the RL10A-3-3A takes up"
+expected = 2.95
+within_percent = 10
+unit     = "MJ/kg"
+source   = "docs/simulation/02, section 8, [3]"
+venue    = "component test"
+state    = "target"
+note     = "From 32.2 K and 70.2 bar to 213.4 K and 56.3 bar in NASA TM 107318, table 6.1.1."

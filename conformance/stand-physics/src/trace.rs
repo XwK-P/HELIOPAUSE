@@ -54,7 +54,13 @@ impl Trace {
         // not a limit: tells whether the curve passes through the value
         let through = around.iter().any(|gap| *gap >= 0.0) && around.iter().any(|gap| *gap <= 0.0);
         let broken = around.iter().any(|gap| gap.is_nan());
-        if broken { f64::NAN } else if through { 0.0 } else { nearest.unwrap_or(f64::NAN) }
+        if broken {
+            f64::NAN
+        } else if through {
+            0.0
+        } else {
+            nearest.unwrap_or(f64::NAN)
+        }
     }
 
     pub fn values(&self) -> impl Iterator<Item = f64> + '_ {
