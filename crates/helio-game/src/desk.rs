@@ -126,7 +126,20 @@ impl Desk {
     }
 
     pub fn quality(&self) -> Quality {
-        if self.options.quick { Quality::CHECK } else { QUALITIES[self.drawn_with].1 }
+        let mut q = if self.options.quick { Quality::CHECK } else { QUALITIES[self.drawn_with].1 };
+        // Measuring only: HELIO_TRY="finest=off,rays=few,steps=96" changes Ultra.
+        if self.quality_name() == "Ultra" {
+            for word in std::env::var("HELIO_TRY").unwrap_or_default().split(',') {
+                match word.split_once('=') {
+                    Some(("finest", v)) => q.steam.finest = v == "on",
+                    Some(("rays", v)) => q.steam.every_ray = v == "every",
+                    Some(("steps", v)) => q.steam.march_steps = v.parse().unwrap(),
+                    Some(("scale", v)) => q.steam.march_scale = v.parse().unwrap(),
+                    _ => assert!(word.is_empty(), "HELIO_TRY: {word}"),
+                }
+            }
+        }
+        q
     }
 
     /// The quality that the player chose, if it isn't in the picture yet.
