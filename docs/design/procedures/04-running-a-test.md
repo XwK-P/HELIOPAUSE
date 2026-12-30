@@ -160,7 +160,7 @@ First figures, except those that are lines of the Margin Sheet or of technical d
 
 ## 4.7 Alerts and the clock
 
-An alert says that something needs the player (GDD 5.14). Until the Watch Bill comes with Orbit and return, the list is fixed:
+An alert says that something needs the player (GDD 5.14). Until the Watch Bill comes with Orbit and return ([12.8](12-far-from-the-desk.md#128-the-watch-bill)), the list is fixed:
 
 | Alert | When | What it does to the clock |
 |---|---|---|
@@ -170,7 +170,7 @@ An alert says that something needs the player (GDD 5.14). Until the Watch Bill c
 | A test has ended | `test-ended`, or the loss, if there was one | After a loss it holds (REC 1.2) |
 | The run gave up and the text has no ending (technical design 05, section 7) | It ends. Every control stays where it is | Back to 1x |
 | The inspection found something that concerns a test that is being got ready (3.4), or ended that test (4.4) | The job is done | Back to 1x, and stopped if it ran at more than 10x |
-| The stand is free again and no test waits for it, a unit is finished, the inspection found something else | The job is done | Stopped, if Run Ahead was on. Otherwise none |
+| The stand is free again and no test waits for it, a unit is finished that no open entry of the Manifest has, the inspection found something else | The job is done | Stopped, if Run Ahead was on. Otherwise none |
 | A vehicle is ready on its pad, from the Seat on | The last job before the count is done | Stopped, if Run Ahead was on. Otherwise none |
 
 - **At the place where it happens** the instruments speak, and the frame shows no line for it. Elsewhere it is a line with "Go there" (interface direction, 6.1).
@@ -203,7 +203,7 @@ At the Stand the loop has one speaker, TEST CONDUCTOR. Those of a flight are in 
 | 4 s after it was observed that the engine did not light | "The engine did not light. All channels recorded." |
 
 - **The seconds** are those of the order that stopped the engine, counted from the start command and rounded. If none did, they are those at which the stop was observed.
-- **"Good test." is said of a loss too.** It means that the test gave its data, and nothing else (GDD 9.2). If the power was off at any time since the start, both "All channels recorded." and "Good test." are left out.
+- **"Good test." is said of a loss too.** It means that the test gave its data, and nothing else (GDD 9.2). If the power was off at any time since the start, both "All channels recorded." and "Good test." are left out. And "Good test." is never said when somebody was hurt or has died.
 - **A gate with more than six rows** is called in at most six lines: the rows that read no go, at most five of them in the order of the text, and then "All other limits are go." or, if there are more, "3 more are no go."
 - **Each line is said once for a start.** When the text comes to its own order to stop after the player has stopped the engine, nothing is said.
 - **Cautions and warnings are not spoken** at the Stand. They have their own sounds (6.5).

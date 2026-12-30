@@ -553,7 +553,7 @@ for m, f in FLT.items():
         f['kick'] = read_kick(m, dict(f, prog=f['prog'] + [(f['edges'][1], 1.0 if m != 'SAOCOM 1A' else .885)]))
     info(f"COMMAND {m}: release T+{f['t0']:.2f} s, pitch-over {f['kick']:.2f} deg, throttle {100 * f['prog'][1][1]:.0f}% from T+{f['edges'][0]:.0f} to {f['edges'][1]:.0f} s")
     info(f"{'result' if m == 'SAOCOM 1A' else 'FIT'}  {m}: liftoff thrust {f['k'] * 9 * .845:.3f} MN at sea level, {100 * (f['k'] - 1):+.1f}% against 7.605 MN")
-case('MBR-V1', 'SAOCOM 1A liftoff thrust from webcast speed and published mass', FLT['SAOCOM 1A']['k'] * 9 * .845, 7.605, .05, 'MN')
+case('MBR-V1', "SAOCOM 1A liftoff thrust, the maker's figure against webcast speed and published mass", 7.605, FLT['SAOCOM 1A']['k'] * 9 * .845, .05, 'MN')
 for m in ('CRS-11', 'CRS-12'):
     f = FLT[m]
     g = dict(f, prog=f['prog'] + [(f['edges'][1], 1.0)])

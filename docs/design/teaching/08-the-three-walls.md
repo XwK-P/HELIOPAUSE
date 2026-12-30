@@ -364,7 +364,6 @@ The figures are those of the GDD (3.3, 8.4, 8.8, 12) and of the [production plan
 
 ## 8.9 Open points
 
-- **Release 1 asks the same eight players for more than fits.** In two hours they should fire, explain a failure, fly their own vehicle and hand a flight over, and also sit in a seat within five minutes and fly an entry by hand. 7.3 fills the two hours without the seat, and the seat's flight takes about twenty minutes more. The production plan could give the seat a sitting of its own, as it does at Orbit and return.
 - **The gates of an ascent to orbit** aren't written, so whether `gate-ahead` is enough for three to seven of them is open.
 - **How long a newcomer looks** at the path during the last burn, while the gates and the cutoff come. If it is too much at once, `rise` moves to the coast before the last stage, and the burn is seen from the seat.
 - **140 km as the height above which an orbit lasts** is a guess that depends on the size of the capsule and on the Sun. The game should take it from the predicted life of the orbit, one day.

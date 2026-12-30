@@ -727,6 +727,12 @@ def rtg():
     for t in (10, 20, 45, 47.1, 48):
         val(f"   Voyager 1 predicted after {t} years", P(t), "W")
     val("   predicted loss rate in year 45", P(45) - P(46), "W/year")
+    aged = lambda P0, t, b, n, tau=lam: P0 * exp(-tau * t - b * t**n)
+    case("THP-V12d", "NASA's next silicon-germanium generator after 17 years, from its 245 W", aged(245., 17., .0317, .63), 177., .05, "W")
+    val("   Curiosity type with better couples after 17 years", aged(135., 17., .0174, 1), "W")
+    val("   the same over a year, all losses", 100 * (1 - aged(1., 1., .0174, 1)), "%")
+    val("   Stirling converter after 14 years (specified: at least 85%)", 100 * aged(1., 14., 0., 1), "%")
+    val("   americium generator after 10 years (at least 90% expected)", 100 * aged(1., 10., .009, 1, 1 / 625), "%")
     # SNAP-19: four units on Pioneer 10, launched 3 March 1972. Fitted to 94 W on
     # 1 January 1987 (read from the plotted telemetry) and 65 W after 29 years.
     t1, p1, t2, p2 = 14.83, 94., 29., 65.

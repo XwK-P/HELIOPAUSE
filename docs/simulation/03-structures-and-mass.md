@@ -637,25 +637,25 @@ STR-V20 takes the stage masses of [12] as input. STR-V8 uses the pressure rule a
 
 The kind is Component. The tolerance is ±30% per stage and ±10% on the average, because NASA's course quotes ±30% for its own top-down tank formula [2].
 
-| Case | Stage | Computed, kg | Published, kg | Error | Source of the mass | Status |
-|---|---|---|---|---|---|---|
-| STR-V9 | S-IC | 125,508 | 130,422 | −4% | [15] | Fit |
-| STR-V9 | S-II | 40,807 | 36,158 | +13% | [15] | Fit |
-| STR-V9 | S-IVB | 11,194 | 11,273 | −1% | [15] | Fit |
-| STR-V9 | External Tank, lightweight | 30,464 | 29,937 | +2% | [16][17] | Fit |
-| STR-V9 | External Tank, super light | 24,564 | 26,535 | −7% | [16] | Fit |
-| STR-V9 | SLS core | 80,758 | 85,275 | −5% | [18] | Fit |
-| STR-V9 | Atlas V core | 14,517 | 20,743 | −30% | [19] | Fit, just outside the tolerance |
-| STR-V9 | Delta IV core | 18,774 | 26,760 | −30% | [19] | Fit |
-| STR-V9 | Centaur III | 2,833 | 1,914 | +48% | [19] | Fit, outside the tolerance |
-| STR-V9 | Delta IV 5 m upper stage | 4,037 | 3,490 | +16% | [19] | Fit |
-| STR-V9 | Mean of the ten, computed over published | 1.001 | 1 | +0.1% | | Fit |
-| STR-V15 | Ariane 5 EPC | 12,314 | 14,700 | −16% | [22] | Checked, pass |
-| STR-V15 | Ariane 5 ESC-A | 3,292 | 4,540 | −27% | [22] | Checked, pass |
-| STR-V15 | H-IIA first stage | 8,669 | 13,600 | −36% | [21] | Checked, **miss** |
-| STR-V15 | H-IIA second stage | 2,688 | 3,000 | −10% | [21] | Checked, pass |
-| STR-V15 | Mean of the four, computed over published | 0.774 | 1 | −23% | | Checked, **miss** |
-| STR-V29 | Mercury-Redstone booster | 2,239 | 3,717 | −40% | [Mission](missions/suborbital-mercury-redstone-3.md) | Checked, **miss** |
+| Case | Stage | Computed, kg | Published, kg | Error | Tolerance | Source of the mass | Status |
+|---|---|---|---|---|---|---|---|
+| STR-V9 | S-IC | 125,508 | 130,422 | −4% | 30% | [15] | Fit |
+| STR-V9 | S-II | 40,807 | 36,158 | +13% | 30% | [15] | Fit |
+| STR-V9 | S-IVB | 11,194 | 11,273 | −1% | 30% | [15] | Fit |
+| STR-V9 | External Tank, lightweight | 30,464 | 29,937 | +2% | 30% | [16][17] | Fit |
+| STR-V9 | External Tank, super light | 24,564 | 26,535 | −7% | 30% | [16] | Fit |
+| STR-V9 | SLS core | 80,758 | 85,275 | −5% | 30% | [18] | Fit |
+| STR-V9 | Atlas V core | 14,517 | 20,743 | −30% | 30% | [19] | Fit, just outside the tolerance |
+| STR-V9 | Delta IV core | 18,774 | 26,760 | −30% | 30% | [19] | Fit |
+| STR-V9 | Centaur III | 2,833 | 1,914 | +48% | 30% | [19] | Fit, outside the tolerance |
+| STR-V9 | Delta IV 5 m upper stage | 4,037 | 3,490 | +16% | 30% | [19] | Fit |
+| STR-V9 | Mean of the ten, computed over published | 1.001 | 1 | +0.1% | 10% | | Fit |
+| STR-V15 | Ariane 5 EPC | 12,314 | 14,700 | −16% | 30% | [22] | Checked, pass |
+| STR-V15 | Ariane 5 ESC-A | 3,292 | 4,540 | −27% | 30% | [22] | Checked, pass |
+| STR-V15 | H-IIA first stage | 8,669 | 13,600 | −36% | 30% | [21] | Checked, **miss** |
+| STR-V15 | H-IIA second stage | 2,688 | 3,000 | −10% | 30% | [21] | Checked, pass |
+| STR-V15 | Mean of the four, computed over published | 0.774 | 1 | −23% | 10% | | Checked, **miss** |
+| STR-V29 | Mercury-Redstone booster | 2,239 | 3,717 | −40% | 30% | [Mission](missions/suborbital-mercury-redstone-3.md) | Checked, **miss** |
 
 **How far to trust this.** The first ten stages were in view while the sizing rules were written. They decided the load cases and the allowance of 1.80 (1.54 leaves them 9% light), so they are a fit and their average error of +0.1% is flattering. The last four were used for no choice of rule, and they are 23% light on average. The figures to quote are those for all fourteen: average −6%, root-mean-square 22%, worst +48%. The Mercury-Redstone booster is far smaller and older, and was computed last, from assumed tank pressures and engine mass and with the default alloy. With it the average is −9% and the root-mean-square 24%.
 
