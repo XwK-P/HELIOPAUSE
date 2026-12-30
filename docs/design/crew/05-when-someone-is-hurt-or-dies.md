@@ -116,8 +116,8 @@ If the gate lies before the boarding, the words are "{Name} is on the ground". W
 | The cause that was seen (REC 3.4) | Sentence |
 |---|---|
 | `contact/struck` | "The capsule hit {the sea, the ground or the world} at {speed}." |
-| `breakup` | "The capsule broke up." |
 | `leak-or-fire/exploded` | "The {unit} exploded." |
+| `breakup` | "The capsule broke up." |
 | `leak-or-fire/burns` in the cabin | "There was a fire in the cabin." |
 | `cabin-pressure/fell` | "The cabin lost its air." |
 | `cabin-air/passed`, `carbon-dioxide` | "There was too much carbon dioxide in the air." |
