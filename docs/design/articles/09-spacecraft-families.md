@@ -259,7 +259,7 @@ assembly = "= 80 h + 8 h * sensor_count"
 
 | Id | Shown as | Names, or range and step | Default | Touches | What it is, and its price both ways |
 |---|---|---|---|---|---|
-| `crew` | People | 1 to 3, 1 | 1 | cabin | Each needs 1.0 m³ of room at least (F), 152 kg with suit, seat and panels, and everything below |
+| `crew` | People | 1 to 1 in release 1, 1 to 3 from release 2 on, 1 | 1 | cabin | Each needs 1.0 m³ of room at least (F), 152 kg with suit, seat and panels, and everything below. Release 1 draws no figure in a suit, so a cabin of its own has one seat ([Crew, 7.3](../crew/07-building-it.md#73-does-release-1-show-a-figure-in-a-suit)). Open until Puyang has answered that |
 | `cabin_pressure` | Pressure | 0.30 to 1.01 bar, 0.01 bar | 0.35 bar | cabin | Higher needs a stronger wall, 12 kg for a bar and a cubic meter (F) |
 | `gas` | Air | `oxygen`, `oxygen-nitrogen` | `oxygen` | cabin | Oxygen alone is simple and light, and a fire grows eleven times as fast. Nitrogen calms a fire, the more of it the higher the pressure, and takes a second bottle and a regulator that watches both |
 | `stores` | Stores for | 0.5 to 30.0 days, 0.5 | 1.0 day | cabin | Oxygen, water and food. Mass for each day |

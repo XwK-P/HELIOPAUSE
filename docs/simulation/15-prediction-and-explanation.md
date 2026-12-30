@@ -475,6 +475,7 @@ The number in the first column is the type field. New types go at the end, and n
 | 43 | Ground work | 10, 11 | G | {part} was built / inspected / tested / repaired / moved [, and the record says {finding}]. |
 | 44 | Design or planning decision | 15 | G | {source} chose {action} for {part}. |
 | 45 | First observation, or its report | 15 | The observation itself | {source} showed {event}. / The report reached {console}. |
+| 46 | A person joins, trains or stops | 07 | G | {person} joined / was trained for {action} / flew for the last time / took {place} / left the agency. |
 
 A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after that part itself was tested or opened. The same holds for {expected} when no prediction existed. {fault} is printed once the part has been inspected, or once the crossing that caused the fault is itself shown. Until then the sentence is "{part} failed", because a chamber pressure that drops doesn't say what broke.
 
