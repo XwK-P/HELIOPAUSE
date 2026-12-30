@@ -111,6 +111,8 @@ fn wet_reflection(p: vec3f, v: vec3f, n: vec3f, rough: f32, noise: vec4f) -> vec
     return c / (1.0 + max(c.r, max(c.g, c.b)) * 0.02);
 }
 
+const LEAST: f32 = 0.001;    // share of the fire's light that is let through steam: with less, nothing is worked out
+
 @fragment
 fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     let pixel = vec2u(in.position.xy);
@@ -145,11 +147,12 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         let nl = dot(n, l);
         let r2 = max(square, e.radius * e.radius);
         let near = inverseSqrt(r2);
-        if nl <= 0.0 && !wire { continue; }
+        let dim = shadows[fire_part(i)];
+        if dim < LEAST || nl <= 0.0 && !wire { continue; }
         let spin = fract(noise.xyz + f32(i) * vec3f(0.618, 0.755, 0.570)) * 2.0 - 1.0;
         let vis = surface_visibility(i, start, n, l, nl, spin);
         if vis <= 0.0 { continue; }
-        let light = e.intensity * (vis * shadows[fire_part(i)] * clear * near * near);
+        let light = e.intensity * (vis * dim * clear * near * near);
         arrive(&sum, s, light, nl, dot(v, l), clamp(e.radius * near * 0.5, 0.0, 0.5));
     }
     for (var i = 0u; i < frame.lamp_count; i++) {

@@ -56,18 +56,24 @@ fn history_at(uv: vec2f) -> vec3f {
     return max(s / total, vec3f(0.0));
 }
 
+struct Steam { moved: vec4f, share: f32 }
+
 // How the steam at `uv` or beside it has moved, how much of it there is, and how far away. What stands behind a
 // cloud's edge goes along with it, or the edge would be averaged with places it has never been.
-fn steam_nearby(uv: vec2f) -> vec4f {
+// And how much of the picture around `uv` is steam. Its rays pass another corner of their block every time, so at the
+// cloud's edge a single one says yes and no by turns, and the edge would never be averaged.
+fn steam_nearby(uv: vec2f) -> Steam {
     let step = 1.0 / vec2f(textureDimensions(steam_moved));
     let at = uv - frame.ray_corner * step;
     var most = textureSampleLevel(steam_moved, linear_clamp, at, 0.0);
+    var sum = 0.0;
     for (var k = 0; k < 4; k++) {
         let o = vec2f(f32(k & 1), f32(k >> 1)) * 2.0 - 1.0;
         let beside = textureSampleLevel(steam_moved, linear_clamp, at + o * step, 0.0);
         if beside.z > most.z { most = beside; }
+        sum += beside.z;
     }
-    return most;
+    return Steam(most, 0.25 * sum);
 }
 
 // Whether a look along `dir` that ends `far` away passes through the free jet or right beside it.
@@ -130,18 +136,15 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
         hidden += seen.a * w;
         brightest = max(brightest, c.x);
         darkest = min(darkest, c.x);
-    }
-    // The nearest depth of the same nine pixels, which four reads of 2 by 2 cover.
-    for (var k = 0; k < 4; k++) {
-        let four = textureGather(scene_depth, nearest_clamp, (vec2f(pixel + vec2i(k & 1, k >> 1))) / frame.size);
-        closest = max(closest, max(max(four.x, four.y), max(four.z, four.w)));
+        closest = max(closest, textureLoad(scene_depth, q, 0));
     }
     let weight = 1.0 / (dot(across, vec3f(1.0)) * dot(down, vec3f(1.0)));
     now *= weight;
     hidden = 1.0 - hidden * weight;
     let there = seen_at(in.uv, closest);
     var before = previous_uv(there);
-    let steam = steam_nearby(in.uv);
+    let nearby = steam_nearby(in.uv);
+    let steam = nearby.moved;
     // A wire in front of the cloud stays where it is while the cloud drifts by behind it, and so does the fire's edge.
     var solid = 1e9;
     if closest > 0.0 { solid = distance(there.xyz / there.w, frame.camera); }
@@ -174,7 +177,7 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let mean = around.sum / looks;
     let spread = sqrt(max(around.squares / looks - mean * mean, vec3f(0.0)));
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
-    if !known { return vec4f(release(from_ycocg(now)), hidden); }
+    if !known { return vec4f(release(from_ycocg(now)), nearby.share); }
     // Where the light jumps with the fire's, the last pictures are brought nearer to the new light and count for less,
     // or a dark ring of the old one would stay around everything that stands before the sky.
     let last_seen = history_at(before) * (frame.exposure / frame.prev_exposure);
@@ -186,13 +189,19 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let jump = smoothstep(0.1, 1.0, abs(log2(grown)));
     let moved = length((before - in.uv) * frame.size);
     let moving = clamp(moved * 4.0, 0.0, 1.0);
-    // Where a cloud's edge has come or gone since, the last frames show something else. So do they where the cloud was
-    // hidden behind a post: a fast cloud would drag the post's old color along with it.
+    // Where a cloud's edge has come or gone since, the last frames show something else.
     let covered = textureGather(3, history, linear_clamp, before);
     let was = dot(covered, vec4f(0.25));
-    let bared = hidden - min(min(covered.x, covered.y), min(covered.z, covered.w));
-    let changed = select(smoothstep(0.15, 0.6, abs(was - hidden)), smoothstep(0.05, 0.3, bared), cloudy);
-    let cloud = mix(mix(was, hidden, 0.4), hidden, changed);
+    var changed = smoothstep(0.15, 0.6, abs(was - nearby.share));
+    var cloud = max(nearby.share, was * 0.75);
+    var solid_there = closest > 0.0;
+    if cloudy && !solid_there { solid_there = any(textureGather(scene_depth, nearest_clamp, before) > vec4f(0.0)); }
+    if solid_there {
+        // A fast cloud would drag the color of a post along with it, so there it has to be told pixel by pixel.
+        let bared = hidden - min(min(covered.x, covered.y), min(covered.z, covered.w));
+        changed = select(smoothstep(0.15, 0.6, abs(was - hidden)), smoothstep(0.05, 0.3, bared), cloudy);
+        cloud = mix(mix(was, hidden, 0.4), hidden, changed);
+    }
     // Pull the old color toward the range its neighborhood shows now. Where nothing moves the range is wider and
     // the pull is slower: a wire or a bulb smaller than a pixel is missed by some frames, and would blink. Steam has
     // nothing so small.
