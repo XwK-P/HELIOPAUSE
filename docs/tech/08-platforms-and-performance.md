@@ -52,7 +52,7 @@ These are our proposals. They become promises only after measurement on the mach
 | Disk | Solid-state, required | Same | Same | Same |
 | System | Windows 11; macOS 26 | Same | Same | Same |
 
-High and Ultra are for players who want more. Neither is a gate, and nothing is held back for them. Ultra differs from High in its smoke alone: the same cloud, with finer billows and deeper shade between them.
+High and Ultra are for players who want more. Neither is a gate, and nothing is held back for them. Ultra differs from High in its smoke alone: the same cloud, with finer billows, torn rims and deeper shade between them.
 
 **Most Macs are weaker than our Windows Minimum.** About 60% of Macs on Steam have base chips. *Cyberpunk 2077* at 1080p runs at 26 frames a second on a base M4 without upscaling, 39 with it, and 13 on an M1 laptop even with it ([Tom's Hardware](https://www.tomshardware.com/laptops/gaming-laptops/cyberpunk-2077-has-been-tested-on-several-apple-silicon-generations-results-range-from-around-13-to-105fps-at-1080p-depending-on-mac-and-game-settings-tested)). Our scenes are different, so this is a warning and not a prediction. It means the first Mac release needs an upscaler, and that an M1 will be tried but isn't promised. The same chip can also be 40% faster in a laptop with a fan than in one without ([Notebookcheck](https://www.notebookcheck.net/Apple-MacBook-Air-13-M5-gasps-for-air-as-MacBook-Pro-14-M5-shows-40-higher-gaming-performance-in-Cyberpunk-2077.1264788.0.html)), so a test names the laptop, not only the chip.
 
