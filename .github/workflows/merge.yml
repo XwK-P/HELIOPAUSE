@@ -262,7 +262,9 @@ jobs:
               refuse error "The flights of Linux and ARM couldn't be compared. Ask again"
             fi
             recorded=0
-            cargo run --quiet --locked --package conformance-same-bits -- settle sheets "$RUNNER_TEMP/next" ${ALTERS:+--alters-results} linux arm > recorded.txt 2>&1 || recorded=$?
+            says=(${ALTERS:+--alters-results})
+            git diff --quiet "$MAIN" "$COMMIT" -- conformance/same-bits || says+=(--new-flights)
+            cargo run --quiet --locked --package conformance-same-bits -- settle sheets "$RUNNER_TEMP/next" "${says[@]}" linux arm > recorded.txt 2>&1 || recorded=$?
             sed 's/^/| /' recorded.txt
             if grep -q '^Alters ' recorded.txt; then
               # How far each one moved, for whoever reads the change: main flies them here too.
@@ -322,6 +324,8 @@ jobs:
         env:
           MAIN: ${{ needs.make.outputs.main }}
           COMMIT: ${{ needs.make.outputs.commit }}
+          ALTERS: ${{ needs.make.outputs.alters }}
+          LC_ALL: C # or grep passes over a line with a byte that is no text
         run: |
           say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
           [[ $(git rev-parse "refs/remotes/origin/$ONTO") == "$MAIN" ]] || say error "$ONTO moved meanwhile. Ask again"
@@ -335,7 +339,8 @@ jobs:
             git read-tree "$COMMIT"
             git apply --cached handed/settled/settled.diff
             others=$(git diff --cached --raw "$COMMIT" | grep -vP '^:100644 100644 \w+ \w+ M\t(baselines/flights\.toml|conformance/register/(?!(.*/)?Cargo\.)[\w/-]+\.toml)$' || true)
-            changed() { git diff --cached --text --no-ext-diff --no-color --unified=0 "$COMMIT" -- "$1" | tr '\0' '?' | grep "^[$2]" | grep -vE '^(--- a|\+\+\+ b)/' || true; }
+            # The head of each file ends where its first piece begins, whatever the lines in it say.
+            changed() { git diff --cached --text --no-ext-diff --no-color --unified=0 "$COMMIT" -- "$1" | tr '\0' '?' | awk '/^diff /{head=1} /^@@ /{head=0} !head' | grep "^[$2]" || true; }
             lines=$(changed conformance/register -+)
             # A new line is an old one with another state, and only an error goes for good.
             state='(state *= *)"[a-z]+"( *(#.*)?)'
@@ -343,8 +348,8 @@ jobs:
             [[ -z $others && $(sed -nE "s/^-$state\$/+\1\"passing\"\2/p" <<< "$lines") == "$(grep '^+' <<< "$lines")" ]] ||
               say error "The new states of checks change something else too"
             # Of a flight its name and its fingerprints, and one line that says who flew them.
-            print='(all|content|hash) = "[0-9a-f]+"'
-            flights=$(changed baselines + | grep -vE "^\+(\"[^\"]+\" = \{ $print(, $print)* \}|# From arm, linux at commit [0-9a-f]{40}\.)\$" || true)
+            print='(all|content|hash) = "[0-9a-f]{16}"'
+            flights=$(changed baselines + | grep -vE "^\+(\"[A-Za-z0-9 ,:-]{1,80}\" = \{ $print(, $print)* \}|# From arm, linux at commit [0-9a-f]{40}\.)\$" || true)
             [[ -z $flights ]] || say error "The recorded results hold something else too"
             words=()
             git diff --cached --quiet "$COMMIT" -- conformance/register || words+=(-m "Set to passing what passed for the first time with #$CHANGE")
@@ -352,8 +357,9 @@ jobs:
             next=$(git commit-tree "$(git write-tree)" -p "$COMMIT" "${words[@]}")
             git show --stat "$next"
           fi
-          now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] | join(" ")')
-          [[ $now == "open $ONTO $HEAD" ]] || say error "The pull request was closed or changed during the test"
+          now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] + [.labels[].name | select(. == "alters results")] | join(" ")')
+          [[ $now == "open $ONTO $HEAD"* ]] || say error "The pull request was closed or changed during the test"
+          [[ -z $ALTERS || $now == *" alters results" ]] || say error "The label was taken away during the test. Ask again"
           # GitHub takes a status only for a commit that it has.
           git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID" || say error "GitHub refused the merge. The run says why"
           trap 'git push origin --delete "refs/heads/merge-job/$GITHUB_RUN_ID" || true' EXIT

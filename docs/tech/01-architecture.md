@@ -70,11 +70,11 @@ A crate is Rust's unit of code that compiles on its own. Small crates keep rebui
 | Crate | What a builder needs to know |
 |---|---|
 | `helio-packets` | The packets named in the [simulation foundations](../simulation/00-foundations.md), such as ENV, MASS and FORCE. Also a trait for each model one physics owner needs from another, such as heat into a tank; `helio-sched` passes the implementation in |
-| `helio-record` | What the simulation tells, and by what names: channel addresses and values (`ChannelId`, `Value`, `Estimate`), quantities, conditions, failures, events with their links, test rows, Calls and samples. Whoever writes, shows, saves or judges these depends on it, so instruments never need `helio-command` |
+| `helio-record` | What the simulation tells, and by what names: channel addresses and values (`ChannelId`, `Value`, `Estimate`), quantities, conditions, failures, events with their links, test rows, Calls and samples. Whoever writes, shows, saves or judges these depends on it, so that instruments don't need `helio-command` |
 | `helio-terrain` | The height function, tile decoding and `TileStore`, the tile cache |
 | `helio-shape` | Geometry as plain arrays, with no graphics. It is in the core because mass, collision shape and attachment points come from the same geometry as the picture |
 | `helio-content` | Typed definitions and their checks. Reading text files is outside the core, in `helio-content-load` |
-| `helio-command` | What a player, a Procedure or a program can ask for. Drawing, sound and both view crates may not depend on it |
+| `helio-command` | What a player, a Procedure or a program can ask for. Drawing and sound may not depend on it. `helio-view` still does, and stops when The Stand's interfaces have moved what it needs into `helio-record`. From then on the build refuses it for both view crates |
 | `helio-belief` | What the agency knows: estimates, bands, predicted paths (simulation documents 14 and 15) |
 | `helio-view`, `helio-seen` | Two halves of what leaves the core: estimates and instruments, and true positions for drawing |
 | `helio-design` | What a design is worth, from its numbers and from what the agency knows: sizing, figures with bands, Margin Sheet and work ([06](06-content-and-assets.md), section 7.3). Pure functions, never given the truth |

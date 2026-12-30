@@ -1,6 +1,6 @@
 # Recorded hashes
 
-`flights.toml` has the hash at the end of each flight that [`conformance/same-bits`](../conformance/same-bits/README.md) flies, and the fingerprint of all answers of each flight and of each function of `helio-math`. All machines had agreed on them. `content` is the fingerprint of the flight's scenario and of what was asked. If that differs, the flight itself is another one, and its hash says nothing about the old one.
+`flights.toml` has the hash at the end of each flight that [`conformance/same-bits`](../conformance/same-bits/README.md) flies, and the fingerprint of all answers of each flight and of each function of `helio-math`. Linux and ARM agreed on them in the merge job, or all four machines where somebody recorded them by hand. The fourth line of the file says which. `content` is the fingerprint of the flight's scenario and of what was asked. If that differs, the flight itself is another one, and its hash says nothing about the old one.
 
 **A change that alters one is refused**, unless its pull request has the label "alters results". Then the merge job records the new ones by itself, from Linux and ARM ([document 07](../docs/tech/07-testing-and-build.md), section 3).
 

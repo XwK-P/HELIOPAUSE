@@ -21,6 +21,9 @@ const HEAD: &str = "\
 pub const LABEL: &str = "alters results";
 /// So many flights are named in the one line that is shown even if all is well.
 const NAMED: usize = 5;
+/// The name of a flight stands on `main` for good, so it is short and has only letters, digits and these.
+const SIGNS: &str = " ,:-";
+const LONGEST: usize = 80;
 
 /// For each flight of ours its content, its last hash and the fingerprint of all its answers, as far as it has them.
 fn of(sheet: &Sheet) -> Vec<(&str, Table)> {
@@ -66,9 +69,15 @@ pub fn read_in(copy: &Path) -> Result<Table, String> {
 struct Moved<'a> {
     flight: &'a str,
     what: String,
-    /// Whether an old result is another one now, or gone. Nobody had recorded the result of a new flight, and one that
-    /// flies something else says nothing about the old one.
-    altered: bool,
+    how: How,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum How {
+    /// An old result is another one now, or gone.
+    Altered,
+    /// Nobody had recorded it, or it flies something else than the recorded one, whose result says nothing about it then.
+    New,
 }
 
 fn moved<'a>(recorded: &'a Table, sheet: &'a Sheet) -> Vec<Moved<'a>> {
@@ -76,20 +85,20 @@ fn moved<'a>(recorded: &'a Table, sheet: &'a Sheet) -> Vec<Moved<'a>> {
     let mut moved = Vec::new();
     for (flight, record) in &now {
         let Some(old) = recorded.get(*flight).and_then(Value::as_table) else {
-            moved.push(Moved { flight, what: "is not recorded yet".into(), altered: false });
+            moved.push(Moved { flight, what: "is not recorded yet".into(), how: How::New });
             continue;
         };
         // One that the sheet lacks moved too.
         let keys: BTreeSet<&str> = record.keys().chain(old.keys()).map(String::as_str).collect();
         let parts: Vec<&str> = keys.into_iter().filter(|key| old.get(*key) != record.get(*key)).collect();
         if parts.contains(&"content") {
-            moved.push(Moved { flight, what: "is another flight than the recorded one".into(), altered: false });
+            moved.push(Moved { flight, what: "is another flight than the recorded one".into(), how: How::New });
         } else if !parts.is_empty() {
-            moved.push(Moved { flight, what: format!("is not as recorded, its {}", parts.join(" and ")), altered: true });
+            moved.push(Moved { flight, what: format!("is not as recorded, its {}", parts.join(" and ")), how: How::Altered });
         }
     }
     let gone = recorded.keys().filter(|flight| now.iter().all(|(name, _)| name != flight));
-    moved.extend(gone.map(|flight| Moved { flight, what: "is recorded and not flown any more".into(), altered: true }));
+    moved.extend(gone.map(|flight| Moved { flight, what: "is recorded and not flown any more".into(), how: How::Altered }));
     moved
 }
 
@@ -113,6 +122,33 @@ pub fn told(recorded: &Table, sheet: &Sheet) -> Vec<String> {
     std::iter::once(first).chain(moved.iter().map(|one| format!("{} {}", shown(one.flight), one.what))).collect()
 }
 
+/// What stands in the sheet and may not be recorded. Anybody's code wrote the sheet, and the file is protected.
+fn unfit(sheet: &Sheet) -> Vec<String> {
+    let mut seen = BTreeSet::new();
+    let is_name = |flight: &str| flight.len() <= LONGEST && !flight.is_empty() && flight.chars().all(|c| c.is_ascii_alphanumeric() || SIGNS.contains(c));
+    let is_print = |value: &Value| value.as_str().is_some_and(|text| text.len() == 16 && text.chars().all(|c| c.is_ascii_hexdigit()));
+    let unfit = of(sheet).into_iter().filter_map(|(flight, record)| {
+        // not a limit: which of three words says what is wrong
+        let what = match () {
+            () if !is_name(flight) => "has a name that can't be recorded",
+            () if !seen.insert(flight) => "is in the sheet in two places",
+            () if !record.values().all(is_print) => "has a hash that is none",
+            () => return None,
+        };
+        Some(format!("{} {what}", shown(flight)))
+    });
+    unfit.collect()
+}
+
+/// What a change says of itself.
+#[derive(Clone, Copy)]
+pub struct Says {
+    /// Its pull request has the label.
+    pub alters: bool,
+    /// It touches this package, where the flights and the questions are. No other change can bring a new one.
+    pub asks: bool,
+}
+
 /// What comes of a change whose flights are on these sheets, which agree.
 pub struct Settled {
     /// Whether it may go in: it alters no recorded result, or says that it does.
@@ -123,18 +159,28 @@ pub struct Settled {
     pub lines: Vec<String>,
 }
 
-pub fn settle(recorded: &Table, machines: &[Machine], says_so: bool) -> Result<Settled, String> {
+pub fn settle(recorded: &Table, machines: &[Machine], says: Says) -> Result<Settled, String> {
     let sheet = &machines.first().ok_or("There is no sheet to compare with the recorded results.")?.sheet;
+    let refused = |first: String, lines: Vec<String>| Ok(Settled { may: false, text: None, lines: [vec![first], lines].concat() });
+    let unfit = unfit(sheet);
+    if let Some(one) = unfit.first() {
+        return refused(format!("The flights can't be recorded: {one}"), unfit.clone());
+    }
     let all = moved(recorded, sheet);
-    let altered: Vec<&Moved> = all.iter().filter(|one| one.altered).collect();
-    let may = altered.is_empty() || says_so;
+    let lines: Vec<String> = all.iter().map(|one| format!("{} {}", shown(one.flight), one.what)).collect();
+    let (altered, new): (Vec<&Moved>, Vec<&Moved>) = all.iter().partition(|one| one.how == How::Altered);
+    // not a limit: whether there is one at all
+    if !new.is_empty() && !says.asks {
+        return refused(format!("New flights, and the change doesn't touch conformance/same-bits, where they are: {}", named(&new)), lines);
+    }
     let first = match altered.len() {
-        0 if says_so => "Labeled as altering results, and all are as recorded".into(),
+        0 if says.alters => "Labeled as altering results, and it alters none".into(),
         0 => told(recorded, sheet).swap_remove(0),
-        n if may => format!("Alters recorded results, as its label says, {n} in all: {}", named(&altered)),
-        n => format!("Alters recorded results. If that is meant, label it \"{LABEL}\" and ask again. {n} in all: {}", named(&altered)),
+        n if says.alters => format!("Alters recorded results, as its label says, {n} in all: {}", named(&altered)),
+        n => {
+            return refused(format!("Alters recorded results. If that is meant, label it \"{LABEL}\" and ask again. {n} in all: {}", named(&altered)), lines);
+        }
     };
-    let lines = std::iter::once(first).chain(all.iter().map(|one| format!("{} {}", shown(one.flight), one.what))).collect();
-    let text = if may && !all.is_empty() { Some(text(machines)?) } else { None };
-    Ok(Settled { may, text, lines })
+    let text = if all.is_empty() { None } else { Some(text(machines)?) };
+    Ok(Settled { may: true, text, lines: [vec![first], lines].concat() })
 }

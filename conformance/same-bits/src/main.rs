@@ -12,7 +12,7 @@ same-bits compare FOLDER [FILE]  name what differs between the machines whose sh
                                  same-bits-linux/same-bits.txt and so on, or between other sheets there
 same-bits compare-all FOLDER     the same, with every answer that differs
 same-bits record FOLDER          write what all of them agree on to baselines/flights.toml
-same-bits settle FOLDER COPY [--alters-results] MACHINE ...
+same-bits settle FOLDER COPY [--alters-results] [--new-flights] MACHINE ...
                                  for the merge job: whether a change may go in that these machines have flown, by what
                                  is recorded in that copy of the repository, and writes there what is new
 same-bits values FUNCTION BLOCK  the inputs and results of a block of a function of helio-math, such as sin 37
@@ -30,8 +30,7 @@ fn main() -> ExitCode {
         ["compare", folder, file] => told(Path::new(folder), file, false),
         ["compare-all", folder] => told(Path::new(folder), SHEET, true),
         ["record", folder] => record(Path::new(folder)),
-        ["settle", folder, copy, "--alters-results", ref machines @ ..] => settle(Path::new(folder), Path::new(copy), true, machines),
-        ["settle", folder, copy, ref machines @ ..] => settle(Path::new(folder), Path::new(copy), false, machines),
+        ["settle", folder, copy, ref rest @ ..] => settle(Path::new(folder), Path::new(copy), rest),
         ["values", function, block] => values(function, block),
         _ => Err(HELP.into()),
     };
@@ -90,15 +89,20 @@ fn record(folder: &Path) -> Result<bool, String> {
 }
 
 /// Whether the change may go in. The first line says why.
-fn settle(folder: &Path, copy: &Path, says_so: bool, expected: &[&str]) -> Result<bool, String> {
+fn settle(folder: &Path, copy: &Path, rest: &[&str]) -> Result<bool, String> {
+    let (says, expected): (Vec<&str>, Vec<&str>) = rest.iter().partition(|word| word.starts_with("--"));
+    if let Some(unknown) = says.iter().find(|word| !["--alters-results", "--new-flights"].contains(word)) {
+        return Err(format!("{unknown} is none of the words that settle knows."));
+    }
+    let says = recorded::Says { alters: says.contains(&"--alters-results"), asks: says.contains(&"--new-flights") };
     let (machines, wrong) = compare::read(folder, SHEET)?;
-    let lacking = compare::lacking(&machines, expected, None);
+    let lacking = compare::lacking(&machines, &expected, None);
     let differ = compare::differences(&machines).iter().filter(|one| one.is_ours()).count();
     // not a limit: whether these sheets say one thing
     if expected.is_empty() || differ > 0 || !wrong.is_empty() || !lacking.is_empty() {
         return Err(format!("Nothing can be recorded: {differ} answers differ. {}", [wrong, lacking].concat().join(", and ")));
     }
-    let settled = recorded::settle(&recorded::read_in(copy)?, &machines, says_so)?;
+    let settled = recorded::settle(&recorded::read_in(copy)?, &machines, says)?;
     settled.lines.iter().for_each(|line| println!("{line}"));
     if let Some(text) = settled.text {
         std::fs::write(copy.join(recorded::FILE), text).map_err(|e| format!("{}: {e}", recorded::FILE))?;

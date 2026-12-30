@@ -101,13 +101,15 @@ A macOS mismatch closes the core to merges until halving the day's changes finds
 
 **How machines are compared.** [`conformance/same-bits`](../../conformance/same-bits/README.md) has two parts. One flies the flights on a machine and writes the values and hashes to a sheet. The other reads the sheets of several machines as data and names what differs. The merge job compares Linux and ARM before every merge that changes more than documents, and the nightly job all four. The merge job compares with the program and the register of `main`, so that no change judges itself. A change of how a sheet is written therefore needs one before it that can read both. The `repeat` commands of section 4 join when they exist.
 
-**Baselines** are the recorded hashes of these flights and of loaded old saves, keyed by content hash. The merge job refuses a change that alters one, unless its pull request has the label "alters results". Then, if every passing id still passes, it records the new hashes in a commit of its own on top of the change, because the guard keeps `baselines/` and code out of one change. Altered means that a recorded flight gives another hash or other answers, or isn't flown any more. A new flight is recorded without a label, and so is one whose own file or questions changed, which only a protected change can do. Refused or not, the run shows which flights moved and by how much: `main` flies them again there, and both answers stand side by side. Whoever reviews such a change reads that, and whoever asks for its merge sets the label:
+**Baselines** are the recorded hashes of these flights and of loaded old saves, keyed by content hash. The merge job refuses a change that alters one, unless its pull request has the label "alters results". Then, if every passing id still passes, it records the new hashes in a commit of its own on top of the change, because the guard keeps `baselines/` and code out of one change. Altered means that a recorded flight gives another hash or other answers, or isn't flown any more. A new flight is recorded without a label, and so is one of the probe's whose own file or questions changed. Both can come only with a change to `conformance/same-bits`, and from any other they are refused.
+
+Refused or not, the run shows which flights moved and by how much: `main` flies them again there, and both answers stand side by side. Nobody should set the label before a reviewer has read that. So ask once without it, let the reviewer read what the refusal shows, set it, and ask again:
 
 ```
 gh api -X POST repos/XwK-P/HELIOPAUSE/issues/<number>/labels -f 'labels[]=alters results'
 ```
 
-These hashes come from Linux and ARM. A Mac or Windows that computes something else shows in the night.
+The label covers every flight, and it stays when the branch gets a new commit. The job reads it when it starts, and if it is gone when `main` should move, nothing goes in. These hashes come from Linux and ARM. A Mac or Windows that computes something else shows in the night.
 
 **Core version.** The build computes it from the core's source, locked libraries and compiler version. A replay re-simulates only with the same core version and planet data; its content travels with it (04). **Rejected.** A number raised by hand, which misses code that no flight reaches.
 

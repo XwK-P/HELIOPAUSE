@@ -75,4 +75,4 @@ We haven't traced the other 20. 19 are measurements of sound that differ by 0.00
 
 ## What happens next
 
-The results are recorded in [`baselines/flights.toml`](../../../baselines/README.md). They stop nothing yet: a hash that isn't as recorded is only shown. The merge job will compare Linux with ARM before a change goes in, and all four machines each night. The files of this run stay on GitHub for 30 days. Its commit was on a branch for practice, which won't be kept. A later commit gives the same hashes unless it changed the core or the compiler, and the check says so if they differ.
+The results are recorded in [`baselines/flights.toml`](../../../baselines/README.md). The merge job compares Linux with ARM before a change goes in and refuses one that alters a recorded result, unless its label says so ([document 07](../07-testing-and-build.md), section 3). The nightly job compares all four machines. The files of this run stay on GitHub for 30 days. Its commit was on a branch for practice, which won't be kept. A later commit gives the same hashes unless it changed the core or the compiler, and the check says so if they differ.
