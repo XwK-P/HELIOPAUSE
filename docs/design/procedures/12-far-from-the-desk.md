@@ -203,7 +203,7 @@ Each has a name for the Watch Bill. "Stops" means that the clock goes back to 1x
 | `caution` | One lights | at most 100x until it is acknowledged | stops | stops | yes |
 | `alert` | A flight's own text says `alert flight` | stops | stops | stops | yes |
 | `gave_up` | A run was stopped and has no ending | stops | stops | stops | yes |
-| `no_go` | A gate says no go, or its time ran out | stops | stops | stops | yes |
+| `no_go` | A gate says no go, or its time ran out, or a count was ended by its own text before the engine was ordered to start | stops | stops | stops | yes |
 | `trace` | A trace has left its band | marks it, no more | stops | stops | yes |
 | `attitude` | It turns against its order | stops | stops | stops | yes |
 | `reserve` | Something used up falls below what the plan holds back | stops | stops | stops | yes |
@@ -217,7 +217,7 @@ Each has a name for the Watch Bill. "Stops" means that the clock goes back to 1x
 | `contact` | The link has opened, and an order that waited for it has left (12.2) | stops | stops | stops | yes |
 | `silence` | The ground has heard nothing for three times the longest gap that the plan has, and at least a day (first figures) | stops | stops | stops | yes |
 | `out_of_reach` | In 5 years no station of the agency will hear it any more | stops | stops | stops | yes |
-| `to_sign`, `held`, `first_ready` | A waiver, a held entry, a first for which only the player's Commit is missing: a vehicle is ready on its pad, or a firing has its unit and a free stand | – | stops | stops | yes |
+| `to_sign`, `held`, `first_ready` | A waiver, a held entry, or one for which only the player's Commit is missing: a vehicle is ready on its pad, or a firing has its unit and a free stand | – | stops | stops | yes |
 | `job_done` | The place is free, a unit is finished that no open entry has, an inspection has found something (4.7) | – | only Run Ahead | only Run Ahead | yes |
 
 - **The first three are the simulation's** (foundations, 4.2, rule 6), and are locked for every vehicle with a crew, attended or not.

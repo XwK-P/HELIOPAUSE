@@ -215,7 +215,7 @@ What a machine can't measure is on the feel list: whether the first hand-over fe
 
 **The campaign.** The acceptance firing is no text of its own but `base.static-fire` with 5 s in the plan (11.5). CAM 2.10 counts it among three more that should ship, so two are left.
 
-**The document on Sites, logistics and the Manifest,** when it is written: how an entry is made and moved, its window, and what an entry that was handed over does when its unit is late. This document has only the word on it and the answers (11.5 to 11.7).
+**The design of Sites** has answered: how an entry is made and moved, and its window, are in [SIT 1](../sites/01-the-schedule.md), and what one that was handed over does when its unit is late is in SIT 1.10. This document has only the word on it and the answers (11.5 to 11.7).
 
 ## 13.11 Decided here, and easy to change
 
@@ -238,7 +238,6 @@ What a machine can't measure is on the feel list: whether the first hand-over fe
 ## 13.12 Open points
 
 - **How a Site's work is certified,** such as a mining shift. The four rules of REC 6.6 hold for it, and its conditions come with the Sites.
-- **Routes:** what happens between two flights of one route when the first is late, is for the document on the Manifest.
 - **A Lagrange point as a target.** Interface direction and simulation have it, and the language has no aim for it.
 - **Whether a very small correction should be left out.** The text would have to read what a burn needs before it begins.
 - **Whether a crew's own text can be changed by the crew** while nobody can reach them, as a named person's decision. Here only the player changes texts.
