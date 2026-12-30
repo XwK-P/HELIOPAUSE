@@ -13,6 +13,12 @@ A probe built with the hardware of the 1970s can cross the heliopause, the edge 
 
 The numbers come from [check_mission_escape_probe.py](../checks/check_mission_escape_probe.py), which is evidence for the design and not game code. Of 15 comparisons with published values, 3 pass and 1 misses. The other 11 agree, but an input, the tolerance or the model itself was chosen with the result in view, so they are fits and don't count as passes ([foundations, section 9](../00-foundations.md#9-how-we-know-it-is-right)).
 
+**What we put in.** *Pioneer 10, 3 March 1972.* The launch date and the published date, distance and inclination of its flyby of Jupiter. Two paths fit these, and the one was taken that gives the published plane of its later orbit. How fast its generators fade was fitted to what this probe reported in 1987 and after 29 years, and the radio model lost a reserve of 2 dB after this probe's link had missed. The error allowed for the shape of its later orbit and for its distance in 1987 was chosen after a first run.
+
+**What we put in.** *Voyager 1, 5 September 1977.* The launch date, the published time and distance at Saturn, and an inclination there whose source we still have to find. So its flyby of Jupiter is a prediction, though the error allowed for its distance there was chosen after a first run. We don't know from which plane the inclination was measured. We took the one that puts the probe at the right distance in 2012, so its distances and speed out there prove little.
+
+**What we put in.** *New Horizons, 19 January 2006.* The launch date, and the date and distance of its flyby of Jupiter. How fast it left the Earth is a result. Nothing was set, but the error allowed for its distance at Pluto was chosen after a first run.
+
 ## 1. What this flight tests
 
 It tests whether errors stay small over the longest flight in the game, and which limit ends a probe first.
