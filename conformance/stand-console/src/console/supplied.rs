@@ -1,7 +1,7 @@
 //! The article of the Stand with its three parts and the stand itself, as the tables of the documents list its channels:
 //! docs/design/articles/03 (3.8, 3.9), 04 (4.7, 4.8) and 05 (5.3), docs/design/procedures/04 (4.6) and 05 (5.2 to 5.4, 5.9).
 
-use helio_shape::console::{BankOf, ChannelAnchor, Changes, Closer, ConsoleOf, ConsoleRules, Face};
+use helio_shape::console::{BankOf, Changes, ChannelAnchor, Closer, ConsoleOf, ConsoleRules, Face};
 
 /// How many sensors are fitted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

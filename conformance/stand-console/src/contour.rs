@@ -11,9 +11,16 @@ pub type Point = [f64; 2];
 pub enum Stretch {
     Line(Point, Point),
     /// Around a middle, by the angle from "straight at the axis" toward the axis' direction.
-    Arc { middle: Point, radius: f64, until: f64 },
+    Arc {
+        middle: Point,
+        radius: f64,
+        until: f64,
+    },
     /// From the rim of a dome to its top: how wide and how high it is.
-    Dome { radius: f64, height: f64 },
+    Dome {
+        radius: f64,
+        height: f64,
+    },
     /// `(1-t)²N + 2t(1-t)Q + t²E` of PRP-M4.
     Parabola(Point, Point, Point),
 }

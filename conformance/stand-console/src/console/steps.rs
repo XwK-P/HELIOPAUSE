@@ -55,7 +55,8 @@ type Rows<'a> = Vec<Vec<&'a ChannelAnchor>>;
 /// 5.4: the channels of one bank, row by row, shown or not.
 pub fn rows<'a>(of: &'a ConsoleOf, bank: &BankOf) -> Rows<'a> {
     let first_answer = |channel: &ChannelAnchor| channel.answers.first().and_then(|first| of.channels.iter().find(|other| other.address == *first));
-    let own: Vec<&ChannelAnchor> = of.channels.iter().filter(|channel| channel.part == bank.id && first_answer(channel).is_none_or(|answer| answer.part == bank.id)).collect();
+    let own: Vec<&ChannelAnchor> =
+        of.channels.iter().filter(|channel| channel.part == bank.id && first_answer(channel).is_none_or(|answer| answer.part == bank.id)).collect();
     let mut rows: BTreeMap<u32, Rows<'a>> = BTreeMap::new();
     for channel in &own {
         if let Some((row, place)) = channel.row {
@@ -122,8 +123,7 @@ fn widest(all: impl IntoIterator<Item = u32>) -> u32 {
 }
 
 /// A bank as steps 5 to 7 move it.
-struct Bank<'a> {
-    of: &'a BankOf,
+struct Bank {
     open: (Vec<(Spot, Cells)>, [u32; 2]),
     lines: Vec<Spot>,
     guarded: bool,
@@ -141,179 +141,235 @@ pub fn gate(limits: u32, room: u32) -> u32 {
     whole.min(least.max(room)) // not a limit: it gives up rows until it fits, down to its least
 }
 
-pub fn stands(of: &ConsoleOf, rules: &ConsoleRules) -> Stands {
-    let [across, down] = rules.window;
-    // 5.1
-    let by_height = 28.0 * (down / 1080.0 * rules.text).max(0.75); // not a limit: how 5.1 cuts the window into cells
-    let cell = by_height.min(across / 30.0); // not a limit: the same
-    let count = |points: f64| (points / cell + 1e-6) as u32;
-    let [w, h] = [count(across), count(down)];
-    let mut places = BTreeMap::new();
-    let mut put = |spot: Spot, [left, top, width, height]: [u32; 4]| {
-        if places.insert(spot.clone(), Cells { left, top, width, height }).is_some() {
+/// What has a place so far.
+#[derive(Default)]
+struct Places(BTreeMap<Spot, Cells>);
+
+impl Places {
+    fn put(&mut self, spot: Spot, [left, top, width, height]: [u32; 4]) {
+        if self.0.insert(spot.clone(), Cells { left, top, width, height }).is_some() {
             panic!("{spot:?} stands twice");
         }
-    };
+    }
+}
 
-    // 5.2
-    put(Spot::Top, [0, 0, w, 1]);
-    put(Spot::Captions, [0, h - 2, w, 2]);
-    let in_order = |bank: &BankOf| rows(of, bank).into_iter().flatten().collect::<Vec<_>>(); // not a limit: puts rows one after the other
-    let lamps: Vec<_> = of.banks.iter().flat_map(in_order).filter(|channel| channel.watched && channel.fitted).collect();
+/// The window in cells, and in it the space for banks and strips. It begins at the left edge.
+struct Space {
+    window: [u32; 2],
+    top: u32,
+    wide: u32,
+    rows: u32,
+}
+
+/// The channels of a bank one after the other.
+fn in_order<'a>(of: &'a ConsoleOf, bank: &BankOf) -> Vec<&'a ChannelAnchor> {
+    rows(of, bank).concat()
+}
+
+/// 5.2: everything but the banks and the strips.
+fn regions(of: &ConsoleOf, [w, h]: [u32; 2], gate_limits: u32, places: &mut Places) -> Space {
+    places.put(Spot::Top, [0, 0, w, 1]);
+    places.put(Spot::Captions, [0, h - 2, w, 2]);
+    let lamps: Vec<_> = of.banks.iter().flat_map(|bank| in_order(of, bank)).filter(|channel| channel.watched && channel.fitted).collect();
     let in_a_row = w / 5;
     for (i, channel) in (0..).zip(&lamps) {
-        put(Spot::Annunciator(channel.address.clone()), [i % in_a_row * 5, 1 + i / in_a_row, 5, 1]);
+        places.put(Spot::Annunciator(channel.address.clone()), [i % in_a_row * 5, 1 + i / in_a_row, 5, 1]);
     }
     let top = 1 + (lamps.len() as u32).div_ceil(in_a_row);
-    let room = h - 2 - top;
+    let rows = h - 2 - top;
     let right = (w / 4).max(12); // not a limit: 5.2 gives the right column no less
-    let left = w - right;
-    let gate = gate(rules.gate_limits, room - 3);
-    put(Spot::Gate, [left, h - 2 - gate, right, gate]);
-    put(Spot::Steps, [left, top, right, room - gate]);
+    let wide = w - right;
+    let gate = gate(gate_limits, rows - 3);
+    places.put(Spot::Gate, [wide, h - 2 - gate, right, gate]);
+    places.put(Spot::Steps, [wide, top, right, rows - gate]);
+    Space { window: [w, h], top, wide, rows }
+}
 
-    // The order of the banks: step 5.
-    let banks: Vec<Bank> = of
+/// Step 5: the banks of each group, by their numbers.
+fn groups(of: &ConsoleOf) -> Vec<Vec<usize>> {
+    let first_moved: Vec<usize> = of
         .banks
         .iter()
         .map(|bank| {
-            let all = in_order(bank);
-            let lines = all.iter().filter(|channel| keeps_its_line(channel)).map(|channel| Spot::Face(channel.address.clone())).collect();
-            Bank { of: bank, open: open(of, bank), lines, guarded: all.iter().any(|channel| channel.face == Face::Guarded) }
+            let all = in_order(of, bank);
+            of.moved.iter().position(|moved| all.iter().any(|channel| channel.address == *moved)).unwrap_or(usize::MAX) // not a limit: what is never moved comes last
         })
         .collect();
-    let first_moved = |bank: &usize| {
-        let all = in_order(banks[*bank].of);
-        of.moved.iter().position(|moved| all.iter().any(|channel| channel.address == *moved)).map_or(usize::MAX, |i| i) // not a limit: what is never moved comes last
-    };
     let mut families: Vec<&String> = Vec::new();
     for bank in &of.banks {
         if !families.contains(&&bank.family) {
             families.push(&bank.family);
         }
     }
-    let mut groups: Vec<Vec<usize>> = families.iter().map(|family| (0..banks.len()).filter(|i| of.banks[*i].family == **family).collect()).collect();
-    groups.iter_mut().for_each(|group| group.sort_by_key(first_moved));
-    groups.sort_by_key(|group| first_moved(&group[0]));
+    let mut groups: Vec<Vec<usize>> = families.iter().map(|family| (0..of.banks.len()).filter(|i| of.banks[*i].family == **family).collect()).collect();
+    groups.iter_mut().for_each(|group| group.sort_by_key(|bank| first_moved[*bank]));
+    groups.sort_by_key(|group| first_moved[group[0]]);
+    groups
+}
 
-    // Steps 6 to 8.
-    let mut folded: BTreeSet<usize> = BTreeSet::new();
-    let bank_size = |bank: usize, folded: &BTreeSet<usize>| if folded.contains(&bank) { [11, 1 + banks[bank].lines.len() as u32] } else { banks[bank].open.1 };
-    let column = |group: &[usize], folded: &BTreeSet<usize>| -> Column {
-        let sizes: Vec<[u32; 2]> = group.iter().map(|bank| bank_size(*bank, folded)).collect();
-        (group.to_vec(), [widest(sizes.iter().map(|size| size[0])), sizes.iter().map(|size| size[1]).sum()])
-    };
+/// The size of a bank as it stands now.
+fn bank_size(bank: &Bank, is_folded: bool) -> [u32; 2] {
+    if is_folded { [11, 1 + bank.lines.len() as u32] } else { bank.open.1 }
+}
+
+fn column(banks: &[Bank], group: &[usize], folded: &BTreeSet<usize>) -> Column {
+    let sizes: Vec<[u32; 2]> = group.iter().map(|bank| bank_size(&banks[*bank], folded.contains(bank))).collect();
+    (group.to_vec(), [widest(sizes.iter().map(|size| size[0])), sizes.iter().map(|size| size[1]).sum()])
+}
+
+fn highest(columns: &[Column]) -> u32 {
+    widest(columns.iter().map(|(_, [_, height])| *height))
+}
+
+/// Steps 6 to 8: the columns, or nothing if the banks have to be one list.
+fn columns(banks: &[Bank], groups: &[Vec<usize>], space: &Space, folded: &mut BTreeSet<usize>) -> Option<Vec<Column>> {
     let together = |columns: &[Column]| columns.iter().map(|(_, [width, _])| width).sum::<u32>();
-    let highest = |columns: &[Column]| widest(columns.iter().map(|(_, [_, height])| *height));
-    let fits = |columns: &[Column]| together(columns) <= left && highest(columns) + 3 <= room; // not a limit: whole cells
-    let columns = loop {
-        let mut columns: Vec<Column> = groups.iter().map(|group| column(group, &folded)).collect();
+    let fits = |columns: &[Column]| together(columns) <= space.wide && highest(columns) + 3 <= space.rows; // not a limit: whole cells
+    loop {
+        let mut columns: Vec<Column> = groups.iter().map(|group| column(banks, group, folded)).collect();
         // not a limit: whole cells
-        while together(&columns) > left && columns.len() != 1 {
+        while together(&columns) > space.wide && columns.len() != 1 {
             let (banks_of_last, _) = columns.pop().expect("there is more than one");
             let shortest = columns.iter_mut().min_by_key(|(_, [_, height])| *height).expect("one is left"); // not a limit: whole cells
             let group: Vec<usize> = shortest.0.iter().copied().chain(banks_of_last).collect();
-            *shortest = column(&group, &folded);
+            *shortest = column(banks, &group, folded);
+        }
+        if fits(&columns) {
+            return Some(columns);
         }
         let still_open: Vec<&Vec<usize>> = groups.iter().filter(|group| !group.iter().all(|bank| folded.contains(bank))).collect();
-        if fits(&columns) {
-            break Some(columns);
-        }
         let next = still_open
             .iter()
-            .find(|group| !fits(&[column(group, &folded)]))
+            .find(|group| !fits(&[column(banks, group, folded)]))
             .or_else(|| still_open.iter().find(|group| !group.iter().any(|bank| banks[*bank].guarded)))
             .or(still_open.first());
-        let Some(group) = next else { break None };
-        folded.extend(group.iter());
-    };
+        folded.extend(next?.iter());
+    }
+}
 
-    let one_list = columns.is_none();
-    let title = |bank: usize, again: u32| Spot::Title(of.banks[bank].id.clone(), again);
-    let mut titles: Vec<(usize, u32, [u32; 3])> = Vec::new();
-    let height = if let Some(columns) = columns {
-        let mut x = 0;
-        for (group, [width, _]) in &columns {
-            let mut y = top;
-            for &bank in group {
-                let [wide, high] = bank_size(bank, &folded);
-                titles.push((bank, 0, [x, y, wide]));
-                if folded.contains(&bank) {
-                    for (line, spot) in (1..).zip(&banks[bank].lines) {
-                        put(spot.clone(), [x, y + line, 11, 1]);
-                    }
-                } else {
-                    for (spot, at) in &banks[bank].open.0 {
-                        put(spot.clone(), [x + at.left, y + at.top, at.width, at.height]);
-                    }
-                }
-                y += high;
-            }
-            x += width;
-        }
-        highest(&columns)
-    } else {
-        // Step 9.
-        let most = left / 9;
-        let wide = (left / most).min(11); // not a limit: 5.5 has no wider line
-        let filled = |height: usize| {
-            let mut columns: Vec<Vec<Spot>> = vec![Vec::new()];
-            for &bank in groups.concat().iter() {
-                let mut again = 0;
-                for item in [title(bank, 0)].iter().chain(&banks[bank].lines) {
-                    if columns.last().is_some_and(|column| column.len() == height) {
-                        columns.push(Vec::new());
-                        if !matches!(item, Spot::Title(..)) {
-                            again += 1;
-                            columns.last_mut().expect("there is one").push(title(bank, again));
-                        }
-                    }
-                    columns.last_mut().expect("there is one").push(item.clone());
-                }
-            }
-            columns
-        };
-        // not a limit: 5.6 gives the list as many columns as fit
-        let (height, columns) = (2..).map(|height| (height, filled(height))).find(|(_, columns)| (0..=most as usize).contains(&columns.len())).expect("a list that is high enough fits");
-        for (i, column) in (0..).zip(columns) {
-            for (j, spot) in (0..).zip(column) {
-                let at = [i * wide, top + j, wide, 1];
-                if let Spot::Title(id, again) = &spot {
-                    titles.push((of.banks.iter().position(|bank| bank.id == *id).expect("a title is of a bank"), *again, [at[0], at[1], wide]));
-                } else {
-                    put(spot, at);
-                }
-            }
-        }
-        height as u32
-    };
+/// The titles, each by the number of its bank, how often that had one before, and where it stands.
+type Titles = Vec<(usize, u32, [u32; 3])>;
 
-    // The controls of a title: 5.4 and 5.9.
-    for (bank, again, [x, y, wide]) in titles {
-        put(title(bank, again), [x, y, wide, 1]);
-        let mut end = x + wide - 1;
-        put(Spot::Fold(of.banks[bank].id.clone(), again), [end, y, 1, 1]);
-        for (name, cells) in of.banks[bank].gauges.iter().rev().take(if again == 0 { usize::MAX } else { 0 }) {
-            end -= cells;
-            put(Spot::Gauge(of.banks[bank].id.clone(), name.clone()), [end, y, *cells, 1]);
+fn put_columns(banks: &[Bank], columns: &[Column], top: u32, folded: &BTreeSet<usize>, places: &mut Places) -> Titles {
+    let (mut x, mut titles) = (0, Vec::new());
+    for (group, [width, _]) in columns {
+        let mut y = top;
+        for &bank in group {
+            let is_folded = folded.contains(&bank);
+            let [wide, high] = bank_size(&banks[bank], is_folded);
+            titles.push((bank, 0, [x, y, wide]));
+            if is_folded {
+                (1..).zip(&banks[bank].lines).for_each(|(line, spot)| places.put(spot.clone(), [x, y + line, 11, 1]));
+            } else {
+                banks[bank].open.0.iter().for_each(|(spot, at)| places.put(spot.clone(), [x + at.left, y + at.top, at.width, at.height]));
+            }
+            y += high;
+        }
+        x += width;
+    }
+    titles
+}
+
+/// Something in the list of step 9: a title with how often its bank had one before, or a line.
+enum Item<'a> {
+    Title(usize, u32),
+    Line(&'a Spot),
+}
+
+/// The list of all banks in columns of this height.
+fn listed<'a>(banks: &'a [Bank], groups: &[Vec<usize>], height: usize) -> Vec<Vec<Item<'a>>> {
+    let mut columns = vec![Vec::new()];
+    for bank in groups.concat() {
+        let mut again = 0;
+        for item in std::iter::once(Item::Title(bank, 0)).chain(banks[bank].lines.iter().map(Item::Line)) {
+            if columns.last().is_some_and(|column| column.len() == height) {
+                columns.push(Vec::new());
+                if matches!(item, Item::Line(_)) {
+                    again += 1;
+                    columns.last_mut().expect("there is one").push(Item::Title(bank, again));
+                }
+            }
+            columns.last_mut().expect("there is one").push(item);
         }
     }
+    columns
+}
 
-    // The strips.
+/// Step 9. Also how high the list is.
+fn put_list(banks: &[Bank], groups: &[Vec<usize>], space: &Space, places: &mut Places) -> (Titles, u32) {
+    let most = space.wide / 9;
+    let wide = (space.wide / most).min(11); // not a limit: 5.5 has no wider line
+    // One row holds a title and nothing under it, so the list begins with two.
+    let height = (2..).find(|height| listed(banks, groups, *height).len() <= most as usize).expect("a list that is high enough fits"); // not a limit: 5.6 gives the list as many columns as fit
+    let mut titles = Vec::new();
+    for (i, column) in (0..).zip(listed(banks, groups, height)) {
+        for (j, item) in (0..).zip(column) {
+            let [x, y] = [i * wide, space.top + j];
+            match item {
+                Item::Title(bank, again) => titles.push((bank, again, [x, y, wide])),
+                Item::Line(spot) => places.put(spot.clone(), [x, y, wide, 1]),
+            }
+        }
+    }
+    (titles, height as u32)
+}
+
+/// The titles and the controls in them: 5.4 and 5.9.
+fn put_titles(of: &ConsoleOf, titles: Titles, places: &mut Places) {
+    for (bank, again, [x, y, wide]) in titles {
+        let BankOf { id, gauges, .. } = &of.banks[bank];
+        places.put(Spot::Title(id.clone(), again), [x, y, wide, 1]);
+        let mut end = x + wide - 1;
+        places.put(Spot::Fold(id.clone(), again), [end, y, 1, 1]);
+        for (name, cells) in gauges.iter().rev().filter(|_| again == 0) {
+            end -= cells;
+            places.put(Spot::Gauge(id.clone(), name.clone()), [end, y, *cells, 1]);
+        }
+    }
+}
+
+fn put_strips(of: &ConsoleOf, space: &Space, under: u32, places: &mut Places) {
     let wanted: Vec<&String> = of.strips.iter().filter(|strip| of.channels.iter().any(|channel| channel.address == **strip && channel.fitted)).collect();
-    let rest = room.saturating_sub(height);
+    let rest = space.rows.saturating_sub(under);
     let strips = (rest / 3).min(wanted.len() as u32); // not a limit: as many as there is room for
     let high = rest.checked_div(strips).map_or(0, |rows| rows.min(6)); // not a limit: 5.6 has no higher strip
     for (i, strip) in (0..strips).zip(wanted) {
-        put(Spot::Strip(strip.clone()), [0, top + height + i * high, left, high]);
+        places.put(Spot::Strip(strip.clone()), [0, space.top + under + i * high, space.wide, high]);
     }
+}
+
+/// Where everything stands with these rules, seen as a whole.
+pub fn stands(of: &ConsoleOf, rules: &ConsoleRules) -> Stands {
+    // 5.1
+    let [across, down] = rules.window;
+    let by_height = 28.0 * (down / 1080.0 * rules.text).max(0.75); // not a limit: how 5.1 cuts the window into cells
+    let cell = by_height.min(across / 30.0); // not a limit: the same
+    let count = |points: f64| (points / cell + 1e-6) as u32;
+
+    let mut places = Places::default();
+    let space = regions(of, [count(across), count(down)], rules.gate_limits, &mut places);
+    let bank = |bank| {
+        let all = in_order(of, bank);
+        let lines = all.iter().filter(|channel| keeps_its_line(channel)).map(|channel| Spot::Face(channel.address.clone())).collect();
+        Bank { open: open(of, bank), lines, guarded: all.iter().any(|channel| channel.face == Face::Guarded) }
+    };
+    let banks: Vec<Bank> = of.banks.iter().map(bank).collect();
+    let groups = groups(of);
+    let mut folded = BTreeSet::new();
+    let columns = columns(&banks, &groups, &space, &mut folded);
+    let (titles, height) = match &columns {
+        Some(columns) => (put_columns(&banks, columns, space.top, &folded, &mut places), highest(columns)),
+        None => put_list(&banks, &groups, &space, &mut places),
+    };
+    put_titles(of, titles, &mut places);
+    put_strips(of, &space, height, &mut places);
     Stands {
         cell,
-        cells: [w, h],
+        cells: space.window,
         text_held_back: across / 30.0 < by_height, // not a limit: 5.1 says so
-        places,
+        places: places.0,
         folded: folded.into_iter().map(|bank| of.banks[bank].id.clone()).collect(),
-        one_list,
-        scrolls: height > room, // not a limit: whole cells
+        one_list: columns.is_none(),
+        scrolls: height > space.rows, // not a limit: whole cells
     }
 }

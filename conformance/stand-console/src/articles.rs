@@ -6,6 +6,7 @@ use helio_math::DVec3;
 use helio_shape::article::{Piece, Primitive, Profile, ShapeDef};
 
 use crate::contour::chamber_length;
+use crate::pack::Pick;
 
 /// The x axis of a part is its own.
 pub const X: DVec3 = DVec3::new(1.0, 0.0, 0.0);
@@ -93,6 +94,20 @@ impl Engine {
         self.chamber_length() + self.bell * (self.exit_diameter() - self.throat) / 2.0 / 15.0_f64.to_radians().tan()
     }
 
+    /// What sets the same engine in the family of the pack.
+    pub fn picks(&self) -> Vec<(&'static str, Pick)> {
+        let numbers = [
+            ("throat_diameter", self.throat),
+            ("area_ratio", self.area_ratio),
+            ("contraction_ratio", self.contraction),
+            ("characteristic_length", self.characteristic),
+            ("bell_length", self.bell),
+            ("wall_thickness", self.wall),
+            ("chamber_pressure", self.pressure * 1e5),
+        ];
+        numbers.map(|(name, value)| (name, Pick::Near(value))).to_vec()
+    }
+
     pub fn chamber(&self) -> Profile {
         Profile::Chamber { throat: self.throat, contraction: self.contraction, length: self.chamber_length() }
     }
@@ -111,7 +126,8 @@ impl Engine {
 /// The numbers of a tank that its skin follows from. SI.
 #[derive(Clone, Copy, Debug)]
 pub struct Tank {
-    pub name: &'static str,
+    /// By its name among the choices of the family.
+    pub contents: &'static str,
     pub diameter: f64,
     pub barrel: f64,
     pub barrel_skin: f64,
@@ -120,11 +136,18 @@ pub struct Tank {
 
 /// The two supplied tanks (4.11).
 pub const TANKS: [Tank; 2] = [
-    Tank { name: "oxygen", diameter: 1.10, barrel: 1.12, barrel_skin: 0.0016, dome_skin: 0.0016 },
-    Tank { name: "alcohol", diameter: 1.10, barrel: 1.17, barrel_skin: 0.0016, dome_skin: 0.0016 },
+    Tank { contents: "lox", diameter: 1.10, barrel: 1.12, barrel_skin: 0.0016, dome_skin: 0.0016 },
+    Tank { contents: "ethanol75", diameter: 1.10, barrel: 1.17, barrel_skin: 0.0016, dome_skin: 0.0016 },
 ];
 
 impl Tank {
+    /// What sets the same tank in the family of the pack.
+    pub fn picks(&self) -> Vec<(&'static str, Pick)> {
+        let numbers = [("diameter", self.diameter), ("barrel_length", self.barrel), ("barrel_skin", self.barrel_skin), ("dome_skin", self.dome_skin)];
+        let contents = ("contents", Pick::Name(self.contents.into()));
+        numbers.map(|(name, value)| (name, Pick::Near(value))).into_iter().chain([contents]).collect()
+    }
+
     /// Dome to dome, inside.
     pub fn length(&self) -> f64 {
         self.barrel + self.diameter * std::f64::consts::FRAC_1_SQRT_2

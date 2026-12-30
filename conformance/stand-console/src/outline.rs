@@ -81,7 +81,13 @@ enum Form {
 enum Leg {
     Straight(DVec3, DVec3),
     /// Around a middle, from a point on, in the plane of two directions that are one long and at right angles to each other.
-    Bend { middle: DVec3, first: DVec3, second: DVec3, radius: f64, until: f64 },
+    Bend {
+        middle: DVec3,
+        first: DVec3,
+        second: DVec3,
+        radius: f64,
+        until: f64,
+    },
 }
 
 fn turned(profile: &[Stretch], from: f64, to: f64) -> Vec<Trace> {

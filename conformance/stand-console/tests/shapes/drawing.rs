@@ -4,12 +4,13 @@ use conformance_register::{largest, report, smallest};
 use conformance_stand_console::articles::{DESIGNS, Engine, TANKS, Tank, X};
 use conformance_stand_console::contour::Point;
 use conformance_stand_console::outline::from_profile;
+use conformance_stand_console::pack;
 use conformance_stand_console::skin::Skin;
 use helio_math::DVec3;
 use helio_shape::article::{Level, ShapeDef, build_mesh};
 
 /// The corners of the triangles as places in the half-plane through the axis, each once.
-fn corners(skin: &Skin) -> Vec<Point> {
+pub fn corners(skin: &Skin) -> Vec<Point> {
     let mut all: Vec<Point> = skin.points.iter().map(|point| [point.x, point.y.hypot(point.z)]).collect();
     all.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
     all.dedup_by(|a, b| (a[0] - b[0]).hypot(a[1] - b[1]) < 1e-7); // not a limit: the corners of one ring, but for rounding
@@ -17,7 +18,7 @@ fn corners(skin: &Skin) -> Vec<Point> {
 }
 
 /// The corners that lie farthest one way along the axis: how far that is, and the smallest and largest distance from it.
-fn end(corners: &[Point], way: f64) -> [f64; 3] {
+pub fn end(corners: &[Point], way: f64) -> [f64; 3] {
     let far = largest(corners.iter().map(|corner| way * corner[0]));
     let ring: Vec<f64> = corners.iter().filter(|corner| far - way * corner[0] < 1e-6).map(|corner| corner[1]).collect(); // not a limit: which corners lie at the end
     [way * far, smallest(ring.iter().copied()), largest(ring)]
@@ -74,7 +75,8 @@ impl Tanks {
     /// Barrel and domes alone.
     fn add(&mut self, tank: &Tank, skin: &ShapeDef) {
         let skin = Skin::of(&build_mesh(skin, Level::Touch).expect("this tank can exist"));
-        let mut rings: Vec<f64> = skin.cut(DVec3::new(0.43 * tank.barrel, 0.0, 0.0), X).iter().filter(|ring| ring.is_around()).map(|ring| ring.radius()).collect();
+        let mut rings: Vec<f64> =
+            skin.cut(DVec3::new(0.43 * tank.barrel, 0.0, 0.0), X).iter().filter(|ring| ring.is_around()).map(|ring| ring.radius()).collect();
         rings.sort_by(f64::total_cmp);
         let [inside, outside] = rings[..] else { panic!("a cut through the barrel shows the two sides of its skin, and here are {} lines", rings.len()) };
         self.diameter.push(2.0 * inside - tank.diameter);
@@ -113,4 +115,35 @@ fn tanks_by_hand() {
     report("BEN-21", "tanks by hand: largest error of the barrel", worst(tanks.barrel));
     report("BEN-21", "tanks by hand: largest error of the length", worst(tanks.length));
     report("BEN-21", "tanks by hand: largest error of a skin", worst(tanks.skins));
+}
+
+/// The same out of the family file that ships: its expressions have to make these sizes from the values of the design.
+#[test]
+fn engines_from_the_pack() {
+    let family = pack::family(pack::ENGINE);
+    let mut engines = Engines::default();
+    for engine in &DESIGNS {
+        let values = pack::design(family, &engine.picks()).expect("the family has these values");
+        engines.add(engine, &pack::only(pack::shape_of(family, &values, pack::base()), &["chamber_wall", "bell_wall"]));
+    }
+    report("BEN-21", "engines from the pack: largest error of the throat", worst(engines.throat));
+    report("BEN-21", "engines from the pack: largest error of the chamber's diameter", worst(engines.chamber));
+    report("BEN-21", "engines from the pack: largest error of the exit", worst(engines.exit));
+    report("BEN-21", "engines from the pack: largest error of the chamber's length", worst(engines.chamber_length));
+    report("BEN-21", "engines from the pack: largest error of the length", worst(engines.length));
+    report("BEN-21", "engines from the pack: largest error of the wall", worst(engines.walls));
+}
+
+#[test]
+fn tanks_from_the_pack() {
+    let family = pack::family(pack::TANK);
+    let mut tanks = Tanks::default();
+    for tank in &TANKS {
+        let values = pack::design(family, &tank.picks()).expect("the family has these values");
+        tanks.add(tank, &pack::only(pack::shape_of(family, &values, pack::base()), &["barrel", "domes"]));
+    }
+    report("BEN-21", "tanks from the pack: largest error of the diameter", worst(tanks.diameter));
+    report("BEN-21", "tanks from the pack: largest error of the barrel", worst(tanks.barrel));
+    report("BEN-21", "tanks from the pack: largest error of the length", worst(tanks.length));
+    report("BEN-21", "tanks from the pack: largest error of a skin", worst(tanks.skins));
 }

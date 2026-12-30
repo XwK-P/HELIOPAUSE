@@ -47,7 +47,9 @@ fn cells(at: &Cells) -> BTreeSet<[u32; 2]> {
 
 /// The 72 layouts of PAC-17.
 fn cases() -> impl Iterator<Item = (ConsoleOf, ConsoleRules)> {
-    supplied::SENSORS.into_iter().flat_map(|sensors| [1, 3, 12].into_iter().flat_map(move |limits| supplied::SIZES.map(|size| (supplied::article(sensors), supplied::rules(size, limits)))))
+    supplied::SENSORS.into_iter().flat_map(|sensors| {
+        [1, 3, 12].into_iter().flat_map(move |limits| supplied::SIZES.map(|size| (supplied::article(sensors), supplied::rules(size, limits))))
+    })
 }
 
 /// One row for each size of 5.1, over the three articles.
@@ -92,10 +94,17 @@ fn what_it_says_of_itself() {
         let (def, stands) = (layout_console(&of, &rules), steps::stands(&of, &rules));
         let folded: BTreeSet<String> = def.folded.iter().cloned().collect();
         let cell = ((def.cell / stands.cell - 1.0) * 1e9) as i64;
-        [cell != 0, def.cells != stands.cells, folded != stands.folded, def.one_list != stands.one_list, def.text_held_back != stands.text_held_back, !def.without_instrument.is_empty()]
-            .into_iter()
-            .filter(|wrong| *wrong)
-            .count()
+        [
+            cell != 0,
+            def.cells != stands.cells,
+            folded != stands.folded,
+            def.one_list != stands.one_list,
+            def.text_held_back != stands.text_held_back,
+            !def.without_instrument.is_empty(),
+        ]
+        .into_iter()
+        .filter(|wrong| *wrong)
+        .count()
     };
     let by_chance = made::cases(18, 200).into_iter().map(|(of, rules, _)| (of, rules));
     report("PAC-17", "what it says of itself that isn't so", cases().chain(by_chance).map(wrong).sum::<usize>() as f64);
@@ -117,7 +126,7 @@ fn everything_is_there_and_nothing_overlaps() {
         let [titles, rest]: [Vec<&(Spot, Cells)>; 2] = [true, false].map(|which| def.places.iter().filter(|(spot, _)| in_a_title(spot) == which).collect());
         let covers = |all: &[&(Spot, Cells)]| {
             let mut taken = BTreeSet::new();
-            all.iter().filter(|(_, at)| cells(at).into_iter().fold(false, |taken_twice, cell| !taken.insert(cell) || taken_twice)).count()
+            all.iter().filter(|(_, at)| cells(at).into_iter().filter(|cell| !taken.insert(*cell)).count() != 0).count()
         };
         over += covers(&titles) + covers(&rest);
         // "Stop the test" stands in the last row of this panel.
@@ -213,12 +222,13 @@ fn one_and_two_steps_closer() {
         let mut free = cells(&Cells { top: space.top + 1, height: space.height - 1, ..space });
         let mut is_wrong = |address: &String, size: [u32; 2]| {
             let Some(at) = def.place(&Spot::Face(address.clone())) else { return true };
-            let taken_or_outside = cells(&at).into_iter().fold(false, |wrong, cell| !free.remove(&cell) || wrong);
+            let taken_or_outside = cells(&at).iter().filter(|cell| !free.remove(*cell)).count() != 0;
             taken_or_outside || [at.width, at.height] != size
         };
         banks += frame_differs(&def) + channels.iter().filter(|channel| is_wrong(&channel.address, steps::size(channel))).count();
         // Its guarded controls stand under the title in a row of their own.
-        let in_the_row = |channel: &helio_shape::console::ChannelAnchor| def.place(&Spot::Face(channel.address.clone())).is_some_and(|at| at.top == space.top + 1);
+        let in_the_row =
+            |channel: &helio_shape::console::ChannelAnchor| def.place(&Spot::Face(channel.address.clone())).is_some_and(|at| at.top == space.top + 1);
         let a_guard = channels.iter().any(|channel| channel.face == Face::Guarded);
         banks += channels.iter().filter(|channel| a_guard && in_the_row(channel) != (channel.face == Face::Guarded)).count();
         // And nothing else has a place there.
@@ -239,7 +249,11 @@ fn one_and_two_steps_closer() {
         let [width, height] = steps::size(channel);
         let face = Cells { width, height, ..space };
         let strip = Cells { top: space.top + height, height: space.height - height - 3, ..space };
-        let others = def.places.iter().filter(|(spot, _)| !stays(spot) && !matches!(spot, Spot::Face(address) | Spot::Strip(address) if *address == channel.address)).count();
+        let others = def
+            .places
+            .iter()
+            .filter(|(spot, _)| !stays(spot) && !matches!(spot, Spot::Face(address) | Spot::Strip(address) if *address == channel.address))
+            .count();
         let places = [def.place(&Spot::Face(channel.address.clone())) != Some(face), def.place(&Spot::Strip(channel.address.clone())) != Some(strip)];
         instruments += frame_differs(&def) + others + places.into_iter().filter(|wrong| *wrong).count();
     }

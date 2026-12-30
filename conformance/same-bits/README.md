@@ -14,6 +14,7 @@ Flying takes about 10 seconds once it is built. For the comparison each sheet li
 
 - **The probe**, through `helio drive`: past 120 au in 35 years, a year between the planets, low orbits, transfer orbits, 20 turns of Mercury, six passes of planets and the Moon, and an orbit around the Moon. The scenarios are in `flights/`. Every few minutes or days of a flight the sheet has the hash of the World, the place and the clock, and at its end the events and what its `helio run` command prints.
 - **The first engine**, through `helio-core`: three firings with the hash after every hundredth of a second, and every second each number in the World and in what is shown and heard of it.
+- **The shapes** of docs/tech/06 (CON-01): what `helio-shape` makes of a fixed list of parts, their mass and every level of their triangles, and of the first engine and tanks out of `packs/base`. The list is `src/prints.rs` of [`stand-console`](../stand-console). What a machine can't build is an answer too. TST-07 counts one that differs like any other, and the row of CON-01 also wants everything built.
 - **The sky**: places and axes of 11 bodies on 40 days from 1951 to 2146, and some dates as numbers.
 - **Every function of `helio-math`** on 2 million fixed inputs, with one fingerprint for each 5,000 of them, and at 40 edges such as infinities and the smallest numbers. Half of the inputs are any 64 bits, and half lie in the function's usual range. The flights reach only some of these.
 
@@ -52,10 +53,11 @@ Without `SAME_BITS` the check says that this machine alone can't measure it, and
 
 [`baselines/flights.toml`](../../baselines/README.md) has what the machines agreed on. If a hash isn't as recorded, TST-07 says so and passes all the same: how many, and the first five by name. The merge job is stricter (`settle`): it refuses a change that alters a recorded result, unless its pull request has the label "alters results", and then records the new one. New flights it records without a label, if the change touches this package, because they can come from nowhere else. `record` does it by hand and wants the sheets of all four machines.
 
-Three things need the label though nobody would think of it:
+Four things need the label though nobody would think of it:
 
 - **A new or renamed field** of the World or of what is shown. The sheets of the firings hold every number by its name.
 - **Another question about the sky, a firing or a function.** Only the probe's flights record what was asked (`content`).
+- **A family file of `packs/base` that gives an engine or a tank another shape.** The shapes record what was asked only for the parts that no file describes.
 - **The first change after one to `fingerprint` or `of`,** which make the recorded hashes. The merge job judges a change with the program of `main`, so such a change goes in as if nothing had happened, and the next one finds nothing as recorded. Follow it at once with a small change outside `docs/` that has the label.
 
 ## Adding a flight

@@ -1,0 +1,119 @@
+//! What CON-03 asks of a design at the ends of its ranges.
+
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use helio_content::{Draft, DraftPart, Family, OpenPart};
+use helio_shape::article::{Level, build_mesh, build_physical};
+
+use crate::contour::least_length;
+use crate::dice::Dice;
+use crate::pack::{self, Values, number};
+use crate::skin::Skin;
+
+pub const LEVELS: [Level; 5] = [Level::Touch, Level::Near, Level::Middle, Level::Far, Level::Farthest];
+
+/// Every pair of extremes, and 1,000 designs by chance.
+pub fn designs(family: &Family, seed: u64) -> Vec<Values> {
+    let mut dice = Dice::new(seed);
+    let mut all = pack::pairs_of_extremes(family);
+    all.extend((0..1000).map(|_| pack::by_chance(family, &mut dice)));
+    all
+}
+
+/// Why this design can't exist, by the formulas of docs/design/articles/03, section 3.10, and 04, section 4.9.
+pub fn impossible(family: &Family, values: &Values) -> Option<&'static str> {
+    let of = |name: &str| number(family, values, name);
+    let (id, room) = match family.id.as_str() {
+        pack::ENGINE => ("chamber-too-short", of("characteristic_length") - least_length(of("throat_diameter"), of("contraction_ratio"))),
+        pack::TANK => ("outlet-too-wide", of("diameter") / 2.0 - of("outlet_diameter")),
+        other => panic!("nothing is known of {other}"),
+    };
+    // Exactly half as wide isn't wider, and rounding mustn't say otherwise.
+    (room < -1e-9).then_some(id) // not a limit: which designs the documents call impossible
+}
+
+/// What was found at one design, or at many.
+#[derive(Clone, Debug, Default)]
+pub struct Found {
+    /// It is refused, and the documents give no reason, or it isn't, and they give one.
+    pub against_the_rule: usize,
+    /// Levels that are drawn all the same.
+    pub drawn: usize,
+    /// By level.
+    pub open_edges: [f64; 5],
+    pub points: usize,
+    pub impossible: usize,
+}
+
+impl Found {
+    fn add(&mut self, other: &Found) {
+        self.against_the_rule += other.against_the_rule;
+        self.drawn += other.drawn;
+        self.open_edges.iter_mut().zip(other.open_edges).for_each(|(all, more)| *all += more);
+        self.points += other.points;
+        self.impossible += other.impossible;
+    }
+}
+
+pub fn look_at(family: &Family, values: &Values, points: &[&str]) -> Found {
+    let shape = pack::shape_of(family, values, pack::base());
+    let physical = build_physical(&shape);
+    let meshes = LEVELS.map(|level| build_mesh(&shape, level));
+    let why = impossible(family, values);
+    let mut found = Found { impossible: usize::from(why.is_some()), ..Found::default() };
+    found.against_the_rule = usize::from(physical.as_ref().err().map(|error| error.id.as_str()) != why);
+    if why.is_some() {
+        found.drawn = meshes.iter().filter(|mesh| mesh.is_ok()).count(); // not a limit: counts what must not be there
+        return found;
+    }
+    found.open_edges = meshes.map(|mesh| mesh.map_or(f64::NAN, |mesh| Skin::of(&mesh).open_edges()));
+    let there: Vec<String> = physical.map_or(Vec::new(), |physical| physical.attach.into_iter().map(|point| point.id).collect());
+    found.points = differ(there, points.iter().map(ToString::to_string).collect());
+    found
+}
+
+/// How many names stand in only one of two lists. A name that one of them has twice is one more.
+pub fn differ(mut one: Vec<String>, mut other: Vec<String>) -> usize {
+    one.sort();
+    other.sort();
+    let missing = |from: &[String], of: &[String]| of.iter().filter(|name| !from.contains(name)).count();
+    let all = missing(&one, &other) + missing(&other, &one);
+    if all == 0 { one.len().abs_diff(other.len()) } else { all }
+}
+
+/// The same for all of them, on as many threads as the machine has.
+pub fn look_at_all(family: &Family, designs: &[Values], points: &[&str]) -> Found {
+    let all = Mutex::new(Found::default());
+    each(designs, |values| {
+        let found = look_at(family, values, points);
+        all.lock().expect("no other thread has failed").add(&found);
+    });
+    all.into_inner().expect("no thread has failed")
+}
+
+/// Does something with every design, on as many threads as the machine has.
+pub fn each<T: Sync>(all: &[T], act: impl Fn(&T) + Sync) {
+    let next = AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..std::thread::available_parallelism().map_or(1, usize::from) {
+            // not a limit: without a shape every point is missing
+            scope.spawn(|| {
+                while let Some(one) = all.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    act(one);
+                }
+            });
+        }
+    });
+}
+
+/// Whether `settle` or `design` gives this reason for the design as a draft.
+pub fn is_refused(family: &Family, values: &Values, why: &str) -> bool {
+    let part = OpenPart { family: family.id.clone(), values: values.clone(), ..OpenPart::default() };
+    let draft = Draft { parts: vec![(String::new(), DraftPart::Open(part))], ..Draft::default() };
+    let reasons = match helio_design::settle(pack::base(), &draft) {
+        Ok(settled) => helio_design::design(pack::base(), &settled, None, &helio_belief::Known::default()).reasons,
+        Err(reasons) => reasons,
+    };
+    reasons.iter().any(|reason| reason.id == why)
+}

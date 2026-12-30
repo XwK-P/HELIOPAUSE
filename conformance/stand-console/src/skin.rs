@@ -110,7 +110,8 @@ impl Skin {
         for (way, body) in runs.values() {
             *open.entry(*body).or_insert(0) += usize::from(*way != 0);
         }
-        if open.values().all(|&edges| edges == 0) && volumes.values().all(|&volume| volume > 0.0) { // not a limit: which way the surface faces
+        if open.values().all(|&edges| edges == 0) && volumes.values().all(|&volume| volume > 0.0) {
+            // not a limit: which way the surface faces
             return 0.0;
         }
         let closed: Vec<usize> = (0..self.triangles.len()).filter(|&i| open[&bodies[i]] == 0).collect();

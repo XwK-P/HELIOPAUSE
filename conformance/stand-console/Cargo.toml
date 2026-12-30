@@ -11,12 +11,14 @@ workspace = true
 
 [dependencies]
 conformance-register.workspace = true
+helio-belief.workspace = true
 helio-content.workspace = true
 helio-content-load.workspace = true
+helio-design.workspace = true
 helio-math.workspace = true
+helio-record.workspace = true
 helio-shape.workspace = true
 
 [dev-dependencies]
-helio-design.workspace = true
 helio-ui.workspace = true
 helio-units.workspace = true

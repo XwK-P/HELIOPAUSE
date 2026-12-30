@@ -15,6 +15,7 @@ workspace = true
 
 [dependencies]
 conformance-ground = { path = "../ground" }
+conformance-stand-console = { path = "../stand-console" }
 helio-core.workspace = true
 helio-math.workspace = true
 serde_json.workspace = true
