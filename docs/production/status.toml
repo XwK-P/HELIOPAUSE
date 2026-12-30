@@ -32,10 +32,9 @@ done = [
   # stays open for the nightly tests on Mac and Windows and for the comparison between machines
   "ground/benchmark",  # 2026-12-29, measured in the night engine's thread. X-03 passed: 115 frames a second on average on the Mac
   # mini, where 20 were needed (docs/tech/x01-night-engine.md)
-  "ground/doc-sites",  # merged 2026-12-30 (pull requests 151 and 156). A small change follows in the same thread, with what the
-  # campaign, the Bench, the Record, the teaching and the simulation have to say now. The loans for it stand below
-  "ground/doc-crew",  # merged 2026-12-30 (pull request 153). Two choices in it are Puyang's: figures in suits in release 1, and
-  # how a death is told. Until they answer, the first capsules seat one person
+  "ground/doc-sites",  # merged 2026-12-30 (pull requests 151, 156 and 164). With it every design document up to release 1 is in
+  "ground/doc-crew",  # merged 2026-12-30 (pull requests 153, 159 and 166). Puyang answered its two questions the same day: no
+  # figures in suits and one seat in a cabin in release 1, and the words at a death as the design has them
   "ground/same-bits",  # merged 2026-12-30 (pull requests 111, 129 and 137). X-08 passed: Linux, ARM, Mac and Windows agree to the
   # last bit, and the merge job compares two of them before every merge, the night all four
   "ground/doc-certification",  # merged 2026-12-30 (pull request 143), so the Procedures document is whole up to release 1
@@ -73,41 +72,9 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/plume-cost"  # in the night engine's thread
+id = "ground/plume-cost"  # in the night engine's thread. Its first half was merged on 2026-12-30 (pull request 138)
 branch = "claude/plume-cost-17985682268975"
 since = 2026-12-29
-
-# The simulation's new radio figures moved the distances at which the Long Shot has to slow its link down.
-[[loan]]
-path = "docs/design/procedures"
-to = "ground/doc-certification"
-since = 2026-12-30
-
-# For the small change that follows ground/doc-sites, and only until it is in.
-[[loan]]
-path = "docs/design/campaign"
-to = "ground/doc-sites"
-since = 2026-12-30
-
-[[loan]]
-path = "docs/design/articles"
-to = "ground/doc-sites"
-since = 2026-12-30
-
-[[loan]]
-path = "docs/design/record"
-to = "ground/doc-sites"
-since = 2026-12-30
-
-[[loan]]
-path = "docs/design/teaching"
-to = "ground/doc-sites"
-since = 2026-12-30
-
-[[loan]]
-path = "docs/simulation/09-surface-contact-and-landing.md"
-to = "ground/doc-sites"
-since = 2026-12-30
 
 [[loan]]
 path = ".github"

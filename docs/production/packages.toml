@@ -902,7 +902,7 @@ title = "Design the Crew"
 lane = "design"
 who = "design"
 size = "S"
-what = "How people join, qualifications, dose budgets, careers, loss and grounding. Says what is shown at the moment someone is lost outside a vehicle, and whether release 1 shows suited figures. If it does, the plan needs a package that draws them (ART-32, ART-33)."
+what = "How people join, qualifications, dose budgets, careers, loss and grounding. Says what is shown at the moment someone is lost outside a vehicle, and whether release 1 shows figures in suits. It shows none, as Puyang decided on 30 December 2026, so a cabin has one seat until release 2 and no package draws a figure."
 needs = ["ground/campaign"]
 owns = ["docs/design/crew"]
 
