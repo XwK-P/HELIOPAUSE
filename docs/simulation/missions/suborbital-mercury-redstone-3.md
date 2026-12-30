@@ -65,7 +65,7 @@ Two numbers are left free, the kick angle and the cutoff speed. They are command
 - **Prediction (SUB-V2, SUB-V5).** They are set to give the published speed and angle at cutoff. Everything after that is a result.
 - **Fit (SUB-V3).** They are set to give the published altitude and distance. Those two rows prove nothing, and the other rows are results.
 
-Tolerances are the foundations defaults: 2% on times, 1% on speeds, 5% on engine performance and 10% on loads. We set 5% for altitude and range, 10% for the V-2's and 10 km for the splashdown point. The published values were known while the model was built, so none of this is a blind test. SUB-V1 belongs in a component test, SUB-V7 in a design script, and the rest in headless missions.
+Tolerances are the foundations defaults: 2% on times, 1% on speeds, 5% on engine performance and 10% on loads. We set 5% for altitude, range and the weightless time, 10 km for the splashdown point, and for the V-2 5% on its speed and 10% on its altitude and range. Each row states its own. The published values were known while the model was built, so none of this is a blind test. SUB-V1 belongs in a component test, SUB-V7 in a design script, and the rest in headless missions.
 
 ## 4. Results
 
@@ -80,27 +80,27 @@ Tolerances are the foundations defaults: 2% on times, 1% on speeds, 5% on engine
 
 ### Mercury-Redstone 3
 
-| Case | Quantity | Computed | Published | Error | Result |
-|---|---|---|---|---|---|
-| SUB-V2 | Apogee, km | 186.7 | 187.5 [5] | −0.4% | Pass |
-| SUB-V2 | Range, km | 471.4 | 487.3 [5] | −3.3% | Pass |
-| SUB-V2 | Splashdown, s | 932.9 | 922 [1] | +1.2% | Pass |
-| SUB-V3 | Apogee; range | 187.5; 487.3 km | Same [5] | 0% | Fit |
-| SUB-V3 | Inertial speed at cutoff, m/s | 2,281 | 2,252 [1] | +1.3% | **Miss** |
-| SUB-V3 | Highest inertial speed, m/s | 2,295 | 2,295 [5] | 0.0% | Pass |
-| SUB-V3 | Highest speed over the ground, m/s | 2,004 | 1,996 [5] | +0.4% | Pass |
-| SUB-V3 | Engine cutoff, s | 137.6 | 142 [1] | −3.1% | **Miss** |
-| SUB-V3 | Peak load going up, g | 5.75 | 6.2 [1] | −7.2% | Pass |
-| SUB-V3 | Highest dynamic pressure, kPa | 29.5 | 28.1 [2] | +5.0% | Pass |
-| SUB-V3 | Time of that, s | 74.4 | 84 [1] | −11.5% | **Miss** |
-| SUB-V3 | Apogee, s | 305.8 | 311 [1] | −1.7% | Pass |
-| SUB-V3 | Entry begins (0.05 g), s | 461.5 | 468 [1] | −1.4% | Pass |
-| SUB-V3 | Weightless, without retrofire, s | 303.9 | 304 [2] | 0.0% | Pass |
-| SUB-V3 | Peak entry load, g | 10.84 | 11.0 [1] | −1.5% | Pass |
-| SUB-V3 | Time of that, s | 492.8 | 500 [1] | −1.5% | Pass |
-| SUB-V3 | Drogue; main parachute, s | 573.4; 613.4 | 578; 615 [1] | −0.8%; −0.3% | Pass, both |
-| SUB-V3 | Splashdown, s | 934.7 | 922 [1], 928 [3] | +1.4% | Pass |
-| SUB-V3 | Splashdown point, km from the published one | 16.3 | 0 [1] | | **Miss** (10 km) |
+| Case | Quantity | Computed | Published | Error | Allowed | Result |
+|---|---|---|---|---|---|---|
+| SUB-V2 | Apogee, km | 186.7 | 187.5 [5] | −0.4% | 5% | Pass |
+| SUB-V2 | Range, km | 471.4 | 487.3 [5] | −3.3% | 5% | Pass |
+| SUB-V2 | Splashdown, s | 932.9 | 922 [1] | +1.2% | 2% | Pass |
+| SUB-V3 | Apogee; range, km | 187.5; 487.3 | 187.5; 487.3 [5] | 0% | 1% | Fit |
+| SUB-V3 | Inertial speed at cutoff, m/s | 2,281 | 2,252 [1] | +1.3% | 1% | **Miss** |
+| SUB-V3 | Highest inertial speed, m/s | 2,295 | 2,295 [5] | 0.0% | 1% | Pass |
+| SUB-V3 | Highest speed over the ground, m/s | 2,004 | 1,996 [5] | +0.4% | 1% | Pass |
+| SUB-V3 | Engine cutoff, s | 137.6 | 142 [1] | −3.1% | 2% | **Miss** |
+| SUB-V3 | Peak load going up, g | 5.75 | 6.2 [1] | −7.2% | 10% | Pass |
+| SUB-V3 | Highest dynamic pressure, kPa | 29.5 | 28.1 [2] | +5.0% | 10% | Pass |
+| SUB-V3 | Time of that, s | 74.4 | 84 [1] | −11.5% | 2% | **Miss** |
+| SUB-V3 | Apogee, s | 305.8 | 311 [1] | −1.7% | 2% | Pass |
+| SUB-V3 | Entry begins (0.05 g), s | 461.5 | 468 [1] | −1.4% | 2% | Pass |
+| SUB-V3 | Weightless, without retrofire, s | 303.9 | 304 [2] | 0.0% | 5% | Pass |
+| SUB-V3 | Peak entry load, g | 10.84 | 11.0 [1] | −1.5% | 10% | Pass |
+| SUB-V3 | Time of that, s | 492.8 | 500 [1] | −1.5% | 2% | Pass |
+| SUB-V3 | Drogue; main parachute, s | 573.4; 613.4 | 578; 615 [1] | −0.8%; −0.3% | 2% | Pass, both |
+| SUB-V3 | Splashdown, s | 934.7 | 922 [1], 928 [3] | +1.4% | 2% | Pass |
+| SUB-V3 | Splashdown point, km from the published one | 16.3 | 0 [1] | | 10 km | **Miss** |
 
 The capsule hits the water at 8.5 m/s, against about 9.1 m/s in the report [1]. Its main parachute comes to line stretch at 75 m/s and 2.5 kPa, well inside what a reefed ringsail is made for. The script opens it in a simple way: 10% of the full drag at once, held for 3 s, then the rest in 2 s. That is enough for the time of the splashdown, but not for the opening loads. The full rule of [AER-M12](../04-aerodynamics-atmospheres-entry.md#aer-m12-parachutes) lets the canopy grow over seconds. With a reefed share of 15% and the line around the skirt cut after 4 s it gives 1.7 and 4.1 g, where the flight had two spikes of at most 4 g [1] (AER-V46). We found no source for the real share or the real time.
 
@@ -110,17 +110,17 @@ The entry load reaches 64% of the crew limit in CRW-M12, at 10.4 g held for 3.7 
 
 Each row uses that vehicle's own published engine and cutoff data, with two substitutions for Mercury-Redstone 2: the liftoff mass of Mercury-Redstone 3, because none is published, and a longer burn in place of the escape rocket that gave the last of its speed. The V-2 gets no fitting at all. It is tilted for the longest range.
 
-| Case | Quantity | Computed | Published | Error | Result |
-|---|---|---|---|---|---|
-| SUB-V5 | Mercury-Redstone 4: apogee; range, km | 197.1; 499.2 | 190.3; 486.2 [2] | +3.6%; +2.7% | Pass, both |
-| SUB-V5 | Highest dynamic pressure, kPa | 29.3 | 29.0 [2] | +1.2% | Pass |
-| SUB-V5 | Peak load up; on entry, g | 5.78; 11.3 | 6.3; 11.1 [2] | −8.3%; +2.0% | Pass, both |
-| SUB-V5 | Weightless time; flight time, s | 315.4; 945.5 | 300 [2]; 937 [5] | +5.1%; +0.9% | **Miss** (5%); pass |
-| SUB-V5 | Mercury-Redstone 2: apogee; range, km | 254.6; 681.8 | 252.7; 672.3 [5] | +0.7%; +1.4% | Pass, both |
-| SUB-V5 | Peak entry load, g; flight time, s | 15.0; 1,002 | 14.7 [2]; 999 [5] | +2.0%; +0.3% | Pass, both |
-| SUB-V6 | V-2: highest speed, m/s | 1,490 | 1,600 [7] | −6.9% | **Miss** (5%) |
-| SUB-V6 | V-2: range; peak altitude, km | 277.9; 76.1 | 320 [7]; 88 [8] | −13.2%; −13.5% | **Miss**, both |
-| SUB-V7 | Range and peak entry load, 50 ms against 25 ms steps | Equal to 0.01% and 0.1% | | | Pass, both |
+| Case | Quantity | Computed | Published | Error | Allowed | Result |
+|---|---|---|---|---|---|---|
+| SUB-V5 | Mercury-Redstone 4: apogee; range, km | 197.1; 499.2 | 190.3; 486.2 [2] | +3.6%; +2.7% | 5% | Pass, both |
+| SUB-V5 | Highest dynamic pressure, kPa | 29.3 | 29.0 [2] | +1.2% | 10% | Pass |
+| SUB-V5 | Peak load up; on entry, g | 5.78; 11.3 | 6.3; 11.1 [2] | −8.3%; +2.0% | 10% | Pass, both |
+| SUB-V5 | Weightless time; flight time, s | 315.4; 945.5 | 300 [2]; 937 [5] | +5.1%; +0.9% | 5%; 2% | **Miss**; pass |
+| SUB-V5 | Mercury-Redstone 2: apogee; range, km | 254.6; 681.8 | 252.7; 672.3 [5] | +0.7%; +1.4% | 5% | Pass, both |
+| SUB-V5 | Mercury-Redstone 2: peak entry load, g; flight time, s | 15.0; 1,002 | 14.7 [2]; 999 [5] | +2.0%; +0.3% | 10%; 2% | Pass, both |
+| SUB-V6 | V-2: highest speed, m/s | 1,490 | 1,600 [7] | −6.9% | 5% | **Miss** |
+| SUB-V6 | V-2: range; peak altitude, km | 277.9; 76.1 | 320 [7]; 88 [8] | −13.2%; −13.5% | 10% | **Miss**, both |
+| SUB-V7 | Range and peak entry load, 50 ms against 25 ms steps | Equal to 0.01% and 0.1% | | | 0.01%; 0.1% | Pass, both |
 
 ### What moves the splashdown
 

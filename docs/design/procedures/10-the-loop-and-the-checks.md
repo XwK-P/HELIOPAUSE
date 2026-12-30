@@ -2,7 +2,7 @@
 
 ## 10.1 The positions
 
-At the Stand one voice has the loop (4.9). From the first flight on there is a controller for each kind of thing that can go wrong, and the person aboard. A position is a role with a voice. It isn't a member of the Crew and has no name, no pay and no mood (GDD 9.2).
+At the Stand one voice has the loop (4.9). From the first flight on there is a controller for each kind of thing that can go wrong, and the person aboard. A position is a role with a voice. One named person of the Crew holds it and speaks with that voice (GDD 9.4). The loop says only the position.
 
 | Position, as in the caption | Speaks for | Its parts and readings |
 |---|---|---|
@@ -13,17 +13,18 @@ At the Stand one voice has the loop (4.9). From the first flight on there is a c
 | CABIN | The person and what keeps them alive | `capsule` without its tower, its shield and its bag, and the instruments that stay with it |
 | RECOVERY | Getting out and coming down | The tower, `joint`, `chutes`, the shield, the bag, the ship at the splashdown |
 | The call sign of the flight | What the person aboard sees, hears and feels | – |
+| HOME, as soon as a pilot has stopped flying and takes it (GDD 7.6) | To a crew, what CONTROL would say to them. Gates, answers and aborts stay with CONTROL | None. The pilot keeps the voice that they had in flight |
 
 - **Each family names its position** with one field, `position`, in its file, and a channel can name another one ([BEN 7.2](../articles/07-vehicles.md)). A family without it belongs to PROPULSION on the pad side of the separation and to CABIN on the other.
 - **The list is fixed** and ships with the game. A vehicle without a part has no controller for it: a rocket without a crew has no CABIN. Later stages add positions, and none is ever renamed.
 - **A Site has its own CONTROL** later, and is called by the name of the Site.
 - **One voice, one position,** for the whole campaign (audio direction). A listener knows after three flights who is speaking.
 
-**The call signs.** A flight with a person aboard has one, and it stands for the person and the capsule both. It comes from this fixed list, because a voice has to say it:
+**The call signs.** Everyone who flies has one for life (GDD 9.4). A flight goes by that of its commander, and it stands for the person and the capsule both. It comes from this fixed list, because a voice has to say it:
 
 Bishop, Canyon, Dover, Emerald, Garnet, Harbor, Indigo, Juniper, Lantern, Marble, Needle, Orchard, Pepper, Quarry, Raven, Saddle, Timber, Velvet, Willow, Zephyr.
 
-- **The next one that wasn't used** is offered with the plan, and the player can take any other. After the twentieth flight the first comes again with a number: "Bishop Two".
+- **The next one that wasn't used** is offered when somebody joins, and the player can take any other that is free. The twenty-first person gets the first again with a number: "Bishop Two".
 - **No two begin with the same letter,** each has two syllables or three, and none sounds like a number, a position or a word of the loop. So they can be told apart on a narrow band.
 - **A name that the player types** for a vehicle or a person stands in captions and in the Record and is never spoken (technical design 06).
 - **Before release** the list goes through the search for marks and for names of real flights that all names in the game go through. One that fails is taken off, and the next letter follows.
@@ -54,6 +55,8 @@ The rules of 4.9 hold: nothing is said that no instrument has shown, each line i
 | A warning | The same | "Cabin pressure, warning." with the reading: "30 kilopascal." |
 | An abort, a rule that trips, a run that gives up | CONTROL | "Abort, abort, abort." and the words of the rule. Then the note of the ending |
 | A radio link that was lost for more than 10 s is back | CONTROL | "We read you again." |
+| A line is due from the person aboard, the link is open, and it hasn't come after 5 s (first figure) | CONTROL | "Bishop, do you hear us?", up to three times, 10 s apart. Then "Bishop does not answer." |
+| The ship is there after that | RECOVERY | How they are |
 
 - **A position with rows that are go and rows that aren't** says that it is no go and names the first row that isn't. So a call has at most six lines, one for each position on the ground, and CONTROL's last one.
 - **The 100 km line is never spoken.** Nothing happens there (9.4).
@@ -131,7 +134,7 @@ The families of Articles and the Bench have answered what stood here. Their answ
 **The interface and audio direction**
 
 - **Five new faces** (9.4), the table "Who flies", and the paper of the strips that jumps and never glides (9.8).
-- **Six voices on the ground and one aboard** (10.1), and the phrases of 10.2.
+- **Six voices on the ground and one aboard** (10.1), and the phrases of 10.2. HOME needs no new voice.
 
 ## 10.6 Decided here, and easy to change
 
@@ -153,6 +156,5 @@ The families of Articles and the Bench have answered what stood here. Their answ
 ## 10.7 Open points
 
 - **Where the zone of the splashdown is** and how large. The campaign has the ground track, and this document only its distance.
-- **Sounds and words of the person aboard** when they are hurt or unconscious. The rule is that they say nothing then. How the loop deals with the silence is for the document about the Crew.
+- **Sounds and words of the person aboard** when they are hurt or unconscious. The rule is that they say nothing then, and 10.2 has what the ground says into the silence. The rest is for the document about the Crew.
 - **Two people in one cabin,** with two seats and one panel, comes with the next vehicle.
-- **What the rest of this folder still owes:** certification, waivers and firsts as a player meets them, Watch Bills and alerts from afar, the Consoles of a Site and of a vehicle without a crew, the planner's frames and solutions, the reference Procedures of release 1, and what the test of the sentences with people shows (X-12).

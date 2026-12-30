@@ -55,7 +55,7 @@ The first part of `packs/base/text/help/hints.toml`, to the letter. These facts 
 
 | Fact | Holds while | Known from |
 |---|---|---|
-| `across-the-air` | the dynamic pressure, times the angle between the nose and where the run wants it, is over 1,200 Pa rad, and the dynamic pressure is over 5 kPa. The wind of the day has no part in this, so no hint comes for what the player didn't do | the run, the readings |
+| `across-the-air` | the dynamic pressure, times the angle between the nose and where the run wants it, is over three fifths of what the hull is built for (`wind_allowance`, BEN 7.4), and the dynamic pressure is over 5 kPa. And the air comes from farther off the nose than it would if the nose were there. So no hint comes for the wind of the day, nor for a nose that is turned into it | the run, the readings |
 | `path-off` | an engine of the climb burns, and the highest point of the Line ahead, as it stands now (PAC 9.8), is outside the band that it had at the go. The Line flies the rest of the text from where the vehicle is, so this isn't the height of a coast from here | the readings, the prediction |
 | `turning-on` | the vehicle turns more than 2° a second faster than anybody asks for, and the stick has been in the middle for 2 s | the readings, the stick |
 | `gas-going` | the level of the jets is under 0.5, and the air hasn't come back | the readings |
@@ -165,13 +165,13 @@ after = [20]
 | `does` | The verb that it does once by the yes |
 | `after` | The seconds from the question to the cue, and from the cue to the offer. With one figure there is no offer |
 
-`{side}` is the side from which the air comes, as the nose sees it: "above", "below", "the left" or "the right", by the larger of the two parts of the airflow angle (4.7). `{high}` is the highest point of the Line ahead and `{peak}` that of the plan, in whole kilometers. `{row}` is the name of the row as the gate's panel has it, such as "Alcohol level" (PAC 3.3). For a row that is a whole sentence it is "One row".
+`{side}` is the side from which the air comes, as the nose sees it: "above", "below", "the left" or "the right", by the larger of the two parts of the airflow angle (4.7). A part counts only if it would be smaller with the nose where the run wants it, so the hint never names the side of a wind. `{high}` is the highest point of the Line ahead and `{peak}` that of the plan, in whole kilometers. `{row}` is the name of the row as the gate's panel has it, such as "Alcohol level" (PAC 3.3). For a row that is a whole sentence it is "One row".
 
 ## 6.5 Hint by hint
 
 | Hint | What has usually happened | What the question leads to | What if nobody acts |
 |---|---|---|---|
-| `airflow` | The player flies pitch in the climb and lags behind the Line | The nose follows the path and not the horizon | At 2,000 Pa rad the caution lights, at 2,500 the rule ends the climb (PAC 8.4). In the thickest air that is 3.2° and 4.0° off the airflow. So this hint is the fastest, and there even its offer can come too late |
+| `airflow` | The player flies pitch in the climb and lags behind the Line | The nose follows the path and not the horizon | The hint comes from 1,800 Pa rad on. At 3,000 the caution lights, at 3,750 the rule ends the climb (PAC 8.4). In the thickest air that is 2.9°, 4.8° and 6.0°. So this hint is the fastest, and there even its offer can come too late |
 | `drogue`, `main` | They took the verb, by its guard or its cell, and forgot it | Whoever takes a job has it | For the drogue nothing lights, because nobody gave the order. For the main parachute a warning does, about half a kilometer deeper (PAC 9.9). The steps panel says that the order was dropped (PAC 9.6) |
 | `shield` | They have flown pitch above the air and look out of the window | The shield, and not the nose, meets the air | The capsule swings when the air comes. The air may turn it by itself, and it may not |
 | `path` | They held the nose too high or too low for some time | A leaning path trades height for distance | The Call misses, and nothing else |

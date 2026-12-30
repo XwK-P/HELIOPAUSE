@@ -545,15 +545,19 @@ The first exponent is plutonium-238 with its 87.7-year half-life; the second is 
 
 | Generator | $P_0$, W | $Q_0$, W | Mass, kg | $b$ | $n$ | Status |
 |---|---|---|---|---|---|---|
-| Voyager type (silicon-germanium) | 157 | 2,400 | 37.7 | 0.0317 | 0.63 | Flown |
+| SNAP-9A (telluride, 1963) | 25 | 525 | 12.3 | 0.0597 (Tuned) | 0.719 | Flown |
 | SNAP-19 class (Pioneer, telluride, 1972) | 40 | 650 | 13.6 | 0.0597 | 0.719 | Flown |
+| Voyager type (silicon-germanium, 1977) | 157 | 2,400 | 37.7 | 0.0317 | 0.63 | Flown |
+| Galileo type (silicon-germanium, 1989) | 300 | 4,500 | 55.9 | 0.0317 | 0.63 | Flown |
 | Curiosity type (telluride), on Mars | 114 at landing | 1,880 when new | 45 | 0.0401 | 1 | Flown |
 | Curiosity type, in deep space | 110 | 1,880 | 45 | 0.0301 (Tuned) | 1 | Flown |
-| Improved telluride | 135 | 2,000 | 45 | 0.022 | 1 | Studied |
+| Curiosity type with better couples | 135 | 2,000 | 45 | 0.0174 | 1 | Studied |
 | Stirling converter | 140 | 500 | 32 | 0 | 1 | Ground-tested |
-| Americium-241 (433-year half-life) | 50 | 1,000 | 60 | 0.02 | 1 | Ground-tested |
+| Americium-241 (433-year half-life) | 50 | 1,000 | 54 | 0.009 | 1 | Ground-tested |
 
-The Voyager constants are fitted to two points for Voyager 1, 470 W at launch [9] with 439.87 W in 1979 [8], and 267.9 W on 7 October 2011 [9]. After 47 years they give 226 W, against "about 230" quoted in October 2024 [34]. The Curiosity-type value on Mars is the 4.8% average yearly loss used in NASA planning, minus fuel decay [13]. The split assumes the 4.8% includes decay, which the source doesn't say. It has no data for deep space; the 3.8% behind that row is only a label in one of its charts. NASA's fact sheet is more hopeful, with 72 W after 17 years [14] where these give 50 to 58 W. The SNAP-19 row is fitted to two points for Pioneer 10's four units: 94 W at the start of 1987, read from the plotted telemetry [33], and about 65 W after 29 years [32]. It then loses 2.6 W a year in 1987, as published [32]. Against the same plot it reads up to 5 W high in 1974 and at most 2 W high after 1984. At the last signal it gives 62 W, where the source says less than 60 [33]. The aging law is a fit per generator type and doesn't carry over to a new type. Curiosity's heat and mass are from [13] and [14], Voyager's from [10] and [11]. SNAP-19's heat is from [33] and its mass from [32]. The last three rows are unconfirmed. For americium replace 126.5 years by 625. The heat never stops, including on the pad and inside a fairing.
+The Voyager constants are fitted to two points for Voyager 1, 470 W at launch [9] with 439.87 W in 1979 [8], and 267.9 W on 7 October 2011 [9]. After 47 years they give 226 W, against "about 230" quoted in October 2024 [34]. The Curiosity-type value on Mars is the 4.8% average yearly loss used in NASA planning, minus fuel decay [13]. The split assumes the 4.8% includes decay, which the source doesn't say. It has no data for deep space; the 3.8% behind that row is only a label in one of its charts. NASA's fact sheet is more hopeful, with 72 W after 17 years [14] where these give 50 to 58 W. The SNAP-19 row is fitted to two points for Pioneer 10's four units: 94 W at the start of 1987, read from the plotted telemetry [33], and about 65 W after 29 years [32]. It then loses 2.6 W a year in 1987, as published [32]. Against the same plot it reads up to 5 W high in 1974 and at most 2 W high after 1984. At the last signal it gives 62 W, where the source says less than 60 [33]. The aging law is a fit per generator type and doesn't carry over to a new type. Curiosity's heat and mass are from [13] and [14], Voyager's from [10] and [11]. SNAP-19's heat is from [33] and its mass from [32]. For americium replace 126.5 years by 625.
+
+The other rows rest on these. SNAP-9A and the Galileo type are from a history of the American generators [49], where the second gives up to 300 W and is heated by 18 blocks of up to 250 W each. For SNAP-9A we use the aging of SNAP-19. The Galileo type has couples of Voyager's alloy. NASA's estimate for the next generator of that kind is 245 W at the start and 177 W after 17 years [50], and Voyager's aging law gives 177 W (THP-V12d). The better couples for the Curiosity type were expected to give 21 to 24% more at the start and to lose 2.5% a year, fuel decay included [51]. The Stirling converter was specified at 140 W in deep space from 488 W of heat, with at least 85% of that left after 14 years, and up to 32 kg with its controller and cables [52]. Fuel decay alone leaves 90%. The European design with americium gives 10 W from 200 W of heat at 10.8 kg. A model of it with electric heaters in place of the fuel gave 9.1 to 9.3 W. The design should lose less than 1% a year, which leaves at least 9 W after ten years [53]. The row is five of them. The heat never stops, including on the pad and inside a fairing.
 
 **Least power for a working transmitter.** The transmitter stops when M11 can no longer feed it, so the limit comes from the design's own loads. A design of either class below should have loads of priority 0 to 2 that add up to about the bus figure, which is 95% of the generators' output.
 
@@ -709,7 +713,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 
 ## 8. Validation
 
-[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 26 pass, 13 miss and 8 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
+[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 27 pass, 13 miss and 8 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
 
 | Case | Test | Computed | Expected | Error (limit) | Result |
 |---|---|---|---|---|---|
@@ -727,6 +731,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V12a | Voyager 2 power in October 2011 [9] | 267.8 W | 269.2 W | −0.5% (5%) | FIT |
 | THP-V12b | Curiosity power lost in 80 sols, 2018 [12] | 0.93 W | about 1 W | −7% (5%) | **MISS** |
 | THP-V12c | Pioneer 10 power in 1984, 1992 and 1996, worst of three [32] | 101 W | 105 W | −3.8% (5%) | FIT |
+| THP-V12d | Next silicon-germanium generator after 17 years, by Voyager's aging law [50] | 177.3 W | 177 W, NASA's estimate | +0.2% (5%) | PASS |
 | THP-V13a | KRUSTY period after 0.15 dollars [6] | 55 s | about 50 s | +10% (5%) | **MISS** |
 | THP-V13b | KRUSTY first power peak [6] | 3.1 kW | 3.7 kW | −16% (5%) | **MISS** |
 | THP-V13c | KRUSTY fuel overshoot, cooling lost at 27 h [6] | 10.0 K | 16 K | −38% (10%) | **MISS** |
@@ -751,7 +756,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V28d | Clear days in January in the desert at Las Cruces: before dawn; hottest hour [47] | 262.5; 297.1 K | 265.8; 295.3 K | −3.3; +1.8 K (10 K) | PASS, both |
 | THP-V28e | The same in July [47] | 286.0; 334.6 K | 290.9; 328.6 K | −4.9; +6.0 K (10 K) | PASS, both |
 
-**What the passes prove.** Fourteen of the 26 test the solver, not nature. V28d and V28e test the ground model with values set before we saw the measurements. The air and its humidity come from the station, so they don't test the climate. V27 compares a formula of latitude and season, set before the comparison, with monthly means between 21° and 58° N; the mean error is 2.9 K. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
+**What the passes prove.** Fourteen of the 27 test the solver, not nature. V12d compares our aging law with NASA's estimate for a generator that hasn't flown, so it tests neither. V28d and V28e test the ground model with values set before we saw the measurements. The air and its humidity come from the station, so they don't test the climate. V27 compares a formula of latitude and season, set before the comparison, with monthly means between 21° and 58° N; the mean error is 2.9 K. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
 
 **Why eight results are fits.** V28a and V28b, four of them, use a wetness chosen on those stations. V7 takes the published front temperature as input and compares a stack without edge openings with the one spot where that is reasonable. The cell efficiency, cell temperature and wiring factor in V8 were chosen with the 31 kW figure in view. V12a uses constants fitted to Voyager 1, a sister ship with the same generators, partly on the same day. V12c uses constants fitted to the same spacecraft in other years.
 
@@ -842,3 +847,8 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 46. J. Henninger, [Solar Absorptance and Thermal Emittance of Some Common Spacecraft Thermal-Control Coatings](https://ntrs.nasa.gov/citations/19840015630), NASA RP-1121, 1984.
 47. NOAA, [U.S. Climate Reference Network, hourly data](https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/). Twelve stations. Which days count and how they were averaged is in `oracles/seat/README.md`.
 48. NOAA, [Global Historical Climatology Network, monthly, version 4](https://www.ncei.noaa.gov/pub/data/ghcn/v4/). Mean temperatures of the stations in `oracles/seat/climate.csv`.
+49. G. Schmidt, T. Sutliff, L. Dudzinski, NASA, [Radioisotope Power: A Key Technology for Deep Space Exploration](https://ntrs.nasa.gov/api/citations/20120016365/downloads/20120016365.pdf), IAC-09-C4.7-C3.5.4, 2009.
+50. NASA, [Next Generation Radioisotope Thermoelectric Generators](https://science.nasa.gov/wp-content/uploads/2024/02/nf%E2%80%932022%E2%80%9311%E2%80%93628%E2%80%93hq-next-gen-factsheet-508.pdf), fact sheet NF-2022-11-628. The 17 years include three in store.
+51. J. Zakrajsek, D. Cairns-Gallimore, [Radioisotope Power Systems](https://newfrontiers.larc.nasa.gov/NF4/PDF_FILES/02-Zakrajsek.pdf), New Frontiers 4 Technology Workshop, 2016. The chart "eMMRTG Power Predictions".
+52. [ASRG User Interface Control Document](https://discovery.larc.nasa.gov/PDF_FILES/16ASRG_User_ICD.pdf), 912IC002085, revision 3, May 2010. Sections 4.2 and 5.1.2.
+53. R. Ambrosi et al., [European Radioisotope Thermoelectric Generators and Radioisotope Heater Units for Space Science and Exploration](https://link.springer.com/content/pdf/10.1007/s11214-019-0623-9.pdf), *Space Science Reviews* 215:55, 2019. Table 6 and section 4.
