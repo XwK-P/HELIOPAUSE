@@ -26,6 +26,8 @@ PC, EPS, MR0, FSL = 16., 4., 1.3, 93e3            # bar, area ratio, mixture rat
 SONIC = 1.75                                      # chamber over outside pressure below which the throat is no longer sonic
 T_CUT, T_WATER, T_WOFF = 30., -5., 50.            # s: cutoff command, water on, water off
 GAP = 9.                                          # exit diameters between nozzle and deflector
+RPM = 9944.                                       # rated speed of the pumps, from the Bench (docs/design/articles/03-liquid-engine.md, 3.5)
+TURBINE = .656                                    # kg/s of peroxide through the turbine, from the same place
 DELTA, LAM_, CUT = 45., .2, 3.4                   # deflector angle deg, momentum lost, sound lost dB
 W_DEL, W_TOUCH = 180., .75                        # kg/s of deflector water, share that touches the jet
 VIS = 20e3                                        # m, visibility
@@ -38,7 +40,7 @@ CASES = []
 
 def case(cid, what, val, ref, tol, unit, src, status=None, absolute=False):
     """status None: score it as checked. 'fit': never counted. 'target': an expected value for the real implementation."""
-    if status == 'target': CASES.append((cid, what, ref, tol, unit, src, 'headless mission', 'target')); return
+    if status == 'target': CASES.append((cid, what, ref, tol, unit, src, 'headless mission' if cid in ('FIR-V7', 'FIR-V8') or 'after cutoff' in what or '10x' in what else 'component test', 'target')); return
     err = val-ref if absolute else val/ref-1; ok = abs(err) <= tol; st = 'fit' if status == 'fit' else 'checked pass' if ok else 'checked miss'
     CASES.append((cid, what, ref, tol, unit, src, 'design script', st))
     print(f"  {cid:8s} {what:62s} {val:10.4g} against {ref:9.4g} {unit:6s} {err if absolute else 100*err:+.3g}{'' if absolute else '%'} (allowed {tol if absolute else 100*tol:g}{'' if absolute else '%'}) {st.upper()}")
@@ -209,8 +211,8 @@ def more(S):
     def hot(share): T = S['wall'](m[i0:], S['mf'][i0:]*share, T0)[:1900]; g = lambda c_: f"{np.argmax(T > c_)*.01:.2f} s" if (T > c_).any() else 'never'; return f"settles at {T[1500]:.0f} K, past 1,100 K after {g(1100.)}, nickel melts (1,728 K) after {g(1728.)}"
     print(f"  throat: half the coolant flow: {hot(.5)}; 40%: {hot(.4)}; a quarter: {hot(.25)}; none: {hot(0.)}; the film of vapor forms below {100*(S['qw']/S['qb'])**2:.0f}% of the flow; a 2.5 mm steel wall (25 W/mK) would settle at {S['wall'](np.ones(1500), np.full(1500, S['mfr']), T0, 25.)[-1]:.0f} K")
     aC = np.sqrt(ch['r']['c']['gs'][0]*Rg*Tc) if 'gs' in ch['r']['c'] else np.sqrt(1.16*Rg*Tc); Dc = np.sqrt(S['CR'])*ch['Dt']; f1T = .586*aC/Dc; Vj = .8*np.sqrt(2*.25*PC*1e5/856); Sx = .1*Vj/5e-3/f1T; haz = .05/(1+np.exp(-(Sx-.6)/.04)); print(f"  instability: chamber {Dc:.2f} m across, first tangential {f1T:.0f} Hz, second {.972/.586*f1T:.0f}, radial {1.22/.586*f1T:.0f}; index {Sx:.2f} with 5 mm orifices, share of engines unstable in 30 s {100*(1-np.exp(-30*haz)):.2f}%, with 3 mm {.1*Vj/3e-3/f1T:.2f}, {100*(1-np.exp(-30*.05/(1+np.exp(-(.1*Vj/3e-3/f1T-.6)/.04)))):.0f}%")
-    om = 10000*2*np.pi/60
-    for nm, md_, ro, pv, S_ in (('oxygen', md0*MR0/(1+MR0), 1141., 101e3, 28000), ('alcohol', md0/(1+MR0), 856., 6e3, 11000)): Y = (om*np.sqrt(md_/ro)/(S_/2733))**(4/3); print(f"  suction at 10,000 rpm, {nm}: {Y:.0f} J/kg = {Y*ro/1e3:.0f} kPa above vapor pressure, {(Y*ro+pv)/1e5:.2f} bar at the inlet")
+    om = RPM*2*np.pi/60
+    for nm, md_, ro, pv, S_ in (('oxygen', md0*MR0/(1+MR0), 1141., 101.3e3, 28000), ('alcohol', md0/(1+MR0), 856., 5.6e3, 11000)): Y = (om*np.sqrt(md_/ro)/(S_/2733))**(4/3); print(f"  suction at {RPM:,.0f} rpm, {nm}: {Y:.0f} J/kg = {Y*ro/1e3:.0f} kPa above vapor pressure, {(Y*ro+pv)/1e5:.2f} bar at the inlet")
     def starve(a, ramp=0., load=0., t1=14.):
         """The margin falls to a times the rated need, 10 s after the command, within ramp seconds."""
         return fire(t1=t1, suction=lambda t_: 2. if t_ < 10 else a if t_ >= 10+ramp else 1+(a-1)*(t_-10)/ramp, load=load)
@@ -256,7 +258,10 @@ def main():
     ch = build(); De, At, md0 = ch['De'], ch['At'], ch['mdot']; tab = P.Table('LOX/ethanol 75%'); h = GAP*De
     head('the engine')
     print(f"  thrust {ch['F']/1e3:.1f} kN at sea level, {ch['Fv']/1e3:.1f} kN in vacuum; {md0:.1f} kg/s ({md0*MR0/(1+MR0):.1f} oxygen, {md0/(1+MR0):.1f} alcohol); I {ch['I']:.1f} s, vacuum {ch['Iv']:.1f} s; throat {ch['Dt']:.3f} m, exit {De:.3f} m, gap {h:.2f} m")
+    To = 666.-P.tw(.37, 1690., 666., 1.30, 18.)/1690.; Ft = TURBINE*np.sqrt(1.3*1690*.3/1.3*To/1.6)*(2+1/2.6)     # what the turbine's gas pushes with at Mach 2 (PRP-M5)
+    print(f"  the turbine's {TURBINE} kg/s counted too: I {ch['F']/(md0+TURBINE)/g0:.1f} s; with the {Ft/1e3:.2f} kN of its exhaust {(ch['F']+Ft)/1e3:.1f} kN and {(ch['F']+Ft)/(md0+TURBINE)/g0:.1f} s")
     J1 = jet('alcohol', De, tab, 1., MR0); ex = J1['ex']; print(f"  exit: Mach {ex.Me:.2f}, {J1['pe']:.3f} atm, {ex.Te:.0f} K, {ex.ue:.0f} m/s; fully expanded Mach {ex.Mj:.2f}, {ex.uj:.0f} m/s, {ex.Tj:.0f} K; lip margin against separation {J1['marg']:.2f}")
+    for n_, f_ in FUELS.items(): x_ = P.Exhaust(*f_['pair'], f_['mr'], PC, EPS); print(f"  packet at steady burn, {n_}: exponent {x_.gam:.3f}, gas constant {R/x_.M:.0f} J/(kg K), soot {f_['soot'][0]:g}, moles "+', '.join(f"{k} {v:.3f}" for k, v in x_.x.items() if v > .004))
     Ae = (110.3e3-92.5e3)/PA; print(f"  published thrusts 92.5 and 110.3 kN: exit area {Ae:.3f} m2, diameter {np.sqrt(4*Ae/np.pi):.3f} m; published sea-level specific impulse 179.6 s is {92.5e3/179.6/g0:.1f} kg/s, the pump delivery of 110 lb/s is {110*.45359:.1f} kg/s and {92.5e3/(110*.45359)/g0:.0f} s")
     e95 = P.chamber(*E95, 1.5, PC, EPS, 111e3, 'HC', .975, film=.1); x95 = P.Exhaust(*E95, 1.5, PC, EPS); print(f"  the same engine with 95% alcohol at MR 1.5: sea-level I {(111e3-PA*e95['Ae'])/e95['mdot']/g0:.1f} s, exit {x95.Te:.0f} K, chamber {x95.Tc:.0f} K against {ex.Tc:.0f} K")
     print('  exit pressure from the published thrusts: '+', '.join(f"{pc:.0f} bar {np.interp(92.5e3, *(lambda e, r: ((r['cfv']*.985*pc*1e5-PA*e)*Ae/e, r['pepc']*pc/1.01325))(*(lambda e: (e, tab(1.3, pc, e)))(np.linspace(7, 2, 60)))):.2f} atm" for pc in (12., 14., 16., 18., 20., 22.)))
@@ -284,8 +289,8 @@ def main():
     # water and steam against chamber pressure at rated mixture
     wg = np.array([water(row[2], md0*mm, W_DEL*W_TOUCH) for row, mm in zip(G, MG)]); wt = lambda k: np.interp(m, np.concatenate([[0], MG]), np.concatenate([[(TA, 0, 0, W_DEL*W_TOUCH, 0)[k]], wg[:, k]])); Tout, uout, steam = wt(0), wt(1), wt(2)
     # throat wall: nickel 2.5 mm
-    CR, LS = 3., 1.; tw_, kw, rw, cw = 2.5e-3, 60., 8900., 520.; g_f = .002; Tc_ = ex.Tc; qr, Qw = P.heat(ch, CR, LS, 850., EPS); c = ch['r']['c']; gf = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); TB = np.log([1.013, 10., 16., 20., 26., 30.]), [352.9, 426.3, 446.2, 456.4, 469.2, 476.5]; Taw = Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)*(1-.7*.1); hgr = qr/(Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)-850.)
-    mfr = md0/(1+MR0); v = mfr/(856*np.pi*(ch['Dt']+2*tw_)*g_f); Re = 856*v*2*g_f/9e-4; hcr = .023*.25/(2*g_f)*Re**.8*12**.4; Qw *= 1-1.1*.1; Tco = 293+.5*Qw/(mfr*3200)
+    CR, LS = 3., 1.; tw_, kw, rw, cw = 2.5e-3, 60., 8900., 520.; v = 15.; Tc_ = ex.Tc; qr, Qw = P.heat(ch, CR, LS, 850., EPS); c = ch['r']['c']; gf = c['cpf'][0]/(c['cpf'][0]-R/c['M'][0]); TB = np.log([1.013, 10., 16., 20., 26., 30.]), [352.9, 426.3, 446.2, 456.4, 469.2, 476.5]; Taw = Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)*(1-.7*.1); hgr = qr/(Tc_*(1+(4*gf/(9*gf-5))**(1/3)*(gf-1)/2)/(1+(gf-1)/2)-850.)
+    mfr = md0/(1+MR0); g_f = mfr/(856*np.pi*(ch['Dt']+2*tw_)*v); Re = 856*v*2*g_f/9e-4; hcr = .023*.25/(2*g_f)*Re**.8*12**.4; Qw *= 1-1.1*.1; Tco = 293+.5*Qw/(mfr*3200)
     def wall(m, mf, T=293., kw=kw):
         """PRP-M6. The coolant side can't pass 5 K above the boiling point at the jacket's pressure (26 bar when rated) until the flux passes burnout; then a film of vapor cuts the wall off."""
         out = np.zeros(len(m)); film = False; C = rw*cw*tw_/.01
@@ -299,7 +304,7 @@ def main():
             T = (C*T+hg*Tg+G2*Tk)/(C+hg+G2); out[i] = T
         return out
     Tw = wall(m, mf); qw = hgr*(Taw-Tw[2000]); qb = 15e6*np.sqrt(v/20)
-    head('throat'); print(f"  heat flux {qw/1e6:.1f} MW/m2 with film cooling at the settled wall ({qr/1e6:.1f} without film at 850 K), burnout {qb/1e6:.1f}; driving temperature {Taw:.0f} K, coolant side {Tw[2000]-qw*tw_/kw:.0f} K; heat to coolant {Qw/1e6:.2f} MW, coolant {v:.0f} m/s, warmed by {Qw/(mfr*3200):.0f} K in all, coefficients {hgr:.0f} and {hcr:.0f} W/m2K; hot side {Tw[int(20/.01)]:.0f} K, highest {Tw.max():.0f} K, 90% of its rise after {t[np.argmax(Tw > 293+.9*(Tw.max()-293))]:.1f} s")
+    head('throat'); print(f"  heat flux {qw/1e6:.2f} MW/m2 with film cooling at the settled wall ({qr/1e6:.1f} without film at 850 K), burnout {qb/1e6:.2f}; driving temperature {Taw:.0f} K, coolant side {Tw[2000]-qw*tw_/kw:.0f} K; heat to coolant {Qw/1e6:.2f} MW, coolant {v:.0f} m/s in a gap of {1e3*g_f:.2f} mm, warmed by {Qw/(mfr*3200):.0f} K in all, coefficients {hgr:.0f} and {hcr:.0f} W/m2K; hot side {Tw[int(20/.01)]:.0f} K, highest {Tw.max():.0f} K, 90% of its rise after {t[np.argmax(Tw > 293+.9*(Tw.max()-293))]:.1f} s")
 
     # ------------------------------------------------ sound against time
     Ls = {k: np.array([sound(max(1., np.interp(mm, m[:up+1], F[:up+1])), G[i][2]['uj'], G[i][2]['D'], r, th, G[i][2]['es'] < EPS-1e-6) for i, mm in enumerate(MG)]) for k, (r, th) in POS.items()}

@@ -229,7 +229,15 @@ The plain average of the runs is the center and their mean squared deviation is 
 | Even-spread random (scrambled Sobol [6]) | 128 | 1.6% | 2.5% |
 | Chosen points | 26 | 0.3% | 2.5% |
 
-Errors are root mean square over four outputs, against 65,536 runs.
+Errors are root mean square over four outputs, against 65,536 runs. The half width of those is half the distance from their 5th to their 95th percentile. That of all others is 1.645 standard deviations, because no run here takes another branch.
+
+**A firing on a stand** needs no other method. The test fires the engine of the [first static firing](missions/first-static-firing.md) for 30 s with the loads and tank pressures of the [supplied plan](../design/articles/05-a-firing.md#54-the-plan). It has these 14 uncertain inputs and no others:
+
+- **Type and unit:** thrust, specific impulse and heat into the wall, with the spreads of PRE-M2 for a type that has flown.
+- **Unit alone:** injector drop, pump efficiency, mixture trim, spool time and shutdown impulse, also from PRE-M2.
+- **The day:** oxygen temperature 0.7 K, alcohol temperature 5 K, each tank's pressure 2%, and each load 0.3% (Tuned).
+
+The 28 chosen runs miss the width by 0.2%, 128 Sobol runs by 1.9% and 256 random runs by 4.7%, against 16,384 runs. Half widths are measured as above. The errors are root mean square over ten values: thrust, chamber pressure and both flows at half time, the throat wall and the oxygen pump's suction margin at cutoff, what is left in each tank, the time to 90% pressure and the shutdown impulse. For the Sobol and the random runs they are also over 16 sets with different seeds. PRE-V25 asks the same of the game's own engine. There 4,096 Sobol runs are enough to compare with, because the width between their percentiles is within 1% of the reference. A firing on the Bench can have up to 24 uncertain inputs, and then 48 chosen runs and one at the mean.
 
 **Branches.** The chosen points assume that outputs respond smoothly. If any run has a different sequence of events from the others (an engine cut early, a limit crossed, another guidance branch), switch to 128 Sobol runs and group them by sequence. In each group of 20 or more, take the 5th and 95th percentiles, at rank $p(N+1)$ of $N$ runs, as the moment band, and put the drawn edges $f_{99}/1.645$ times as far from its middle ([PRE-M6](#pre-m6-the-drawn-band-and-certification)). Show the largest group as the band and the others as named branches. A group under 20 is named without a band.
 
@@ -260,7 +268,7 @@ Burnout in the example falls between 85.3 and 92.5 s in 90% of flights. Lined up
 
 The **bad edge** of a quantity with a limit is the drawn edge on the side of that limit. Coverages and half widths in this document are those of the moment band unless the text says otherwise.
 
-A flight has many chances to step outside. The example has 131 predicted values: 32 samples of the burn on each of four traces, the apogee, the peak dynamic pressure and the burn time. Only 39.4% of healthy flights stayed inside all their moment bands. The factor $f_{99}$ came out at 3.42, and 98.7% of flights kept to it. Vehicles with more channels need a larger factor, so compute it for each flight plan. It grows slowly: with 8 samples per trace it was 3.35.
+A flight has many chances to step outside. The example has 131 predicted values: 32 samples of the burn on each of four traces, the apogee, the peak dynamic pressure and the burn time. Only 39.4% of healthy flights stayed inside all their moment bands. The factor $f_{99}$ came out at 3.42, and 98.7% of flights kept to it. Vehicles with more channels need a larger factor, so compute it for each flight plan. It grows slowly: with 8 samples per trace it was 3.35. For the firing of PRE-M4 it is 3.62, over 864 values of the start, the burn and the shutdown, and 98.8% of 4,096 healthy firings kept to it.
 
 **What one edge costs.** The drawn edge lies 2.1 times as far out as the moment band. It is about 30% wider than an edge that 90% of flights keep to, and 7% wider than one that guards only the bad side of quantities with a limit. A small fault therefore shows later, or not at all ([PRE-M8](#pre-m8-updating-in-flight)).
 
@@ -604,7 +612,7 @@ We budget 10 million operations per simulated second for a full run. At a billio
 
 ## 7. Validation
 
-The script makes 102 comparisons in under a minute: 95 pass, 4 miss and 3 are fits. Of the passes, 34 compare with a closed form, a converged run or an exhaustive search, 48 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
+The script makes 104 comparisons in under a minute: 97 pass, 4 miss and 3 are fits. Of the passes, 36 compare with a closed form, a converged run or an exhaustive search, 48 count how often a band holds the truth, and 13 are bookkeeping, where the right answer is known by construction and a pass shows only that the rule was coded as written.
 
 ### Calibration
 
@@ -669,6 +677,19 @@ Every checked case runs in the design script. PRE-V6 and V17 are printed results
 | PRE-V24 | Wear after one more firing inside its 90% range, engines with a finding, after one look and after five | 90.1%, 90.2% | 90% (1 point) | Checked, pass |
 | PRE-V24 | The same for all engines after five looks | 92.8% | at least 90% | Checked, pass |
 | PRE-V24 | Wear after the first firing of another engine inside its 90% range, once one was taken apart | 90.0% | 90% (1 point) | Checked, pass |
+| PRE-V25 | A firing of 30 s on the stand with the 14 inputs of PRE-M4: error in band width, 28 chosen runs and 128 Sobol runs | 0.2%, 1.9% | 16,384 runs (3%, 5%) | Checked, pass |
+
+**Flights and firings.** PRE-V4, V5, V7, V9 and V16 judge the predictions of a rocket in flight, so they are due at "The Seat", where the first one flies. Four of them test methods that are built earlier, for "The Stand". There the checks below judge the same methods on a firing. PRE-V4 tests the arithmetic of the flight, and there PRP-V8 tests that of the engine:
+
+| Judged in flight by | On a firing by | Which asks |
+|---|---|---|
+| PRE-V4, the flight itself | PRP-V8 | The engine in time, with steps of 10 ms against 1 ms, within 0.5% |
+| PRE-V5, how many runs | PRE-V25 | Band width within 3% with the chosen runs and 5% with 128 |
+| PRE-V7, the shifted band | [BEN-12](../design/articles/06-checks-and-open-points.md) | Centers within 0.10 half widths and widths within 10%, for a move of 5% in each number |
+| PRE-V9, the drawn band | PRE-V19 | 99% of healthy firings wholly inside, within 1 point |
+| PRE-V16, the last good moment | [REC-15](../design/record/07-checks-and-open-points.md) | A stop 0.05 s before it saves every unit, and one 0.1 s after it doesn't |
+
+Two things wait for the flight: the rocket equation of PRE-V4, and the search of PRE-V16 where an action works, stops working and works again.
 
 **The misses.** With mass growth cut off at zero, the band before any test is a little too wide, which errs on the safe side. Weighing the vehicle ends the effect. In the PRE-V8 control, burnout speed was expected to show the mistake clearly. But 77% of its remaining variance comes from drag and the altitude part, which a static fire can't see, so an error in the engine estimate hardly matters there. The threshold was a poor choice, not an error in the model. The fault ranking (PRE-V21) falls short because a thrust loss and extra drag give the same readings, so the higher score is right only 55% of the time for those two, against 99.8% for the other four faults. PRE-V18 is discussed below.
 
@@ -749,7 +770,7 @@ Attitude alone shows 2 of 10 events, nozzle position adds one, inertial unit dat
 
 - **The starting widths are Tuned**, and the Saturn V comparison shows that at least the engine rows need work. For drag, the X-33 program allowed errors of 0.0125 to 0.0225 in drag coefficient, and the Shuttle Orbiter's was mispredicted by up to 0.02 near Mach 1 [14]. That looks tighter than 12%, but neither can be turned into a percentage without the nominal coefficients. Nobody has yet anchored conductivity [15] or mass growth [17].
 - **Mass growth isn't normal.** Document 03 cuts growth off at zero, which puts 7.6% of designs exactly there. The belief stays normal, and its 90% band before any test then holds 92.1% of flights (PRE-V8).
-- **Coverage was tested for one rocket type** in vertical flight, with 13 uncertain inputs, one branch and one navigation error. Staging, entry, landing and docking are left to PRE-V19.
+- **Coverage was tested for one rocket type** in vertical flight, with 13 uncertain inputs, one branch and one navigation error, and for the drawn band of one firing. Staging, entry, landing and docking are left to PRE-V19.
 - **Conditions.** The share $\gamma$, the length scales and the 0.25 limit are design choices. Playtests should set them.
 - **The 10% cut on shares** could hide a failure made of many small causes. If the shown shares add up to less than 70%, the report must say "many small causes".
 
