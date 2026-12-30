@@ -19,6 +19,8 @@ The game design document fixes the frame: a loss is reported on the loop and in 
 
 ## 5.2 What the agency knows
 
+**Whether somebody is alive is the simulation's** (SIM 07). This document never decides it and never reads a limit of its own. Where the simulation's models end at "can't act" and say nothing more, nobody has died, and the agency has what 5.4 says into the silence. The open point in 7.8 names what is still missing there.
+
 The simulation knows at every moment how each person is. The game shows only what somebody has seen, like every event (REC 3.2). For a person aboard, the agency has one of four things to say:
 
 | State | From when on | Until |
@@ -33,7 +35,7 @@ The simulation knows at every moment how each person is. The game shows only wha
 1. **Somebody beside them** says it.
 2. **The cabin was seen to be destroyed** around them: a breakup, an explosion, or a blow of more than 3.6 on the scale of CRW-M12. Beyond 2.5 the typical person doesn't live, and 3.6 is that for somebody who stands three spreads more. Seen means by a reading, the tracking station, a camera or the ship. After a weaker blow the agency waits for RECOVERY.
 3. **RECOVERY** is with them.
-4. **Nobody could be alive.** They don't answer, and the late edge of the last clock of their air has passed (BEN 10.6) in a cabin that nobody can have left.
+4. **Nobody could be alive.** Nothing has been heard from them, and in a cabin that nobody can have left the late edge of the later of the two clocks `oxygen` and `carbon-dioxide` has passed (BEN 10.6), with 6 hours (F) added for the cabin's own air, which that sheet doesn't count on. The clocks are those of the last forecast that reached the ground, and the plan's own if none did. Nothing has to have been asked: with the link gone for good nobody can answer, and this way holds as well.
 
 - **Until then nothing gives it away.** A cabin in which somebody has fainted and one in which somebody has died look the same: on the Console, in the list, in the words, in the steps of the clock. PPL-05 tests this with pairs of flights.
 - **A person who is awake sees themself.** If the player is in their seat, there is nothing to report.
@@ -47,8 +49,9 @@ The simulation knows at every moment how each person is. The game shows only wha
 - **The sound of the cabin ends with it.** The room of the Console is there, and the ear starts fresh.
 - **One line stands in the frame:** "Bishop can't act. You are at the Console." It is the same line, whatever has happened to them.
 - **What the player held is given back** to the flight's own text, as when a player leaves (technical design 05, section 7). The flight goes on by its texts. An abort can still be given from the ground, as far as the link reaches.
-- **The Console is late by the light,** as always. At the Moon it shows for 1.3 seconds, and at Mars for minutes, a flight on which nothing has happened yet, and it may play a last call from the cabin. That is meant, and it isn't to be mended: the player was there, and the ground doesn't know yet.
-- **The seat can be taken again** as soon as the person can act. They say so themselves: "Bishop here." Until then the control "Take the Seat" says "Bishop can't act." With more people aboard, the seats of the others are open all the time.
+- **The Console is late by the light,** as always. At the Moon it shows for 1.3 seconds, and at Mars for minutes, a flight on which nothing has happened yet, and it may play a last call from the cabin. That is meant, and it isn't to be mended: the player was there, and the ground doesn't know yet. It follows from one rule, which 7.6 asks the technical design to write down: from the frame in which nobody aboard can act, that vehicle's events, alerts and end count for the ground as they do for a vehicle with no crew aboard, one light time later and over an open link (technical design 04, sections 2 and 5).
+- **The seat can be taken again** as soon as the person can act. They say so themselves: "Bishop here." Until then the control "Take the Seat" says "Bishop can't act."
+- **The control reads what the agency knows** (`known` of 7.2) and never the truth, so it gives nothing away. While somebody counts as well it is offered as always (GDD 5.13), and only a try that meets a person who can't act answers "Bishop can't act." and ends there. With more people aboard, the seats of the others are open all the time.
 - **High load narrows the view first,** and then darkens it (CRW-M12). Whoever faints that way sees the dark before the cut.
 - **What happened isn't shown anywhere.** No replay, no recording from the cabin and no outside camera shows the time from that frame on inside the cabin. From outside the machine is drawn as it is.
 
@@ -58,20 +61,24 @@ These lines join those of PAC 4.9 and 10.2. The order between calls and the rule
 
 | When | Who | Line |
 |---|---|---|
-| A line is due from a person aboard, the link is open, and it hasn't come after 5 s. Also 5 s after a warning of the cabin has lit, after `crew-load` was read past its limit and has fallen under 1.5 g, and after a link is back that was gone for more than 10 s | HOME, or CONTROL if nobody is HOME | "Bishop, do you hear us?" |
+| A line is due from a person aboard, the link is open, and it hasn't come after 5 s. Also 5 s after a warning of the cabin has lit, after `nav.load` has been past its warning and has fallen under 1.5 g, and after a link is back that was gone for more than 10 s | HOME, or CONTROL if nobody is HOME | "Bishop, do you hear us?" |
 | No answer after 10 s and the time that light needs both ways | The same | The same, and then a third time |
 | No answer to the third | The same | "Bishop does not answer." |
 | They can hear and speak | The person | "Bishop here." |
-| They are hurt or ill so that they can't work (severity 2 or 5) | The person | "Bishop here. I am hurt." or "I am ill." |
+| They are hurt or ill so that they can't work (severity 2 or 5), and can still act | The person | "Bishop here. I am hurt." or "I am ill." |
 | After an answer | HOME, or CONTROL | "Bishop, we hear you." |
 | The cabin was seen to be destroyed | CONTROL | "The capsule broke up." or "The capsule exploded." or "The capsule hit the sea at 61 meters per second.", by the event. Then for each person aboard "Bishop died." |
 | Somebody dies beside another | The other | "Bishop died." |
 | The fourth way of 5.2 | CONTROL | "The air in the capsule ended at 19:00. Bishop died." |
 | RECOVERY is there | RECOVERY | "We are with Bishop." Then for each "Bishop is well.", "Bishop is hurt." or "Bishop died." |
 
-- **The question comes again** each time a link comes back, and once an hour as long as somebody doesn't answer (F).
+- **The question comes again** each time a link comes back, and once an hour as long as somebody doesn't answer (F). The hourly one is a single question and has no second and third row, and no "does not answer" after it, because that has been said.
+- **A question that is running isn't started again** by another trigger of the first row, and an answer to it may come at any time until the third has gone unanswered.
+- **An answer comes** 2 to 4 s after the call, and the link's own delay on top (F, audio direction 5).
+- **A death is said once.** When the ship comes to somebody who was already called dead, RECOVERY says "We are with Bishop." and no more, and the minute of silence doesn't come again.
 - **After "died" the loop is silent for a minute** (F). No position speaks a step or an event. Aborts, warnings and what others aboard say are spoken. Everything else is a caption.
 - **"Good test." isn't said** of that flight again, nor of any flight on which somebody was hurt (PAC 4.9).
+- **Whoever can't act says nothing** (PAC 10.7), and the ground has the question of this table. A person who is hurt and can still act speaks as always.
 - **The voice doesn't change.** It is the voice that says everything else, at the same pace, and that is where the weight comes from (audio direction 5.2).
 - **No music** until the player has chosen on the panel (5.5), and then not before the next place that would have it anyway.
 
@@ -79,7 +86,7 @@ These lines join those of PAC 4.9 and 10.2. The order between calls and the rule
 
 The panel of REC 1.2 comes when the flight has ended. If others are still aboard, they come first: the clock stops as for a failure, an alert says "Bishop died.", and the panel can be opened from it but doesn't open by itself.
 
-After a death the panel has these parts and no others:
+After a death the panel has these parts and no others. REC 1.2 says so for its own list, which this one takes the place of.
 
 | Part | Words |
 |---|---|
@@ -100,25 +107,27 @@ After a death the panel has these parts and no others:
 
 If the gate lies before the boarding, the words are "{Name} is on the ground". With Permanence on there is only "Keep it" (GDD 8.1).
 
-**Of what a person died** is said by the first cause of the event 30 `died` that somebody has seen (REC 3.5). The first row that fits is taken:
+**Of what a person died** is said by the first row of this table that fits any seen event in the chain above the event 30 `died` (REC 3.5, 4.2). Of two events that both fit, the row higher in the table is taken, so a capsule that exploded and then broke up is told as the explosion:
 
 | The cause that was seen (REC 3.4) | Sentence |
 |---|---|
 | `contact/struck` | "The capsule hit {the sea, the ground or the world} at {speed}." |
 | `breakup` | "The capsule broke up." |
 | `leak-or-fire/exploded` | "The {unit} exploded." |
-| `leak-or-fire/burns` in the cabin, or `cabin-air` with carbon monoxide | "There was a fire in the cabin." |
+| `leak-or-fire/burns` in the cabin | "There was a fire in the cabin." |
 | `cabin-pressure/fell` | "The cabin lost its air." |
 | `cabin-air/passed`, `carbon-dioxide` | "There was too much carbon dioxide in the air." |
 | `cabin-air/passed`, `oxygen-share`, or `ran-out/dry` of oxygen | "The oxygen ran out." |
 | `ran-out/dry` of water | "The water ran out." |
 | `temperature-limit/above`, `/below` in the cabin | "The cabin was too hot to live in." "The cabin was too cold to live in." |
 | `crew-limit/passed`, `dose` | "The dose of radiation was more than a person can live through." |
-| `crew-load` past the emergency curve | "The load was more than a person can live through." |
+| `crew-limit/passed`, `load-over-limit` | "The load was more than a person can live through." |
 | `health/fell-ill` | "They were ill, and it could not be treated aboard." |
 | None was seen | "What they died of isn't known." |
 
 ## 5.6 What stands in the Record
+
+**A flight with somebody aboard who doesn't answer isn't kept by the World by itself.** REC 1.2 and technical design 04, section 5, let a flight that has fallen silent end as "contact lost" and keep its own result, and its gates are given up with it. With a crew that would take the choice of 5.5 away before anybody knew what had happened. So while anybody aboard is not known to be well, hurt or dead, the result waits for the player, as a loss does, and the gates stay. 7.6 asks both documents for that sentence.
 
 **The Chronicle** has one line for each person, with the full name, first of its day, and never put together with others (REC 10.7). It is one of these:
 
@@ -134,7 +143,11 @@ If the gate lies before the boarding, the words are "{Name} is on the ground". W
 
 **The page of the flight** has the trace as after every failure, and one part more: the record of loss of CRW-M20. It lists what would have changed the outcome, with the time until which each was still possible: "Until 14:07: give the abort. Bishop would have lived." It is worked out by the rule of the Last Good Moment (REC 4.7) and says what was possible, never what anybody should have done. If nothing would have changed it: "Nothing that could be done aboard or from the ground would have changed this."
 
-**A later death** (radiation, 20 to 60 days after the dose, CRW-M17) belongs to the flight on which its cause happened, however late it comes. The entry of the flight changes from "hurt" to "died", the Chronicle has its line on the day of the death, and an Inquiry opens or takes it in.
+**A later death** belongs to the flight on which its cause happened: within 60 days for a dose and 30 for an injury (CRW-M17, M18, agreed with the simulation's author). Later than that, nobody dies of a flight. The row of that flight stays as it was written, because no row is ever changed (REC 1.3, 3.1, technical design 04, section 2). What happens instead:
+
+- **The death is an event of its own,** of that day, linked to the one that caused it. The page of the flight says it below its head with its date, as it does for a loss that only the inspection finds (REC 1.3): "Bishop died on 2 August 1960, of the dose of this flight."
+- **No panel with two controls comes,** because the gates of that flight are long given up. An alert comes instead, with the parts of 5.5 except the two controls, and the words "Bishop died." It stops the clock like any other alert.
+- **An Inquiry** opens then, or takes the death in if one is open for that flight. Its 56 days run from the day the death is known.
 
 **What has come true stays true.** "Recovered alive" is CAM 2.6's: the recovery's text has ended with that person in the care of a Site. If they die after that, a fact or a capstone that this flight has set isn't taken back (REC 10.3), and the line about the death stands above everything else of its day.
 
@@ -148,10 +161,12 @@ What happens to a body is the simulation's (CRW-M12, M17, M18). What it means fo
 |---|---|---|---|
 | Minor | 1 | Works on | Can fly again after 14 days |
 | Moderate | 2 | Can't do a crew's tasks for the rest of the flight. If they are awake, the player can still act through them | Can fly again after 30 days |
-| Serious | 5 | The same | Doesn't fly any more (3.3) |
+| Serious, from a load (CRW-M12) | 5 | The same | Doesn't fly any more (3.3) |
+| Serious, an illness or the bends (CRW-M11, M18) | 5 | The same | Can fly again after 90 days (F), if the treatment that the event asks for was given. Without it, 5.2 and the simulation decide |
 | Beyond | 6 | Died | |
 
-- **"Lasts"** in REC 3.3 means longer than 30 days after the flight.
+- **"Lasts"** in REC 3.3 means longer than 30 days after the flight. So an illness of 90 days has severity 5 and grounds, and the person flies again.
+- **The days are the simulation's author's,** who leaves them to this document (CRW-M18).
 - **The days count from the recovery** and are shown as a date from the first day on. Nothing about them is drawn, and nobody has to be treated: it is no job and no choice.
 - **The Chronicle** has a line for severity 2 and 5: "{Name} was hurt in {vehicle}, when {the event}." or "{Name} fell ill aboard {vehicle}." Space sickness has none.
 
@@ -167,7 +182,7 @@ An Inquiry after a flight on which somebody was hurt with severity 5 or died is 
 | 2. Of what | The sentence of the table in 5.5 | after a death |
 | 3. What failed | "{Unit}, {part}: {the sentence of the mechanism, REC 3.8}" | always, as far as the trace goes |
 | 4. Why | 3a to 3c of REC 5.7 | as there |
-| 5. What the agency knew | "At the go the plan was past its limit in one line: {line}, {value} of {limit}." or "At the go every line was inside its limit." For an override: "The gate read no go, and it was passed." | always |
+| 5. What the agency knew | "At the go every line was inside its limit." or, for one line past its limit, "At the go the plan was past its limit in one line: {line}, {value} of {limit}." For several: "At the go the plan was past its limit in {n} lines: {lines}." If the gate itself read no go and was passed, one more sentence follows, whether a line was past its limit or not: "The gate read no go, and it was passed." | always |
 | 6. What was recorded | "{n} of {m} channels were recorded to the end." | always |
 
 Sentence 5 is there after a death in every case, and in the same place, because it is the one that the player will ask. It states what stood on the screen and draws no conclusion.
@@ -176,7 +191,7 @@ Sentence 5 is there after a death in every case, and in the same place, because 
 
 | | Shortest time | Before it can close |
 |---|---|---|
-| After a death | 56 days from the day it opens | The job `inquiry` is done, and so is every inspection that was booked for this flight |
+| After a death | 56 days from the day the death is known, which is the day the Inquiry opens or takes it in (5.6) | The job `inquiry` is done, and so is every inspection that was booked for this flight |
 | After an injury of severity 5 | None | Every inspection that was booked for this flight is done |
 
 - **Why 56 days.** It is the longest single part of an investigation in the simulation's list: 8 weeks for the wreckage (SIM 10). The board on the fire of Apollo 204 was set up on the day of the fire, [27 January 1967](https://www.nasa.gov/history/Apollo204/narr.html), and reported in early April, about ten weeks later (unconfirmed).
@@ -188,6 +203,10 @@ Sentence 5 is there after a death in every case, and in the same place, because 
 ## 5.9 What is grounded
 
 **While such an Inquiry is open, the blocks that it covers are grounded for crews.** Which these are is the Record's rule (REC 5.3): the block of the unit that failed first, and every other block that has the same subsystem with the same values.
+
+**When nothing on the vehicle failed** the Record's free part is the death itself, whose object is a person and no unit (REC 4.2). The oxygen that ran out, the cabin that leaked, the dose, the entry that was too steep and the parachute that tore are all of that kind, because none of them has severity 3. So this document says which blocks such an Inquiry covers: those of the earliest seen event of severity 2 or more that stands on a part of the vehicle, and every block with the same subsystem and the same values. A parachute that didn't open therefore grounds the parachutes and not the capsule.
+
+**If there is no such event either,** nobody is grounded. The Inquiry opens all the same and the player can answer it, but nothing waits for it. That is the case when the plan itself was too thin: the capsule did what it was built to do. The alert says so: "Nothing of the vehicle failed. No block is grounded."
 
 | What | Grounded? |
 |---|---|
@@ -209,7 +228,7 @@ They go on (GDD 7.6). What changes for them:
 - **An alert,** at the moment at which the Inquiry opens, one for each such flight: "Juniper is flying block 2, which is grounded: the escape motor. Way home: splashdown 13 June, 08:10 to 08:20." It stops the clock.
 - **From then on each Commit Gate of that flight stops the clock,** whatever the Watch Bill says (PAC 12.7). What a gate does when nobody answers isn't changed, because a rule of the ground may not hold up a gate that lets a crew come down.
 - **Every way home stays open.** No text is refused, no part is switched off, and no landing is forbidden.
-- **The gate shows it** as a row that can be passed: "Block 2: Inquiry 3 is open on its escape motor."
+- **The gate shows it as a note,** not as a limit: "Block 2: Inquiry 3 is open on its escape motor." It has no state, doesn't count for the gate's go and is no override. So a gate with every other row at go still goes by itself (PAC 8.8), which is what PPL-18 measures.
 - **They don't have to come home at once.** The player decides that with the way home in view (4.4).
 
 ## 5.11 Outside a vehicle, from release 2 on

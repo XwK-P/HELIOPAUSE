@@ -32,7 +32,7 @@ One example runs through this folder. Engine number 7 of block 1 fires for 30 s 
 - Nothing is *observed* to burn or leak. A leak that nobody saw doesn't delay the end, or the time of the panel would tell of it.
 - 10 s have passed since the last observed event of this test with severity 1 or more, the last stop of an engine or the last step of the Procedure, whichever is latest.
 
-A test that is stopped before the first statement of its Procedure has ended at once, because nothing was loaded and nothing ran. If something won't stop burning, the test has ended 60 s after the last engine stopped. A flight that has fallen silent has ended when its planned end and the time that light needs have passed without a report ([technical design 04, section 5](../../tech/04-saves-and-replay.md)). Its result is "contact lost". That is not an observed loss, so the World keeps it by itself like that of a good flight. The 10 s and the 60 s are first figures. The 10 s are those after which the score may play again (audio direction). The end is an event 35 `test-ended`.
+A test that is stopped before the first statement of its Procedure has ended at once, because nothing was loaded and nothing ran. If something won't stop burning, the test has ended 60 s after the last engine stopped. A flight that has fallen silent has ended when its planned end and the time that light needs have passed without a report ([technical design 04, section 5](../../tech/04-saves-and-replay.md)). Its result is "contact lost". That is not an observed loss, so the World keeps it by itself like that of a good flight. **With somebody aboard it doesn't,** while anybody of them is not known to be well, hurt or dead: then the result waits for the player as after a loss, and the gates stay, so that the choice below is never lost before anybody knows what happened ([Crew, 5.6](../crew/05-when-someone-is-hurt-or-dies.md#56-what-stands-in-the-record)). The 10 s and the 60 s are first figures. The 10 s are those after which the score may play again (audio direction). The end is an event 35 `test-ended`.
 
 **Then one panel appears,** on the Console, or as an alert if the player is elsewhere:
 
@@ -44,6 +44,8 @@ A test that is stopped before the first statement of its Procedure has ended at 
 | Each line of the Margin Sheet that was past its limit at the go and that no sensor read | "The plan was past the limit of the oxygen pump's inlet. No sensor read whether it was passed." |
 | What is lost and what it takes to go on | "Lost: engine number 7. The crew is busy until 10 January: 2.0 days to measure, 2.0 for the repair. Engines on hand: 8, 9 and 10." |
 | Two controls | **Keep it** and **Go back**. After a firing on a stand, "Keep it" has the focus (GDD 5.9). After a flight neither has |
+
+**After a death** this panel has the parts that the [document on the Crew, 5.5](../crew/05-when-someone-is-hurt-or-dies.md#55-the-panel-afterward), lists, and no others of the table above.
 
 **"Go back" offers every gate of this test that is kept,** the last one first (GDD 5.9). For a firing these are two:
 

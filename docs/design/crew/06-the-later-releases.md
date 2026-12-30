@@ -9,9 +9,10 @@ One page on what releases 2 to 5 need from the rules of this folder, so that nob
 | 2 The Moon | Two or three people in one cabin and one of them outside it. Figures in suits. The first commander of a Site away from the Earth | Seats, texts and lines for several people (2.4, 5.4). Mark and height are drawn when a person joins, though nobody sees them yet (1.3). The commander has a voice of their own (3.6) |
 | 3 The fleet | Many crews at once, on the program's authority | Every rule here is asked for each flight, never for "the" crew. The program never flies past a way home (4.1) |
 | 4 Worlds | People who live somewhere for years. Work that isn't flying | A second kind of person, the specialist, with qualifications for work on a Site: a pair of 2.1 can have a Site's machine in the place of the cabin. Home is any Site with a next delivery (4.2) |
-| 5 The stars | A crew that nobody can reach for years, and a crossing that costs more than the budget | A flight past the budget by the player's own act (3.2). A way home with two dates on one gate (CAM 5) |
+| 5 The stars | A crew that nobody can reach for years, and a crossing that costs more than the budget | A flight past the budget by the player's own act (3.2). A way home with two dates on one gate (CAM 3.5) |
 
 - **Numbers that grow:** no list, table or file format assumes one seat, 14 people, one Site with a commander or one HOME.
+- **Consoles away from the Earth.** Which ones a vehicle and a Site carry is PAC's and the campaign's (GDD 14.4, CAM 3.4). What this document adds, from the first Site away from the Earth on, is who may sit at one (3.6) and whose voice its CONTROL has.
 - **A bookmark of the first era opens in every later release** with its people as they were: same names, same tolerances, same voices (GDD 6.9). So what is drawn when somebody joins may be added to later, and never drawn anew.
 
 ## 6.2 Work in a suit, release 2

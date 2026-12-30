@@ -42,15 +42,16 @@ A person is a number in a row: pilot 1, pilot 2, and for each position its first
 | Name | 1.4 |
 | Age on 1 January of the year in which they join | A pilot 28 to 38, a controller 28 to 45, every year equally likely (F) |
 | Birthday | A day of the year |
-| Nine tolerances and the multiplier | CRW, section 6. They never change |
-| Mark (art direction 7), for pilots | A pattern of bands and a shape. The next of the 180 in an order that the seed has shuffled, without those of the pilots who are still with the agency |
+| Nine tolerances and the multiplier | CRW, section 6. Those for decompression and for illness are drawn again after each case, from the seed, the person's number and the number of cases they have had, so that a rewind changes nothing (CRW-M11, M18). The other six and the multiplier never change |
+| Mark (art direction 7), for pilots | A pattern of bands and a shape. The lowest free place of the 180 in an order that the seed has shuffled. A place is free if no pilot who is still with the agency has it |
 | Call sign, for pilots | 1.5 |
 | Voice | 1.6 |
 | Height | 1.55 to 1.90 m, for the figures of release 2 (F). Mass and use of air are the simulation's reference person and the multiplier |
 
 - **The age is the only figure of the table that is shown** on the first day, as the year of birth. **The tolerances are never shown,** not even as a hint. The page has what was seen instead: the highest load that they stood, and whether they were ill.
-- **The multiplier is shown after the first flight,** because that is when the agency has seen it (BEN 10.6): "Uses 8% more air than the reference."
-- **The mark and the call sign are the one place** where it matters who else is there. If somebody has the one that would come, the next in the order is taken. This changes nothing that a rewind could be used for.
+- **What the first flight shows** is how much air they use, with the band of BEN 10.6, which is a third as wide from then on: "Uses 8% more air than the reference, give or take 8%." The multiplier itself is never shown, because it scales the hidden thresholds too (CRW, section 6), and a figure of it would be a hint of every tolerance.
+- **The mark, the call sign and the voice are the one place** where it matters who else is there. If somebody has the one that would come, the lowest free place of the order is taken. This changes nothing that a rewind could be used for.
+- **A campaign that began as a bookmark** takes a new seed for whatever is drawn later (technical design 04, section 5). The shuffles of this document keep the first seed of the campaign all the same, so that the lists, the traditions, the marks, the call signs and the voices go on where they stood. Only the tolerances of somebody who joins after that come from the new seed.
 
 ## 1.4 Names
 
@@ -81,15 +82,38 @@ A generator fills a name from two lists, a given name and a family name of the s
 
 So 24 pilots in a row come from 24 traditions, no two people of a campaign share a family name before the lists run out, and no name depends on who else is there.
 
-**The lists.** One file for each tradition, `packs/base/names/<id>.names.toml`, with `order`, `given` and `family`, and an entry in the pack's manifest like every text (TECH 06).
+**The lists.** One file for each tradition, `packs/base/names/<id>.names.toml`, and an entry in the pack's manifest like every text (TECH 06). The game reads `order`, `given` and `family`. The rest is for whoever checks the file, and PPL-07 reads it:
+
+```toml
+order  = "given-first"               # or "family-first"
+[[given]]
+name   = "Adaeze"
+wikidata = "Q123456"                 # the entry that has it as a given name
+mostly = "women"                     # "women", "men" or "both", for the check alone
+[[family]]
+name   = "Okafor"
+wikidata = "Q234567"
+```
 
 - **At least 40 given and 40 family names in each.** Of the given names at least 15 are mostly given to women and at least 15 mostly to men. The file says which in two lists for whoever checks it, and the game doesn't read it. No text says "he" or "she" of anybody.
 - **Latin letters,** with the accents that belong to the name, all of which the game's typeface has. A name is 2 to 14 letters long, without spaces, hyphens or apostrophes.
+- **How two names are compared,** for every rule below and against `never.toml`: capitals become small letters, and a letter with an accent becomes its base letter. These are not a base letter with an accent, so they are written out: đ and ð become d, ł becomes l, ø and œ become o, ß becomes ss, æ becomes ae, ħ becomes h, ŋ becomes n, ı becomes i, þ becomes th. In a real person's name a space, a hyphen and an apostrophe are left out as well, so that "O'Hara" and "Ohara" are one name, and "Van Allen" and "VanAllen" too.
 - **A family name has one form for everybody.** Where a language changes the ending for women and men, as some Slavic names do, the list has names that don't change.
 - **No family name stands in two traditions,** also after its accents are taken off.
 - **Where they come from.** We write the lists ourselves, and every name in them must exist as a given name or a family name in Wikidata, whose data is in the public domain ([CC0](https://www.wikidata.org/wiki/Wikidata:Licensing)). For English, the lists of [family names](https://catalog.data.gov/dataset/2010-decennial-census-of-population-and-housing-surnames) and [first names](https://catalog-old.data.gov/dataset/baby-names-from-social-security-card-applications-national-data) of the United States are CC0 too, by the entries in the government's catalog. No other source is used without a line in the manifest that names its license. A list taken whole from a book, a website or a language model without the check against Wikidata isn't used.
 
-**Not a real astronaut.** The file `packs/base/names/never.toml` holds the names of real people. A tool fills it from Wikidata: everybody who has the occupation astronaut, whether they flew or not. It has the date on which it was made, and a release makes it anew. Building the pack fails if one of these holds, after accents and capitals are taken off:
+**Not a real astronaut.** The file `packs/base/names/never.toml` holds the names of real people. The tool in `tools/names` fills it from Wikidata: everybody who has the occupation astronaut, whether they flew or not. It has the date on which it was made, and a release makes it anew. One entry for each person:
+
+```toml
+made = 2026-12-30
+[[person]]
+given  = "Yuri"
+family = "Gagarin"
+wikidata = "Q7327"
+flew_before_1975 = true              # flew in space before that year
+died_in_flight_or_training = false   # died in a spacecraft or training for one
+own_list = false                     # the short list of our own, rule 3
+``` Building the pack fails if one of these holds, after accents and capitals are taken off:
 
 1. A given and a family name of the same tradition together are the full name of one of them, in either order. Every pair is tried, not only those that come up.
 2. A family name is that of somebody who flew in space before 1975 or who died in a spacecraft or in training for one. These names say too much, whatever stands before them.
@@ -99,7 +123,7 @@ Whoever writes the lists then takes a name out. The game itself needs no rule fo
 
 **The player can write another name** on a person's page at any time. It then stands in captions and pages, and no voice says it (TECH 06). What the Record has written before keeps the name of its day (REC 10.2). A written name isn't checked against anything.
 
-**How a name is used.** In writing always the full name. On the loop never a name, only the call sign or the position.
+**How a name is used.** A page of the Record, a panel and the list on the Manifest have the full name. A row of a panel, an alert and a line of the Chronicle have the full name where the sentence is about who the person is, and the call sign where it is about the flight. The loop has no name at all, only the call sign or the position.
 
 ## 1.5 Call signs
 
@@ -124,7 +148,7 @@ Whoever writes the lists then takes a name out. The game itself needs no rule fo
 
 - **A controller has the voice of their position.** A successor sounds like the one before. So the player knows after three flights who is speaking (PAC 10.1), and nobody is recorded twice.
 - **A pilot gets a voice of their own** when they join: the next free one of 22, in an order that the seed has shuffled. It stays with them for life, also when they speak from a Console later (GDD 9.4, audio direction 5.1). When they leave the agency it is free again. The voice of someone who died is given to nobody else in that campaign.
-- **Why 22.** AUD-19 leaves room for 28 voices that can be told apart: 7 steps in pitch times 4 in pace. Six belong to the positions. If none is free, a new pilot is heard as the click of the radio and read as a caption.
+- **Why 22.** AUD-19 leaves room for 28 voices that can be told apart: 7 steps in pitch times 4 in pace. Six belong to the positions. If none is free, the new pilot takes the one that has been silent longest: that of somebody who works on the ground without a position and without a Site, the longest in that work first. So everybody has a voice (GDD 9.4, audio direction 5.1), and the one that is shared is the one the player hears least.
 - **No flight hangs on the ear.** The caption always says who speaks.
 - **The voice isn't chosen by the name.** No voice has an accent that suggests a nation.
 - **Until the voices exist** the caption carries all of it. A caption has the position or the call sign before it, and pointing at it shows the full name.
@@ -150,19 +174,22 @@ It opens from the Manifest, from any line of the Record that has the name, and f
 
 ## 1.8 The list on the Manifest
 
-Crew are a part of the Manifest and no place of their own (GDD 4). The list has two groups, "Can fly" and "At work on the ground", and in each the people stand by the day on which they joined. A row has the full name, for a pilot also the mark, the call sign and what is left of the dose, and one of these:
+Crew are a part of the Manifest and no place of their own (GDD 4). The list has two groups, "Can fly" and "At work on the ground", and in each the people stand by the day on which they joined. Somebody whose flying has ended and who has no post yet stands in the second group. A row has the full name, for a pilot also the mark, the call sign and what is left of the dose, and the words of the first row below that holds:
 
 | Now | Words |
 |---|---|
-| In training | "In training for {texts} in {cabin}, until 3 May 1960." |
-| Ready | "Ready." |
-| On a plan | "Seat 1 of {flight}, 12 June 1960." |
 | Aboard | "Aboard {vehicle}." |
 | Doesn't answer | "Aboard {vehicle}. Doesn't answer since 14:02." |
 | Hurt or ill | "Hurt. Can fly again on 3 May 1960." "Ill. Can fly again on 3 May 1960." |
+| In basic training | "In training to fly, until 29 June 1959." |
+| In training | "In training for {texts} in {cabin}, until 3 May 1960." |
+| Waiting for a training | "Waits for the simulator, from 3 May 1960." |
+| On a plan | "Seat 1 of {flight}, 12 June 1960." |
+| Ready | "Ready." |
 | Holds a position | "{POSITION}." |
 | Commands a Site | "In command of {Site}." |
 | Teaches | "Teaches at the training building." |
+| Flying has ended, no post yet | "Flew until 60.", with the words of 3.3 for the cause |
 | Left | Not in the list. The page stays in the Record |
 | Died | Not in the list. The page stays in the Record |
 

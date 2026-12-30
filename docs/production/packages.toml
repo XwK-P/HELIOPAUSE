@@ -1371,12 +1371,12 @@ who = "technical director"
 size = "M"
 early = "allowed"
 what = "Packets, frames, scenes and views for one vehicle from pad to sea. Creates the empty crates, and example recordings of a whole flight with a gate, alerts and warnings, for the cockpit and the sound to be built against."
-needs = ["stand/game", "ask/seat-budget", "ground/doc-cockpit", "ground/doc-envelopes"]
+needs = ["stand/game", "ask/seat-budget", "ground/doc-cockpit", "ground/doc-envelopes", "ground/doc-crew"]
 owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
-checks = ["PAC-25", "REC-31"]
+checks = ["PAC-25", "REC-31", "PPL-01"]
 
 [[package]]
 id = "seat/tests"
@@ -1499,6 +1499,7 @@ early = "allowed"
 what = "Breathing, cabin air, leaks, hypoxia, acceleration and landing injury, and the one named Crew member through whom the player flies."
 needs = ["seat/interfaces", "seat/inputs", "seat/physics-tests"]
 owns = ["crates/sim-life", "crates/helio-world-crew"]
+checks = ["PPL-02"]
 models = ["CRW-M1", "CRW-M2", "CRW-M4", "CRW-M5", "CRW-M12", "CRW-M20"]
 
 [[package]]
@@ -1707,9 +1708,9 @@ title = "Generate the cockpit and controls"
 lane = "interface"
 who = "builder"
 size = "L"
-what = "A cockpit of a few dozen working controls from the Article, with stick, throttle, keyboard and gamepad."
+what = "A cockpit of a few dozen working controls from the Article, with stick, throttle, keyboard and gamepad. Also the way to the Console when the person in the seat can no longer act, and the panel after a death."
 needs = ["judge/stand", "stand/console", "seat/shapes", "seat/tests"]
-owns = ["crates/helio-ui-console", "crates/helio-ui-cockpit", "crates/helio-ui-input"]
+owns = ["crates/helio-ui-console", "crates/helio-ui-cockpit", "crates/helio-ui-input", "crates/helio-ui-record"]
 checks = ["ART-32", "IFC-09", "IFC-14", "IFC-16", "IFC-17", "PAC-32", "PAC-33", "PAC-38"]
 covers = ["place-seat"]
 
@@ -1742,7 +1743,7 @@ title = "Make the cabin heard"
 lane = "picture"
 who = "builder"
 size = "M"
-what = "Cabin layers, sound inside and outside the air, and radio calls as captions. Also one short trial piece of music for the Pull-Back, written as notes and played by the game, which Puyang hears before choosing the music."
+what = "Cabin layers, sound inside and outside the air, and radio calls as captions, with the lines for somebody who is hurt, does not answer or has died. Also one short trial piece of music for the Pull-Back, written as notes and played by the game, which Puyang hears before choosing the music."
 needs = ["judge/stand", "stand/sound", "seat/tests", "seat/vehicle"]
 owns = ["crates/helio-audio", "packs/base/text/radio", "assets/music"]
 checks = ["AUD-12", "AUD-14", "AUD-15", "AUD-23", "AUD-24", "AUD-29", "AUD-25", "AUD-26"]
@@ -1788,7 +1789,7 @@ owns = [
 checks = [
   "RUN-19", "SAV-25", "PRC-16", "REN-21", "TST-03", "TST-11", "TST-19", "PLT-04", "PLT-06", "PLT-08",
   "PLT-11", "PAC-28", "PAC-29", "PAC-30", "PAC-31", "PAC-34", "PAC-37", "PAC-39", "BEN-32",
-  "TCH-14", "TCH-18",
+  "TCH-14", "TCH-18", "PPL-03", "PPL-04", "PPL-05", "PPL-06",
 ]
 
 [[package]]
@@ -2689,17 +2690,30 @@ checks = ["IFC-22", "IFC-26"]
 covers = ["place-manifest", "run-ahead"]
 
 [[package]]
+id = "release/names"
+title = "Write the lists of names"
+lane = "content"
+who = "builder"
+size = "S"
+what = "Given and family names from 24 naming traditions for the people of the agency, each checked against an open source, and the tool that keeps the names of real astronauts out."
+needs = ["release/interfaces", "ground/doc-crew", "release/tests"]
+owns = ["packs/base/names", "tools/names"]
+checks = ["PPL-07"]
+covers = ["crew"]
+
+[[package]]
 id = "release/crew"
 title = "Build crew careers"
 lane = "core"
 who = "builder"
 size = "L"
-what = "Joining, with the mark a person keeps for life, qualifications, dose budgets, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight."
+what = "Joining, with the name and the mark a person keeps for life, training and qualifications, dose budgets, careers, the page of a person, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight."
 needs = [
   "release/interfaces", "ground/doc-crew", "release/hazards", "release/radiation", "release/record",
-  "release/tests",
+  "release/names", "release/tests",
 ]
 owns = ["crates/helio-world-crew", "crates/helio-ui-crew"]
+checks = ["PPL-08", "PPL-10", "PPL-11", "PPL-13", "PPL-14", "PPL-15", "PPL-19", "PPL-21", "PPL-24"]
 covers = ["crew", "grounding"]
 
 [[package]]
@@ -2871,7 +2885,7 @@ size = "S"
 what = "Two rows in the planner and on every Commit Gate: the best return still open for a crew, and that a world is not landable in this release."
 needs = ["release/long-shot", "release/crew", "release/sites", "release/tests"]
 owns = ["crates/helio-ui-map", "crates/helio-ui-console"]
-checks = ["IFC-23", "IFC-24"]
+checks = ["IFC-23", "IFC-24", "PPL-20"]
 covers = ["planner", "crew"]
 
 [[package]]
@@ -2890,7 +2904,7 @@ owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
   "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40"]
+checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40", "PPL-09", "PPL-12", "PPL-16", "PPL-17", "PPL-18", "PPL-22", "PPL-23"]
 covers = ["campaign-start", "rules", "guided-steps", "wording", "hints", "checkrides"]
 
 [[package]]
@@ -2931,7 +2945,7 @@ needs = [
 owns = [
   "conformance/headless-release", "conformance/register/headless-release", "packs/base/scenarios/last-watts",
 ]
-checks = ["TST-16", "CON-12", "REC-48", "REC-49", "REC-51", "REC-55", "REC-57"]
+checks = ["TST-16", "CON-12", "REC-48", "REC-49", "REC-51", "REC-55", "REC-57", "PPL-25"]
 covers = ["headless-campaign", "scenarios"]
 
 [[package]]

@@ -5,6 +5,7 @@ Every crewed flight shows one row: how the people aboard come home from here. Th
 ## 4.1 The rule
 
 - **"A way home exists" is a limit that every Commit Gate of a crewed flight carries,** without the player's doing. When there is none, its row reads no go, and so does the gate.
+- **How it joins the gate.** The program adds it to the gate's `needs` as one more piece whenever somebody is aboard, so it becomes a row like any other (PAC 3.3). It is judged whenever the gate is judged: at a `gate auto` when `needs` is tried, and at the end of a gate's `within` when nobody has answered. So a gate that would go by itself doesn't while the row reads no go, and runs its `else` instead (PAC 8.8). A text can name the limit to change it, as it can any gate limit.
 - **A crew may go without a way home, but only by the player's own act:** a changed limit in the text or a go past the limit, on a Commit of their own (GDD 5.7). The Record names it as an override: "No way home when they left."
 - **The program never does it.** No waiver covers it, and no delegated flight goes past such a gate (GDD 5.11, CAM 1.9).
 - **Why it isn't forbidden.** GDD 2 leaves every decision about risk with the player, and a rescue, a second ship that is already on its way or a crew that stays for good are plans too. What the game owes them is that nobody finds out afterward.
@@ -28,16 +29,16 @@ This settles the campaign's proposal of CAM 1.9 as it stands there.
 | Dose | The return takes nobody past what is left of their budget, or past the limit that the player has set for this flight | 3.1, 3.2 |
 | Wear | Every part that has to work once more has that much left | BEN 10.1 |
 | Working parts | No part that the return needs is known to have failed | The readings |
-| The ship | It reaches the splashdown within 24 hours (F) | Sites |
+| The ship | A ship is at every place of the band when the capsule comes down, or reaches the last of them within 24 hours of the splashdown (F), sailing from where it is now | Sites |
 
-**The ship** makes 15 knots, so 24 hours are about 650 km around its place (Sites). In orbit most passes come down somewhere else. So the way home there is the next pass that comes down in reach of a ship, and the question is whether the cabin lasts that long. With one ship and an orbit at 220 km that is 19 hours at most, with two 13, with three under 10 (Sites worked it out). A player who gives the capsule stores for half a day and has one ship will therefore meet a "none" on the planner, before anybody is aboard.
+**The ship** makes 15 knots, so in 24 hours it covers about 650 km (Sites), counted from where it stands now and not from the moment of the splashdown. In orbit most passes come down somewhere else. So the way home there is the next pass that comes down in reach of a ship, and the question is whether the cabin lasts that long. With one ship and an orbit at 220 km that is 19 hours at most, with two 13, with three under 10 (Sites worked it out). A player who gives the capsule stores for half a day and has one ship will therefore meet a "none" on the planner, before anybody is aboard.
 
 **During the climb and the count** the return is the text's own way out from this moment (PAC 8.8): the tower, the separation, or getting out of the capsule on the pad.
 
 ## 4.3 Which one is shown
 
 1. **The plan's own return,** if it counts.
-2. **Otherwise the earliest one that counts.** Tried are the text for the return of this vehicle with a start at each moment at which it could begin, in steps of a minute, from now until the first clock of the cabin runs out. The texts of the plan, those of the player for this vehicle, and those supplied with the game are tried in that order at each moment.
+2. **Otherwise the one with the earliest start that counts.** Tried are the texts for the return of this vehicle, with a start at each whole minute of campaign time from the next one until the first clock of the cabin runs out. The texts of the plan, those of the player for this vehicle, and those supplied with the game are tried in that order at each of those minutes. A return that could begin between two of them is not found, and PPL-19 tries the same minutes.
 3. **Otherwise "none",** with what closes it (4.5).
 
 - **It is worked out** on the planner whenever the plan changes, at each gate, when a reading leaves its band, when a part is seen to fail, and once every ten minutes of a flight in between (F).
@@ -47,20 +48,20 @@ This settles the campaign's proposal of CAM 1.9 as it stands there.
 
 | Case | Words |
 |---|---|
-| Home is the sea, one ship is in reach | "Way home: splashdown 14:32 to 14:41. Recovery ship inside the band." |
-| The band reaches out of the ship's | "Way home: splashdown 14:32 to 14:41. The ship is there 6 h later." |
+| Home is the sea, one ship is in reach | "Way home: splashdown 12 June, 14:32 to 14:41, 310 km east of Kodiak. Recovery ship inside the band." |
+| A ship reaches the far end of the band later | "Way home: splashdown 12 June, 14:32 to 14:41, 310 km east of Kodiak. The ship is at its far end 6 h later." |
 | It isn't the plan's own return | The same, and: "Not as planned: {text}, start at 13:05." |
-| It is on another day | The date stands before the time: "Way home: splashdown 13 June, 08:10 to 08:20. Recovery ship inside the band." |
-| On the pad | "Way home: out of the hatch, before the go." After the go: "Way home: the escape tower. Splashdown 2 km off the coast." |
+| Home is a Site of the Earth, from release 2 on | "Way home: {Site}, {date}, {time}." |
+| On the pad | "Way home: out of the hatch, before the go." After the go: "Way home: the escape tower. Splashdown today, 2 km off the coast of {Site}." |
 | Home is a Site (release 2 on) | "Way home: {Site}, 4 to 6 March 1974." |
 
-**Under it stand the lines that limit it,** the one with the least room first, at most four: "Oxygen ends 9 h after the splashdown." "Retro motors: 1 of 3 to spare." "Dose: 14 of 600 mSv." The planner shows all of them, the row on a gate the first two, and one action the rest. The figures are those of the Margin Sheet, to the digit.
+**Under it stand the lines that limit it,** the one with the least room first: "Oxygen ends 9 h after the splashdown." "Way down: 104% of what the return needs, with one motor of the pack missing." "Dose: 14 of 600 mSv." The planner and the gate show the same lines at the same moment, as IFC-23 asks. The figures are those of the Margin Sheet, to the last digit it shows, and the name of the line is the Bench's.
 
-"Inside the band" means that the ship reaches every place of the band within 24 hours. These are the final words that IFC's section 5 asks for.
+"Inside the band" means that a ship is at every place of the band at the time of the splashdown. These are the final words that IFC's section 5 asks for.
 
 ## 4.5 "None"
 
-"Way home: none." and one sentence on what closes it. If several do, the one that would close it first in time.
+"Way home: none." and one sentence on what closes it. It speaks of one return: the plan's own, if there is one, and otherwise the one with the earliest start of those tried (4.3). If several things close that one, the first of the table below is named, because that is the order in which the player can do something about them.
 
 | What closes it | Sentence |
 |---|---|
@@ -78,4 +79,4 @@ This settles the campaign's proposal of CAM 1.9 as it stands there.
 
 **At the gate** the player's go is under its guard, and beside it stands: "No way home exists. Going is your override, and the Record will name it."
 
-**When it happens in flight,** when the row turns to "none" between two gates, an alert comes at once and stops the clock like a failure: "{Call sign} has no way home: {the sentence}." It comes once. If the row turns back, a line says so: "{Call sign} has a way home again: splashdown {time}." What the player does then is the game: another place to come down, less electricity, a rescue, or waiting for a ship to move.
+**When it happens in flight,** when the row turns to "none" between two gates, an alert comes at once: "{Call sign} has no way home. {The sentence}, and it was {date, time}." It stops the clock like any other alert, and the Watch Bill can silence it like any other (PAC 12.7). It comes once. If the row turns back, a line says so: "{Call sign} has a way home again: splashdown {date}, {time}." What the player does then is the game: another place to come down, less electricity, a rescue, or waiting for a ship to move.

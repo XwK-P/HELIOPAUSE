@@ -10,10 +10,10 @@
 
 | | It is the same if | So this changes nothing | And this does |
 |---|---|---|---|
-| **Cabin** | Its panel has the same controls and readings in the same places (PAC 9.5) | A thicker shield, more stores, another booster | A second tank with its valves, another way of steering, one seat more |
+| **Cabin** | The faces of its panel that belong to parts on the seat's side of every separation stand in the same places (PAC 9.2, 9.5) | A thicker shield, more stores, another booster, whose banks are folded and leave on the way | A second tank with its valves, another way of steering, one seat more |
 | **Text** | It has the same steps with the same gates, limits by kind, and ways out. Values of the plan, comments and the numbers in a limit don't count | A pitch table for a heavier capsule, a limit that is 5% tighter | A new gate, another ending, a step that a hand has to do |
 
-In code each is a hash: of the list of the panel's faces with their places, and of the text's tree without its numbers. A pair is stored as the two hashes with the ids of the capsule's family and of the text.
+In code each is a hash: of those faces with their places, and of the text's tree without its numbers. A pair is stored as the two hashes with the id of the capsule's family and the family of the text. **The family of a text** is the id of the supplied or written text that it came from, which a copy keeps (PAC 1.6). So `own.orbit-2` has the family of `base.orbit`, and a new gate in it costs the 5 days of a `change` and not the 30 of a flight training.
 
 **A pair is won in two ways** (GDD 7.6): by training (2.2), and in flight. Everybody who was aboard and was recovered alive (REC 1.2, CAM 2.6) is from then on qualified for every text that ran to its end with them aboard, in this cabin. So a crew that had to come home by a text it had never trained is qualified for it afterward.
 
@@ -25,7 +25,7 @@ Training is a job on a Site, like a build or an inspection (BEN 5.7). It is book
 
 | Training | For | People together | Days | Hours of the trainers |
 |---|---|---|---|---|
-| `basic` | Becoming a pilot. Booked by itself when pilots join | 1 to 7 | 180 (F) | 8,640 |
+| `basic` | Becoming a pilot. Booked by itself when pilots join, and again for anybody who hasn't finished it | 1 to 7 | 180 (F) | 8,640 |
 | `flight-short` | A flight plan with a text that somebody in the group isn't qualified for, if the plan takes less than an hour from the liftoff to the splashdown | 1 to 3 | 30 (F) | 1,440 |
 | `flight-long` | The same, if it takes an hour or more | 1 to 3 | 60 (F) | 2,880 |
 | `change` | The same, if everybody in the group has already been qualified for texts of these ids in a cabin of this family, so that only the hashes differ | 1 to 3 | 5 (F) | 240 |
@@ -36,7 +36,7 @@ Training is a job on a Site, like a build or an inspection (BEN 5.7). It is book
 - **What happens in it.** The program flies the plan in the Simulator once as planned and once for each way out, with a failure that calls for it, on mean values. That is a rehearsal like the player's own (GDD 5.8), and it uses the same code. It is worked out when the job is booked.
 - **What it says.** The row of the training lists each way out with what came of it: "Lived." or "Nobody lives through a stop between 61 and 74 s after the liftoff: the parachute has no time to open." That is a finding about the vehicle and no exam for the people. The training ends on its day either way, and the line stands beside the starting Commit until the plan has changed.
 - **The player can sit in.** Any of these runs can be flown by hand in the Simulator, as often as the player likes. It costs no days and changes nothing about the job. A rehearsal that isn't booked as training trains nobody (GDD 5.8).
-- **It can be broken off.** The days are gone, and nobody has learned anything that counts.
+- **It can be broken off.** The days are gone, and nobody has learned anything that counts. A pilot whose `basic` was broken off has no day in the field `basic` of their row (7.2). They can be booked for `basic` again, and until it is done they can't be booked for a flight training and can't be put in a seat. The seventh reason of 2.4 says so.
 - **A person in training** can't fly in that time. Hurt or ill people aren't booked.
 
 **What real programs took.** The first group of cosmonauts began on 15 March 1960, and the first three were picked on 18 January 1961, after ten months ([NASA](https://nasa.gov/history/60-years-ago-soviets-select-their-first-cosmonauts)). Our 180 and 60 days to a first orbit are eight. For the first American in space the trainers ran 55 to 60 hours a week in the three months before the flight, and he flew 120 simulated flights in them over his whole training ([SP-4201, chapter 11](https://www.american-spacecraft.org/documents/sp-4201/chapter-11.html)). Our 30 days are shorter, because the group does nothing else.
@@ -66,7 +66,9 @@ A flight plan with a crew cabin has a row for each seat. The player puts people 
 - **Seat 1 has the commander.** The player acts through that person unless they pick another seat. The flight has the commander's call sign (1.5).
 - **With two people in one cabin,** each can do everything that the panel can. Changing from one to the other is a Pull-Back of a few seconds (GDD 5.12).
 
-**When a crewed start can't be made.** [PAC 3.2](../procedures/03-commit-gates.md#32-the-starting-commit) has the list of reasons, of which the first that holds is shown in the place of the control. With somebody aboard these stand in it, in this order, where that list has its two about a crew. One row of the panel has room for about 37 characters, so the words are short, and one action on the row shows the whole.
+**When a crewed start can't be made.** [PAC 3.2](../procedures/03-commit-gates.md#32-the-starting-commit) has the list of reasons, of which the first that holds is shown in the place of the control. With somebody aboard these seven stand in it, in this order, where that list has its two about a crew. One row of the panel has room for about 37 characters, so the words are short, and one action on the row shows the whole.
+
+**Each of them is asked for the planned day of the liftoff,** which the plan gives, and not for the day of the Commit. So a plan that flies on 12 June can be Committed on 1 May with somebody who trains until 30 May or is hurt until then. Whoever is aboard another flight on that day is the third row, and the dose is asked for the whole flight (3.2).
 
 | Reason | In the row | The whole, and one act beside it |
 |---|---|---|
@@ -76,6 +78,7 @@ A flight plan with a crew cabin has a row for each seat. The player puts people 
 | Someone is hurt or ill | "Bishop is hurt until 30 May." With "ill" for an illness | "{Name} was hurt on {date} and can fly again on {date}." Choose another |
 | Someone is in training | "Bishop trains until 30 May." | "{Name} is in training for {texts} until {date}." The plan moves to that date |
 | Someone isn't qualified for a text of the plan | "The commander isn't qualified." For another seat "Bishop isn't qualified." | "{Name} hasn't trained {text} in this cabin. That takes {days} days and is done on {date}." Books the training, with a Commit of its own, and the plan moves to that date |
+| Someone hasn't finished basic training | "Bishop can't fly yet." | "{Name} is not a pilot yet. Basic training takes 180 days." Books it, with a Commit of its own |
 
 - **None of these can be overridden,** because each says that something is missing, and none that something is dangerous. What is dangerous is a line of the Margin Sheet, and there the player decides (GDD 5.7). The one exception is a grounded block, and GDD 7.6 has it so.
 - **The dose isn't among them.** A plan that would take somebody past the budget is a line of the Margin Sheet past its limit (3.2).
