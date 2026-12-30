@@ -192,13 +192,14 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let n = textureDimensions(out_front);
     if any(id.xy >= n) { return; }
     let full = vec2i(frame.size);
-    let corner = vec2i((id.xy * effort.fewer + vec2u(frame.ray_corner > vec2f(0.0)) * (effort.fewer - 1u)) * effort.scale);
+    let uv = (vec2f(id.xy) + 0.5 + frame.ray_corner) / vec2f(n);
+    // The pixels around the ray. A window whose size isn't a multiple of the blocks stretches them a little.
+    let corner = vec2i(round(uv * frame.size - 0.5 * f32(effort.scale)));
     var depth = 1.0;
     for (var k = 0u; k < effort.scale * effort.scale; k++) {
-        let at = min(corner + vec2i(vec2u(k % effort.scale, k / effort.scale)), full - 1);
+        let at = clamp(corner + vec2i(vec2u(k % effort.scale, k / effort.scale)), vec2i(0), full - 1);
         depth = min(depth, textureLoad(solid_depth, at, 0));
     }
-    let uv = (vec2f(id.xy) + 0.5 + frame.ray_corner) / vec2f(n);
     let dir = view_ray(uv);
     var end = SKY;
     if depth > 0.0 { end = min(length(world_from_depth(uv, depth) - frame.camera), SKY); }

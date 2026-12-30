@@ -33,6 +33,8 @@ pub struct SteamLight {
     /// The step of the cloud that was thickened last, and the one whose shadows are known.
     thickened: f32,
     shaded: f32,
+    /// Whether a fire burned when they were.
+    burning: bool,
     /// Scattered light, times exposure.
     pub glow: TextureView,
     /// Light straight from its source, times exposure.
@@ -100,6 +102,7 @@ impl SteamLight {
             shared,
             thickened: -1.0,
             shaded: -1.0,
+            burning: false,
             glow,
             direct,
             toward,
@@ -118,10 +121,11 @@ impl SteamLight {
             self.thickened = steam.state.tick;
         }
         // The cloud's shadows change slowly. They wait for the picture after a step, which has less to do. After a cut
-        // they can't wait.
-        if self.shaded != before || lights.prev_exposure <= 0.0 {
+        // they can't wait, nor when a fire begins, which had none before.
+        let burning = lights.emitter_count > 0;
+        if self.shaded != before || lights.prev_exposure <= 0.0 || burning && !self.burning {
             due.push(&self.shade);
-            self.shaded = before;
+            (self.shaded, self.burning) = (before, burning);
         }
         if anew {
             due.extend([&self.shine, &self.settle]);
