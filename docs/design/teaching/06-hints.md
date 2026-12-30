@@ -26,6 +26,7 @@ The Stand has none. Its loop has one speaker, and Gate 1 has to know that nobody
 | **The offer** | In the caption row, not on the loop: "Copilot: I can turn the shield ahead and hold it. {accept}" | The player accepts, acts, or `when` is over |
 
 - **To accept is one action,** bound to a key or button like any other, and it is the hand-over of PAC 9.6: the Copilot has these axes until the player takes them back. For a verb it does it once. So a demonstration is nothing that the player couldn't have asked for at any time.
+- **An offer needs the captions,** because it is only text. While they are off, the hint stays at its cue: the question is heard, the bracket stands, and "accept" does nothing. Otherwise one key would hand over an axis for an offer that nobody has read. With the captions on again the offer comes.
 - **Acting means** any order of the player to the control or the axis that the hint is about. It stops the hint at once, whatever the act was. A hint isn't right and the player isn't wrong.
 - **If the thing is still so 15 s after the first act since the last level,** the next level comes, without the question being asked again. Further acts move nothing, so somebody who flies all the time gets the next level too.
 - **The seconds between the levels** are in the table. They count on the player's own clock and not on that of the campaign, because they are time to read and think. So a slow clock gives more of the flight to each, and a pause gives any amount.

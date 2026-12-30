@@ -85,7 +85,7 @@ What a machine can't measure is on the feel list: whether the steps are felt as 
 
 **`stand/session-kit`** takes over the rules of 3.1 for its own text, 3.2 and 3.4 for the scoring sheet, and 3.5 for the marks.
 
-**The interface direction.** It has agreed to the form of 2.1 and to the name of the place as a control, and will take both into its sections 3.3, 4.1 and 8. One thing is left for it: **three brackets have the color of the hand.** That of a guided step, that around controls the Procedure has just moved (PAC 5.5), and the mark of the focus. They need to be told apart at a glance.
+**The interface direction** has the form of 2.1 in its section 3.3, the name of the place as a control in 4.1, and the actions in 8. Its section 2.6 tells three brackets apart: that of a step or a cue, that of the focus, and that of the running Procedure (PAC 5.5).
 
 **Procedures and the Bench** have taken in what a newcomer needs between two firings:
 
@@ -153,6 +153,8 @@ By 1.2 the first firing and the first explained failure each have about a minute
 **`seat/simulator`** shows the same rows and hints as a real flight, and offers the slow clock in both.
 
 **`seat/game`** orders the jobs between the firing of the larger engine and the vehicle on its pad, and begins the hour of Gate 2 when the seat is taken (5.1).
+
+**The interface direction.** The list at the name of the place also has the seat that can be taken, as the control "Take the Seat". Unlike the other entries it acts only while the clock runs, and the move takes some seconds of the campaign (GDD 5.14). The step `take-seat` leads there, and `seat-clock` stands before it because of the clock.
 
 **The audio direction.** A hint is the last in the order of calls (its 5.1), and an offer is text and never a voice.
 
