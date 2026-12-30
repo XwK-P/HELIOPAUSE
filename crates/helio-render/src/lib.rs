@@ -125,7 +125,7 @@ pub struct Renderer {
     /// The night sky's light: 1, or 0 for a check in the dark.
     pub night: f32,
     /// The light of every flame and spark: 1, or 0 for a check with the exhaust dark. Its smoke still hides what is behind it, and
-    /// hot metal still glows.
+    /// hot metal still glows. Set it before the first picture, because light from before lingers in the steam and in the average.
     pub fire: f32,
     /// Lets brightness on the screen rise only slowly (game design, 8.7).
     pub reduced_flash: bool,

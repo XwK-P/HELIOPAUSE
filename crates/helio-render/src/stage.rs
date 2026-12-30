@@ -58,10 +58,11 @@ pub fn film(gpu: &Gpu, light: &[[f32; 3]]) -> Vec<[f32; 3]> {
 
 /// The eye and the film without a scene, for light given by hand. It runs the passes that end every picture of the `Renderer`: the
 /// glare, the meter, the eye's local part and the tone curve. So for the light that `Inside::averaged` holds of such a picture it
-/// shows the same, save where hot air bends the view.
+/// shows the same, save where hot air bends the view. White is what it is there, at a Site at night: lamplight of 3,400 K. Equal
+/// parts of red, green and blue look blue.
 pub struct Sight {
     pub exposure: Exposure,
-    /// As that of the `Renderer`. `Exposure::Fixed` switches it off there too.
+    /// As that of the `Renderer`, but it counts with every `Exposure`, also with `Exposure::Fixed`. 0 makes a camera of the eye.
     pub local_eye: f32,
 }
 
@@ -72,8 +73,9 @@ impl Sight {
         unimplemented!("stand/picture")
     }
 
-    /// Looks at this light for `dt` seconds more. It is in cd/m² of red, green and blue as Rec. 709 has them, row by row from the
-    /// top. What comes back is what the screen sends out then, as from `film`.
+    /// One more picture, `dt` seconds after the one before: of this light, in cd/m² of red, green and blue as Rec. 709 has them, row
+    /// by row from the top. The eye goes by what it has measured, and that is every look before this one. So it knows a new light
+    /// from the second look on. What comes back is what the screen sends out, as from `film`.
     pub fn look(&mut self, light: &[[f32; 3]], dt: f32) -> Vec<[f32; 3]> {
         let _ = (light, dt);
         unimplemented!("stand/picture")
@@ -86,8 +88,9 @@ impl Sight {
 }
 
 impl Renderer {
-    /// Each pass that made the last picture, in order, by the name of its file in `passes`, however many steps it took. One whose
-    /// work was kept from an earlier picture isn't among them.
+    /// What made the last picture, in the last `advance` and `draw`: the modules of `passes` that did work for it, each once, by
+    /// name, such as `steam_light`, in the order in which they began. One whose work was kept from an earlier picture isn't among
+    /// them, nor one that only works while the renderer is made.
     pub fn ran(&self) -> Vec<&'static str> {
         unimplemented!("stand/picture")
     }
