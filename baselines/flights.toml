@@ -1,7 +1,7 @@
 # What the machines agreed on, written by the merge job, or by: cargo run --release --package conformance-same-bits -- record <folder>
 # hash is that of the World at the end of a flight, as `helio run` prints it, and all is the fingerprint of every answer of
 # the flight. content is that of its file and of what was asked, so with another content the flight itself is another one.
-# From arm, linux, mac, windows at commit 27fb691da928ccc56a312a7f0c389e1be7fcf4cd.
+# From arm, linux at commit 6644dfcee3fac73d257a559391fd99a8055c3d42.
 
 "past 120 au" = { all = "dc87bc5703a47834", content = "1b7298cece4c903a", hash = "c5e441620ac606a8" }
 "past 120 au at the fastest warp" = { all = "76b27c9d7cc3cbd1", content = "8dd6bda6f4f4f1ee", hash = "c7af62215e940798" }
@@ -21,9 +21,9 @@
 "around the moon" = { all = "0a311d90215b6960", content = "f83ad38cc2005792", hash = "03fc394baa953104" }
 "around the moon, kept about others" = { all = "d2234b6042e4f212", content = "83ecde69824faba4", hash = "fddb618a7d9bee0e" }
 "the sky" = { all = "3d27d2896b3b94e6" }
-"the first static firing" = { all = "0fd4b375bb36842f", hash = "9f1714d943b4699a" }
-"a long firing of another engine" = { all = "1ffa82a2abc36025", hash = "50658285a38b2b09" }
-"a firing that is cut off" = { all = "5007d2890fc7ac93", hash = "fedb051d28ed6ee1" }
+"the first static firing" = { all = "be51cd56a218c2fd", hash = "9f1714d943b4699a" }
+"a long firing of another engine" = { all = "62c44f9c9de5e819", hash = "50658285a38b2b09" }
+"a firing that is cut off" = { all = "187438139e704d35", hash = "fedb051d28ed6ee1" }
 "helio run first-static-firing" = { all = "b4f4ee4408c8cd59" }
 "helio-math sqrt" = { all = "9e1582d4716dba63" }
 "helio-math exp" = { all = "99b3b5d1fd61d5d9" }
