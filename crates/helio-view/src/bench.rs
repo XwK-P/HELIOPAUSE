@@ -255,6 +255,8 @@ pub struct PartLine {
 pub struct Fit {
     pub unit: ObjectId,
     pub work: Work,
+    /// What stands beside this Commit. It closes none: "Inquiry 1 stays open".
+    pub inquiries: Vec<InquiryLine>,
     /// Why not now, such as a test that it is in.
     pub refused: Option<Phrase>,
 }

@@ -18,14 +18,15 @@ pub enum Request {
     /// waits for the choice, `Keep` goes through at once and lets it go on (docs/design/record/01, section 1.2).
     Send(Command),
     /// A Commit, by what the screen showed of it. The driver adds the rest from the last picture that it gave: the stand, the article
-    /// with its units, the text, the plan, the finding of each Inquiry, and the Call where this Commit locks it. If the prediction or
-    /// the design has another hash by now, nothing is sent. So a Commit never carries what the player hasn't seen. While the clock
-    /// stands, the same holds as for `Send`.
+    /// with its units, the text, the plan and the finding of each Inquiry. If the prediction or the design has another hash by now,
+    /// nothing is sent. So a Commit never carries what the player hasn't seen. Where this Commit locks the Call, that goes along as
+    /// the requests before this one have left it. While the clock stands, the same holds as for `Send`.
     Commit(Asked),
-    /// Shows the Call about this quantity, where a gate offers two.
+    /// Shows the Call about this quantity, where a gate offers two. On the Bench it is that of the draft, and on the Console that of
+    /// the count or the gate on its panel, so the place that is open decides.
     TakeCall(CallQuantity),
-    /// Puts the Call that is shown here, or back to where the plan has it. The driver keeps it beside the plan like a draft, from the
-    /// Bench on until the go locks it, and the core hears nothing before (docs/design/procedures/03, section 3.7).
+    /// Puts the Call that is shown in this place here, or back to where the plan has it. The driver keeps it beside the plan like a
+    /// draft, from the Bench on until the go locks it, and the core hears nothing before (docs/design/procedures/03, section 3.7).
     MoveCall(Option<CallValue>),
     /// How many seconds of the campaign go by in one of the player's. 0 is a pause.
     Rate(f64),
