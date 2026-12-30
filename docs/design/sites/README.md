@@ -29,5 +29,5 @@ This document owns the entry and its fields, the line, the forecast and its caus
 | Mark | Meaning |
 |---|---|
 | A source | Taken from there |
-| "Our script" | [checks/check_schedule.py](checks/check_schedule.py) prints it |
+| "Our script" | [checks/check_schedule.py](checks/check_schedule.py) prints it or checks it |
 | (F) | A first figure of ours. A session or a playthrough may change it |

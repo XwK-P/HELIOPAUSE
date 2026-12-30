@@ -4,7 +4,7 @@ What the first pad is, who works on it, and what a flight costs there. The stand
 
 ## 3.1 Where things stand
 
-BEN 5.3 leaves the place of the stand to this document. All three first Sites stand at the launch site of the campaign, a few kilometers from each other. The files that come with the game have the default one, Cape Canaveral (CAM 2.7):
+BEN 5.3 leaves the place of the stand to this document. All three first Sites stand at the launch site of the campaign, a few kilometers from each other. The files that come with the game have the default one, Cape Canaveral. CAM 2.7 gives it one position, 28.47° N and 80.56° W, and the three stand within 3 km of that point:
 
 | Site | File | Latitude, longitude, height |
 |---|---|---|
@@ -12,7 +12,7 @@ BEN 5.3 leaves the place of the stand to this document. All three first Sites st
 | `base.assembly-building` | as in BEN 5.3 | 28.49°, −80.58°, 3 m |
 | `base.pad` | `packs/base/sites/pad/pad.site.toml` | 28.45°, −80.56°, 3 m |
 
-- **Another launch site** (CAM 2.7, release 1) moves all of them: the campaign's start puts them at the position of that launch site's file, with the same distances to it. Nothing else in these files depends on the place.
+- **Another launch site** (CAM 2.7, release 1) moves all of them: the campaign's start puts them at the position of that launch site's file, each as many meters north and east of it as here. Nothing else in these files depends on the place.
 - **Moving a unit** from one to the other takes no time of its own. It is in the hours of `mount`.
 
 ## 3.2 Its file
@@ -57,10 +57,10 @@ nitrogen = { holds = "300 kg", refilled = "0.5 d" }
 [crews]
 pad = { people = 40, each = "8 h" }
 
-[jobs.make_safe]                    # after a flight, and after a no go
+[jobs.make_safe]                    # after the liftoff, a no go or a shutdown
 crew     = "pad"
-after    = "flight"
-hours    = "320 h"
+after    = "liftoff"
+hours    = "98 h"                   # the vehicle's own hours are added while it stands here with full tanks
 shortest = "1 d"
 
 [jobs.read_data]
@@ -69,7 +69,7 @@ after    = "make_safe"
 hours    = "52 h"
 shortest = "0.5 d"
 
-[jobs.refit]                        # the pad's own: what the flame has done to it
+[jobs.restore]                      # the pad itself: what the flame has done to it
 crew     = "pad"
 after    = "read_data"
 hours    = "2720 h"
@@ -97,6 +97,11 @@ crew     = "pad"
 hours    = "160 h"
 shortest = "1 d"
 
+[jobs.refit]                        # the same: what has to be new before the engine starts again
+crew     = "pad"
+after    = "inspect"
+shortest = "0.5 d"
+
 [jobs.rebuild]                      # only after an explosion on the pad
 crew     = "pad"
 after    = "read_data"
@@ -109,8 +114,9 @@ hours    = "1200 h"
 shortest = "1 d"
 ```
 
-- **`after = "flight"`** is the same word for a pad as `after = "firing"` for a stand (technical design 06, 7.2).
-- **There is no job `count`.** On a pad the count is part of the flight and begins with the starting Commit (PAC 8.3). Its people are those of the pad, and its hour or two aren't charged.
+- **`after = "liftoff"`** is for a pad what `after = "firing"` is for a stand (technical design 06, 7.2): the job is booked when the vehicle has left, and not when the flight is over. So a pad isn't closed for the months in which its last vehicle is under way. After a no go or a shutdown it is booked at the end of the test.
+- **There is no job `count`.** On a pad the count is part of the flight and begins with the starting Commit (PAC 8.3). The half hour isn't charged by itself: its people are the pad's, and their hours for it are in `check_out`.
+- **The jobs have the names of BEN 1.9,** so the hours of the parts are added to those of the same name. `restore`, `rebuild` and `clear` are the pad's alone, and no part has hours for them.
 - **`mount` and `check_out` never begin by the end of another flight's job alone.** They belong to the next entry, and its turn comes by 1.9.
 
 ## 3.3 What a flight costs
@@ -123,16 +129,16 @@ The Site's hours are those of the file. The hours of the parts are the sums of B
 | `check_out` | 2,568 h | 312 h | 2,880 h | 3 days | 9.0 |
 | `load` | 98 h | 222 h | 320 h | 1 day | 1.0 |
 | **The count and the flight** | | | | | |
-| `make_safe` | 320 h | | 320 h | 1 day | 1.0 |
+| `make_safe` | 98 h | | 98 h | 1 day | 1.0 |
 | `read_data` | 52 h | 108 h | 160 h | 0.5 day | 0.5 |
-| `refit` | 2,720 h | | 2,720 h | 4 days | 8.5 |
-| **Together** | | | **8,800 h** | | **27.5** |
+| `restore` | 2,720 h | | 2,720 h | 4 days | 8.5 |
+| **Together** | | | **8,578 h** | | **27.5** |
 
-With the wait for the next morning that makes **28 days from one liftoff to the next**, the figure of SIM 11 (IND-M5), whose sources are three pads of 1957 to 1959 with 27 to 40 days in the middle. `base.sounding-rocket` takes 8,298 hours and 26.6 days.
+`make_safe` has none of the vehicle's hours here, because the vehicle is gone. With the wait for the next morning the 27.5 days make **28 days from one liftoff to the next**, the figure of SIM 11 (IND-M5), whose sources are three pads of 1957 to 1959 with 27 to 40 days in the middle. `base.sounding-rocket` takes 8,076 hours and 26.6 days.
 
 | People | 30 | 40 | 60 | 80 | 120 | 200 |
 |---|---|---|---|---|---|---|
-| Days until the next is ready | 36.7 | 27.5 | 19.2 | 15.0 | 12.5 | 12.5 |
+| Days until the next is ready | 36.3 | 27.5 | 19.2 | 15.0 | 12.5 | 12.5 |
 
 So people help up to 120. From there on the shortest times hold, 12.5 days, and only a second pad brings more. The shortest interval on record at those pads is 13 days.
 
@@ -142,19 +148,19 @@ So people help up to 120. From there on the shortest times hold, 12.5 days, and 
 
 | What happened | Jobs | Days until the next can stand ready |
 |---|---|---|
-| A no go before the engine was ordered to start | `make_safe`, `load`. The vehicle stays | 2.0, the same one |
-| A shutdown on the pad: the engine was ordered to start, and it didn't leave | `make_safe`, `read_data`, `inspect`, `check_out`, `load`. The vehicle stays, and its engine has one start more | 12.5, the same one |
+| A no go before the engine was ordered to start | `make_safe` with the 222 h of the vehicle's full tanks, `load`. The vehicle stays | 2.0, the same one |
+| A shutdown on the pad: the engine was ordered to start, and it didn't leave | `make_safe`, `read_data`, `inspect`, `refit`, `check_out`, `load`. The vehicle stays, and its engine has one start more. Its parts add 222, 108, 628 and 60 h to the first four | 14.5, the same one |
 | It left, and was lost on the way | as after any flight | 27.5 |
 | It exploded on the pad, or fell back on it within 10 s of the liftoff (F) | `make_safe`, `read_data`, `rebuild`, then `mount` and the others for the next | 59.0 |
 | It is struck, or taken down | `clear` | 3.8 until the pad is free |
 
 - **59 days** for an explosion: a rocket fell back on its pad on [6 December 1957](https://en.wikipedia.org/wiki/Vanguard_TV-3) and damaged it severely, and the next one left [the same pad on 5 February 1958](https://en.wikipedia.org/wiki/Vanguard_TV-3BU), 61 days later.
-- **After a shutdown on the pad** the entry is held (1.12). "Go on" lets the program try again.
+- **After a shutdown on the pad** a flight that was handed over is held (1.12). "Go on" lets the program try again.
 - **The jobs of the first row** stand in front of all that waits, and the others behind each other in this order, as on the stand (BEN 5.7).
 
 ## 3.5 What comes back
 
-A unit that comes down whole is out at sea, and its line says so: "At sea. Back on 28 April." Two days after the splashdown (F) it is in the assembly building. Then the fitters do `inspect` by themselves, with the hours of its parts and at least one day. What they find is in the Record (REC 3.4), and only then can the unit be ordered to be overhauled, torn down, or fitted again (BEN 10).
+A unit that comes down whole is out at sea, and its line says so: "At sea. Back on 28 April." Two days after the splashdown (F) it is in the assembly building. Then the fitters do `inspect` by themselves, with the hours of its parts and at least one day. These jobs belong to the file of the assembly building (4.6). What they find is in the Record (REC 3.4), and only then can the player order what comes next: `teardown`, `overhaul` or `refit` (BEN 10.3, 10.4).
 
 - **None of it holds the pad.** The next vehicle doesn't wait for the last one's capsule.
 - **What wasn't recovered** is gone, and its units are written off on the day of the flight.

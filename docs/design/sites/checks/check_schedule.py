@@ -4,7 +4,7 @@
     python3 docs/design/sites/checks/check_schedule.py        exit code 0 if every check holds. Python 3.11, nothing to install, a few seconds.
 
 The class Agency is the whole rule book: a builder may read it beside the text. If the two disagree, the text is right and this file is mended.
-Times are whole minutes since the start of the campaign.
+What it leaves out is said in 4.2. Times are whole minutes since midnight of day 0, by the Sun at the Site.
 """
 import copy
 import math
@@ -21,23 +21,29 @@ def check(name, ok, says=''):
 
 
 # ---------------------------------------------------------------- the site files, 3.2 and BEN 5.7
-CREWS = {'pad': 40 * 8., 'stand': 20 * 8., 'assembly': 40 * 8., 'fitters': 40 * 8.}          # hours in a day
+CREWS = {'pad': 40 * 8., 'stand': 20 * 8., 'assembly': 40 * 8.}                            # hours in a day
 
 # job: hours of the Site itself, shortest time in days
-PAD = {'mount': (1851, 3), 'check_out': (2568, 3), 'load': (98, 1), 'make_safe': (320, 1), 'read_data': (52, .5), 'inspect': (160, 1), 'refit': (2720, 4), 'rebuild': (12800, 30), 'clear': (1200, 1)}
+PAD = {'mount': (1851, 3), 'check_out': (2568, 3), 'load': (98, 1), 'make_safe': (98, 1), 'read_data': (52, .5), 'inspect': (160, 1), 'refit': (0, .5), 'restore': (2720, 4), 'rebuild': (12800, 30), 'clear': (1200, 1)}
 STAND = {'mount': (0, 1), 'check_out': (60, 1), 'load': (20, .5), 'count': (160, .5), 'make_safe': (20, .5), 'read_data': (20, .5), 'inspect': (60, 1), 'refit': (0, .5), 'repair': (320, 2), 'rebuild': (3000, 14)}
+TABLE = {'pad': PAD, 'stand': STAND}
 
 # hours of the parts, printed by the scripts of BEN from the tables of BEN 3.10, 4.9 and 7
 HOP = {'mount': 549, 'check_out': 312, 'load': 222, 'read_data': 108}
 SOUNDING = {'mount': 382, 'check_out': 200, 'load': 35, 'read_data': 72}
+FULL = {'make_safe': 222, 'inspect': 628, 'refit': 60}                                     # the same of base.first-hop, when it stays on its pad: its tanks are full
 BUILD = {'base.first-hop': 24050 + 29 * 8, 'base.sounding-rocket': 9658 + 29 * 8}        # with the 21 sensors of the engine and the 4 of each tank
-FINCH = {'mount': 120, 'check_out': 116, 'load': 28, 'count': 0, 'make_safe': 28, 'read_data': 58, 'inspect': 98, 'refit': 60}
+FINCH = {'check_out': 116, 'load': 28, 'count': 0, 'make_safe': 28, 'read_data': 58, 'inspect': 98, 'refit': 60}
 
-COUNT = 40                      # minutes from the starting Commit to the liftoff, PAC 8.3 with full tanks
+COUNT = 30                      # minutes from the start of the count to the liftoff, PAC 8.3: 5 for the gyros, 21 for 12,550 kg at 10 kg/s, the rest rounded up
 FLIGHT = 17                     # minutes from the liftoff to the splashdown and 10 s after it
 FIRE = 12                       # minutes of a run on the stand: filling, chilling, the fire and 10 s after it
-DAYLIGHT = (8 * HOUR, 16 * HOUR)  # a liftoff between 8 and 16 hours, by the Sun at the Site
+FROM, TO = 8 * HOUR, 16 * HOUR  # `hours`: a liftoff between 08:00 and 16:00, by the Sun at the Site
+EARLY = DAY                     # how long before `from` a flight stands ready
+MOST = 3 * DAY                  # what one that goes first may cost those ahead of it, 1.9
+PAUSE = 1                       # the program begins a firing a minute after the stand was let go, so that the player can come first
 INSIDE = .7                     # share of the days that lie inside, if no climate is known
+GONE = 10 ** 9
 
 
 def days(job, hours, crew, table):
@@ -48,211 +54,286 @@ def days(job, hours, crew, table):
 def minutes(d): return math.ceil(d * DAY - 1e-6)
 
 
-class Test:
-    """One carrying-out of an entry: a flight or a firing. A build has its unit instead of a place."""
-    def __init__(self, name, kind, place, parts=None, units=(), handed=False, first=0, last=None, gap=0, hours=0):
-        self.name, self.kind, self.place, self.parts, self.units = name, kind, place, parts or {}, list(units)
-        self.handed, self.first, self.last, self.gap, self.hours = handed, first, last, gap, hours
-        self.state, self.held = 'waiting', ''
-        self.at = {}                        # begins, ready, starts, fires, ends, free
-        self.todo = []; self.scrubs = 0; self.go_first = False
-        self.after = []                     # tests that have to be over first, such as the acceptance firing of its engine
+def nth(share=INSIDE):
+    """How many days are needed so that nine flights in ten have left."""
+    return max(1, math.ceil(math.log(.1) / math.log(1 - share)))
+
+
+class Entry:
+    """1.2. `units` are names, one for each test, or None with a `block` for each new unit of it."""
+    def __init__(self, name, kind, place, parts=None, units=None, block=None, program=False, first=0, last=None, times=1, gap=0, hours=0):
+        self.name, self.kind, self.place, self.parts, self.block = name, kind, place, parts or {}, block
+        self.each = units is None; self.units = list(units or []); self.program, self.first, self.last, self.gap, self.hours = program, first, last, gap, hours
+        self.times = GONE if self.each and kind != 'build' else times
+        self.state, self.held = 'waiting', ''; self.called = False                 # called: the player's starting Commit stands in the line of the stand
+        self.done = self.scrubs = 0; self.unit = None; self.at = {}; self.tests = []; self.had = set()
 
 
 class Agency:
-    def __init__(self, tests=(), now=0, crews=None, weather=None, waits=None, happens=None, asked=0):
+    def __init__(self, entries=(), now=0, crews=None, weather=None, waits=None, happens=None):
         self.now = now; self.crews = dict(crews or CREWS)
-        self.queue = {c: [] for c in self.crews}                                   # booked jobs: [test, job, minutes, end or None]
-        self.line = {'pad': [], 'stand': [], 'assembly': []}                       # tests in their order
-        self.tests = []; self.units = {}                                           # unit -> minute from which it is there
+        self.queue = {c: [] for c in self.crews}                                   # booked jobs: [stay, job, minutes, end or None]
+        self.line = {'pad': [], 'stand': [], 'assembly': []}                       # entries in their order
+        self.on = {'pad': None, 'stand': None}                                     # who has the place: {'entry', 'at', 'todo'}
+        self.free = {'pad': now, 'stand': now}
+        self.entries = []; self.units = {}; self.blocks = {}                       # unit -> minute from which it is there, None while nobody has built it, GONE if lost
         self.weather = weather or (lambda t, minute: True)                         # is the forecast for a liftoff at this minute inside?
-        self.waits = waits or (lambda t: 0)                                        # how long the player waits with a first
-        self.happens = happens or (lambda t: None)                                 # 'broken', 'exploded', 'no go', or nothing
-        self.log = []
-        for t in tests: self.add(t)
+        self.waits = waits or (lambda t: 0)                                        # how long the player waits with what is theirs
+        self.happens = happens or (lambda t: None)                                 # 'no go', 'shutdown', 'exploded', 'broken', or nothing
+        self.guess = False; self.asked = set()                                     # guess: this is a forecast, or a World in which the player does everything at once
+        for t in entries: self.add(t)
 
-    def add(self, t, front=False):
-        self.tests.append(t); line = self.line[t.place]
-        if front:                                                                  # what the player starts goes before all that hasn't begun
-            i = next((i for i, x in enumerate(line) if x.state == 'waiting'), len(line)); line.insert(i, t)
-        else: line.append(t)
+    def add(self, t):
+        self.entries.append(t); self.line[t.place].append(t)
+        for u in t.units:
+            self.units.setdefault(u, None if t.kind == 'build' else 0)
+            if t.kind == 'build': self.blocks.setdefault(u, t.block)
         return t
 
-    # ------------------------------------------------------------ jobs and crews
-    def book(self, t, *jobs):
-        table = PAD if t.place == 'pad' else STAND; crew = 'pad' if t.place == 'pad' else 'stand'
-        for j in jobs:
-            if j == 'inspect' and t.place == 'pad': continue
-            hours = t.parts.get(j, 0); t.todo.append(j)
-            self.queue[crew].append([t, j, minutes(days(j, hours, self.crews[crew], table)), None])
+    # ------------------------------------------------------------ jobs
+    def length(self, t, job, full=False): return minutes(days(job, (dict(t.parts, **FULL) if full else t.parts).get(job, 0), self.crews[t.place], TABLE[t.place]))
+    def before(self, t): return ['mount'] * (t.kind == 'flight' or 'mount' in t.parts) + ['check_out', 'load'] + ['count'] * (t.kind == 'firing')
+    def behind(self, t, what=None):
+        """The jobs after a test, 3.4 and BEN 5.7."""
+        if t.kind == 'flight': return ['make_safe', 'read_data', 'rebuild' if what == 'exploded' else 'restore']
+        return ['make_safe', 'read_data', 'inspect'] + {'broken': ['repair'], 'exploded': ['rebuild']}.get(what, ['refit'])
+    def lead(self, t): return sum(self.length(t, j) for j in self.before(t))
+    def tail(self, t): return sum(self.length(t, j) for j in self.behind(t))
 
-    def before(self, t): return ['mount', 'check_out', 'load'] + (['count'] if t.kind == 'firing' else [])
+    def book(self, stay, *jobs, full=False):
+        t = stay['entry']
+        for j in jobs: stay['todo'].append(j); self.queue[t.place].append([stay, j, self.length(t, j, full), None])
 
-    def lead(self, t):
-        table = PAD if t.place == 'pad' else STAND; crew = self.crews['pad' if t.place == 'pad' else 'stand']
-        return sum(minutes(days(j, t.parts.get(j, 0), crew, table)) for j in self.before(t))
+    # ------------------------------------------------------------ 1.9 and 1.10: from when could it begin?
+    def next_unit(self, t):
+        if not t.each: return t.units[0] if t.units else None
+        taken = {u for x in self.entries if x is not t and x.kind == t.kind and x.state != 'struck' for u in list(x.units) + list(x.had)}
+        return next((u for u, b in self.blocks.items() if b == t.block and u not in t.had and u not in taken and self.units[u] != GONE), None)
 
-    def tail(self, t):
-        table = PAD if t.place == 'pad' else STAND; crew = self.crews['pad' if t.place == 'pad' else 'stand']
-        return sum(minutes(days(j, t.parts.get(j, 0), crew, table)) for j in (['make_safe', 'read_data', 'refit'] if t.place == 'pad' else ['make_safe', 'read_data', 'inspect', 'refit']))
-
-    # ------------------------------------------------------------ 1.9: who may begin
-    def here(self, t): return all(self.units.get(u, 0) is not None and self.units.get(u, 0) <= self.now for u in t.units)
-
-    def can(self, t):
-        """The minute from which this test could begin, or None if nobody knows one."""
-        if t.held: return None
-        best = 0
-        for u in t.units:
-            w = self.units.get(u, 0)
-            if w is None: w = self.expected(u)
-            if w is None: return None
-            best = max(best, w)
-        for x in t.after:
-            if x.state != 'gone':
-                e = self.can(x)                                                    # the earliest that can be, so nobody ahead is ever held up
-                if e is None: return None
-                best = max(best, max(e, self.now if x.state == 'waiting' else 0) + self.lead(x) + FIRE + self.tail(x) if x.state == 'waiting' else self.now + 1)
-        if t.first: best = max(best, t.first - self.lead(t) - DAY)
-        return best
-
-    def expected(self, unit):
-        """When the assembly building will have it, from the jobs in its own line."""
+    def built(self, u):
+        """When the assembly building has it: from its own line, or None if nobody builds it."""
+        if self.units.get(u, 0) is not None: return self.units.get(u, 0)
         at = self.now
-        for j in self.queue['assembly']:
-            at = j[3] if j[3] is not None else at + j[2]
-            if unit in j[0].units: return at
+        for stay, _, long, end in self.queue['assembly']:
+            at = end if end is not None else at + long
+            if u in stay['entry'].units: return at
         for b in self.line['assembly']:
             if b.state == 'waiting':
                 at += minutes(b.hours / self.crews['assembly'])
-                if unit in b.units: return at
+                if u in b.units: return at
         return None
 
+    def comes(self, t):
+        """When its unit is there for it. A flight's also has to come back from a firing that is still booked for it."""
+        u = self.next_unit(t)
+        if u is None: return None
+        at = self.built(u)
+        if at is None or at == GONE or t.kind != 'flight': return None if at == GONE else at
+        stay = self.on['stand']
+        if stay and stay['unit'] == u:
+            left = 0
+            if stay['entry'].state in ('getting ready', 'ready') and stay['entry'].at is stay['at']: left = FIRE + self.tail(stay['entry'])
+            if stay['entry'].state == 'under way' and 'ends' not in stay['at']: left = stay['until'] - self.now + self.tail(stay['entry'])
+            for s, _, long, end in self.queue['stand']:
+                if s is stay: left += (end - self.now) if end is not None else long
+            return max(at, self.now + left)
+        for f in self.line['stand']:
+            if f.state == 'waiting' and self.next_unit(f) == u:
+                c = self.date(f)
+                return None if c is None else max(c, self.now) + self.lead(f) + FIRE + self.tail(f)
+        return at
+
+    def earliest(self, t): return max(t.first, t.at.get('last start', -GONE) + t.gap)
+
+    def after_window(self, t): return self.earliest(t) - self.lead(t) - (EARLY if t.kind == 'flight' else 0)
+
+    def date(self, t):
+        """From when could it begin, if its turn came at once? None if nobody knows: then it holds nobody up."""
+        if t.held or (t.kind == 'firing' and not t.program and not t.called): return None
+        c = self.comes(t); return None if c is None else max(c, self.after_window(t))
+
+    def able(self, t):
+        """May it begin now, but for the others in line? In a forecast the player starts a firing as soon as they can."""
+        if t.held or t.state != 'waiting': return False
+        c = self.comes(t)
+        if c is None or max(c, self.after_window(t)) > self.now: return False
+        if t.kind == 'flight': return True
+        if t.program: return self.now >= self.free['stand'] + PAUSE
+        if t.called: return True
+        could = t.at.setdefault('could', self.now); return self.now >= could + self.waits(t)
+
     def takes(self, t):
-        """How long the place is taken, at most, if this test begins now."""
-        wait = 0
-        if t.kind == 'flight': wait = nth() * DAY + DAY
-        return self.lead(t) + wait + COUNT + FLIGHT + self.tail(t)
+        """Until when the place is taken if this one begins now: for a flight, until its late date."""
+        ready = self.now + self.lead(t)
+        if t.kind == 'firing': return ready + FIRE + self.tail(t)
+        return self.liftoff(t, ready) + (nth() - 1) * DAY * t.program + self.tail(t)
 
     def turn(self, place):
-        """The next test that may begin at a place, by 1.9, or None."""
+        """The next that may begin at a place, or None."""
         line = [t for t in self.line[place] if t.state == 'waiting']
         for i, t in enumerate(line):
-            c = self.can(t)
-            if c is None or c > self.now: continue
-            ahead = [self.can(a) for a in line[:i]]
-            if t.go_first or all(a is None or a >= self.now + self.takes(t) for a in ahead): return t
+            if not self.able(t): continue
+            if t.last is not None and (self.now + self.lead(t) if t.kind == 'firing' else self.liftoff(t, self.now + self.lead(t))) > t.last: t.held = 'window'; continue
+            ahead = [(a, self.date(a)) for a in line[:i]]; ahead = [(a, c) for a, c in ahead if c is not None]
+            if not ahead: return t
+            if (t.kind == 'firing' or t.program) and all(self.takes(t) <= c + (MOST if a.last is None else 0) for a, c in ahead): return t
         return None
 
     # ------------------------------------------------------------ the rules, one after another, until nothing changes
     def step(self):
         moved = False
-        for crew, q in self.queue.items():                                         # crews
-            if q and q[0][3] is not None and q[0][3] <= self.now:
-                t, j, _, _ = q.pop(0); t.todo.remove(j); moved = True; self.done(t, j)
+        for crew, q in self.queue.items():                                         # a crew does one job at a time
+            if q and q[0][3] is not None and q[0][3] <= self.now: stay, j, _, _ = q.pop(0); stay['todo'].remove(j); self.over(stay, j); moved = True
             if q and q[0][3] is None: q[0][3] = self.now + q[0][2]; moved = True
-        for t in list(self.tests): moved |= bool(self.drive(t))
-        for place in ('pad', 'stand'):                                             # places
-            busy = [t for t in self.line[place] if t.state not in ('waiting', 'gone')]
-            if not busy:
+        for place in ('pad', 'stand'):
+            if self.on[place]: moved |= bool(self.drive(self.on[place]))
+            else:
                 t = self.turn(place)
-                if t and (t.kind == 'flight' or t.handed or self.asked(t)): self.begin(t); moved = True
+                if t: self.begin(t); moved = True
         b = [t for t in self.line['assembly'] if t.state == 'waiting']
         if b and not self.queue['assembly']:
-            t = b[0]; t.state = 'getting ready'; t.at['begins'] = self.now; t.todo.append('build')
-            self.queue['assembly'].append([t, 'build', minutes(t.hours / self.crews['assembly']), None]); moved = True
+            t = b[0]; t.state = 'under way'; t.at['begins'] = self.now
+            self.queue['assembly'].append([{'entry': t, 'at': t.at, 'todo': ['build'], 'unit': t.units[0]}, 'build', minutes(t.hours / self.crews['assembly']), None]); moved = True
         return moved
 
-    def asked(self, t):
-        """A firing that isn't handed over begins at the player's starting Commit. The forecast takes it that this comes at once."""
-        r = t.at.setdefault('could', self.now); return self.now >= r + self.waits(t)
-
     def begin(self, t):
-        t.state = 'getting ready'; t.at['begins'] = self.now; self.book(t, *self.before(t))
+        u = self.next_unit(t); at = {'begins': self.now, 'last start': t.at.get('last start', -GONE)}; t.at = at; t.state = 'getting ready'; t.called = False; t.unit = u
+        stay = {'entry': t, 'at': at, 'todo': [], 'unit': u}; self.on[t.place] = stay; self.book(stay, *self.before(t))
 
-    def done(self, t, job):
-        if t.kind == 'build':
-            t.state = 'gone'; t.at['ends'] = t.at['free'] = self.now
-            for u in t.units: self.units[u] = self.now
-        elif t.state == 'getting ready' and not t.todo:
-            t.state = 'ready'; t.at.setdefault('ready', self.now); t.at['ready again'] = self.now
-        elif t.state == 'ended' and not t.todo: t.state = 'gone'; t.at['free'] = self.now
+    def over(self, stay, job):
+        t, at = stay['entry'], stay['at']
+        if t.kind == 'build': t.state = 'ended'; at['ends'] = self.now; self.units[t.units[0]] = self.now; return
+        if stay['todo'] or t.at is at and t.state == 'under way': return
+        if t.state == 'getting ready' and t.at is at and not stay.get('leaves'): t.state = 'ready'; at.setdefault('ready', self.now); return
+        self.on[t.place] = None; self.free[t.place] = self.now; at['free'] = self.now   # the last job behind a test: the place is let go
+        if stay.get('leaves') == 'struck': self.units[stay['unit']] = self.now
 
-    def next_start(self, t, frm):
-        """The first minute from frm on at which a count may begin, so that the liftoff lies in the hours of the day and not before the window."""
-        s = max(frm, t.first - COUNT); lift = (s + COUNT) % DAY
-        if lift < DAYLIGHT[0]: s += DAYLIGHT[0] - lift
-        elif lift > DAYLIGHT[1]: s += DAY - lift + DAYLIGHT[0]
-        return s
+    def liftoff(self, t, ready):
+        """The first liftoff that `hours` and the window allow: a full hour from 08:00 to 16:00, or the first moment of the window."""
+        s = ready + COUNT; first = self.earliest(t)
+        if s <= first and FROM <= first % DAY <= TO: return first
+        s = math.ceil(max(s, first) / HOUR) * HOUR
+        return s - s % DAY + FROM + (DAY if s % DAY > TO else 0) if not FROM <= s % DAY <= TO else s
 
-    def drive(self, t):
-        if t.state == 'ready' and t.kind == 'firing':
-            t.state = 'under way'; t.at['starts'] = t.at['fires'] = self.now; t.at['until'] = self.now + FIRE; return True
-        if t.state == 'ready' and t.held: return False
-        if t.state == 'ready':
-            s = t.at.get('try')
-            if s is None: t.at['try'] = self.next_start(t, self.now + (0 if t.handed else self.waits(t))); return True
-            if s > self.now: return False
-            if t.handed and not self.weather(t, self.now + COUNT):
-                n = self.next_start(t, self.now + HOUR)
-                if t.last is not None and n + COUNT > t.last: t.held = 'its window ended'; t.at.pop('try'); return True
-                t.at['try'] = n; return True
-            t.state = 'under way'; t.at['starts'] = self.now; t.at['fires'] = self.now + COUNT; t.at['until'] = t.at['fires'] + FLIGHT
-            if self.happens(t) == 'no go': t.at['until'] = self.now + COUNT; t.at['scrub'] = True
-            return True
-        if t.state == 'under way' and t.at['until'] <= self.now:
-            if t.at.pop('scrub', None):
-                t.scrubs += 1; t.state = 'getting ready'; del t.at['fires'], t.at['try']; self.book(t, 'make_safe', 'load')
-                if t.scrubs == 3 and t.handed: t.held = 'three no goes'
-                return True
-            t.state = 'ended'; t.at['ends'] = self.now; what = self.happens(t)
-            if t.place == 'pad':
-                self.book(t, 'make_safe', 'read_data', *(['rebuild'] if what == 'exploded on the pad' else ['refit']))
-            else:
-                self.book(t, 'make_safe', 'read_data', 'inspect', *(['repair'] if what == 'broken' else ['rebuild'] if what == 'exploded' else ['refit']))
-            for u in t.units: self.units[u] = 10 ** 12 if (what or t.kind == 'flight') else self.units.get(u, 0)
-            return True
+    def drive(self, stay):
+        t, at = stay['entry'], stay['at']
+        if t.at is not at or stay.get('leaves'): return False
+        if t.state == 'ready' and t.kind == 'firing': t.state = 'under way'; at['fires'] = at['last start'] = self.now; stay['until'] = self.now + FIRE; return True
+        if t.state == 'ready' and not t.held:
+            if 'look' not in stay: stay['look'] = self.liftoff(t, self.now + (0 if t.program else self.waits(t))); return True
+            if stay['look'] - COUNT > self.now: return False
+            if t.last is not None and stay['look'] > t.last: t.held = 'window'; del stay['look']; return True
+            if t.program and not self.weather(t, stay['look']): stay['look'] = self.liftoff(t, stay['look'] + 1 - COUNT); return True
+            t.state = 'under way'; at['count'] = self.now; stay['until'] = stay['look']; return True
+        if t.state == 'under way' and 'ends' not in at and stay['until'] <= self.now:
+            what = self.happens(t)
+            if t.kind == 'flight' and 'fires' not in at and what not in ('no go', 'shutdown'):   # it has left, and the pad's own jobs begin
+                at['fires'] = at['last start'] = self.now; self.book(stay, *self.behind(t, what)); stay['until'] = self.now + FLIGHT; stay['tail'] = True; return True
+            self.ended(stay, what); return True
         return False
 
+    def ended(self, stay, what):
+        t, at = stay['entry'], stay['at']
+        if what in ('no go', 'shutdown') and t.kind == 'flight':                   # it stays on its pad, 1.12 and 3.4
+            t.state = 'getting ready'; del stay['look']; del at['count']; t.scrubs = t.scrubs + 1 if what == 'no go' else 0
+            self.book(stay, *(('make_safe', 'load') if what == 'no go' else ('make_safe', 'read_data', 'inspect', 'refit', 'check_out', 'load')), full=True)
+            if t.program and (what == 'shutdown' or t.scrubs == 3): t.held = 'shut down' if what == 'shutdown' else 'three no goes'
+            return
+        if what == 'no go':                                                        # on a stand: made safe, and the stand is let go
+            t.state = 'waiting'; t.held = 'no go' if t.program else ''; t.at = {}; stay['leaves'] = 'no go'; self.book(stay, 'make_safe'); return
+        at['ends'] = self.now; stay['leaves'] = 'done'
+        if t.kind == 'firing': self.book(stay, *self.behind(t, what))
+        t.done += 1; t.scrubs = 0; t.tests.append(at)
+        if t.kind == 'flight' or what: self.lose(stay['unit'])
+        if not t.each: t.units.pop(0)
+        else: t.had.add(stay['unit'])
+        if t.done < t.times: t.state = 'waiting'; t.at = {'last start': at['last start']}
+        else: t.state = 'ended'
+
+    def lose(self, u):
+        self.units[u] = GONE
+        for x in self.entries:
+            if x.state == 'waiting' and x.units and x.units[0] == u and x.kind != 'build' and (self.on[x.place] is None or self.on[x.place]['unit'] != u or self.on[x.place]['entry'] is not x): x.held = 'unit lost'
+
+    # ------------------------------------------------------------ what the player does
+    def call(self, t):
+        """The starting Commit on a stand goes in front of everything that hasn't begun."""
+        t.called = True; self.line['stand'].remove(t); i = next((i for i, x in enumerate(self.line['stand']) if x.state == 'waiting'), len(self.line['stand'])); self.line['stand'].insert(i, t)
+
+    def go_first(self, t, before): line = self.line[t.place]; line.remove(t); line.insert(line.index(before), t)
+
+    def strike(self, t):
+        stay = self.on.get(t.place)
+        if t.kind == 'build' and t.state == 'under way': self.queue['assembly'].pop(0); self.lose(t.units[0])
+        elif stay and stay['entry'] is t and t.state in ('getting ready', 'ready'):
+            q = self.queue[t.place]; q[:] = [j for j in q if j[0] is not stay or j[3] is not None]; stay['todo'] = [j[1] for j in q if j[0] is stay]; stay['leaves'] = 'struck'
+            if t.kind == 'flight': self.book(stay, 'clear')
+            elif not stay['todo']: self.on[t.place] = None; self.free[t.place] = self.now
+        t.state = 'struck'
+
+    # ------------------------------------------------------------ the clock
     def next_time(self):
         at = [q[0][3] for q in self.queue.values() if q and q[0][3] is not None]
-        at += [t.at['until'] for t in self.tests if t.state == 'under way'] + [t.at['try'] for t in self.tests if t.state == 'ready' and 'try' in t.at]
-        at += [t.at['could'] + self.waits(t) for t in self.tests if t.state == 'waiting' and 'could' in t.at]
-        for p in ('pad', 'stand'):
-            at += [c for c in (self.can(t) for t in self.line[p] if t.state == 'waiting') if c is not None]
+        for p, stay in self.on.items():
+            if stay and 'until' in stay and 'ends' not in stay['at']: at.append(stay['until'])
+            if stay and 'look' in stay and stay['entry'].state == 'ready': at.append(stay['look'] - COUNT)
+            for t in self.line[p]:
+                if t.state != 'waiting' or t.held: continue
+                c = self.comes(t)
+                if c is not None: at.append(max(c, self.after_window(t)))
+                if 'could' in t.at: at.append(t.at['could'] + self.waits(t))
+        at.append(self.free['stand'] + PAUSE)
         at = [a for a in at if a > self.now]; return min(at) if at else None
 
-    def run(self, until=10 ** 9):
+    def run(self, until=10 ** 8):
+        """Plays on. A World looks at its windows when something has ended (1.10), a forecast doesn't."""
         while True:
-            n = 0
+            n = 0; ended = sum(len(t.tests) + t.scrubs + (t.state == 'struck') for t in self.entries)
             while self.step():
                 n += 1
                 if n > 1000: raise RuntimeError('the rules turn in a circle')
+            if not self.guess and ended != sum(len(t.tests) + t.scrubs + (t.state == 'struck') for t in self.entries): self.look()
             t = self.next_time()
-            if t is None or t > until: self.now = max(self.now, until if until < 10 ** 9 else self.now); return self
+            if t is None or t > until: self.now = max(self.now, until if until < 10 ** 8 else self.now); return self
             self.now = t
 
     # ------------------------------------------------------------ 1.7: the forecast is these same rules, played ahead on a copy
-    def forecast(self, late=False):
-        a = copy.copy(self); a.tests = []; m = {}
-        for t in self.tests: c = copy.copy(t); c.at = dict(t.at); c.todo = list(t.todo); m[id(t)] = c; a.tests.append(c)
-        for c in a.tests: c.after = [m[id(x)] for x in c.after]
-        a.line = {p: [m[id(t)] for t in l] for p, l in self.line.items()}
-        a.queue = {c: [[m[id(q[0])]] + q[1:] for q in l] for c, l in self.queue.items()}
-        a.units = dict(self.units); a.crews = dict(self.crews); a.waits = lambda t: 0; a.happens = lambda t: None
-        seen = {}
+    def ahead(self, late=False, held=()):
+        w, s, h, k = self.weather, self.waits, self.happens, self.asked; self.weather = self.waits = self.happens = None; a = copy.deepcopy(self); self.weather, self.waits, self.happens = w, s, h
+        a.guess = True; a.waits = lambda t: 0; a.happens = lambda t: None; seen = {}
+        for t in a.entries:
+            if t.held == 'window': t.held = ''
+            if t.name in held: t.held = 'window'
+            if t.each: t.times = t.done + 12
 
-        def day(t, minute):                                                       # the first day, or the n-th
+        def day(t, minute):                                                        # the first day, or the n-th
             if not late: return True
-            d = seen.setdefault(t.name, []);
+            d = seen.setdefault((t.name, t.done), [])
             if minute // DAY not in d: d.append(minute // DAY)
             return len(d) >= nth()
-        a.weather = day; a.run(); return {t.name: dict(t.at) for t in a.tests}
+        a.weather = day; return a.run()
 
+    def windows(self):
+        """1.10, rule 4: the entries that can't leave inside their window, found one after another."""
+        held = []
+        while True:
+            a = self.ahead(held=held); late = [t for t in a.entries if t.name not in held and t.held == 'window']
+            if not late: return held
+            held.append(min(late, key=lambda t: t.last).name)
 
-def nth(share=INSIDE):
-    """How many days are needed so that nine flights in ten have left."""
-    return max(1, math.ceil(math.log(.1) / math.log(1 - share)))
+    def look(self):
+        """Holds and frees by the window. Only a World does this, at the moments of 1.7."""
+        if not any(t.last is not None for t in self.entries): return
+        held = self.windows()
+        for t in self.entries:
+            if t.name in held: t.held = t.held or 'window'
+            elif t.held == 'window': t.held = ''
+
+    def forecast(self, late=False):
+        """The dates of each entry's next test, and of those behind it."""
+        a = self.ahead(late, self.windows()); return {t.name: (t.tests + [t.at])[len(self.named(t.name).tests)] for t in a.entries}
+
+    def named(self, name): return next(t for t in self.entries if t.name == name)
 
 
 def d(minute): return minute / DAY
@@ -264,34 +345,75 @@ def bill(parts, table, crew, jobs):
     return rows, sum(r[1] + r[2] for r in rows), sum(r[3] for r in rows)
 
 
+def flight(name, unit=None, parts=HOP, **kw): return Entry(name, 'flight', 'pad', parts, [unit or name], **kw)
+def firing(name, unit=None, **kw): return Entry(name, 'firing', 'stand', FINCH, [unit or name], **kw)
+def build(unit, hours, block=None): return Entry(f'build {unit}', 'build', 'assembly', units=[unit], hours=hours, block=block)
+
+
 def pad_numbers():
     print('The pad, 3.2 and 3.3')
-    jobs = ['make_safe', 'read_data', 'refit', 'mount', 'check_out', 'load']
+    jobs = ['make_safe', 'read_data', 'restore', 'mount', 'check_out', 'load']
     for name, parts in (('base.first-hop', HOP), ('base.sounding-rocket', SOUNDING)):
         rows, hours, dd = bill(parts, PAD, CREWS['pad'], jobs); print(f'  {name}')
         for r in rows: print(f'    {r[0]:10s} Site {r[1]:5d} h  parts {r[2]:4d} h  {r[3]:5.2f} days')
         print(f'    together {hours} h, {dd:.2f} days')
-    rows, h, dd = bill(HOP, PAD, CREWS['pad'], jobs); least = bill(HOP, PAD, 1e9, jobs)[2]
-    a = Agency([Test('1', 'flight', 'pad', HOP, handed=True), Test('2', 'flight', 'pad', HOP, handed=True)]).run(); between = d(a.tests[1].at['fires'] - a.tests[0].at['fires'])
-    check('from one liftoff to the next', 27.5 <= between <= 28.5, f'{between:.2f} days, SIM 11 has 28')
+    least = bill(HOP, PAD, 1e9, jobs)[2]
+    a = Agency([flight('1', program=True, first=20 * DAY + FROM), flight('2', program=True)]).run(); between = d(a.entries[1].at['fires'] - a.entries[0].at['fires'])
+    check('from one liftoff at 08:00 to the next', between == 28, f'{between:.2f} days, SIM 11 has 28')
     check('with any number of people', 12 <= least <= 13.5, f'{least:.1f} days, the shortest on record is 13')
-    s = days('make_safe', 0, 320, PAD) + days('load', HOP['load'], 320, PAD); check('a no go after filling closes the pad', abs(s - 2) < .01, f'{s:.2f} days, SIM 11 has 2')
+    s = days('make_safe', FULL['make_safe'], 320, PAD) + days('load', HOP['load'], 320, PAD); check('a no go after filling closes the pad', abs(s - 2) < .01, f'{s:.2f} days, SIM 11 has 2')
     e = days('make_safe', 0, 320, PAD) + days('read_data', 108, 320, PAD) + days('rebuild', 0, 320, PAD) + sum(days(j, HOP[j], 320, PAD) for j in ('mount', 'check_out', 'load'))
     check('after an explosion on the pad', 55 <= e <= 65, f'{e:.1f} days to the next liftoff, 61 at a pad of 1957')
-    e = sum(days(j, HOP.get(j, 0), 320, PAD) for j in ('make_safe', 'read_data', 'inspect', 'check_out', 'load')); print(f'  after a shutdown on the pad: {e:.1f} days until it is ready again.  Taking it down (clear): {days("clear", 0, 320, PAD):.2f} days')
+    e = sum(days(j, dict(HOP, **FULL).get(j, 0), 320, PAD) for j in ('make_safe', 'read_data', 'inspect', 'refit', 'check_out', 'load')); print(f'  after a shutdown on the pad: {e:.1f} days until it is ready again.  Taking it down (clear): {days("clear", 0, 320, PAD):.2f} days')
     print('  people on the pad, days from liftoff to ready'); print('   ', '  '.join(f'{n}: {bill(HOP, PAD, n * 8., jobs)[2]:.1f}' for n in (30, 40, 60, 80, 120, 200)))
     print('  to build, 320 h in a day:', ', '.join(f'{n} {h} h, {h / 320:.1f} days' for n, h in BUILD.items()))
     rate = 30 / (28 + 2 * .3 / .7); print(f'  one pad, three counts in ten without a liftoff: {rate:.2f} flights in 30 days (SIM 11 has 1.04)')
+    print('  how long Run Ahead takes, 2.5: ', ', '.join(f'{n} days {min(8., max(2., 2 + 1.5 * math.log10(n))):.1f} s' for n in (1, 28, 365, 3650)))
     rows, h, dd = bill(FINCH, STAND, CREWS['stand'], ['check_out', 'load', 'count', 'make_safe', 'read_data', 'inspect', 'refit']); check('a firing costs what BEN 5.7 says', 724 <= h <= 730 and 5 <= dd <= 5.2, f'{h} h, {dd:.2f} days')
 
 
+# ---------------------------------------------------------------- 4.2: schedules worked out by hand
+def at(day, hour=0, minute=0): return day * DAY + hour * HOUR + minute
+
+
+def by_hand():
+    """Nothing here was printed by this file first. A flight of base.first-hop takes 17.5 days to be ready and 10 behind it, a firing 2.6 and 2.5."""
+    print('Schedules worked out by hand, 4.2')
+
+    def case(name, entries, want, prepare=None, **kw):
+        a = Agency(entries, **kw)
+        if prepare: prepare(a)
+        a.look(); f = a.forecast() if not kw else None; a.run()
+        got = {(n, i, k): (a.named(n).tests + [a.named(n).at])[i].get(k) for n, i, k in want}
+        ok = got == want and (f is None or all(f[n].get(k) == v for (n, i, k), v in want.items() if i == 0 and k in f[n]))
+        check(name, ok, '' if ok else str({k: (d(v) if v else v, d(want[k]) if want[k] else None) for k, v in got.items() if v != want[k]})); return a
+    P = dict(program=True)
+    case('1  one flight', [flight('A', **P)], {('A', 0, 'ready'): at(17, 12), ('A', 0, 'fires'): at(17, 13), ('A', 0, 'ends'): at(17, 13, 17), ('A', 0, 'free'): at(27, 13)})
+    case('2  two flights', [flight('A', **P), flight('B', **P)], {('B', 0, 'begins'): at(27, 13), ('B', 0, 'fires'): at(45, 8)})
+    first = lambda t: 'no go' if t.scrubs == 0 and t.done == 0 else None
+    case('3  the first count ends in a no go', [flight('A', **P)], {('A', 0, 'fires'): at(19, 14)}, happens=first)
+    case('4  day 17 is outside', [flight('A', **P)], {('A', 0, 'fires'): at(18, 8)}, weather=lambda t, m: m // DAY != 17)
+    a = case('5  a window that ends on day 10', [flight('A', last=at(10), **P), flight('B', **P)], {('A', 0, 'begins'): None, ('B', 0, 'fires'): at(17, 13)}); check('   and A is held', a.named('A').held == 'window')
+    case('6  not before day 30, 12:00', [flight('A', first=at(30, 12), **P)], {('A', 0, 'begins'): at(12), ('A', 0, 'ready'): at(29, 12), ('A', 0, 'fires'): at(30, 12)})
+    late = lambda day: (lambda a: a.units.__setitem__('A', at(day)))
+    case("7  A's unit comes on day 20: B would cost it 8 days", [flight('A', **P), flight('B', **P)], {('A', 0, 'begins'): at(20), ('A', 0, 'fires'): at(37, 13), ('B', 0, 'fires'): at(65, 8)}, late(20))
+    case("8  A's unit comes on day 26: B may go first", [flight('A', **P), flight('B', **P)], {('B', 0, 'fires'): at(17, 13), ('A', 0, 'begins'): at(27, 13), ('A', 0, 'fires'): at(45, 8)}, late(26))
+    case('9  the player lets B go first in 7', [flight('A', **P), flight('B', **P)], {('B', 0, 'fires'): at(17, 13), ('A', 0, 'fires'): at(45, 8)}, lambda a: (late(20)(a), a.go_first(a.named('B'), a.named('A'))))
+    case('10 two units of one entry, 40 days apart', [Entry('A', 'flight', 'pad', HOP, ['1', '2'], times=2, gap=40 * DAY, **P)], {('A', 0, 'fires'): at(17, 13), ('A', 1, 'begins'): at(39, 1), ('A', 1, 'fires'): at(57, 13)})
+    case('11 the player starts firing 1 three days late, and firing 2 is handed over', [firing('1'), firing('2', **P)], {('2', 0, 'begins'): 1, ('2', 0, 'fires'): at(2, 14, 25), ('2', 0, 'free'): at(5, 2, 37), ('1', 0, 'begins'): at(5, 2, 37)}, waits=lambda t: 3 * DAY)
+    case('12 the same, and the player starts it at once', [firing('1'), firing('2', **P)], {('1', 0, 'begins'): 0, ('1', 0, 'fires'): at(2, 14, 24), ('1', 0, 'free'): at(5, 2, 36), ('2', 0, 'begins'): at(5, 2, 37)})
+    case('13 a flight waits until its engine has been fired', [flight('A', 'u', **P), firing('F', 'u', **P)], {('F', 0, 'begins'): 1, ('F', 0, 'free'): at(5, 2, 37), ('A', 0, 'begins'): at(5, 2, 37), ('A', 0, 'fires'): at(22, 16)})
+    case('14 80 people on the pad', [flight('A', **P), flight('B', **P)], {('A', 0, 'fires'): at(9, 8), ('A', 0, 'free'): at(15, 2), ('B', 0, 'fires'): at(24, 9)}, lambda a: a.crews.__setitem__('pad', 640.))
+    a = Agency([flight('A', **P), flight('B', **P)]).run(until=at(5)); a.strike(a.named('A')); a.run(); check('15 A is struck on day 5, while it is set on the pad', a.named('B').at['begins'] == at(11, 6), f"B begins on day {d(a.named('B').at['begins']):.2f}")
+
+
 # ---------------------------------------------------------------- 4.1: the session of the Handover
-EAST = -80.6                    # degrees of the Site, for the hours of its day
+EAST = -80.56                   # degrees of the Site, for the hours of its day
 MONTHS = (('March', 31), ('April', 30), ('May', 31), ('June', 30), ('July', 31), ('August', 31))
 
 
 def date(m):
-    """Day 0 begins on 1 March 1960 by the Sun at the Site. Shown in UTC, as everywhere in the game."""
+    """Day 0 begins on 1 March 1960 by the Sun at the Site. Shown in UTC, as everywhere in the game, on the nearest minute."""
     m = round(m - EAST / 15 * HOUR); day, rest = divmod(m, DAY)
     for name, n in MONTHS:
         if day < n: return f'{day + 1} {name}, {rest // 60:02d}:{rest % 60:02d}'
@@ -299,107 +421,121 @@ def date(m):
     return f'day {m / DAY:.1f}'
 
 
-def session(**kw):
-    """First hop 1 is down. Two more stand in the assembly building, and nobody has handed anything over."""
-    a = Agency(now=8 * HOUR + FLIGHT, **kw); one = a.add(Test('First hop 1', 'flight', 'pad', HOP, ['hop 1'])); one.state = 'ended'; one.at = {'fires': 8 * HOUR, 'ends': a.now}
-    a.book(one, 'make_safe', 'read_data', 'refit')
-    for n in (2, 3): a.add(Test(f'First hop {n}', 'flight', 'pad', HOP, [f'hop {n}']))
+def session(three=False, **kw):
+    """First hop 1 has just come down. Two more stand in the assembly building, and nobody has handed anything over. three: First hop 3 is handed over already."""
+    now = 8 * HOUR + FLIGHT; a = Agency(now=now, **kw); one = a.add(flight('First hop 1')); one.state = 'ended'; one.done = 1; at = {'fires': 8 * HOUR, 'ends': now, 'last start': 8 * HOUR}; one.at = at; one.tests = [at]; one.units = []
+    stay = {'entry': one, 'at': at, 'todo': [], 'unit': 'First hop 1', 'leaves': 'done'}; a.on['pad'] = stay; a.book(stay, *a.behind(one)); a.queue['pad'][0][3] = 8 * HOUR + a.queue['pad'][0][2]
+    for n in (2, 3): a.add(flight(f'First hop {n}', program=three and n == 3))
     return a
 
 
-def show(a, names=None):
-    for n, t in a.items():
+def show(f, names=None):
+    for n, t in f.items():
         if not names or n in names: print('    ' + n.ljust(13) + '  '.join(f'{k} {date(v)}' for k, v in t.items() if k in ('begins', 'ready', 'fires', 'ends', 'free')))
 
 
-def order_engine(a, name, hours, firing):
-    """An engine of a new block. Its first firing is the player's, who starts it when the engine is there."""
-    a.units[name] = None; a.add(Test(name, 'build', 'assembly', units=[name], hours=hours)); return a.add(Test(firing, 'firing', 'stand', FINCH, [name]))
-
-
-def stops(f, a):
-    """2.4 and 2.5: what the forecast knows of the stops ahead. f: a forecast of a."""
-    out = []; kind = {t.name: t for t in a.tests}; units = {u: t for t in a.tests if t.kind != 'build' for u in t.units}
-    for n, at in f.items():
-        t = kind[n]
-        if t.kind == 'build':
-            u = units.get(t.units[0])
-            if at.get('ends', 0) > a.now and not (u and u.handed): out.append((at['ends'], f'{n} is finished'))
-            continue
-        if not t.handed and t.kind == 'flight' and at.get('ready', 0) > a.now: out.append((at['ready'], f'{n} is ready on its pad'))
-        if not t.handed and at.get('fires', 0) > a.now: out.append((at['fires'] - (0 if t.kind == 'firing' else COUNT), f"{n}: the {'go of the firing' if t.kind == 'firing' else 'count'}"))
-        if at.get('free', 0) > a.now and not any(x is not t and x.place == t.place and f[x.name].get('begins') == at['free'] for x in a.tests): out.append((at['free'], f"the {t.place} is free after {n}"))
-    return sorted(out)
+def stops(a):
+    """2.4: what the forecast knows of the stops ahead."""
+    out = []; f = a.ahead(held=a.windows()); taken = {u for e in a.entries + f.entries if e.kind != 'build' for u in list(e.units) + list(e.had) + [e.unit]}
+    for t in f.entries:
+        tests = {id(x): x for x in t.tests + [t.at] if 'begins' in x or 'fires' in x}.values()
+        for x in tests:
+            if t.kind == 'build':
+                if t.units[0] not in taken: out.append((x['ends'], f'{t.units[0]} is finished'))
+                continue
+            if not t.program and t.kind == 'flight' and 'ready' in x: out += [(x['ready'], f'{t.name} is ready on its pad'), (x['fires'] - COUNT, f'{t.name} begins its count'), (x['fires'], f'{t.name} asks for its go')]
+            if not t.program and t.kind == 'firing' and 'ready' in x: out += [(x['begins'], f'{t.name} can be started')] * (not a.named(t.name).called and a.named(t.name).state == 'waiting') + [(x['ready'], f'{t.name} asks for its go')]
+            if 'free' in x and not any(y.get('begins', -1) >= x['free'] for e in f.entries if e.place == t.place for y in e.tests + [e.at]): out.append((x['free'], f'the {t.place} is free'))
+    return sorted(set(o for o in out if o[0] > a.now))
 
 
 def the_session():
     print('The session of the Handover, 4.1')
-    a = session(); f = a.forecast(); print('  as it begins'); show(f)
-    first = f['First hop 2']; check('28 days from liftoff to liftoff', first['fires'] - f['First hop 1']['fires'] == 28 * DAY)
-    a.run(until=first['ends'] + 1); a.tests[2].handed = True; order_engine(a, 'Engine 9', 6455, 'Firing 12')
-    f = a.forecast(); late = a.forecast(late=True); print('  First hop 2 is down, First hop 3 is handed over, Engine 9 is ordered'); show(f, ['First hop 3', 'Engine 9', 'Firing 12']); print('    its last day   ' + date(late['First hop 3']['fires']))
-    print('  the next stops of Run Ahead'); ahead = stops(f, a)
-    for m, w in ahead: print(f'    {date(m):18s} {w}')
-    check('the flight that was handed over is no stop', not any('First hop 3' in w and 'free' not in w for _, w in ahead))
-    check('it leaves while the player has work of their own', f['Firing 12']['free'] < f['First hop 3']['fires'] and f['Engine 9']['ends'] < f['First hop 3']['fires'])
-    b = copy.deepcopy(a).run(); real = {t.name: t.at for t in b.tests}; check('the deed follows the forecast', all(real[n].get(k) == f[n].get(k) for n in f for k in ('begins', 'fires', 'ends', 'free')))
+    a = session(); a.run(until=a.now); f = a.forecast(); print('  as it begins'); show(f); two = f['First hop 2']
+    print('  the next stops of Run Ahead'); [print(f'    {date(m):18s} {w}') for m, w in stops(a)]
+    check('28 days from liftoff to liftoff', two['fires'] - f['First hop 1']['fires'] == 28 * DAY)
+    a.run(until=two['ends'] + 1); a.named('First hop 3').program = True; a.add(build('Engine 9', 6447)); a.run(until=a.now)
+    f = a.forecast(); late = a.forecast(late=True); print('  First hop 2 is down, First hop 3 is handed over, Engine 9 is ordered'); show(f, ['First hop 3', 'build Engine 9']); print('    its last day   ' + date(late['First hop 3']['fires']))
+    s = stops(a); print('  the next stops of Run Ahead'); [print(f'    {date(m):18s} {w}') for m, w in s]
+    check('the flight that was handed over is no stop', not any('First hop 3' in w for _, w in s)); check('the engine is', s[0][1] == 'Engine 9 is finished')
+    a.run(until=s[0][0] + 1); b = a.add(Entry('Firing 12', 'firing', 'stand', dict(FINCH, mount=120), ['Engine 9'])); a.call(b); a.run(until=a.now); f = a.forecast(); print('  Engine 9 is finished, and the player starts its firing'); show(f, ['Firing 12', 'First hop 3'])
+    s = stops(a); [print(f'    {date(m):18s} {w}') for m, w in s]
+    check('the fire comes before First hop 3 leaves', f['Firing 12']['fires'] < f['First hop 3']['fires'], f"{d(f['First hop 3']['fires'] - f['Firing 12']['fires']):.1f} days between")
+    g = copy.deepcopy(f); a.run(); check('the deed follows the forecast', all(a.named(n).at.get(k) == g[n].get(k) for n in g for k in ('begins', 'fires', 'ends', 'free')))
 
 
 # ---------------------------------------------------------------- the rules on many schedules
-def some(r, now=0):
-    a = Agency(now=now); n = 0
-    for i in range(r.randint(2, 7)):
-        u = f'u{i}'; built = r.random() < .5
-        if built: a.units[u] = 0
-        else: a.units[u] = None; a.add(Test(f'build {u}', 'build', 'assembly', units=[u], hours=r.choice((1500, 5000, 9000, 24000))))
-        place = r.choice(('pad', 'stand')); a.add(Test(f'test {u}', 'flight' if place == 'pad' else 'firing', place, r.choice((HOP, SOUNDING)) if place == 'pad' else FINCH, [u], handed=r.random() < .6, first=r.choice((0, 0, 0, r.randint(5, 120) * DAY))))
+def some(r):
+    """Two to seven tests, with everything that an entry may hold."""
+    a = Agency(); n = r.randint(2, 7)
+    for i in range(n):
+        u = f'u{i}'; new = r.random() < .5; place = r.choice(('pad', 'stand', 'both')); first = r.choice((0, 0, 0, r.randint(5, 120) * DAY + r.randint(8, 16) * HOUR)); last = first + r.randint(20, 90) * DAY if r.random() < .2 else None
+        if new: a.add(build(u, r.choice((1500, 5000, 9000, 24000))))
+        if place != 'pad': a.add(firing(f'fire {u}', u, program=r.random() < .6, first=first if place == 'stand' else 0))
+        if place != 'stand':
+            k = r.choice((1, 1, 1, 2)); us = [u] + [f'{u}b'] * (k - 1)
+            a.add(Entry(f'fly {u}', 'flight', 'pad', r.choice((HOP, SOUNDING)), us, program=r.random() < .6, first=first, last=last, times=k, gap=r.choice((0, 50 * DAY))))
     return a
 
 
 def many():
     print('Two hundred schedules drawn by chance')
-    same = passed = 0; worst = 0; overtakes = 0
+    same = passed = overtakes = held = twice = 0; worst = 0; wrong = []
     for seed in range(200):
-        r = random.Random(seed); a = some(r); f = a.forecast(); b = copy.deepcopy(a).run()
-        same += all(f[t.name] == t.at for t in b.tests)
-        for place in ('pad', 'stand'):                                             # the rule of the line: take the ones behind away, and nobody ahead is earlier
+        r = random.Random(seed); a = some(r); a.look(); f = a.forecast(); b = copy.deepcopy(a); b.run(); held += any(t.held for t in a.entries); twice += any(t.times > 1 for t in a.entries)
+        ok = all(f[t.name].get(k) == (t.tests + [t.at])[0].get(k) for t in b.entries for k in ('begins', 'ready', 'fires', 'ends', 'free')); same += ok; wrong += [seed] * (not ok)
+        first_here = 0
+        for place in ('pad', 'stand'):                                             # the rule of the line: take the ones behind away, and nobody ahead is more than three days earlier
             line = a.line[place]
             for i, t in enumerate(line):
-                if t.held or 'begins' not in f[t.name]: continue
-                c = Agency(); c.units = dict(a.units)
-                keep = [x for x in a.tests if x.place == 'assembly' or (x.place == place and x in line[:i + 1])]
-                for x in keep: c.add(copy.deepcopy(x))
-                g = c.forecast()[t.name]; passed += 1; worst = max(worst, f[t.name]['begins'] - g['begins'])
-            order = [f[t.name].get('begins', 0) for t in line]; overtakes += any(y < x for x, y in zip(order, order[1:]))
-    check('the forecast is what then happens, to the minute', same == 200, f'{same} of 200')
-    check('nobody is made later by somebody behind them', worst == 0, f'{passed} places in line, {overtakes} lines in which somebody went first')
-    late = 0; n = 0
+                if t.held or 'begins' not in f[t.name] or t.kind == 'firing' and not t.program: continue
+                if any(x.kind == 'firing' and not x.program and x.units == t.units[:1] for x in a.entries): continue        # it waits for the player's firing, and has no date
+                c = some(random.Random(seed)); c.look()
+                for p in ('pad', 'stand'):
+                    if p == place: gone = [x for x in c.line[p] if x.name not in [y.name for y in line[:i + 1]]]
+                    else: gone = [x for x in c.line[p] if p == 'pad']
+                    for x in gone: c.line[p].remove(x); c.entries.remove(x)
+                g = c.forecast()[t.name]
+                if 'begins' in g and place == 'pad' or place == 'stand': passed += 1; worst = max(worst, f[t.name]['begins'] - g['begins'])
+            order = [f[t.name].get('begins', 0) for t in line]; first_here |= any(y < x for x, y in zip(order, order[1:]))
+        overtakes += first_here
+    check('the forecast is what then happens, to the minute', same == 200, f'{same} of 200, {held} with a window that can not be met, {twice} with two units in one entry {wrong[:5] or ""}')
+    check('nobody is made later by more than 3 days by those behind them', worst <= MOST, f'{passed} places in line, somebody goes first in {overtakes} of the 200, at most {d(worst):.2f} days')
+    n = 0
     for seed in range(200):                                                        # with real weather, nine in ten inside the band
-        r = random.Random(1000 + seed); w = {}
-        a = Agency([Test('x', 'flight', 'pad', HOP, handed=True)]); f, l = a.forecast()['x'], a.forecast(late=True)['x']
-        a.weather = lambda t, m: w.setdefault(m // DAY, r.random() < INSIDE); a.run(); n += a.tests[0].at['fires'] <= l['fires']
+        r = random.Random(1000 + seed); w = {}; a = Agency([flight('x', program=True)]); l = a.forecast(late=True)['x']
+        a.weather = lambda t, m: w.setdefault(m // DAY, r.random() < INSIDE); a.run(); n += a.entries[0].at['fires'] <= l['fires']
     check('nine flights in ten leave inside the span', .86 <= n / 200 <= .97, f'{n / 2:.1f}%, the span is {nth()} days wide')
 
 
 def causes():
     print('What moves a date, 1.8: how much later First hop 3 leaves')
+    f = session(True).forecast()['First hop 3']['fires']
 
-    def after(change=lambda a, f: None, **kw):
-        a = session(**kw); a.tests[2].handed = True; f = a.forecast(); change(a, f); a.run(); return d(a.tests[2].at['fires'] - f['First hop 3']['fires']) if 'fires' in a.tests[2].at else None, a
-
-    two = lambda what: (lambda t: what if t.name == 'First hop 2' and t.scrubs == 0 else None)
-    m, _ = after(); check('nothing', m == 0)
-    m, _ = after(waits=lambda t: 5 * DAY if t.name == 'First hop 2' else 0); check('the player starts First hop 2 five days later', m == 5, f'{m:.2f} days')
-    m, _ = after(happens=two('no go')); check('First hop 2 had a no go with full tanks', m == 2, f'{m:.2f} days')
-    m, _ = after(happens=two('exploded on the pad')); check('First hop 2 exploded on the pad', 28 < m < 35, f'{m:.2f} days')
-    f3 = session().forecast()['First hop 3']['fires']; m, _ = after(weather=lambda t, x: x // DAY != f3 // DAY); check('one day outside', m == 1, f'{m:.2f} days')
-    m, _ = after(lambda a, f: a.units.__setitem__('hop 3', 70 * DAY)); print(f'      its unit comes on day 70: {m:.2f} days')
-    m, _ = after(lambda a, f: a.crews.__setitem__('pad', 640.)); print(f'      twice as many people on the pad: {m:.2f} days')
-    m, a = after(lambda a, f: setattr(a.tests[2], 'last', f['First hop 3']['fires'] + 2 * DAY), weather=lambda t, x: False); check('a window that ends without a day inside holds the entry', a.tests[2].held == 'its window ended')
-    m, a = after(happens=lambda t: 'no go' if t.name == 'First hop 3' else None); check('three no goes in a row hold it', a.tests[2].held == 'three no goes' and a.tests[2].scrubs == 3)
+    def after(name, low, high, change=lambda a: None, **kw):
+        a = session(True, **kw); change(a); a.look(); a.run(); t = a.named('First hop 3'); m = d(t.at['fires'] - f) if 'fires' in t.at else None
+        check(name, m is not None and low <= m <= high, f'{m:.2f} days' if m is not None else t.held); return a
+    two = lambda what: (lambda t: what if t.name == 'First hop 2' and t.scrubs == 0 and not t.held else None)
+    after('nothing happens', 0, 0)
+    after('player: First hop 2 is started five days later', 5, 5, waits=lambda t: 5 * DAY if t.name == 'First hop 2' else 0)
+    after('no_go: First hop 2, with full tanks', 2, 2.2, happens=two('no go'))
+    after('loss: First hop 2 exploded on the pad', 28, 35, happens=two('exploded'))
+    after('weather: the first day is outside', 1, 1, weather=lambda t, x: x // DAY != f // DAY)
+    after('unit: its own comes on day 70', 30, 32, lambda a: a.units.__setitem__('First hop 3', 70 * DAY))
+    after('crew: twice as many people on the pad', -25, -20, lambda a: a.crews.__setitem__('pad', 640.))
+    after('order: it goes ahead of First hop 2', -28, -28, lambda a: a.go_first(a.named('First hop 3'), a.named('First hop 2')))
+    after('question: First hop 2 is held before it begins', -28, -28, lambda a: setattr(a.named('First hop 2'), 'held', 'question'))
+    after('order: First hop 2 is struck before it begins', -28, -28, lambda a: a.strike(a.named('First hop 2')))
+    a = session(True, weather=lambda t, x: False); a.named('First hop 3').last = f + 2 * DAY; a.look(); a.run(); check('a window that ends without a day inside holds it', a.named('First hop 3').held == 'window' and a.named('First hop 3').state == 'ready')
+    a = session(True, happens=lambda t: 'no go' if t.name == 'First hop 3' else None).run(); t = a.named('First hop 3'); check('three no goes in a row hold it', t.held == 'three no goes' and t.scrubs == 3 and t.state == 'ready')
+    a = session(True, happens=lambda t: 'shutdown' if t.name == 'First hop 3' and not t.done and not t.called else None).run(); t = a.named('First hop 3'); r = d(t.at['ready'] - f); check('a shutdown on the pad holds it', t.held == 'shut down' and t.state == 'ready')
+    t.held = ''; t.called = True; a.run(); check('and Go on lets it leave', t.state == 'ended', f"{d(t.at['fires'] - f):.2f} days later")
+    a = Agency([firing('F', program=True), firing('G', program=True)], happens=lambda t: 'no go' if t.name == 'F' else None).run(); check('a no go on a stand holds the entry and lets the stand go', a.named('F').held == 'no go' and a.named('G').state == 'ended')
+    a = Agency([Entry('E', 'firing', 'stand', FINCH, block='b', program=True), build('e1', 5000, 'b'), build('e2', 5000, 'b'), flight('A', 'e1', program=True), flight('B', 'e2', program=True)], happens=lambda t: 'exploded' if t.kind == 'firing' and not t.done else None).run()
+    check('the first unit of a series is lost: its flight is held, and the series goes on with the next', a.named('E').done == 2 and a.named('A').held == 'unit lost' and a.named('B').state == 'ended')
 
 
 if __name__ == '__main__':
-    pad_numbers(); the_session(); causes(); many()
+    pad_numbers(); by_hand(); the_session(); causes(); many()
     print(f"\n{len(bad)} checks don't hold: {', '.join(bad)}" if bad else '\nEvery check holds.')
     sys.exit(bool(bad))
