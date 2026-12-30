@@ -91,7 +91,7 @@ Judging a milestone stays with Puyang.
 4. The coordinator passes on every ask in the list at once. People take longer than threads.
 5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
-**What to start next, as things stand on 29 December:** the last of the four design documents that the Stand needs, the one on teaching, is merged. Puyang has judged the night engine: "the engine clip looks really good. Excellent work." The review of its code is finished too. Two things still stand before the Stand's interfaces. Results on Linux, ARM, Mac and Windows agree to the last bit, and that comparison only has to be merged. And fire and steam have to be drawn faster before a PC is rented, which another thread has begun.
+**What to start next, as things stand on 30 December:** the last of the four design documents that the Stand needs, the one on teaching, is merged. Puyang has judged the night engine: "the engine clip looks really good. Excellent work." The review of its code is finished too. Two things still stand before the Stand's interfaces. Results on Linux, ARM, Mac and Windows agree to the last bit. The merge job compares them before every merge now, and only a small repair of our test orbits is left of this. And fire and steam have to be drawn faster before a PC is rented, and the first of two steps is in review.
 
 | When this happens | Start |
 |---|---|
@@ -301,7 +301,7 @@ The game design's four conditions ([section 11.7](../design/game-design-document
 | Headless campaign | An agent plays from the first static fire to the crossing, through the player's own interface. In a second run nobody tends the Long Shot, and it must lose something |
 | Acceptance flights | Every family, body and reference Procedure passes its published figures |
 | Feel | Puyang signs every moment on the feel list, and finds something worth doing in a sitting of thirty minutes |
-| First two hours | Eight new players pass the first two rows from orbit and return again, on the finished campaign. In the same two hours they are in a seat within five minutes and fly an entry by hand |
+| First two hours | Eight new players pass the first two rows from orbit and return again, on the finished campaign. On another day they are in a seat within five minutes and fly an entry by hand |
 | A whole era | Eight players start, and at least five finish Era I in 25 to 40 hours over several weeks, one or more of them without opening the code view. Two who stop for the same reason are a failure, even if five finish |
 | Fit to sell | The legal, store, signing, size, speed and accessibility checks pass, the save that players can share replays the same on Mac and Windows, and Puyang has signed the release |
 
@@ -346,7 +346,7 @@ No agent can stand in for a person who has never seen the game. We need about **
 | The Stand | 8, and 4 in reserve | 1 hour |
 | The Seat, then the Handover | 8, and 4 in reserve | 1.5 hours, twice |
 | Orbit and return, then docking | 8, and 4 in reserve | 2 to 3 hours, then 1 |
-| Release 1, first two hours | 8, and 4 in reserve | 2 hours |
+| Release 1, first two hours | 8, and 4 in reserve | 2 hours, then half an hour on another day |
 | Release 1, whole era | 8, three of whom agree never to open the code view | 25 to 40 hours over several weeks |
 
 A milestone that fails needs up to 12 new people, and repeats your hours for it.

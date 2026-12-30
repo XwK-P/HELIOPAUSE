@@ -43,7 +43,7 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | <a id="askrelease-limit"></a>`ask/release-limit` | **Set a limit for release 1.** A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from. | [ground/way-of-working](#groundway-of-working), [judge/stand](#judgestand) | [judge/orbit](#judgeorbit) | 2 |
 | <a id="askfeel-list"></a>`ask/feel-list` | **Approve the feel list.** The ten moments you will play before release 1 ships. Fixed before the release is built. | [judge/orbit](#judgeorbit) | [ask/public-build](#askpublic-build), [release/interfaces](#releaseinterfaces) | 2 |
 | <a id="askpublic-build"></a>`ask/public-build` | **Set up for selling the game.** A lawyer, who also checks the data sets named in section 11 of the plan, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition. | [ask/early-access](#askearly-access), [ask/feel-list](#askfeel-list), [ask/store-account](#askstore-account) | [release/speed](#releasespeed), [release/store](#releasestore) | 30 |
-| <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |
+| <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours, and half an hour on another day. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |
 | <a id="askvoices"></a>`ask/voices` | **Choose a voice tool.** A license for a speech tool, if none that is free is good enough. It must allow CC BY-SA 4.0 for what it makes, or the files stay outside the repository. | [judge/orbit](#judgeorbit) | [release/voices](#releasevoices) | 7 |
 
 ## Milestones people judge
@@ -58,7 +58,7 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | <a id="judgeorbit"></a>`judge/orbit` | **Judge orbit and return.** Puyang flies up and home. Eight new players play the first two hours of a campaign, and on another day fly to orbit and back. | [orbit/headless](#orbitheadless), [orbit/long-shot-proof](#orbitlong-shot-proof), [orbit/try-worlds](#orbittry-worlds), [orbit/try-agency](#orbittry-agency), [ask/players-orbit](#askplayers-orbit), [ask/release-limit](#askrelease-limit) | [docking/path](#dockingpath), [release/interfaces](#releaseinterfaces) | 14 |
 | <a id="judgedocking"></a>`judge/docking` | **Judge the docking prototype.** Puyang docks by hand and with the Copilot. Eight players from the orbit sessions try it. | [docking/prototype](#dockingprototype) | The release | 4 |
 | <a id="judgecampaign"></a>`judge/campaign` | **Judge a whole campaign evening.** Puyang plays the opening hours of a real campaign, then a finished campaign's Chronicle and a Long Shot crossing from bookmarks. | [release/game](#releasegame) | [release/polish](#releasepolish) | 3 |
-| <a id="judgeera-players"></a>`judge/era-players` | **Watch players finish the era.** Eight players start and play 25 to 40 hours each over several weeks. Eight others play the first two hours. | [release/game](#releasegame), [ask/era-players](#askera-players) | [release/polish](#releasepolish) | 28 |
+| <a id="judgeera-players"></a>`judge/era-players` | **Watch players finish the era.** Eight players start and play 25 to 40 hours each over several weeks. Eight others play the first two hours, and on another day sit down in a seat and fly an entry by hand. | [release/game](#releasegame), [ask/era-players](#askera-players) | [release/polish](#releasepolish) | 28 |
 | <a id="judgerelease"></a>`judge/release` | **Sign release 1.** Puyang plays the ten moments of the feel list, signs each, and signs the release with a certificate only Puyang holds. | [release/polish](#releasepolish) | The release | 7 |
 
 ## Groundwork
@@ -700,7 +700,7 @@ Acceptance tests for tiles, terrain, sky and sea, from public elevation data and
 Packets, frames, scenes and views for one vehicle from pad to sea. Creates the empty crates, and example recordings of a whole flight with a gate, alerts and warnings, for the cockpit and the sound to be built against.
 
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit)
+- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit), [ground/doc-envelopes](#grounddoc-envelopes)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
 - Must turn to passing: PAC-25, REC-31
 
@@ -1090,11 +1090,11 @@ The first Manifest, along which the Run Ahead of the Stand carries the clock.
 
 <a id="handovermargins"></a>**Show the worst case** (`handover/margins`)
 
-A small Margin Sheet that a delegated flight must clear.
+A small Margin Sheet that a delegated flight must clear. Also the page of an Envelope in the Record, with the region that its flights have shown.
 
 - builder, interface, size M
-- Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-families](#grounddoc-families), [handover/tests](#handovertests)
-- Owns: `crates/helio-ui-bench`, `crates/helio-design`
+- Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-families](#grounddoc-families), [ground/doc-envelopes](#grounddoc-envelopes), [handover/tests](#handovertests)
+- Owns: `crates/helio-ui-bench`, `crates/helio-design`, `crates/helio-ui-record`
 - Must turn to passing: BEN-33
 - Delivers: The Margin Sheet
 
@@ -1398,11 +1398,11 @@ A probe made of parts that release 1 has, with a plain probe bus and standing or
 
 <a id="orbitfirst-hours"></a>**Build the first two hours** (`orbit/first-hours`)
 
-A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall.
+A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall. Also the Earth's page of the Atlas and the first lines of the Chronicle, to which these hours lead.
 
 - builder, interface, size L
 - Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-walls](#grounddoc-walls), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
-- Owns: `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`
+- Owns: `crates/helio-ui-record`, `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`
 - Must turn to passing: IFC-11, TCH-19 to 21
 - Delivers: A campaign from 1 January 1951, Procedure: sounding rocket, Help: guided steps
 
@@ -1487,7 +1487,7 @@ The tables that document 13, section 6, lists for release 1: moons of Jupiter an
 
 <a id="releaseinterfaces"></a>**Freeze the release interfaces** (`release/interfaces`)
 
-The last large change to shared parts before release. Creates the empty crates.
+The last large change to shared parts before release. Creates the empty crates. Settles how the build of the content gets the results of the tests, which the Record shows against real missions.
 
 - technical director, core, size M
 - Starts after: [judge/orbit](#judgeorbit), [ask/feel-list](#askfeel-list)
@@ -1769,7 +1769,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 1 January 1951 to the crossing: Studies, Commitments, capstones, Checkrides, all Help and the four Rules.
 
 - builder, integration, size L
-- Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures)
+- Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures), [release/saves](#releasesaves)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
 - Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
