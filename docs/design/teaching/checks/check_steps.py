@@ -453,11 +453,14 @@ def ask(case):
         quiet = {"hints-off", "no-link", "ending-runs", "warning-lit", "gate-waits", "clock-fast"} & now
         if running and (running["id"] not in since or quiet):
             running, last_end = None, second
+        unread = "captions-off" in now  # an offer is only text (6.2)
+        if running and running["level"] == 3 and unread:
+            running["level"], running["next"] = 2, second
         if running and acted and not running["acted"]:
             running["next"], running["acted"] = second + 15, True
         if running and second >= running["next"]:
             h = next(h for h in hints if h["id"] == running["id"])
-            if running["level"] <= len(h["after"]):
+            if running["level"] <= len(h["after"]) and not (running["level"] == 2 and unread):
                 running["level"], running["acted"] = running["level"] + 1, False
                 running["next"] = second + h["after"][running["level"] - 1] if running["level"] <= len(h["after"]) else 10 ** 9
                 out.append([second, h["id"], ("asks", "cue", "offers")[running["level"] - 1]])

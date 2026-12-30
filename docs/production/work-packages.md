@@ -11,11 +11,11 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | [Groundwork](#groundwork) | 38 | 12.25 | 16% |
 | [The Stand](#the-stand) | 27 | 12.35 | 21% |
 | [The Seat](#the-seat) | 36 | 16.7 | 22% |
-| [The Handover](#the-handover) | 11 | 4.3 | 38% |
+| [The Handover](#the-handover) | 11 | 4.6 | 36% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
 | [Release 1](#release-1) | 38 | 21.05 | 18% |
-| All | 184 | 84.55 | 20% |
+| All | 184 | 84.85 | 20% |
 
 ## Asks for Puyang
 
@@ -1115,7 +1115,7 @@ The first Manifest: its chart, its lines and its list, along which the Run Ahead
 
 Fly, capture, edit, supervise, certify, then let it leave without you. Fixes what does not fit together.
 
-- builder, integration, size M
+- builder, integration, size L
 - Starts after: [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins), [handover/tests](#handovertests)
 - Owns: `crates/helio-game`, `crates/helio-save`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
 - Must turn to passing: IFC-12, REC-34, REC-35, REC-37, PAC-42 to 44, PAC-46, PAC-47, SIT-06, SIT-08, SIT-12, SIT-13
@@ -1493,7 +1493,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 <a id="releaseinputs"></a>**Settle numbers for release 1** (`release/inputs`)
 
-The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. And the campaign document's open asks for release 1, S1 to S10 in docs/design/campaign/06. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
+The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. And the campaign document's open asks for release 1, S1 to S10 in docs/design/campaign/06. Start from the notes in /mnt/project-files/production/simulation-inputs.md. Also what ends a state in which a person can't act, which docs/design/crew/07, section 7.8, leaves open.
 
 - simulation team, data, size L, may start before [judge/orbit](#judgeorbit), documents only
 - Starts after: [orbit/inputs](#orbitinputs)

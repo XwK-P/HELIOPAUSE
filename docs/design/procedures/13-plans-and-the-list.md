@@ -209,7 +209,7 @@ What a machine can't measure is on the feel list: whether the first hand-over fe
 - **The steps of the data rate** are written `step_1` to `step_8`, because a name in the language has no hyphen (technical design 05, section 5).
 - **`power.used`** is what has to be made for all that is switched on, with the tenth that is lost on the way. Read without it, the line about 3 W comes after the sender has failed.
 
-**The simulation.** The daily test of WLD-M9 has to warn on the low-energy ion telescope too. By the supplied orders the plasma probe and the magnetometer are off from 40 AU on and the cosmic-ray telescope from 82, and the termination shock lies between 80 and 98. Two of the ten decisions wait for that warning.
+**The simulation.** The daily test of WLD-M9 has to warn on the low-energy ion telescope too. By the supplied orders the plasma probe and the magnetometer are off from 36 AU on and the cosmic-ray telescope from 73, and the termination shock lies between 80 and 98. Two of the ten decisions wait for that warning.
 
 **The game design.** GDD 5.11 says that reality was no worse than the bad edge. We ask what was read (11.2), as the Record does. Otherwise the page would tell the player what no instrument showed.
 

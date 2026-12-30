@@ -175,7 +175,7 @@ A **flight job** computes one powered or atmospheric phase of any flight running
 
 | Topic | Rule |
 |---|---|
-| Record | Launch time, vehicle with its design truth and hidden flaws, the settings of hardware surprises and navigation errors, site, payload, Procedure version, the belief and the bands it was launched with, seed, static data hash, and the objects its plan will meet |
+| Record | Launch time, vehicle with its design truth and hidden flaws, the settings of hardware surprises and navigation errors, site, payload, Procedure version, the belief and the bands it was launched with, seed, static data hash, and the objects its plan will meet. With a crew aboard also the recovery ships with their orders, and the texts that can bring it home ([section 15](#15-compute-budget)) |
 | Unplanned meetings | If a finished timeline passes within joining distance of another object, that is added and the job reruns |
 | Running early | The timeline depends only on the record. If that has changed at launch, the job reruns while the clock waits |
 | Playback | The World and its hash hold the record and what has happened by the clock. Events, wear, debris and used stores enter the tables only then |
@@ -184,11 +184,15 @@ A **flight job** computes one powered or atmospheric phase of any flight running
 | End | The pieces join the campaign once each can coast, has settled or is destroyed. At three times the planned simulated duration the player is alerted instead |
 | Kept states | Every 10 simulated seconds, for flights in progress and the next eight, about 50 MB each (estimate). A save holds the record, the timeline and the last kept state |
 | Taking the seat | The last kept state is run forward to the clock, and the flight goes Live in the campaign. This also happens one lead time before meeting a held vehicle |
-| Trouble ahead | The job knows how the flight ends, and that must never show. The job stops the clock only for what the vehicle's own instruments show (foundations, section 4.4): a caution, a newly detected failure, a gate that ends in its `else`, or a reading outside the band that holds the whole trace on 99% of healthy flights. The clock stops at that moment and never earlier. `alert flight`, the Watch Bill and the three fixed stops on a crewed vehicle stop it as on any other flight ([05](05-procedures-and-mods.md), section 7). With no crew aboard, the moment is when the signal reaches the Console that commands the vehicle. A failure that gives no warning stops the clock when it happens, and a fault nobody has detected yet doesn't stop it. The test is the same for every flight, so about one healthy flight in a hundred stops the clock for nothing. Until the stop, a flight nobody has opened shows its plan (section 11), and an opened one shows what the instruments read up to the clock and nothing from beyond it |
+| Trouble ahead | The job knows how the flight ends, and that must never show. The job stops the clock only for what the vehicle's own instruments show (foundations, section 4.4): a caution, a newly detected failure, a gate that ends in its `else`, a way home that is lost, or a reading outside the band that holds the whole trace on 99% of healthy flights. The clock stops at that moment and never earlier. `alert flight`, the Watch Bill and the three fixed stops on a crewed vehicle stop it as on any other flight ([05](05-procedures-and-mods.md), section 7). With no crew aboard, the moment is when the signal reaches the Console that commands the vehicle. A failure that gives no warning stops the clock when it happens, and a fault nobody has detected yet doesn't stop it. The test is the same for every flight, so about one healthy flight in a hundred stops the clock for nothing. Until the stop, a flight nobody has opened shows its plan (section 11), and an opened one shows what the instruments read up to the clock and nothing from beyond it |
 
 **The Simulator** uses a World built from belief, by code that can't reach the truth tables. Design truth and hidden flaws are drawn from the agency's uncertainty with a new seed, so rehearsals vary (simulation document 15). A rehearsal can also start from a kept moment of a flight, for the player's replay from the Last Good Moment ([01](01-architecture.md), section 4). The campaign clock waits while the player is in the Simulator (game design 5.8).
 
 **The schedule** ([design of Sites](../design/sites/01-the-schedule.md)). The World keeps the entries, the line at each Site and the booked jobs. It begins a job or a count by itself, at the first grid time at which the rules allow it. That is no command from outside, so the log doesn't hold it and a replay does it again ([04](04-saves-and-replay.md), section 2). Dates aren't kept. One function works them out by playing the same rules ahead on a copy, without physics, and it never looks at a flight job that has run early, so no date gives away how a flight ends. The World holds an entry whose window can't be met by the same function, so a change to it can alter results ([07](07-testing-and-build.md), section 3).
+
+From release 1 on several tests of one entry can be got ready at once, each on a place of its own, while others are under way ([1.4](../design/sites/01-the-schedule.md#14-the-states)). The World then keeps a state and booked jobs for each of them.
+
+**People** ([design of Sites, 5.3](../design/sites/05-people-and-work.md#53-when-the-number-changes)). How long a job takes hangs on how many people the agency has. When that number or the shares of the crews change, each job that runs keeps the part of it that is done, and the rest is worked out by the new number. The World adds to that part only at such a change, or when the job is struck, and never at a step, so neither the length of a step nor a save moves the end of a job. The function that works out dates never counts on a promise that is still open.
 
 ## 13. Views and predicted paths
 
@@ -249,6 +253,14 @@ The table is the worst case. An uncrewed craft that has kept its orbit for 60 da
 
 A band that is only drawn may arrive at any time. The band a flight is judged against is a different thing: it is fixed at the Commit and saved ([04](04-saves-and-replay.md), section 3). The core updates it from readings at fixed times, spread over many steps by the rule in section 10.
 
+**The way home** of a crewed flight ([design of the Crew, 4.3](../design/crew/04-the-way-home.md#43-which-one-is-shown)) can end a gate, though never one that leads home, and it can raise an alert. So the World asks for it itself, at the grid times that follow from 4.3, and the answer is part of its state and the same on every computer. It starts from the agency's estimate and takes the plan's own return first, then the others from the earliest start on, up to the first one that counts. The clock waits until the answer is there. For each return it asks in this order:
+
+- **The cheap questions:** has no part failed that it needs, do wear and dose allow it, do the cabin's clocks last until the splashdown, and can a ship be there in time? One quick run (document 15, PRE-M4) with every input at its mean gives time and place. Half a day has 720 starts for each text, and most of them end here.
+- **The path,** by quick runs, about 26 for a band. They judge the propellant, and the cheap questions once more in the worst case. We estimate 40 ms of one core.
+- **The load, the landing and the shield,** which need full runs. At the cost that simulation document 04 gives, 26 entries of 500 s take 20 to 40 s of one core. That is too much for every ten minutes of a flight, so a cheaper way is an open question below.
+
+If none counts, the return that 4.5 of that design speaks of goes through all of these, because its sentence names what closes it in an order of its own. What the go gate costs, which asks for a way home from every later point of the plan, has to be measured.
+
 **10,000,000x** (a year passes in 3.2 s) is for campaigns with few craft near planets. By the simulation team's counts an averaged low Earth orbit costs 0.012 core, an averaged low lunar one 0.65, and a base with ten events a day 0.12. A craft in a high orbit is still integrated and costs about 0.1; one in cruise, such as the Long Shot, under 0.001. The fleet above with 20 bases would need about 3 cores if its 60 distant craft are in cruise and 9 if all are in high orbits. When cores run short, the clock slows in proportion.
 
 ## 16. When something goes wrong
@@ -296,6 +308,7 @@ Rejected: replacing a bad number with zero, which invents physics.
 | Question | Who decides |
 |---|---|
 | What opening a table-flown flight shows during the minute or so that its full job takes | Interface lead, with us, before release III |
+| How the load, the landing and the shield of a way home are judged every ten minutes of a crewed flight without 20 s of work each time. A table for each vehicle and text over the speed and the angle of the entry is one way. It must give the figures that the planner shows | Whoever builds the way home, with us and the simulation team |
 | How close is "close" for a background satellite to become a full craft, so that one launch to low orbit doesn't wake the whole fleet | `sim-orbit` owner, with us |
 
 ## Sources

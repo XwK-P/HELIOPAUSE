@@ -98,7 +98,7 @@ Color is the second way anything is said, never the first. The palette is small 
 - **Must.** Every color has at least seven times the contrast of its ground, measured as the Web Content Accessibility Guidelines measure it. Each of the ten colors above passes, from 7.0 to 15.6. They are starting values to be judged on the first contact sheet.
 - **Must.** High contrast (GDD 8.7) uses white on black or black on white, keeps every pattern, and thickens every line by half.
 - **Must.** There is no color for "good". A healthy reading is ink. Green is not used for state at all.
-- **Must.** Every state that has a color also has a shape. An annunciator that is not lit is a thin dotted outline. A caution is a solid outlined box. A warning is a filled box with its lettering reversed. A selection is a bracket. What the hand has taken carries a solid lozenge (section 4.3). The state of a gate's row is a circle, hollow for go and filled with a stroke through it for no go (section 5). On a Console a box is an annunciator and never anything else.
+- **Must.** Every state that has a color also has a shape. An annunciator that is not lit is a thin dotted outline. A caution is a solid outlined box. A warning is a filled box with its lettering reversed. A selection is a bracket (section 2.6). What the hand has taken carries a solid lozenge (section 4.3). The state of a gate's row is a circle, hollow for go and filled with a stroke through it for no go (section 5). On a Console a box is an annunciator and never anything else.
 - **Must.** A mark laid over the world carries a thin dark casing on both sides, so that it reads over black sky and over sunlit ground alike. Its brightness on screen does not depend on the scene's exposure (principles, section 2).
 
 ### 2.5 Lettering
@@ -124,6 +124,23 @@ The game has two faces.
 - **Must.** Nothing a flight depends on is drawn smaller than 9 pixels at any setting. Below that the renderer switches to its simplified face (technical design 03), which is for panels seen from across a cockpit and for a Console seen whole. Anything shown that small can be brought closer by one action (section 4.3).
 - **Must.** The lettering is narrow. Until it is made, instruments are set in B612, an open face whose files and license are in `crates/helio-ui/fonts`, and the short names on a Console's faces are measured in it at capitals 12 pixels high (Procedures design 5.5). A line set in the drawn lettering is no wider than the same line in B612 at the same capital height, so every name still fits its face when the lettering takes B612's place.
 - **Must.** Words are in sentence case. Capitals are for tags of one word, such as EST and PLAN, and for call signs.
+
+### 2.6 Three brackets
+
+A bracket says "this one". Three things say it, and they are told apart at a glance: by shape, by weight and by whose color they have.
+
+| Bracket | Who points | Shape | Color |
+|---|---|---|---|
+| The focus | The player. The next input goes here (section 8) | Two upright brackets, one at each side of the control and as tall as it, two units thick. They stand six units from the control | Hand |
+| The step | The game's Help: what a guided step or the cue of a hint means (section 3.3) | Four corners with nothing between them, one unit thick. They stand three units from the control, inside the place of the focus. One such corner, small, begins the line of the step | Hand |
+| The run | The running Procedure: the step it is on in the steps panel, and for 2 s each control that it has just moved (section 4.3, Procedures design 5.5) | Two upright brackets like the focus, one unit thick. Around a control they stand three units from it | Ink |
+
+- **Must.** The hand color is the player's (section 2.4). The step's bracket has it because it shows where the hand is asked to go. The run's bracket is in ink, as every mark of the run is (section 4.3), because nothing that the vehicle does by itself is the hand's.
+- **Must.** The focus has a place of its own, so it is seen whole together with either of the others. That matters most for the step, because a player who follows a step moves the focus onto the very control that the step means.
+- **Must.** The step and the run share a place. When the run has just moved the very control that a step means, the run's bracket is left out there for those 2 s, so that nothing hangs on color alone. The steps panel still marks the step that the run is on, and the control itself shows where it stands and where the run wants it (section 4.3).
+- **Must.** While a guard is down, its cover is drawn close around the switch, where a thin bracket would stand and could not be seen. The step's and the run's bracket then stand around guard and switch together, as one thing. With the guard up, each has its own.
+- **Must.** They differ without color too (IFC-01): the focus from the run by one unit of weight, and the step from both by its shape.
+- **Must.** A bracket around one control never touches a neighbor or a bracket around it. The six units of the focus are the widest any of them reaches.
 
 ## 3. Reading
 
@@ -153,12 +170,20 @@ The tone is earnest, dry and warm, with no exclamation marks, superlatives or jo
 
 ### 3.3 Guided steps
 
-The teaching document decides what is taught and when. The interface gives a guided step its form (GDD 8.4).
+The teaching design decides what is taught and when (its sections 2, 5 and 6). The interface gives a guided step its form (GDD 8.4).
 
-- **Must.** A step shows the control to use, one sentence saying why, and the effect on the world as it happens.
-- **Must.** The control is pointed out by a bracket drawn in the hand color, in the instrument register. In a cockpit the bracket is a mark laid over the panel. The panel itself is never lit, tinted or made to glow (principles, section 2).
-- **Must.** The sentence sits in one fixed place beside the caption line and never covers the control or the instrument it names.
-- **Must.** A step waits. It has no timer and does not repeat itself.
+- **Must.** A step shows the control to use, one line saying what to do and why, and the effect on the world as it happens.
+- **Must.** The line stands in the right half of the two rows at the bottom of the frame, in the lower row, and the captions have the left half (section 4.1). It never covers the control or the instrument it names. When a term of the glossary comes up for the first time, its one plain sentence stands in the upper row, directly over the step, and begins with the term.
+- **Must.** Neither half gives way to the other. With the captions off or the steps hidden, the other half stays empty, because the frame never moves. A caption is never shortened, held back or moved for a step.
+- **Must.** In a window under 60 cells wide (Procedures design 5.1) there is no room for two halves. The captions take the upper row and the step the lower one, each over the whole width. The sentence of a term stands in the upper row while no caption is there. A caption takes that row at once, and the sentence comes back after it. If a caption needs both rows, the step waits until it is gone, and its bracket stays. No window is narrower than 30 cells, so the narrowest place for a line is 25: 30, less one for the small bracket and four for the control.
+- **Must.** A step is not a call on the loop, and neither is the sentence of a term. They have no speaker and no voice, and they are set in the text face (section 2.5).
+- **Must.** The control is pointed out by the step's bracket (section 2.6), in the instrument register. The same mark, small, begins the line of the step, so that the two are seen to belong together. In a cockpit the bracket is a mark laid over the panel, and for an action on the world, such as "Step in", it is a mark laid over the world (section 2.4). Neither the panel nor the world is ever lit, tinted or made to glow (principles, section 2).
+- **Must.** There is one such bracket at most. It stands around what the action acts on and never around empty space. If that is not in view where the player is, it stands around the name of the place in the frame, which leads to every other place (section 4.1). It never moves the focus (section 1.2).
+- **Must.** A step names the key or button that is bound to its action now, on the device that was used last.
+- **Must.** One control, "Hide steps", stands at the right end of the lower row and never moves. It hides the step, its bracket and the sentences of terms in one act, and reads "Show steps" from then on.
+- **Must.** A step waits. It has no timer and does not repeat itself. And nothing waits for a step: no control, place, reading or value is held back until one has been done (teaching design 2.2).
+- **Must.** The cue of a hint is the same bracket, around the thing that answers the hint's question, and the question is seen again in the caption line. While the cue stands, a guided step keeps its line and has no bracket (teaching design 6.2). The offer that follows the cue is text in the caption line, with the action that accepts it (section 8). "No hints" stands beside a hint while it is there.
+- **Must.** An offer needs the captions, because it is only text. While they are off, a hint stays at its cue: the question is heard, the bracket stands, and "Accept" does nothing. Otherwise one input would hand over an axis for an offer that nobody has read. With the captions on again the offer comes (teaching design 6.2).
 
 ### 3.4 Asking what something is
 
@@ -175,10 +200,12 @@ A thin frame is present in every place and all along the Pull-Back. It never mov
 | Part | Where | What it shows |
 |---|---|---|
 | The clock | Top left | The campaign date and time, and the rate as a word and a figure: paused, slow, real time, a multiple, or Run Ahead |
-| The seat | Top center | Where the player is: the place, the Console or seat, and for a vehicle commanded from afar the round trip and what it allows, such as "round trip 2.6 s: move and wait" (GDD 5.13) |
+| The seat | Top center | Where the player is: the place, the Console or seat, and for a vehicle commanded from afar the round trip and what it allows, such as "round trip 2.6 s: move and wait" (GDD 5.13). The name of the place is also the control that leads to every other place |
 | Alerts | Top right | Open alerts, the soonest first (section 6) |
-| The caption line | Bottom | The loop's callouts with their speakers, and beside it the current guided step. Captions are on by default. A player may turn them off, and one action turns them on again at any moment (GDD 8.7) |
+| The caption line | Bottom, two rows | In the left half the loop's callouts with their speakers. In the right half the current guided step in the lower row, the sentence of a new term over it, and "Hide steps" at the right end (section 3.3). Captions are on by default. A player may turn them off, and one action turns them on again at any moment (GDD 8.7) |
 
+- **Must.** The name of the place in the frame is a control. It lists the four places, always in the same order: the Bench, the Console, the Manifest and the Record (GDD 2.5). A place that is still closed stands in the list with one line saying what opens it. The entry of the Console names the Console it leads to. The named views of the place where the player is, such as the observation point of a stand, stand in a second group. Going to an entry is a move like any other and never a cut (section 7.1), and "Back" undoes it. The list works while the game is paused, and it covers neither the clock nor the alerts.
+- **Must.** A seat that can be taken stands in that list too, as the control "Take the Seat". It is the one entry that is more than a move. It acts only while the clock runs, the move takes its few seconds on the campaign clock (GDD 5.14), and "Back" does not undo it: a seat is left by leaving it.
 - **Must.** When a seat ends because its person can no longer act, the seat at the top of the frame says so in one line for as long as it holds: "Bishop can't act. You are at the Console." It is the same line whatever has happened to them. It is not an alert and has no "Go there", because there is nowhere to go. A try at "Take the Seat" is answered with "Bishop can't act." The control reads what the agency knows and never the truth, so it gives nothing away. That the seat ends in that frame is settled. That the picture is at that flight's Console on the ground in the same frame is the cut of the art direction's section 1.3, a proposal that waits for the executive producer (Crew design 5.3).
 
 ### 4.2 The Bench
@@ -207,7 +234,7 @@ A Console is generated from an Article's channels: the generator groups them by 
 
 - **Must.** A guarded control takes two separate actions, lifting the guard and throwing the switch, and never two inputs held together (GDD 8.7).
 - **Must.** A control held by the Copilot is tagged with the word "Copilot" and is seen to move (GDD 8.3). Taking it back is one action.
-- **Must.** The step the running Procedure is on is marked on the Console with the same bracket a guided step uses, so the player can always see what the vehicle is doing.
+- **Must.** The step the running Procedure is on is marked in the steps panel with the run's bracket (section 2.6). While the run waits at that step, the same bracket stands around every control that the step has moved, for 2 s after each order (Procedures design 5.5). So the player can always see what the vehicle is doing and what it has just done.
 - **Must.** A control that cannot act in time across the light-time is not removed. It is drawn in dim ink, crossed with one stroke, and it says why: "out of reach: round trip 8 min" (GDD 5.13).
 
 **What a control shows** (Procedures design 4.3, 4.4 and 5.5). A control shows where it stands, where the running Procedure wants it, and whether the player has taken it.
@@ -406,14 +433,18 @@ All input becomes Commands, so every control can be remapped, recorded and repla
 | Point and act | Choose a control and use it |
 | Ask | What is this (section 3.4) |
 | Step in, step out | Go one depth closer or further: Console depths, and the Pull-Back |
+| Places | Open the list at the name of the place in the frame (section 4.1) |
 | Hold up | Bring an instrument flat to the screen |
 | Wording | Plain, Working, Raw |
 | Next alert | Move to the soonest open alert |
 | Acknowledge | Mark every lit caution and warning as seen, and silence the sounder |
+| Accept | Take what the caption line offers, such as the Copilot's offer at the end of a hint (teaching design 6.2). With the captions off there is no offer, and it does nothing. It is never the input of a Commit (section 5) |
+| Captions, steps | Turn the captions off or on, and hide or show the guided steps (sections 3.3 and 4.1) |
 | Pause, slow, Run Ahead | The clock |
 | Back | Undo the last move of the view. It never undoes a Commit |
 
-- **Must.** Everything that can be pointed at can also be reached by moving a focus from control to control, in the order of use. The focus is a bracket in the hand color, two units thick.
+- **Must.** "Step in" and "Step out" walk one ladder, one depth for each act. At a stand it runs from a single instrument to its bank or strip, to the whole Console and to the observation point, with the engine from close by as a rung beside the Console (teaching design 2.10). In a flight it runs from a single instrument to the panel, with no bank between them, then to the cabin, the vehicle from outside, its path, and on outward along the Pull-Back (teaching design 5.9). "Step in" leads to what is picked or selected. With nothing picked it leads one depth in: from a stand's observation point to its Console, from outside a vehicle to its cabin, and from the path to the vehicle. Each is a move and never a cut (section 7.1). Neither closes anything: what ran goes on, and a panel that stood there still stands there. Stepping out of a cabin is looking and not leaving. The player keeps the seat and the stick at every depth, and only leaving the seat ends it (Procedures design 9.6).
+- **Must.** Everything that can be pointed at can also be reached by moving a focus from control to control, in the order of use. The focus is a bracket in the hand color, two units thick (section 2.6).
 - **Must.** No action needs two inputs held together, a timed hold, a rapid repeat or a quick double press. Where a hold is the natural form, as on a throttle, a latching alternative exists.
 - **Must.** Every phase can be completed with one hand, with the Copilot on the other axes (GDD 8.7).
 - **Must.** A pointer target is at least 28 pixels in each direction at 1080p and the default text size, and grows with the setting.
@@ -494,7 +525,7 @@ The interface direction adds six things that the game design document does not a
 | Point | Owner |
 |---|---|
 | The drawn lettering of section 2.5 is not made yet. Instruments are set in B612 until it is | Art direction and the technical design (06) |
-| The dotted outline of an unlit annunciator, the lozenge of the hand, the cut corners of a control that ends a run and the circles of a gate's row are first forms, to be judged on the first contact sheet of a Console | Interface direction, when the first Console is reviewed |
+| The dotted outline of an unlit annunciator, the lozenge of the hand, the cut corners of a control that ends a run, the circles of a gate's row and the three brackets of section 2.6 with their distances are first forms, to be judged on the first contact sheet of a Console. The tightest place for the brackets is a guarded switch, and that sheet has to show all three there | Interface direction, when the first Console is reviewed |
 | The text face: which licensed face, and which languages the game ships in. A script beyond Latin needs a face of its own | Technical design 06 |
 | The color values, which pass the contrast measure and have not yet been looked at by a person or tried against the common kinds of color blindness | Executive producer, on the first contact sheet |
 | The planner's solutions and how correction allowances are set. This document gives how they are shown | The Procedure language and the Console |

@@ -298,8 +298,8 @@ for far, block in steps:
 check(on == {"ions"}, "one instrument is left at the end")
 rate = 5
 for _, block in steps[:2] + steps[:1]:
-    act(block, 70)
-check(rate == 3, "at 70 AU the first distance is changed: its lines act once more, and it goes on sending at step 3")
+    act(block, 60)
+check(rate == 3 and steps[1][0] < 60 < steps[2][0] - 3, "at 60 AU the first distance is changed: its lines act once more, and it goes on sending at step 3")
 watts = {part: float(r[4]) for r in rows(section(BEN / "09-spacecraft-families.md", "9.5")) for part, kind in instruments.items() if r[0] == f"`{kind}`"}
 made = {int(r[0]): float(r[1]) for r in rows(section(BEN / "07-vehicles.md", "7.10")) if len(r) == 3 and r[0] in ("42", "83")}
 left = (58.5 - sum(w for i, w in watts.items() if i not in on)) / 0.9 + 3  # BEN 7.10: 58.5 W for all, a tenth is lost
