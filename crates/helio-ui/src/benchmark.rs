@@ -25,6 +25,8 @@ pub struct Test {
 pub const MINIMUM: Test = Test { id: "X-03", quality: "Minimum", size: [1920, 1080], goal: 30.0, least: 20.0 };
 /// For a Windows PC with a card like an RTX 4060.
 pub const RECOMMENDED: Test = Test { id: "X-14", quality: "Recommended", size: [2560, 1440], goal: 60.0, least: 40.0 };
+/// For the fastest graphics cards. No experiment asks for it, so it has no go-ahead and no limits.
+pub const ULTRA: Test = Test { id: "Ultra", quality: "Ultra", ..RECOMMENDED };
 
 /// How far the scene goes on from one picture to the next.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

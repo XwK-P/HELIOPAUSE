@@ -23,6 +23,7 @@ heliopause [options]
                          at a steady 60 a second, save the results, and quit
   --benchmark-both       the same at Recommended and 2560x1440 (X-14) and at Minimum. WGPU_BACKEND=vulkan or dx12 in the
                          environment chooses how Windows talks to the graphics card
+  --benchmark-ultra      the same at Ultra and 2560x1440, after those of --benchmark-both if both are asked for
   --reduced-motion       a camera that stays put, and a short fade in place of the take's push
   --reduced-flash        brightness on the screen rises slowly, never at once
   --quality NAME         minimum, recommended, high or ultra; the menu offers the same. A benchmark takes its own
@@ -54,6 +55,7 @@ pub struct Options {
     pub benchmark: bool,
     /// The benchmark at Recommended and at Minimum.
     pub benchmark_both: bool,
+    pub benchmark_ultra: bool,
     pub reduced_motion: bool,
     pub reduced_flash: bool,
     /// Its place in `QUALITIES`.
@@ -79,6 +81,7 @@ impl Default for Options {
             no_window: false,
             benchmark: false,
             benchmark_both: false,
+            benchmark_ultra: false,
             reduced_motion: false,
             reduced_flash: false,
             quality: 0,
@@ -113,6 +116,7 @@ impl Options {
                 "--no-window" => o.no_window = true,
                 "--benchmark" => o.benchmark = true,
                 "--benchmark-both" => (o.benchmark, o.benchmark_both) = (true, true),
+                "--benchmark-ultra" => (o.benchmark, o.benchmark_ultra) = (true, true),
                 "--reduced-motion" => o.reduced_motion = true,
                 "--reduced-flash" => o.reduced_flash = true,
                 "--quality" => o.quality = quality(&value()?)?,
