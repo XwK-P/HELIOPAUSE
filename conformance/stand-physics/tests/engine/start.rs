@@ -120,7 +120,9 @@ fn settles_at_what_it_is_asked_for() {
 fn a_shorter_run_stops_alike() {
     let run = |duration: f64| ask(&question("firing").with("duration", duration));
     let (short, long) = (run(20.0), run(30.0));
-    for (name, quantity) in [("time_to_half", "to half the pressure"), ("time_to_10", "to 10% of it"), ("thrust_impulse_after_cutoff", "impulse")] {
+    let half = |run: &Reply, cutoff: f64| run.trace("engine.chamber_pc").falls_to(0.5 * RATED_PRESSURE, 5.0) - cutoff;
+    report("PRP-V42", "after a cutoff at 20 s over one at 30 s, to half the pressure", half(&short, 20.0) / half(&long, 30.0));
+    for (name, quantity) in [("time_to_10", "to 10% of it"), ("thrust_impulse_after_cutoff", "impulse")] {
         report("PRP-V42", &format!("after a cutoff at 20 s over one at 30 s, {quantity}"), short.number(name) / long.number(name));
     }
 }

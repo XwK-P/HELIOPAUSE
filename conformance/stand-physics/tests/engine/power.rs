@@ -51,12 +51,14 @@ fn pumps_take_the_power_they_took() {
     report("PRP-V6", "turbine flow of the Redstone A-7 at its published power", 758.0 * HORSEPOWER / gas.number("turbine_power") / POUND);
 }
 
-/// The pumps of PRP-V6 leave 10% of room. This one leaves none: every value is given, so the power follows from the formula.
+/// The pumps of PRP-V6 leave 10% of room. These leave none: every value is given, so the power follows from the formula.
+/// The densities are not those of oxygen and alcohol, so a model that takes its own shows.
 #[test]
 fn a_pump_works_against_what_it_adds() {
-    let pumps = ask(&with_pumps(Pump(1_000.0, 700.0, 100.0, 0.7), Pump(900.0, 900.0, 300.0, 0.6), 700.0));
+    let asked = with_pumps(Pump(1_000.0, 700.0, 100.0, 0.7), Pump(900.0, 900.0, 300.0, 0.6), 700.0).with("oxygen_density", 1_000.0);
+    let pumps = ask(&asked);
     let wanted = |volume: f64, rise: f64, efficiency: f64| volume * GPM * rise * PSI / efficiency;
-    let (oxygen, fuel) = (wanted(1_000.0, 600.0, 0.7), wanted(900.0, 600.0, 0.6));
+    let (oxygen, fuel) = (wanted(1_141.0, 600.0, 0.7), wanted(900.0, 600.0, 0.6));
     report("PRP-V37", "power of an oxygen pump over flow by pressure rise by efficiency", pumps.number("oxygen_pump_power") / oxygen);
     report("PRP-V37", "power of a fuel pump over flow by pressure rise by efficiency", pumps.number("fuel_pump_power") / fuel);
 }
