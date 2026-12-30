@@ -81,7 +81,7 @@ struct Around { sum: vec3f, squares: vec3f }
 
 // The color, and how much of the light behind the steam gets through.
 fn look(at: vec2i) -> vec4f {
-    let c = textureLoad(lit, clamp(at, vec2i(0), vec2i(frame.size) - 1), 0);
+    let c = textureLoad(lit, at, 0);
     return vec4f(to_ycocg(squeeze(c.rgb)), c.a);
 }
 
@@ -100,33 +100,37 @@ const RIM_BLEND: f32 = 0.7;       // share of the newest frame at the fire's edg
 const CLEARANCE: f32 = 2.0;       // m; what the cloud's surface comes nearer to may be hidden any moment. Tuned by judgment
 const STIRRED_BLEND: f32 = 0.6;   // share of the newest frame while the light jumps
 
+const NEXT = vec3f(-1.0, 0.0, 1.0);
+
 @fragment
 fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let pixel = vec2i(in.position.xy);
+    let last = vec2i(frame.size) - 1;
+    // Undoes this frame's sub-pixel shift, so that a still picture stays put.
+    let shift = vec2f(frame.jitter.x, -frame.jitter.y) * 0.5 * frame.size;
+    let across = exp(-2.2 * (NEXT - shift.x) * (NEXT - shift.x));
+    let down = exp(-2.2 * (NEXT - shift.y) * (NEXT - shift.y));
     var around = Around();
-    var weight = 0.0;
     var closest = 0.0;
     var brightest = 0.0;
     var darkest = 1.0;
     var now = vec3f(0.0);
     var hidden = 0.0;
     for (var k = 0; k < 9; k++) {
-        let o = vec2i(k % 3, k / 3) - 1;
-        let seen = look(pixel + o);
+        let q = clamp(pixel + vec2i(k % 3, k / 3) - 1, vec2i(0), last);
+        let seen = look(q);
         let c = seen.rgb;
         add(&around, c);
-        // Undo this frame's sub-pixel shift, so that a still picture stays put.
-        let d = vec2f(o) - vec2f(frame.jitter.x, -frame.jitter.y) * 0.5 * frame.size;
-        let w = exp(-2.2 * dot(d, d));
+        let w = across[k % 3] * down[k / 3];
         now += c * w;
-        hidden += (1.0 - seen.a) * w;
-        weight += w;
+        hidden += seen.a * w;
         brightest = max(brightest, c.x);
         darkest = min(darkest, c.x);
-        closest = max(closest, textureLoad(scene_depth, clamp(pixel + o, vec2i(0), vec2i(frame.size) - 1), 0));
+        closest = max(closest, textureLoad(scene_depth, q, 0));
     }
-    now /= weight;
-    hidden /= weight;
+    let weight = 1.0 / (dot(across, vec3f(1.0)) * dot(down, vec3f(1.0)));
+    now *= weight;
+    hidden = 1.0 - hidden * weight;
     var before = previous_uv(in.uv, closest);
     let steam = steam_nearby(in.uv);
     // A wire in front of the cloud stays where it is while the cloud drifts by behind it, and so does the fire's edge.
@@ -147,7 +151,7 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
         var sum = now;
         var count = 1.0;
         for (var k = 0; k < 9; k++) {
-            let seen = look(pixel + (vec2i(k % 3, k / 3) - 1) * APART);
+            let seen = look(clamp(pixel + (vec2i(k % 3, k / 3) - 1) * APART, vec2i(0), last));
             let c = seen.rgb;
             // Neither the fire nor what stands before the cloud belongs to it.
             if c.x > FIRE || 1.0 - seen.a < 0.7 * hidden { continue; }

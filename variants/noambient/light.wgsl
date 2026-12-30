@@ -22,16 +22,17 @@ fn emitter_visibility(i: u32, p: vec3f, spread: vec3f) -> f32 {
     return shadow_at(i, p - e.position + spread * e.radius);
 }
 
-// The same for a point on a surface that faces along `n`. The sampled point stays on the surface: beside the fire
-// half of them would otherwise lie behind it, in its own shadow.
-fn surface_visibility(i: u32, p: vec3f, n: vec3f, spread: vec3f) -> f32 {
+// The same for a point on a surface that faces along `n`. The light comes from direction `l`, whose cosine to `n` is
+// `nl`. The sampled point stays on the surface: beside the fire half of them would otherwise lie behind it, in its own
+// shadow.
+fn surface_visibility(i: u32, p: vec3f, n: vec3f, l: vec3f, nl: f32, spread: vec3f) -> f32 {
     let e = frame.emitters[i];
     let d = p - e.position;
-    let l = normalize(d);
-    let aside = d + (spread - l * dot(spread, l)) * e.radius;
-    let slope = dot(aside, n);
-    let onto = select(1.0, clamp(dot(d, n) / slope, 0.5, 1.0), slope < 0.0);
-    return shadow_at(i, aside * onto);
+    let along = dot(spread, l);
+    let under = dot(d, n);
+    let slope = under + (dot(spread, n) - along * nl) * e.radius;
+    let onto = select(1.0, clamp(under / slope, 0.5, 1.0), slope < 0.0);
+    return shadow_at(i, (d + (spread - l * along) * e.radius) * onto);
 }
 
 // Whether light reaches the place `d` away from emitter `i`.
@@ -42,20 +43,21 @@ fn shadow_at(i: u32, d: vec3f) -> f32 {
     return textureSampleCompareLevel(shadow_maps, shadow_sampler, f.xy * 0.5 + 0.5, i32(frame.emitters[i].shadow + f.z), depth);
 }
 
+// Share of lamp `i`'s light in the middle of its beam that goes to a place from which the lamp lies in direction `l`.
+fn lamp_share(i: u32, l: vec3f) -> f32 {
+    let edge = smoothstep(frame.lamps[i].cos_outer, frame.lamps[i].cos_inner, -dot(l, frame.lamps[i].direction));
+    return edge * edge;
+}
+
 // Light arriving from lamp `i`, candela per square meter at one meter, before shadow.
 fn lamp_beam(i: u32, p: vec3f) -> vec3f {
-    let l = frame.lamps[i];
-    let d = p - l.position;
-    let c = dot(normalize(d), l.direction);
-    let edge = smoothstep(l.cos_outer, l.cos_inner, c);
-    return l.intensity * edge * edge;
+    return frame.lamps[i].intensity * lamp_share(i, normalize(frame.lamps[i].position - p));
 }
 
 fn lamp_visibility(i: u32, p: vec3f, spread: vec2f) -> f32 {
-    let l = frame.lamps[i];
-    let q = l.view_proj * vec4f(p, 1.0);
+    let q = frame.lamps[i].view_proj * vec4f(p, 1.0);
     if q.w <= 0.0 { return 0.0; }
     let ndc = q.xyz / q.w;
     let uv = vec2f(ndc.x, -ndc.y) * 0.5 + 0.5 + spread * 0.0012;
-    return textureSampleCompareLevel(shadow_maps, shadow_sampler, uv, i32(l.shadow), ndc.z * 1.004 + 0.00002);
+    return textureSampleCompareLevel(shadow_maps, shadow_sampler, uv, i32(frame.lamps[i].shadow), ndc.z * 1.004 + 0.00002);
 }

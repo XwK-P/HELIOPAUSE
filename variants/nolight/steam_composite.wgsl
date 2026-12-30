@@ -38,27 +38,35 @@ fn add_ray(sum: ptr<function, Sum>, ray: vec4f, start: f32, half: f32, end: f32,
 
 // Both parts at `uv`, in front of a surface `far` away.
 fn steam_around(uv: vec2f, far: f32) -> Around {
-    let n = vec2i(textureDimensions(part_span));
-    let at = uv * vec2f(n) - 0.5 - frame.ray_corner;
+    let last = vec2i(textureDimensions(part_span)) - 1;
+    let at = uv * vec2f(textureDimensions(part_span)) - 0.5 - frame.ray_corner;
     let base = vec2i(floor(at));
     let f = at - floor(at);
     var front = Sum();
     var back = Sum();
     var fits = 0.0;
-    // The four nearest rays, and where none of them ends near the pixel's surface, the twelve around those.
-    for (var k = 0; k < 16; k++) {
-        if k == 4 && fits > 0.05 { break; }
-        var o = vec2i(k & 1, k >> 1);
-        if k >= 4 { o = RING[k - 4]; }
-        let q = clamp(base + o, vec2i(0), n - 1);
-        let span = textureLoad(part_span, q, 0);
-        let side = max(1.0 - abs(vec2f(o) - f) * select(1.0, 0.5, k >= 4), vec2f(0.0));
-        let beside = side.x * side.y * select(1.0, 0.3, k >= 4) + 0.002;
-        let ahead = add_ray(&front, textureLoad(lit_front, q, 0), span.y, span.w, span.x, far, beside);
-        fits += min(ahead, add_ray(&back, textureLoad(lit_back, q, 0), span.z, span.w, span.x, far, beside));
+    for (var k = 0; k < 4; k++) {
+        let o = vec2i(k & 1, k >> 1);
+        let side = 1.0 - abs(vec2f(o) - f);
+        fits += take_ray(&front, &back, clamp(base + o, vec2i(0), last), far, side.x * side.y + 0.002);
+    }
+    // Where none of the four nearest rays ends near the pixel's surface, the twelve around those are asked as well.
+    if fits <= 0.05 {
+        for (var k = 0; k < 12; k++) {
+            let o = RING[k];
+            let side = max(1.0 - 0.5 * abs(vec2f(o) - f), vec2f(0.0));
+            take_ray(&front, &back, clamp(base + o, vec2i(0), last), far, 0.3 * side.x * side.y + 0.002);
+        }
     }
     return Around(front.total / front.weight, back.total / back.weight);
 }
 const RING = array<vec2i, 12>(
     vec2i(-1, -1), vec2i(0, -1), vec2i(1, -1), vec2i(2, -1), vec2i(-1, 0), vec2i(2, 0),
     vec2i(-1, 1), vec2i(2, 1), vec2i(-1, 2), vec2i(0, 2), vec2i(1, 2), vec2i(2, 2));
+
+// Adds both parts of the ray `q`. Gives back how well it fits.
+fn take_ray(front: ptr<function, Sum>, back: ptr<function, Sum>, q: vec2i, far: f32, beside: f32) -> f32 {
+    let span = textureLoad(part_span, q, 0);
+    let before = add_ray(front, textureLoad(lit_front, q, 0), span.y, span.w, span.x, far, beside);
+    return min(before, add_ray(back, textureLoad(lit_back, q, 0), span.z, span.w, span.x, far, beside));
+}

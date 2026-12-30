@@ -48,6 +48,14 @@ fn grid_uv(p: vec3f) -> vec3f {
     return (asinh3((p - steam.center) / steam.stretch) - steam.first) / steam.span;
 }
 
+// The same, and the mean size of a cell there, m.
+fn grid_place(p: vec3f) -> vec4f {
+    let v = (p - steam.center) / steam.stretch;
+    let root = sqrt(v * v + 1.0);
+    let uv = (sign(v) * log(abs(v) + root) - steam.first) / steam.span;
+    return vec4f(uv, dot(root, steam.stretch * steam.span / steam.cells) / 3.0);
+}
+
 fn grid_point(uv: vec3f) -> vec3f {
     return steam.center + steam.stretch * sinh(steam.first + uv * steam.span);
 }

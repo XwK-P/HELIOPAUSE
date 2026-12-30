@@ -43,7 +43,6 @@ impl GbufferPass {
         let (pipeline, count) = if mirrored { (&self.mirrored, scene.reflected_count) } else { (&self.seen, scene.index_count) };
         let colors = [&images.albedo, &images.shading].map(|view| Some(color(view, LoadOp::Clear(Color::TRANSPARENT))));
         let depth_ops = Some(Operations { load: LoadOp::Clear(0.0), store: StoreOp::Store });
-        let pipeline = if crate::attempt("DISCARD", 0.0) == 1.0 { &self.mirrored } else { pipeline };
         let mut pass = work.render("gbuffer", &colors, Some(RenderPassDepthStencilAttachment { view: &images.depth, depth_ops, stencil_ops: None }));
         pass.set_pipeline(pipeline);
         pass.set_bind_group(0, frame, &[]);
