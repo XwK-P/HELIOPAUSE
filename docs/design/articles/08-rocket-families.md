@@ -102,7 +102,7 @@ assembly = "= 40 h + 8 h * sensor_count"
 
 | Change | Power, W | Battery lasts, min | Radio reaches, km | Side force of a pair of vanes, share of thrust | Four vanes take from the thrust | Dry mass, kg | Work, h |
 |---|---|---|---|---|---|---|---|
-| **Default**: the sounding rocket | 496 | 44 | 4,072 | 0.076 | 2.5% | 69.3 | 988 |
+| **Default** | 496 | 44 | 4,072 | 0.076 | 2.5% | 69.3 | 988 |
 | `platform` | 486 | 44 | 4,072 | 0.076 | 2.5% | 112.5 | 2,188 |
 | `none` for the inertial unit | 246 | 88 | 4,072 | 0.076 | 2.5% | 52.5 | 688 |
 | `clock` | 478 | 45 | 4,072 | 0.076 | 2.5% | 63.8 | 828 |
@@ -110,7 +110,7 @@ assembly = "= 40 h + 8 h * sensor_count"
 | `gimbal`, 5° | 500 | 43 | 4,072 | none | none | 60.2 | 1,018 |
 | Steering `none` | 293 | 74 | 4,072 | none | none | 34.3 | 668 |
 | Vanes of 0.020 m² | 496 | 44 | 4,072 | 0.038 | 1.3% | 66.4 | 988 |
-| Vanes turn 15° | 506 | 43 | 4,072 | 0.114 | 2.5% | 71.3 | 988 |
+| Vanes turn 15°: the sounding rocket | 506 | 43 | 4,072 | 0.114 | 2.5% | 71.3 | 988 |
 | Battery 3,000 Wh | 496 | 327 | 4,072 | 0.076 | 2.5% | 89.3 | 1,040 |
 | Radio 10 W | 528 | 41 | 9,105 | 0.076 | 2.5% | 72.6 | 988 |
 | Two copies | 931 | 23 | 4,072 | 0.076 | 2.5% | 109.7 | 1,768 |
@@ -261,7 +261,7 @@ In this table 700 kg hang on the drogue at a steady speed, 3 km up, and the main
 | `landing-speed` | loads and wear | `landing_speed` | 12 m/s for a vehicle without a crew (F). With a crew the capsule's line rules (9.4) |
 | `afloat` | loads and wear | `floats` | At least `landing_mass`, on a flight that ends at sea |
 
-A parachute is new for every flight: it is packed again for its work hours, `mains` and `drogue` entries, half of them if nothing tore.
+A parachute is new for every flight: it is packed again for the hours of its entry `canopies`, half of them if nothing tore (10.4).
 
 ```toml
 [work.build]
@@ -371,14 +371,14 @@ assembly = "= 40 h + 8 h * sensor_count"
 
 | Change | Specific impulse, s | Impulse aboard, N s | A valve takes, W | Dry mass, kg | With propellant, kg | Work, h |
 |---|---|---|---|---|---|---|
-| **Default**: nitrogen | 70 | 3,326 | 5.0 | 10.3 | 15.3 | 196 |
-| `hydrogen-peroxide` | 159 | 7,564 | 9.6 | 7.5 | 12.5 | 242 |
-| `hydrazine` | 223 | 10,616 | 9.6 | 7.6 | 12.6 | 289 |
-| `nto-mmh` | 298 | 14,152 | 9.6 | 12.3 | 17.3 | 382 |
-| Thrust 50 N each | 70 | 3,326 | 5.0 | 11.0 | 16.0 | 196 |
-| `twelve` | 70 | 3,326 | 5.0 | 11.6 | 16.6 | 268 |
-| Two strings | 70 | 3,326 | 5.0 | 12.6 | 17.6 | 268 |
-| Propellant 20 kg | 70 | 13,302 | 5.0 | 28.3 | 48.3 | 232 |
+| **Default**: nitrogen | 70 | 3,326 | 5.0 | 10.3 | 15.3 | 194 |
+| `hydrogen-peroxide` | 159 | 7,564 | 9.6 | 7.5 | 12.5 | 241 |
+| `hydrazine` | 223 | 10,616 | 9.6 | 7.6 | 12.6 | 287 |
+| `nto-mmh` | 298 | 14,152 | 9.6 | 12.3 | 17.3 | 380 |
+| Thrust 50 N each | 70 | 3,326 | 5.0 | 11.0 | 16.0 | 194 |
+| `twelve` | 70 | 3,326 | 5.0 | 11.6 | 16.6 | 266 |
+| Two strings | 70 | 3,326 | 5.0 | 12.6 | 17.6 | 266 |
+| Propellant 20 kg | 70 | 13,302 | 5.0 | 28.3 | 48.3 | 217 |
 
 | Figure | Formula |
 |---|---|
@@ -392,7 +392,8 @@ assembly = "= 40 h + 8 h * sensor_count"
 
 | Channel | Shown as | Type | Range, states | Default | Always | Does or reads |
 |---|---|---|---|---|---|---|
-| `supply` | Supply | `command.switch` | `shut`, `open`, and with 2 strings also `first`, `second` | `shut` | yes | The valve between tank and jets |
+| `supply` | Supply | `command.switch` | `shut`, `open` | `shut` | yes | The valve between tank and jets |
+| `string`, with 2 strings | String in use | `command.switch` | `both`, `first`, `second` | `both` | no | Which set gets propellant. A jet that sticks open is stopped here |
 | `gas_pressure` | Gas pressure | `measure.pressure` | to 1.25 times the figure | 1, 1 to 2 | yes | |
 | `level` | Level | `measure.level` | to 1 | 1, 1 to 2 | yes | Worked out from pressure and temperature, so its band is wide |
 | `push_x`, `push_y`, `push_z`, with `sixteen` | Push ahead, sideways, up | `command.setting` | −1 to 1, 0.01 | 0 | no | For a dance of two vehicles |
@@ -407,7 +408,7 @@ assembly = "= 40 h + 8 h * sensor_count"
 ```toml
 [work.build]
 jets     = "= 12 h * count * propellant_work"                                  # nitrogen 1.0, peroxide 1.3, hydrazine 1.6, nto-mmh 2.2
-tank     = "= (60 h + 8 h * (propellant_mass / 1 kg)^0.67) * propellant_work"
+tank     = "= (60 h + 10 h * sqrt(propellant_mass / 1 kg)) * propellant_work"
 assembly = "= 40 h + 8 h * sensor_count"
 ```
 
@@ -432,14 +433,14 @@ assembly = "= 40 h + 8 h * sensor_count"
 
 | Change | Propellant, kg | Burns, s | Mean thrust in vacuum, kN | Highest pressure, bar | Specific impulse in vacuum, s | Case and nozzle, kg | Gives 100 kg, m/s | Work, h |
 |---|---|---|---|---|---|---|---|---|
-| **Default** | 1,194 | 27.9 | 118.7 | 46.9 | 282.8 | 151.5 | 4,850 | 1,043 |
-| `htpb` | 1,223 | 29.0 | 118.4 | 46.6 | 286.3 | 155.2 | 4,932 | 1,118 |
-| Bore 0.36 m | 1,057 | 21.4 | 136.8 | 52.2 | 282.8 | 142.7 | 4,654 | 1,025 |
-| Two segments of 0.80 m | 1,194 | 28.4 | 116.6 | 55.5 | 282.8 | 167.6 | 4,708 | 1,049 |
-| Three segments of 1.60 m, throat 260 mm | 3,582 | 30.1 | 330.3 | 37.8 | 282.8 | 406.2 | 5,793 | 1,666 |
-| Throat 115 mm | 1,194 | 22.6 | 146.7 | 85.8 | 282.8 | 224.1 | 4,283 | 1,009 |
-| Throat 180 mm | 1,194 | 36.6 | 90.5 | 21.6 | 282.8 | 104.8 | 5,329 | 1,122 |
-| Area ratio 50 | 1,194 | 27.9 | 125.2 | 46.9 | 298.2 | 151.5 | 5,115 | 1,236 |
+| **Default** | 1,194 | 27.9 | 118.7 | 46.9 | 282.8 | 151.5 | 4,850 | 1,039 |
+| `htpb` | 1,223 | 29.0 | 118.4 | 46.6 | 286.3 | 155.2 | 4,932 | 1,113 |
+| Bore 0.36 m | 1,057 | 21.4 | 136.8 | 52.2 | 282.8 | 142.7 | 4,654 | 1,020 |
+| Two segments of 0.80 m | 1,194 | 28.4 | 116.6 | 55.5 | 282.8 | 167.6 | 4,708 | 1,045 |
+| Three segments of 1.60 m, throat 260 mm | 3,582 | 30.1 | 330.3 | 37.8 | 282.8 | 406.2 | 5,793 | 1,700 |
+| Throat 115 mm | 1,194 | 22.6 | 146.7 | 85.8 | 282.8 | 224.1 | 4,283 | 1,005 |
+| Throat 180 mm | 1,194 | 36.6 | 90.5 | 21.6 | 282.8 | 104.8 | 5,329 | 1,118 |
+| Area ratio 50 | 1,194 | 27.9 | 125.2 | 46.9 | 298.2 | 151.5 | 5,115 | 1,233 |
 
 Each piece of the grain adds surface, and the throat has to grow with it. Three pieces of 1.60 m over the throat of 140 mm would burn at 254 bar. `auto` finds no case for that and says `no-case-holds`. With a throat of 260 mm they burn at 38 bar. A player may also type a thinner case. Then the Bench builds it, and `case-pressure` says how far past its limit it is.
 
@@ -464,7 +465,7 @@ It can't be tested and then flown: a firing uses the unit up. So Heritage on it 
 ```toml
 [work.build]
 case     = "= 150 h + 0.35 h * dry_mass / 1 kg"
-grain    = "= (200 h + 0.25 h * (propellant_mass / 1 kg)^0.9) * mix_work"       # pban 1.0, htpb 1.2
+grain    = "= (200 h + 0.12 h * propellant_mass / 1 kg) * mix_work"       # pban 1.0, htpb 1.2
 nozzle   = "= 100 h + 600 h * sqrt(exit_area / 1 m^2)"
 assembly = "= 60 h + 8 h * sensor_count"
 ```

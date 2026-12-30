@@ -59,11 +59,12 @@ class Envelope:
             self.add(run)
 
     def add(self, run):
-        """A new clean run. If the list is full, the one that the others cover best gives way, or the oldest."""
+        """A new clean run. If the list is full, the run that the others cover best gives way, be it the new one. Two
+        that are alike differ by rounding, so the oldest goes of those within 1e-9 of the smallest novelty."""
         self.runs.append(run)
         if len(self.runs) > MOST:
-            covered = [Envelope.of(self, self.runs[:i] + self.runs[i + 1:]).asked(r)["novelty"] for i, r in enumerate(self.runs[:-1])]
-            del self.runs[covered.index(min(covered))]
+            covered = [Envelope.of(self, self.runs[:i] + self.runs[i + 1:]).novelty(r) for i, r in enumerate(self.runs)]
+            del self.runs[next(i for i, v in enumerate(covered) if v <= min(covered) + 1e-9)]
 
     @staticmethod
     def of(env, runs):
@@ -88,6 +89,13 @@ class Envelope:
         return [r for r in counting if self.differs(plan, r) == off and all(r.get(c) == like.get(c) for c in MUST)], off, axes
 
     # -- the rule of PRE-M9 over those runs
+
+    def novelty(self, plan):
+        """The novelty alone. It is 1 without a run that the plan can be compared with."""
+        runs, off, axes = self.compared(plan)
+        if not runs or off:
+            return 1.0
+        return Cloud([self.scales[c] for c in axes], [[r[c] for c in axes] for r in runs]).novelty(np.array([plan[c] for c in axes], float))[0]
 
     def asked(self, plan):
         """Everything that a page says of a plan."""
@@ -336,6 +344,23 @@ def envelopes():
         gone = next(r for r in full if not any(r is x for x in e.runs))
         lost += not e.asked(gone)["inside"]
     check("a run that gave way in a list of 32 still lies inside", lost == 0, f"{lost} of 40 don't")
+    base = {c: v for c, v in env.runs[0].items() if c in ASCENT}
+    apart = [{**base, "flight": i + 1, "limits": {"wind": 45}, "air-temperature": 100.0 * i} for i in range(33)]
+    wrong = 0
+    for twin in (0, 9, 18, 31):
+        # Runs that cover nothing of each other, but for the last one and one before it.
+        same_as = Envelope(ASCENT, apart[:32] + [{**apart[twin], "flight": 33}])
+        wrong += [r["flight"] for r in same_as.runs] != [n for n in range(1, 34) if n != twin + 1]
+        strict = Envelope(ASCENT, apart[:32] + [{**apart[twin], "flight": 33, "limits": {"wind": 40}}])
+        wrong += [r["flight"] for r in strict.runs] != list(range(1, 33))
+    check("of two that are alike the older gives way, and a stricter one to a looser one", wrong == 0, f"{wrong} of 8 don't")
+    wrong = 0
+    for _ in range(20):
+        # Among runs at random the novelty of two twins differs by rounding, and that must not decide.
+        wide = [{**{c: v + rng.gauss(0, 1.5) * ASCENT[c][0] for c, v in base.items()}, "flight": i + 1} for i in range(32)]
+        e = Envelope(ASCENT, wide + [{**rng.choice(wide), "flight": 33}])
+        wrong += 33 not in [r["flight"] for r in e.runs]
+    check("the older of two that are alike also gives way among runs at random", wrong == 0, f"{wrong} of 20 don't")
 
 
 # ---- the ledger test -----------------------------------------------------------------------------------------------

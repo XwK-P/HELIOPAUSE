@@ -197,7 +197,7 @@ def jets(inertia=600., arm=.55, **kw):
     o.tank = 299.8*m/250.+2 if cold else (2 if d['propellant'] == 'nto-mmh' else 1)*3+71.2*m/rho/.75                                            # [R] gas at 240 bar; bladder tanks a quarter full of gas
     o.feed = 1.0*d['strings']+.09*n+(.3 if not cold else 0.); o.dry = o.jets+o.tank+o.feed; o.mass = o.dry; o.isp = I
     o.impulse = .97*m*I*g0; o.turn = math.degrees(2*F*arm/inertia); o.valve = 5. if cold else 9.5+.006*F                                        # [R] W while a valve is open
-    o.work = dict(jets=12*n*k, tank=(60+8*m**.67)*k, assembly=40.); return o
+    o.work = dict(jets=12*n*k, tank=(60+10*math.sqrt(m))*k, assembly=40.); return o
 
 
 # ---------------------------------------------------------------- 8.7 solid motor
@@ -216,7 +216,7 @@ def solid(**kw):
     o.isp = .96*cf*cs/g0; o.thrust = .96*cf*o.mean*At; o.top = .96*cf*o.peak*At; o.rated = d['rated_pressure'] or up(1.15*o.peak, 1e5)                 # a tenth and a half over the highest pressure [F]
     o.mass = .135*o.propellant_mass*(.4+.6*o.rated/60e5); o.length = N*L+.1*(N-1)+d['diameter']*.4+(math.sqrt(e)-1)*d['throat_diameter']*1.6          # [R] 0.135 at 60 bar; [F] how it goes with pressure
     o.speed = lambda payload: o.isp*g0*math.log((payload+o.mass+o.propellant_mass)/(payload+o.mass))
-    o.work = dict(case=150+.35*o.mass, grain=(200+.25*o.propellant_mass**.9)*MIX[d['propellant']], nozzle=100+600*math.sqrt(At*e), assembly=60.); return o
+    o.work = dict(case=150+.35*o.mass, grain=(200+.12*o.propellant_mass)*MIX[d['propellant']], nozzle=100+600*math.sqrt(At*e), assembly=60.); return o
 
 
 # ---------------------------------------------------------------- 9.1 power unit
@@ -362,7 +362,7 @@ def tank(base='lox', bottle=None, load=0., **kw):
     o.holds = (holds(o.d['diameter'], o.tb, m, 'plain')+(p-25e3)*o.d['diameter']/4)/STR.FS_ULT; return o                                       # [S] STR-M2: the gas helps against the 25 kPa outside at the greatest air pressure
 
 
-def stack(parts, thrust, vacuum, flow, burn, wind=2000., S=None):
+def stack(parts, thrust, vacuum, flow, burn, wind=3000., S=None):
     """Bottom to top: (name, mass dry, propellant, length, diameter). Line load at the foot of each part, the three cases of STR-M2: liftoff, greatest side wind, burnout."""
     M0 = sum(p[1]+p[2] for p in parts); used = min(flow*burn, sum(p[2] for p in parts)); L = sum(p[3] for p in parts); S = S or max(p[4] for p in parts)**2*pi/4
     n0, nb = thrust/(M0*g0), vacuum/((M0-used)*g0); x = L; out = []; carried = 0.; light = 0.; rest = 1-used/max(sum(p[2] for p in parts), 1e-9)
@@ -428,7 +428,7 @@ def stability(D, Lnose, L, fins, xcg, M=0., body=None):
     xf = L-(cr+ct)/2*(1-(.25+.25*w)); xcp = (cn*x+k*xf)/(cn+k); return NS(cn=cn+k, xcp=xcp, margin=(xcp-xcg)/D)
 
 
-def steered(o, path, center, held, wind=2000.):
+def steered(o, path, center, held, wind=3000.):
     """The two lines of 7.6 while the engine burns and the air presses with over 10 kPa. path: (time, Mach, pressure). held(q): side force it can give, as a share of thrust. Sets the greatest share used, with its moment, and the least stability."""
     use = (0., 0., 0., 0., 0.); least = (9., 0., 0.)
     for t, M, q in path:
@@ -444,7 +444,7 @@ def solve(f, lo, hi, want, n=40):
 
 
 # ---------------------------------------------------------------- the sounding rocket: the supplied engine, two tanks of the stand's shape
-ROCKET = dict(D=1.10, nose=2.40, ring=.95, fins=(.60, 1.00, .60), ox=1.12, al=1.17, cone='steel-304l', cone_skin=.8e-3, water=650., wind=2000.)
+ROCKET = dict(D=1.10, nose=2.40, ring=.95, fins=(.60, 1.00, .60), ox=1.12, al=1.17, cone='steel-304l', cone_skin=.8e-3, water=650., wind=3000.)
 T_WATER = 20.                                                                        # s in which the water leaves [F]
 
 
@@ -460,7 +460,7 @@ def sounding(payload=None, cut=None, rocket=None, ox=None, al=None, guide=None, 
     ta = tank('lox', 'helium', **{'diameter': D, 'barrel_length': r['ox'], 'line_length': .5, **(ox or {})})
     L_tail = up(dome+.15+e.length, .05); L_mid = up(2*dome+.05, .05)
     tb = tank('ethanol75', 'helium', **{'diameter': D, 'barrel_length': r['al'], 'line_length': up(r['ox']+L_mid+.3, .1), **(al or {})})
-    gu = guidance(e.F, 16e5, **(guide or {})); own = .3*pi*D*D/4; rec = recovery(700., own=own, **(chute or {})); n, s, cr, ct = (4,)+tuple(r['fins'])
+    gu = guidance(e.F, 16e5, **{'steering_angle': 15., **(guide or {})}); own = .3*pi*D*D/4; rec = recovery(700., own=own, **(chute or {})); n, s, cr, ct = (4,)+tuple(r['fins'])
 
     def build(N):
         tail = hull(N[0], lower_diameter=D, upper_diameter=D, length=L_tail, engine_mounts=1, frame_thrust=1.2e5, fins='four', fin_span=s, fin_root=cr, fin_tip=ct)
@@ -492,7 +492,7 @@ def sounding(payload=None, cut=None, rocket=None, ox=None, al=None, guide=None, 
     qb = .5*SUB.atm(f.zb)[0]*f.vb**2
     o = NS(e=e, ta=ta, tb=tb, gu=gu, rec=rec, tail=tail, mid=mid, ring=ring, nose=nose, st=st, f=f, burn=burn, worst=worst, at_q=sq, vane=lift, empty=empty, parts=parts, D=D, payload=payload,
               down=down, xg0=center(1e9, 0.), dart=dart, qb=qb, lost=lost, push=(e.F-lost)/st.M0/g0)
-    o.air = lambda xg, M: stability(D, Ln, L, (n, s, cr, ct), xg, M); return steered(o, [x for x in f.path if x[0] <= f.tb], center, lambda q: lift, r['wind'])
+    o.up = NS(m=st.M0, F=e.F-lost, flow=e.m, Ae=(e.Fv-e.F)/PA, D=D, body=shape, burn=burn, pitch=None); o.air = lambda xg, M: stability(D, Ln, L, (n, s, cr, ct), xg, M); return steered(o, [x for x in f.path if x[0] <= f.tb], center, lambda q: lift, r['wind'])
 
 
 def PRP_exit(e):
@@ -510,7 +510,7 @@ CAPSULE_1 = dict(retro_motors=0, retro_impulse=0., cabin='crew-cabin', crew=1, c
 HOP_CHUTE = dict(main_diameter=19.2, reefed_time=4., reefed_rating=4000., main_rating=1000., drogue_rating=8000., float_volume=0.)
 
 
-def hop(burn=138., wind=2000., fly=False):
+def hop(burn=138., wind=3000., fly=False):
     """burn: what its barrels were made long enough for, with 2% more. Its walls count on the first tank, or the peroxide, running empty, like those of every vehicle."""
     e = hop_engine(); D = 1.78; r = D/2; dome = .7071*r; need = 1.02*burn; v = lambda m, rho: m/rho/.97-4/3*pi*r*r*dome
     ox0, al0 = tank('lox', 'helium', diameter=D, barrel_length=4., line_length=.5, outlet_diameter=.17, relief_pressure=3.0e5), tank('ethanol75', 'helium', diameter=D, barrel_length=4., line_length=5.5, outlet_diameter=.16, relief_pressure=2.8e5)
@@ -544,7 +544,7 @@ def hop(burn=138., wind=2000., fly=False):
         for _ in range(8):
             k = .5*(a+b); a, b = (k, b) if SUB.fly(v, kick=k, vcut=3050., dt=.1, stop='cut').get('cut', {'gam': -90.})['gam'] > 47. else (a, k)
         miss = lambda q: (lambda r: np.array([r['apo'][1]-187.5e3, r['land']['rng']-487.3e3]))(SUB.fly(v, kick=q[0], vcut=q[1], dt=.1))
-        v = SUB.Veh({**v, **SUB.solve2(miss, (k, 3050.), (.02, 10.), np.array([50., 50.]))}); o.f = SUB.fly(v, rec=.5); o.fit = v; t, q, _, M = o.f['maxq']; o.D = D
+        v = SUB.Veh({**v, **SUB.solve2(miss, (k, 3050.), (.02, 10.), np.array([50., 50.]))}); o.f = SUB.fly(v, rec=.5); o.fit = v; o.up = NS(m=v['m0'], F=v['F0'], flow=e.m, Ae=v['Ae'], D=D, body=v['body'], burn=o.f['cut']['t'], pitch=PITCH); t, q, _, M = o.f['maxq']; o.D = D
         c = cap.d; H = (c['base_diameter']-c['top_diameter'])/2/math.tan(math.radians(c['side_angle'])); body = [(0., c['top_diameter'], 0.), (c['top_diameter'],)*2+(.6,), (c['top_diameter'], c['base_diameter'], H), (c['base_diameter'],)*2+(cap.length-.6-H,), (c['base_diameter'], D, 2.0)]
         o.air = lambda xg, M: stability(D, 0., st.L, (4, .75, 1.4, .7), xg, M, body); o.vane = vane_share(gb, e); o.rudder = lambda q: q*tail.rudder*math.radians(10)/e.F
 
@@ -554,6 +554,30 @@ def hop(burn=138., wind=2000., fly=False):
             return mom/tot
         o.at_q = o.air(center(t), M); steered(o, [(x[0], x[6], x[5]) for x in o.f['rec'] if x[0] <= o.f['cut']['t']], center, lambda q: o.vane+o.rudder(q), wind)
     return o
+
+
+PITCH = [50., 200., 300., 460., 780., 1290., 1700.], [90., 80., 74.5, 66.5, 58.5, 52.5, 50.5]                                                     # Procedures 8.4: m/s over the ground, degrees over the horizon
+GUST = [4e3, 6e3, 8e3, 10e3, 12e3, 14e3, 16e3], [8.1, 9.2, 9.8, 9.3, 8.0, 5.7, 3.7]                                                       # AER-M5: height m, peak m/s, 300 m thick
+WINDS = os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..']*4, 'oracles', 'seat', 'winds', 'canaveral.csv')
+
+
+def windy(o, days=300, az=102., dt=.1, lift=1., drift=True):
+    """The climb on many days of every month: a point mass whose axis is where the plan wants it, so the rocket drifts with the wind, the more the harder the air pushes from the side (AER-M8). Mean and spread of the wind by the table of AER-M5, heights tied together as by its field, one gust a day.
+    Returns the greatest dynamic pressure times angle, Pa rad: in still air, in each month's mean wind, and on each day (month, day)."""
+    v = o.up; S = pi*v.D**2/4; T = np.array([[float(x) for x in l.split(',')[:6]] for l in open(WINDS) if l[0].isdigit()]); hs = np.unique(T[:, 1])*1e3; T = T[:, 2:].reshape(12, len(hs), 4)
+    z = np.linspace(0, 8e4, 801); rho, pr, snd = np.array([SUB.atm(h) for h in z]).T; Ms = np.linspace(0, 7, 141); area = np.array([S*SUB.buildup(v.body, x, 3e4, 300*x+1, .4, 3e4, 300., True, S) for x in Ms]); side = np.array([lift*S*o.air(o.st.L/2, x).cn for x in Ms])
+    C = np.linalg.cholesky(np.exp(-1.55*((hs[:, None]-hs)/1e4)**2)+1e-6*np.eye(len(hs))); rng = np.random.default_rng(1); a = math.radians(az); N = 13+12*days; row = np.arange(N)
+    east, north = [np.vstack([0*T[:1, :, k], T[:, :, k]]+[m[:, k]+m[:, k+2]*(rng.standard_normal((days, len(hs)))@C.T) for m in T]) for k in (0, 1)]; along, across = east*math.sin(a)+north*math.cos(a), east*math.cos(a)-north*math.sin(a)
+    at, way = rng.uniform(4e3, 16e3, N), rng.uniform(0, 2*pi, N); peak = np.interp(at, *GUST)*(row > 12); gust = np.stack([peak*np.cos(way), peak*np.sin(way), 0*peak], 1); x, u, top, t = np.zeros((N, 3)), np.zeros((N, 3)), np.zeros(N), 0.
+    while t < v.burn:
+        h = x[:, 2]; i = np.clip(np.searchsorted(hs, h)-1, 0, len(hs)-2); f = np.clip((h-hs[i])/(hs[i+1]-hs[i]), 0, 1); w = u-np.stack([W[row, i]*(1-f)+W[row, i+1]*f for W in (along, across)]+[0*h], 1)
+        tilt = np.radians(90-np.interp(np.sqrt((u*u).sum(1)), *v.pitch)) if v.pitch else 0*h; axis = np.stack([np.sin(tilt), 0*h, np.cos(tilt)], 1); r = np.interp(h, z, rho)
+
+        def met(w): V = np.sqrt((w*w).sum(1))+1e-9; c = (w*axis).sum(1)/V; return V, c, .5*r*V*V*np.arccos(np.clip(c, -1, 1))
+        V, c, load = met(w); inside = np.abs(h-at) < .5*np.maximum(u[:, 2], 1)*dt+1; top = np.maximum(top, np.where(inside, met(w-gust)[2], load)); q = .5*r*V*V
+        if not drift: w = u; V, c, _ = met(w); q = .5*r*V*V
+        M = V/np.interp(h, z, snd); F = (v.F+(PA-np.interp(h, z, pr))*v.Ae)[:, None]*axis-(q*np.interp(M, Ms, area)/V)[:, None]*w+(q*np.interp(M, Ms, side))[:, None]*(axis-(c/V)[:, None]*w); u = u+(F/(v.m-v.flow*t)-[0, 0, g0]*(6371e3/(6371e3+h[:, None]))**2)*dt; x = x+u*dt; t += dt
+    return top[0], top[1:13], top[13:].reshape(12, days)
 
 
 def supplied(burn, heavier=1., D=1.10):
@@ -679,8 +703,8 @@ def tables():
              ('1.80 m wide at both ends', dict(lower_diameter=1.8, upper_diameter=1.8)), ('Water ballast, 500 kg', dict(water_ballast=500.)), ('The tail of the sounding rocket: 1.30 m, frame for 120 kN, four fins', tail), ('The same with rudders', {**tail, 'rudders': 'fitted'})])
     changes('guidance', guidance, ['Power, W', 'Battery lasts, min', 'Radio reaches, km', 'Side force of a pair of vanes, share of thrust', 'Four vanes take from the thrust', 'Dry mass, kg'],
             lambda o: [n(o.power), n(o.time/60) if o.time else '0', n(o.reach/1e3), n(vane_share(o), 3) if o.d['steering'] == 'jet-vanes' else 'none', n(100*vane_drag(o, ENG.engine())/ENG.engine().F, 1)+'%' if o.d['steering'] == 'jet-vanes' else 'none', n(o.mass, 1)],
-            [('**Default**: the sounding rocket', {}), ('`platform`', dict(inertial_unit='platform')), ('`none` for the inertial unit', dict(inertial_unit='none')), ('`clock`', dict(program='clock')), ('`computer`', dict(program='computer')), ('`gimbal`, 5°', dict(steering='gimbal', steering_angle=5., vane_area=0.)),
-             ('Steering `none`', dict(steering='none', steering_angle=0., vane_area=0.)), ('Vanes of 0.020 m²', dict(vane_area=.020)), ('Vanes turn 15°', dict(steering_angle=15.)), ('Battery 3,000 Wh', dict(battery_energy=3000.)), ('Radio 10 W', dict(radio_power=10.)), ('Two copies', dict(copies=2))])
+            [('**Default**', {}), ('`platform`', dict(inertial_unit='platform')), ('`none` for the inertial unit', dict(inertial_unit='none')), ('`clock`', dict(program='clock')), ('`computer`', dict(program='computer')), ('`gimbal`, 5°', dict(steering='gimbal', steering_angle=5., vane_area=0.)),
+             ('Steering `none`', dict(steering='none', steering_angle=0., vane_area=0.)), ('Vanes of 0.020 m²', dict(vane_area=.020)), ('Vanes turn 15°: the sounding rocket', dict(steering_angle=15.)), ('Battery 3,000 Wh', dict(battery_energy=3000.)), ('Radio 10 W', dict(radio_power=10.)), ('Two copies', dict(copies=2))])
     changes('recovery', recovery, ['Lands 700 kg at, m/s', 'Main opens at, Pa', 'Pull while held, kN', 'Pull after the cut, kN', 'Of its rated loads', 'Height used, m', 'Mains, kg', 'Drogue, kg', 'Whole pack, kg'],
             lambda o: [n(o.speed, 1), n(o.opens.q), n(o.opens.pulls[0]/1e3, 1) if len(o.opens.pulls) > 1 else 'none', n(o.opens.pulls[-1]/1e3, 1), n(100*o.opens.use)+'%', n(o.opens.height), n(o.main, 1), n(o.drogue, 1), n(o.mass, 1)],
             [('**Default**', {}), ('Main 24 m', dict(main_diameter=24.)), ('Three mains of 10 m', dict(mains=3, main_diameter=10.)), ('Held at 30%', dict(reefed_share=.30)), ('Held for 4 s', dict(reefed_time=4.)), ('Held, sewn for 3 kPa', dict(reefed_rating=3e3)), ('Whole, sewn for 1 kPa', dict(main_rating=1e3)),
@@ -775,6 +799,8 @@ def vehicles(s, o, p, p2):
            ['`capsule.escape`', '`escape_thrust`', '', f'{n(away(o)/1e3)} of 231 kN']])
     table('sounding-loads', ['Foot of', 'Carries, kg', 'Line load, kN/m', 'Holds, kN/m', 'Skin, mm'], [line(c, h, t) for c, h, t in zip(s.st.cuts, (s.tail.holds, s.ta.holds, s.mid.holds, s.tb.holds, s.ring.holds, s.nose.holds), (s.tail.skin, s.ta.tb, s.mid.skin, s.tb.tb, s.ring.skin, s.nose.skin))])
     table('hop-loads', ['Foot of', 'Carries, kg', 'Line load, kN/m', 'Holds, kN/m', 'Skin, mm'], [line(c, h, t) for c, h, t in zip(o.st.cuts, (o.tail.holds, o.ta.holds, o.mid.holds, o.tb.holds, o.neck.holds), (o.tail.skin, o.ta.tb, o.mid.skin, o.tb.tb, o.neck.skin))])
+    hw, sw = windy(o), windy(s); open_ = lambda w, m, L: n(100*(w[2][m] <= L).mean())+'%'
+    table('wind-days', ['Month', 'Hop: the mean wind asks, Pa rad', 'Days under 2,000', 'Days under 3,000', 'Sounding rocket: the mean wind asks, Pa rad', 'Days under 2,000', 'Days under 3,000'], [[a, n(round(hw[1][m], -1)), open_(hw, m, 2000), open_(hw, m, 3000), n(round(sw[1][m], -1)), open_(sw, m, 2000), open_(sw, m, 3000)] for a, m in (('January', 0), ('April', 3), ('July', 6), ('October', 9))])
     P = s; G = SENSOR; rows = [('engine', s.e.mass+G*ENG.N_SENSORS, s.e.peroxide), ('tail', s.tail.mass, 0), ('oxygen', s.ta.dry+s.ta.gas, s.ta.capacity), ('middle', s.mid.mass, 0), ('alcohol', s.tb.dry+s.tb.gas, s.tb.capacity), ('ring', s.ring.mass+G, 650.), ('nose', s.nose.mass, 0), ('guidance', s.gu.mass+3*G, 0), ('chutes', s.rec.mass+3*G, 0), ('instrument', s.payload, 0)]
     table('sounding-parts', ['Part', 'Dry, kg', 'What it holds, kg'], [[f'`{a}`', kg(b), n(c) if c else ''] for a, b, c in rows])
     rows = [('engine', o.e.mass+G*ENG.N_SENSORS, o.e.peroxide), ('tail', o.tail.mass, 0), ('oxygen', o.ta.dry+o.ta.gas, o.ta.capacity), ('middle', o.mid.mass, 0), ('alcohol', o.tb.dry+o.tb.gas, o.tb.capacity), ('neck', o.neck.mass, 0), ('booster_guidance', o.gb.mass+3*G, 0), ('joint', o.jn.mass+G, 0), ('capsule', o.cap.mass+9*G, 0), ('escape tower, part of `capsule`', o.cap.tower, 0),
@@ -787,6 +813,7 @@ def vehicles(s, o, p, p2):
     table('hop-flight', ['', 'Ours', 'Mercury-Redstone 3'], [['Liftoff, thrust over weight', n(o.push, 2), '1.19'], ['Greatest air pressure', f"{n(f['maxq'][1]/1e3, 1)} kPa at {n(f['maxq'][0])} s", '28.1 kPa at 84 s'],
           ['Engine stops', f"{n(c['t'])} s, {n(c['h']/1e3, 1)} km up, {n(c['Vi'])} m/s", '142 s, 2,252 m/s'], ['Greatest load going up', f"{n(f['gup'][1], 1)} g", '6.2 g'], ['Peak', f"{n(f['apo'][1]/1e3, 1)} km, set", '187.5 km'],
           ['Distance', f"{n(land['rng']/1e3)} km, set", '487 km'], ['Greatest load coming down', f"{n(f['gent'][1], 1)} g", '11.0 g'], ['Splashdown', f"{n(land['t'])} s, at {n(o.rec.speed, 1)} m/s", '922 s, about 9.1 m/s']])
+    worst = lambda w, L: n(100*(w[2] <= L).mean(1).min())+'%'; FACTS.update({'o.jan': n(round(hw[1][0], -1)), 'o.stiff': n(round(windy(o, 1, drift=False)[1][0], -1)), 'o.worst': worst(hw, 3000), 's.worst': worst(sw, 3000), 'o.worst2': worst(hw, 2000), 's.worst2': worst(sw, 2000)})
     for key, rows, load in (('small-launcher', [('third', 75, 420, 278), ('second', 430, 3700, 278), ('first', round(o.booster, -1)+75, round(o.wet, -1), flight_isp(o), unburned(o))], 90.), ('capsule-launcher', [('second', 3200, 38000, 320), ('first', 14000, 205000, 285)], 5500.)):
         st = stages(rows, load); TABLES[key] = '\n'.join(f'| {a.capitalize()} | {n(b)} | {n(p_)} | {n(I)} | {n(v)} |' for (a, b, p_, I, *_), (_, _, v) in reversed(list(zip(rows, st))))+f"\n| **Together, {n(st[-1][1])} kg at liftoff** | | | | **{n(sum(x[2] for x in st))}** |"
     table('probe-link', ['Step, bit/s', 'Into 64 m of 1975, au', 'Into 70 m of 1995, au'], [[n(r), n(reach_au(p.ra, '64 m, 1975', r)), n(reach_au(p.ra, '70 m, 1995', r))] for r in p.ra.rates[:6]])
