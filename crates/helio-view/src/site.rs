@@ -85,6 +85,8 @@ pub enum UnitState {
 #[derive(Clone, Debug, PartialEq)]
 pub struct BlockView {
     pub id: ObjectId,
+    /// Such as `base.tank`, and `vehicle` for an assembly of parts, like the supplied one on the stand. A `Count` takes its design
+    /// from there.
     pub family: String,
     /// Its number in the family.
     pub number: u32,
