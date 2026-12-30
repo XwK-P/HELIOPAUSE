@@ -194,7 +194,14 @@ fn step(
     mut shown: ResMut<Shown>,
 ) {
     let desk = &mut *desk;
-    let frame = if desk.options.save_frames.is_some() { 1.0 / recording::RATE as f32 } else { time.delta_secs() };
+    // Only on this branch: the firing goes on by a steady step in every picture, so that each holds the work it has at
+    // that rate, however fast the pictures are drawn.
+    let steady = std::env::var("HELIO_TRY_RATE").ok().and_then(|rate| rate.parse::<f32>().ok()).filter(|_| desk.session.benchmark().is_some());
+    let frame = match steady {
+        Some(rate) => 1.0 / rate,
+        None if desk.options.save_frames.is_some() => 1.0 / recording::RATE as f32,
+        None => time.delta_secs(),
+    };
     desk.recent.push(frame);
     desk.idle = if asked.touched { 0.0 } else { desk.idle + frame };
     desk.apply(&asked);
