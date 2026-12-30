@@ -78,12 +78,12 @@ The benchmark draws as fast as it can. The cloud's air moves 30 times a second a
 
 X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060. Public tests put such a card at 1.1 to 1.6 times the speed of this Mac. By the same count it would need 3.6 to 5.2 ms, so only a run there can tell.
 
-At 2560 × 1440 and a steady 60, two runs each of the other two settings:
+The other two settings at 2560 × 1440 and a steady 60, two runs at High and five at Ultra:
 
 | What | High | Ultra |
 |---|---|---|
-| Time of a picture | 26.3 ms | 17.6 ms |
-| Fire and steam | 23.6 ms | 14.8 ms, 25 at most |
+| Time of a picture | 26.3 ms | 17.7 ms |
+| Fire and steam | 23.6 ms | 14.9 ms, 25 at most |
 | Frames a second beside the cloud | 30 | 38 |
 | Slowest 1% of frames | 18 a second | 22 a second |
 
