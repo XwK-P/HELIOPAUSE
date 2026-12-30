@@ -51,7 +51,7 @@ Body data comes from `StaticData`. The camera belongs to the shell, so Sun direc
 | Joints, temperatures, effect inputs | Interpolate when both views hold the id, otherwise hold |
 | New or ended objects | Drawn only while display time is inside `alive`, so staging switches at the split time |
 
-**Crates** ([01](01-architecture.md), section 3). `helio-view` and `helio-seen` (view types), `helio-tiles` (tile selection and streaming order, no graphics dependency), `helio-render` (passes). None depends on `helio-command` or `helio-core`, so none can build or send a Command.
+**Crates** ([01](01-architecture.md), section 3). `helio-view` and `helio-seen` (view types), `helio-tiles` (tile selection and streaming order, no graphics dependency), `helio-render` (passes). None depends on `helio-command` or `helio-core`, not for its own tests either, and none on a crate that brings one of them along. So none can build or send a Command.
 
 ## 3. Coordinates and depth
 
@@ -245,7 +245,7 @@ SV: software Vulkan. CPU: no graphics needed. GPU: real hardware.
 | Id | Statement | Runs on |
 |---|---|---|
 | REN-01 | A scenario gives the same World hash with rendering on and off. | CPU |
-| REN-02 | The build fails if `helio-render`, `helio-tiles`, `helio-view` or `helio-seen` depends on `helio-command` or `helio-core`. | CPU |
+| REN-02 | The build fails if `helio-render`, `helio-tiles`, `helio-view` or `helio-seen` depends on `helio-command` or `helio-core`, also by way of another crate. | CPU |
 | REN-03 | At 1 m, 100 km, 1 AU and 1,000 AU, f32 projected positions are within 0.01 pixel of an f64 reference at 4K. | CPU |
 | REN-04 | Surfaces 50 cm apart at 400 km and 10 cm apart at 100 km draw in the correct depth order. | SV |
 | REN-05 | For 10,000 random cameras, no selected tile above the deepest level has a texel over k pixels, and neighbors differ by one level at most. | CPU |

@@ -18,6 +18,8 @@ pub struct Crate {
 struct Need {
     name: String,
     ours: bool,
+    /// Only the crate's own tests need it, so it doesn't come along with the crate.
+    for_tests: bool,
     /// The folder that the manifest names, if any.
     folder: Option<String>,
 }
@@ -61,7 +63,8 @@ pub fn read() -> Result<Vec<Crate>, String> {
     let root = text(&all["workspace_root"]);
     let from_root = |path: &str| path.strip_prefix(&root).unwrap_or(path).trim_start_matches(['/', '\\']).replace('\\', "/");
     let packages = all["packages"].as_array().ok_or("cargo metadata names no packages")?;
-    let need = |d: &Value| Need { name: text(&d["name"]), ours: d["source"].is_null(), folder: d["path"].as_str().map(from_root) };
+    let need =
+        |d: &Value| Need { name: text(&d["name"]), ours: d["source"].is_null(), for_tests: d["kind"] == "dev", folder: d["path"].as_str().map(from_root) };
     let one = |p: &Value| Crate {
         name: text(&p["name"]),
         folder: from_root(&text(&p["manifest_path"])).trim_end_matches("/Cargo.toml").to_owned(),
@@ -71,10 +74,18 @@ pub fn read() -> Result<Vec<Crate>, String> {
     Ok(packages.iter().map(one).collect())
 }
 
+/// The simulation itself: foundations, physics and campaign.
+pub fn core(crates: &[Crate]) -> impl Iterator<Item = &str> {
+    crates.iter().map(|c| c.name.as_str()).filter(|name| is_core(name))
+}
+
+pub fn is_core(name: &str) -> bool {
+    matches!(place(name), Some((Group::Foundation | Group::Physics | Group::Campaign, ..)))
+}
+
 /// Core crates that have to build where there is no standard library.
-pub fn without_std(crates: &[Crate]) -> Vec<&str> {
-    let bare = |c: &&Crate| matches!(place(&c.name), Some((Group::Foundation | Group::Physics, _, base)) if !MAY_NEED_STD.contains(&base));
-    crates.iter().filter(bare).map(|c| c.name.as_str()).collect()
+pub fn without_std(crates: &[Crate]) -> impl Iterator<Item = &str> {
+    core(crates).filter(|name| place(name).is_some_and(|(_, _, base)| !MAY_NEED_STD.contains(&base)))
 }
 
 fn problems(crates: &[Crate]) -> Vec<String> {
@@ -94,9 +105,26 @@ fn problems(crates: &[Crate]) -> Vec<String> {
             if let Some(folder) = need.folder.as_ref().filter(|folder| **folder != home(&need.name)) {
                 found.push(format!("{}: takes {} from {folder}, and that belongs in {}", c.name, need.name, home(&need.name)));
             }
+            found.extend(brought(crates, &c.name, &need.name));
         }
     }
     found
+}
+
+/// What a crate must never know, if it comes along with one that the crate may need. That one could hand it on. A crate that only its
+/// own tests need counts too, as it does when they need such a crate itself.
+fn brought(crates: &[Crate], from: &str, need: &str) -> Vec<String> {
+    let never = place(from).and_then(|(_, _, base)| NEVER.iter().find(|(name, _)| *name == base)).map_or(&[][..], |(_, never)| never);
+    let mut seen = vec![need];
+    let mut next = 0;
+    while let Some(name) = seen.get(next) {
+        let more = crates.iter().filter(|c| c.name == **name).flat_map(|c| &c.needs).filter(|n| n.ours && !n.for_tests).map(|n| n.name.as_str());
+        let more: Vec<&str> = more.filter(|name| !seen.contains(name)).collect();
+        seen.extend(more);
+        next += 1;
+    }
+    let is_never = |name: &&&str| place(name).is_some_and(|(_, _, base)| never.contains(&base));
+    seen[1..].iter().filter(is_never).map(|name| format!("{from}: may not depend on {name}, which comes with {need} (docs/tech/03, section 2)")).collect()
 }
 
 /// The folder of a crate of ours.
@@ -146,7 +174,7 @@ mod tests {
     use super::*;
 
     fn found(name: &str, needs: &[(&str, bool)]) -> usize {
-        let needs = needs.iter().map(|(name, ours)| Need { name: (*name).into(), ours: *ours, folder: ours.then(|| home(name)) });
+        let needs = needs.iter().map(|(name, ours)| Need { name: (*name).into(), ours: *ours, for_tests: false, folder: ours.then(|| home(name)) });
         problems(&[Crate { name: name.into(), folder: home(name), needs: needs.collect(), slow: false }]).len()
     }
 
@@ -161,19 +189,47 @@ mod tests {
             ("helio-render", "helio-command"),
             ("helio-render-plume", "helio-core"),
             ("helio-tiles", "helio-core"),
+            ("helio-tiles", "helio-command"),
+            ("helio-view", "helio-command"),
+            ("helio-seen", "helio-command"),
+            ("helio-view-example", "helio-command"),
             ("helio-math", "helio-time"),
             ("helio-driver", "helio-game"),
             ("helio-game", "conformance-register"),
             ("xtask", "helio-units"),
             ("conformance-register", "helio-units"),
             ("xtask", "conformance-rules"),
+            // A tool, and no part of `helio-content`.
+            ("helio-content", "helio-content-tiles"),
+            ("helio-core", "helio-content-tiles"),
+            ("helio-driver", "helio-content-tiles"),
+            ("helio-ui", "helio-content-tiles"),
+            ("helio-game", "helio-content-tiles"),
         ] {
             assert_eq!(found(from, &[(to, true)]), 1, "{from} on {to}");
         }
         assert_eq!(found("sim-orbit", &[("bevy", false)]), 1);
         assert_eq!(found("helio-unheard-of", &[]), 1);
-        let taken = Need { name: "conformance-register".into(), ours: true, folder: Some("crates/helio-units".into()) };
+        let taken = Need { name: "conformance-register".into(), ours: true, for_tests: false, folder: Some("crates/helio-units".into()) };
         assert_eq!(problems(&[Crate { name: "xtask".into(), folder: "crates/helper".into(), needs: vec![taken], slow: false }]).len(), 2);
+    }
+
+    #[test]
+    fn finds_what_comes_with_another_crate() {
+        let one = |name: &str, needs: &[(&str, bool)]| {
+            let need = |(name, for_tests): &(&str, bool)| Need { name: (*name).into(), ours: true, for_tests: *for_tests, folder: Some(home(name)) };
+            Crate { name: name.into(), folder: home(name), needs: needs.iter().map(need).collect(), slow: false }
+        };
+        let procedure = |for_tests| one("helio-procedure", &[("helio-command", for_tests)]);
+        let belief = || one("helio-belief", &[("helio-procedure", false)]);
+        for (crates, wrong) in [
+            (vec![one("helio-view", &[("helio-belief", false)]), belief(), procedure(false)], 1),
+            (vec![one("helio-view-example", &[("helio-procedure", false)]), procedure(false)], 1),
+            (vec![one("helio-view", &[("helio-belief", false)]), belief(), procedure(true)], 0),
+            (vec![one("helio-ui", &[("helio-procedure", false)]), procedure(false)], 0),
+        ] {
+            assert_eq!(problems(&crates).len(), wrong, "{:?}", problems(&crates));
+        }
     }
 
     #[test]
@@ -188,6 +244,7 @@ mod tests {
             ("helio-driver", "helio-core"),
             ("helio-shot", "helio-render"),
             ("helio", "helio-core"),
+            ("helio-content-tiles", "helio-terrain"),
             ("xtask", "conformance-register"),
             ("conformance-rules", "conformance-register"),
             ("conformance-ground", "sim-orbit"),

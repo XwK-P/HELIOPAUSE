@@ -1,0 +1,34 @@
+# Whether a change that alters a recorded result needs its label. The other half of TST-04 is in core-rules/checks.toml.
+
+[[check]]
+id       = "TST-04"
+quantity = "unlabeled changes of a recorded result that aren't refused, or whose flight isn't named"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Section 3 says what altered means: another hash, other answers, or a flight that isn't flown any more. Each is planted, and none may get in. It also refuses new flights from a change that doesn't touch conformance/same-bits, with the label too, and section 7 lets nothing but hashes into the file. So these count here as well, and so does a name that conformance/same-bits/README.md doesn't allow."
+
+[[check]]
+id       = "TST-04"
+quantity = "labeled changes, and changes that alter no result, that are refused or not recorded"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 3"
+venue    = "component test"
+state    = "target"
+note     = "A job that refuses everything would refuse the unlabeled ones too. So a labeled change goes in, and so does a new flight or one that flies something else now, if the change touches conformance/same-bits. From then on their results are the recorded ones."
+
+[[check]]
+id       = "TST-04"
+quantity = "results that are recorded though the machines don't agree on them"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 3"
+venue    = "component test"
+state    = "target"
+note     = "The label says that a result is meant to change. It must not let in what Linux and ARM differ on, or what only one of them flew."
