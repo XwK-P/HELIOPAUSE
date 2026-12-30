@@ -97,6 +97,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     let s = Shaded(albedo * (1.0 - metallic), mix(vec3f(0.04), albedo, metallic), rough * rough);
     let noise = pixel_noise(pixel);
     let start = p + n * 0.02;
+    let shadows = steam_shadows(p);
 
     var light = vec3f(0.0);
     var mirror_light = vec3f(0.0);
@@ -110,7 +111,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
         let spin = fract(noise + f32(i) * vec4f(0.618, 0.755, 0.570, 0.819));
         let vis = surface_visibility(i, start, n, spin.xyz * 2.0 - 1.0);
         let reflects = select(brdf(s, n, v, l, clamp(e.radius / sqrt(r2) * 0.5, 0.0, 0.5)), wire_brdf(s, v, l), wire);
-        light += reflects * e.intensity * (vis * steam_shadow(i, p) * through_air(sqrt(r2)) / r2);
+        light += reflects * e.intensity * (vis * shadows[fire_part(i)] * through_air(sqrt(r2)) / r2);
     }
     for (var i = 0u; i < frame.lamp_count; i++) {
         let to = frame.lamps[i].position - p;

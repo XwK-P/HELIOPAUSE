@@ -24,7 +24,9 @@ impl GbufferImages {
 }
 
 pub struct GbufferPass {
-    pipeline: RenderPipeline,
+    seen: RenderPipeline,
+    /// The same from below the ground.
+    mirrored: RenderPipeline,
 }
 
 impl GbufferPass {
@@ -32,16 +34,18 @@ impl GbufferPass {
         let module = gpu.shader("gbuffer");
         let targets = [TextureFormat::Rgba8Unorm, HDR].map(|f| Some(f.into()));
         let pipeline =
-            gpu.geometry(&module, "gbuffer_vs", Some("gbuffer_fs"), &[frame_layout], &[Some(VERTEX_LAYOUT)], &targets, None, DepthBiasState::default());
-        GbufferPass { pipeline }
+            |entry| gpu.geometry(&module, "gbuffer_vs", Some(entry), &[frame_layout], &[Some(VERTEX_LAYOUT)], &targets, None, DepthBiasState::default());
+        GbufferPass { seen: pipeline("gbuffer_fs"), mirrored: pipeline("gbuffer_mirrored_fs") }
     }
 
-    /// Draws the first `count` indices of the scene.
-    pub fn run(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, count: u32, images: &GbufferImages) {
+    /// Draws the scene, or as much of it as wet ground can reflect.
+    pub fn run(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, mirrored: bool, images: &GbufferImages) {
+        let (pipeline, count) = if mirrored { (&self.mirrored, scene.reflected_count) } else { (&self.seen, scene.index_count) };
         let colors = [&images.albedo, &images.shading].map(|view| Some(color(view, LoadOp::Clear(Color::TRANSPARENT))));
         let depth_ops = Some(Operations { load: LoadOp::Clear(0.0), store: StoreOp::Store });
+        let pipeline = if crate::attempt("DISCARD", 0.0) == 1.0 { &self.mirrored } else { pipeline };
         let mut pass = work.render("gbuffer", &colors, Some(RenderPassDepthStencilAttachment { view: &images.depth, depth_ops, stencil_ops: None }));
-        pass.set_pipeline(&self.pipeline);
+        pass.set_pipeline(pipeline);
         pass.set_bind_group(0, frame, &[]);
         scene.draw_first(&mut pass, count);
     }

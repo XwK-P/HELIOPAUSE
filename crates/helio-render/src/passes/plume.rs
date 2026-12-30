@@ -39,7 +39,7 @@ impl PlumePass {
         );
         let over = BlendState {
             color: BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::SrcAlpha, operation: BlendOperation::Add },
-            alpha: BlendComponent { src_factor: BlendFactor::Zero, dst_factor: BlendFactor::One, operation: BlendOperation::Add },
+            alpha: BlendComponent { src_factor: BlendFactor::One, dst_factor: BlendFactor::Zero, operation: BlendOperation::Add },
         };
         let pipeline = gpu.fullscreen(&gpu.shader("plume_march"), "fire_and_steam_fs", &[frame_layout, &layout, steam], HDR, Some(over));
         PlumePass { table, pieces: jet.pieces, layout, pipeline }

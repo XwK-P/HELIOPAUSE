@@ -35,9 +35,7 @@ fn oct_encode(n: vec3f) -> vec2f {
     return (1.0 - abs(p.yx)) * select(vec2f(-1.0), vec2f(1.0), p >= vec2f(0.0));
 }
 
-@fragment
-fn gbuffer_fs(v: Vary) -> Gbuffer {
-    if frame.mirror > 0.5 && v.world.y < 0.02 { discard; }
+fn seen_surface(v: Vary) -> Gbuffer {
     var n = normalize(v.normal);
     if dot(n, frame.camera - v.world) < 0.0 && frame.mirror < 0.5 { n = -n; }
     let s = evaluate_material(v.ids.x, v.ids.y, v.world, v.uv, n);
@@ -47,4 +45,15 @@ fn gbuffer_fs(v: Vary) -> Gbuffer {
     let normal = select(s.normal, normalize(frame.camera - v.world), slight);
     let packed = clamp(s.metallic, 0.0, 1.0) + 2.0 * round(clamp(s.wet, 0.0, 1.0) * 63.0);
     return Gbuffer(vec4f(sqrt(s.albedo * v.share), log2(1.0 + s.emission) / GLOW_STEPS), vec4f(oct_encode(normal), select(s.roughness, -1.0, slight), packed));
+}
+
+@fragment
+fn gbuffer_fs(v: Vary) -> Gbuffer { return seen_surface(v); }
+
+// For the camera below the ground, which must not see what lies under it. Only here may a surface leave out pixels: a
+// card can't know what such a one hides, and works out all that lies behind it as well.
+@fragment
+fn gbuffer_mirrored_fs(v: Vary) -> Gbuffer {
+    if v.world.y < 0.02 { discard; }
+    return seen_surface(v);
 }
