@@ -38,6 +38,7 @@ struct March {
     light: vec3f,
     open: f32,      // share of the light behind that still gets through
     first: f32,     // where the steam begins, or 0
+    half: f32,      // where it has taken half of the light, or 0
     steps: u32,
     lit: f32,       // how much this billow let through to the last step,
     second: f32,    // and how much the next one shaded it
@@ -168,6 +169,7 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
             let q = r.origin + r.dir * t;
             let seen = steam_glow(m, q, grid_uv(q), r.dir, here, r.footprint * t);
             (*m).light += seen * through_air(t) * (*m).open * (1.0 - lost);
+            if (*m).open >= 0.5 && (*m).open * lost < 0.5 { (*m).half = t + log(2.0 * (*m).open) / here.thick; }
             (*m).open *= lost;
             if (*m).open < 0.95 && (*m).first <= 0.0 { (*m).first = t; }
         }
@@ -207,15 +209,15 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let noise = pixel_noise(id.xy);
     let start = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
-    var front = March(start, vec3f(0.0), 1.0, 0.0, 0u, 1.0, 0.0);
+    var front = March(start, vec3f(0.0), 1.0, 0.0, 0.0, 0u, 1.0, 0.0);
     walk(&front, ray, split);
-    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps, front.lit, front.second);
+    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, 0.0, front.steps, front.lit, front.second);
     if front.open > 0.012 { walk(&back, ray, end); }
     let first = select(vec2f(front.first, back.first), vec2f(1e9), vec2f(front.first, back.first) <= vec2f(0.0));
     let lamps = beams(frame.camera, dir, min(air_begins(dir), split), split, end, first, vec2f(front.open, back.open), noise);
     textureStore(out_front, id.xy, vec4f(min(front.light + lamps.front, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
     textureStore(out_back, id.xy, vec4f(min(back.light + lamps.back, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
-    textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
+    textureStore(out_span, id.xy, vec4f(end, front.first, back.first, select(back.half, front.half, front.half > 0.0)));
     let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
     var moved = vec4f(0.0);
     if t > 0.0 { moved = vec4f(movement(ray, uv, t), 1.0, t) * (1.0 - front.open * back.open); }
