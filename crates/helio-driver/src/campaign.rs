@@ -151,6 +151,17 @@ impl Campaign {
         }
     }
 
+    /// A copy in which this log is what has happened, for its World too. **Only a test may do this.** It has put another true cause in
+    /// the place of one that nobody saw, and no page may read differently for it (REC-07).
+    ///
+    /// Every field stands here by name, so that whoever adds one decides what becomes of it: what was worked out from the other log
+    /// stays behind.
+    pub fn with_log(&self, log: Log) -> Campaign {
+        let Campaign { data, mut runner, log: _, kept, work, file, trouble, report } = self.copy();
+        runner.plant(Planted::Rows { events: log.events.clone(), names: log.names.clone() });
+        Campaign { data, runner, log, kept, work, file, trouble, report }
+    }
+
     /// What went wrong in the core. Nothing as long as nothing has.
     pub fn report(&self) -> Option<&Report> {
         self.report.as_ref()

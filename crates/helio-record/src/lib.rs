@@ -21,6 +21,7 @@ mod proven;
 mod quantity;
 mod row;
 mod rules;
+mod shares;
 pub mod trace;
 mod what;
 
@@ -43,4 +44,5 @@ pub use row::{
     TestMarks, TestResult, TestRow, TextUsed, UnitUsed, Used, Work,
 };
 pub use rules::{Pace, Rules};
+pub use shares::shares;
 pub use what::{Kind, Severity, What};
