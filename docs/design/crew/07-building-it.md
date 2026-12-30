@@ -165,7 +165,7 @@ What a machine can't measure is on the feel list: whether the cut to the Console
 - **The campaign:** "the first flight controller" in CAM 1.5 and 2.14, because only CONTROL is there on the first day (1.2).
 - **The art, sound and interface direction** (agreed): the cut of 5.3, a voice for life, and the rule for outside a vehicle in its section 7. New: the coating of the capsule's window (7.3), and the words of 4.4 and 4.5 as the final ones of its section 5, which IFC leaves open.
 - **The Bench:** `crew` back to 1 to 3 if Puyang says yes to figures (7.3).
-- **Sites** (agreed): the training building with its simulator and its crew of 6, the board of 10, the ship's 15 knots and the longest wait for a splashdown. That the building stands when the first pilots join, without another decision of the player.
+- **Sites** (agreed): the training building with its simulator and its crew of 6, the board of 10, the ship's 15 knots and the longest wait for a splashdown, which its script now works out as 19 hours with one ship, 13 with two and 9 with three. Its 8.8 lets "Ask for pilots" book the building in the same Commit where none stands, since building it takes 120 days, so the player still has one decision and the training waits for the building (1.2).
 
 ## 7.7 Decided here, and easy to change
 

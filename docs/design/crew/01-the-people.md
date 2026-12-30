@@ -26,6 +26,7 @@ In release 1 there are two kinds. Everybody else who works for the agency is wor
 **Pilots join when the player asks for them.** The Manifest has the control "Ask for pilots" from the day on which the Study of the capsule and heat shield ends (CAM 2.3). Before that there is nothing they could sit in.
 
 - **The player says how many,** 1 to 7, and the field starts at 3. It is a Commit. Beside it stands what it costs: "3 pilots join today. Their first training takes 180 days and 8,640 hours of the trainers. It ends on 14 November 1958."
+- **The same Commit books the training building** if none stands and none is being built, with its hours in the panel beside the rest (Sites 8.8). The training then waits for it, and the list says "Waits for the simulator, from {date}." (1.8). There is still only this one decision to take.
 - **They join on that day,** and their basic training is booked at once (2.2).
 - **Nobody is chosen.** The game shows no candidates, no figures to compare and no second offer. Who comes was fixed with the campaign (1.3), so going back and asking again brings the same people.
 - **At most 14 can fly at one time** (F), because each of them needs a voice that can be told from the others (1.6), and some voices have to be left for those who have stopped. At the limit the control says: "No more can join until somebody stops flying."
