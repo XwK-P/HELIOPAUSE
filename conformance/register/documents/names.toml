@@ -1,0 +1,109 @@
+# The names of the program against the tables of the Record's documents, measured by conformance/documents.
+
+[[check]]
+id       = "REC-01"
+quantity = "names of the first half that are missing in the program or have another id or number"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/record/03-the-log.md, sections 3.2 to 3.9"
+venue    = "component test"
+state    = "passing"
+
+[[check]]
+id       = "REC-01"
+quantity = "names in the program that aren't in a table"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/record/03-the-log.md, sections 3.2 to 3.9"
+venue    = "component test"
+state    = "passing"
+
+[[check]]
+id       = "REC-01"
+quantity = "quantities of a Call that agree"
+expected = 3
+within   = 0
+unit     = ""
+source   = "docs/design/record/02-the-call.md, section 2.1"
+venue    = "component test"
+state    = "passing"
+note     = "Each of the 3 has to agree, so none may be missing."
+
+[[check]]
+id       = "REC-01"
+quantity = "kinds of observation that agree"
+expected = 7
+within   = 0
+unit     = ""
+source   = "docs/design/record/03-the-log.md, section 3.2"
+venue    = "component test"
+state    = "passing"
+note     = "Each of the 7 has to agree, so none may be missing."
+
+[[check]]
+id       = "REC-01"
+quantity = "severities that agree, each with its events"
+expected = 7
+within   = 0
+unit     = ""
+source   = "docs/design/record/03-the-log.md, section 3.3"
+venue    = "component test"
+state    = "passing"
+note     = "Each of the 7 has to agree, so none may be missing. The table prints for each number which events have it."
+
+[[check]]
+id       = "REC-01"
+quantity = "types that agree, each with its words"
+expected = 45
+within   = 0
+unit     = ""
+source   = "docs/design/record/03-the-log.md, section 3.4"
+venue    = "component test"
+state    = "passing"
+note     = "Each of the 45 has to agree, so none may be missing."
+
+[[check]]
+id       = "REC-01"
+quantity = "kinds of link that agree"
+expected = 6
+within   = 0
+unit     = ""
+source   = "docs/design/record/03-the-log.md, section 3.5"
+venue    = "component test"
+state    = "passing"
+note     = "Each of the 6 has to agree, so none may be missing."
+
+[[check]]
+id       = "REC-01"
+quantity = "failures that agree"
+expected = 85
+within   = 0
+unit     = ""
+source   = "docs/design/record/03-the-log.md, section 3.8"
+venue    = "component test"
+state    = "passing"
+note     = "Each of the 85 has to agree, so none may be missing."
+
+[[check]]
+id       = "REC-01"
+quantity = "quantities that agree"
+expected = 81
+within   = 0
+unit     = ""
+source   = "docs/design/record/03-the-log.md, section 3.9"
+venue    = "component test"
+state    = "passing"
+note     = "Each of the 81 has to agree, so none may be missing."
+
+[[check]]
+id       = "REC-01"
+quantity = "conditions that agree"
+expected = 21
+within   = 0
+unit     = ""
+source   = "docs/design/record/06-heritage.md, section 6.6"
+venue    = "component test"
+state    = "passing"
+note     = "Each of the 21 has to agree, so none may be missing."

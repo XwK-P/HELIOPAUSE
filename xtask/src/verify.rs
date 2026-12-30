@@ -24,6 +24,7 @@ pub fn run(fast: bool) -> bool {
         step("every library has a license and a reason", || report(&libraries::check())),
         step("reference data has checksums", || report(&fetch::check())),
         step("core builds without a standard library", bare_core),
+        step("core uses nothing that is banned", banned_core),
     ];
     // These read texts, which are the same on every system, and not every machine has Python.
     if cfg!(target_os = "linux") {
@@ -83,14 +84,25 @@ fn unit_tests() -> bool {
     cargo(&words)
 }
 
-fn bare_core() -> bool {
+pub fn bare_core() -> bool {
     let crates = match deps::read() {
         Ok(crates) => crates,
         Err(e) => return report(&[e]),
     };
     let mut words = vec!["check", "--quiet", "--locked", "--target", BARE];
-    for name in deps::without_std(&crates) {
-        words.extend(["--package", name]);
-    }
+    words.extend(deps::without_std(&crates).flat_map(|name| ["--package", name]));
+    cargo(&words)
+}
+
+/// clippy.toml has the list (docs/tech/02, section 14). `-F` can't be taken back by a line in the code. A crate's own tests may use
+/// what they like.
+pub fn banned_core() -> bool {
+    let crates = match deps::read() {
+        Ok(crates) => crates,
+        Err(e) => return report(&[e]),
+    };
+    let mut words = vec!["clippy", "--quiet", "--locked", "--lib"];
+    words.extend(deps::core(&crates).flat_map(|name| ["--package", name]));
+    words.extend(["--", "-F", "clippy::disallowed_methods", "-F", "clippy::disallowed_types"]);
     cargo(&words)
 }

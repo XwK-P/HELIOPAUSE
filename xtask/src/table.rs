@@ -35,7 +35,7 @@ pub const CAMPAIGN: &[&str] =
 pub const OUTSIDE: &[&str] = &["helio-content-load", "helio-save", "helio-tiles", "helio-driver"];
 pub const SHELL: &[&str] = &["helio-render", "helio-audio", "helio-ui", "helio-session"];
 /// Programs and tools connect the parts and hold no rules. Nothing may depend on them.
-pub const PROGRAMS: &[&str] = &["helio", "helio-game", "helio-web", "helio-shot", "xtask"];
+pub const PROGRAMS: &[&str] = &["helio", "helio-game", "helio-web", "helio-shot", "helio-content-tiles", "xtask"];
 
 /// Acceptance tests may call everything. Nothing may depend on them but the tools that run them.
 pub const TESTS: &[&str] = &["conformance"];
@@ -50,10 +50,14 @@ pub const ONLY: &[(&str, &[&str])] = &[
     ("helio-audio", &["helio-view", "helio-seen", "helio-tiles", "sim-orbit", "sim-atmosphere"]),
     ("helio-ui", &["helio-view", "helio-command", "helio-procedure"]),
 ];
-/// These see everything their group allows but the crates named here.
-pub const NEVER: &[(&str, &[&str])] = &[("helio-tiles", &["helio-core"])];
+/// These see everything their group allows but the crates named here. What is drawn, heard or read off an instrument may send no
+/// command and may not know the core (docs/tech/03, REN-02).
+pub const NEVER: &[(&str, &[&str])] =
+    &[("helio-tiles", &["helio-command", "helio-core"]), ("helio-view", &["helio-command", "helio-core"]), ("helio-seen", &["helio-command", "helio-core"])];
 
 /// Other people's libraries the core may use. All of them give the same bits on every machine as we use them.
 pub const CORE_LIBRARIES: &[&str] = &["libm"];
-/// Crates of the core that must build without a standard library (docs/tech/02, RUN-15).
+/// The only crate of the core with a build script. It works out the version of the core and no number that the core counts with.
+pub const MAY_BUILD: &[&str] = &["helio-core"];
+/// Crates of the core that may need the standard library (docs/tech/02, RUN-15).
 pub const MAY_NEED_STD: &[&str] = &["sim-surface"];
