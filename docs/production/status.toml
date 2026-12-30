@@ -47,7 +47,11 @@ done = [
   # (132), and a few things that a family file can't hold as written
   "ground/doc-cockpit",  # merged 2026-12-29 (pull request 118). A small change follows ground/doc-families, whose names and
   # figures its four texts then use. The rest of the Procedures document is ground/doc-certification
-  "ground/windows-kit",  # merged 2026-12-29 (pull request 106). Puyang gets its page with that day's price after ground/plume-cost
+  "ground/windows-kit",  # merged 2026-12-29 (pull request 106). Puyang had the steps and the price on 2026-12-30 and chose "No PC
+  # for now", so the Stand starts without the test on Windows. It is seat/windows-benchmark now
+  "ground/plume-cost",  # merged 2026-12-30 (pull requests 138, 175, 178 and 179). Fire and steam take 5.7 ms at Recommended and 2.9
+  # at Minimum on the Mac mini, where 6.0 and 3.5 were the goals. Puyang compared the new look
+  # with the clip and chose "Keep the faster version" the same day
   "ground/engine-review",  # merged 2026-12-29 (pull request 102). The crates that draw follow as ground/drawing-review
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
@@ -72,27 +76,29 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/plume-cost"  # in the night engine's thread. Merged so far on 2026-12-30 (pull requests 138 and 175): fire and steam take
-# 5.7 ms at Recommended and 2.9 at Minimum on the Mac mini, inside both goals. The new reference pictures, the benchmark's
-# second column and a fresh build for Windows follow
-branch = "claude/plume-cost-17985682268975"
-since = 2026-12-29
-
-# The reference pictures of the night engine as it is drawn now.
-[[loan]]
-path = "goldens"
-to = "ground/plume-cost"
+id = "stand/interfaces"  # in the technical director's thread, after a small change to docs/tech about the test on Windows
+branch = "claude/project-thread-n3r33g"
 since = 2026-12-30
 
-# Before the day with the PC the benchmark also prints what a picture costs with the work it has at a steady 60 a second.
+[[running]]
+id = "ground/finer-smoke"  # in the night engine's thread
+branch = "claude/finer-smoke-17986325475113"
+since = 2026-12-30
+
+# The benchmark learns to time the new setting.
 [[loan]]
 path = "crates/helio-game"
-to = "ground/plume-cost"
+to = "ground/finer-smoke"
 since = 2026-12-30
 
 [[loan]]
 path = "crates/helio-ui"
-to = "ground/plume-cost"
+to = "ground/finer-smoke"
+since = 2026-12-30
+
+[[loan]]
+path = "bench/scene"
+to = "ground/finer-smoke"
 since = 2026-12-30
 
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
@@ -175,6 +181,10 @@ tries = "One pull request, merged at the first try after two fresh readers, abou
 [[cost]]
 id = "ground/doc-envelopes"
 tries = "One version of the text and one round, about three hours, merged at the first try. Two fresh readers, a review with eight agents against its sources and the other documents, and a last reader left about 125 points to mend, most of them small. They took about 3.2 million tokens, 2.2 of them the review, which found about 75 of the points. In the thread's words, two readers with a narrow question each would do nearly the same next time."
+
+[[cost]]
+id = "ground/plume-cost"
+tries = "Four pull requests in a bit under a day. Two full rounds of review and about ten rounds of measuring on the Mac mini, and three flaws of its own mended on the way. The technical director looked at the pictures twice for each half and sent the second one back once, for two new flaws beside the fire. In the thread's words the cost was higher than planned, mostly for the look at the cloud's edges."
 
 [[cost]]
 id = "ground/doc-certification"

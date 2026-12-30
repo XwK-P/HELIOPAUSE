@@ -76,7 +76,7 @@ The seven cameras of the benchmark average 96 (the stand from 34 m) to 157 frame
 
 The benchmark draws as fast as it can. The cloud's air moves 30 times a second at any rate of pictures, and its light and the reflection follow at most 70 times a second. So at a steady 60 pictures a second each of them carries more of that work. Started from the command line, the benchmark therefore fires a second time and moves the scene on by a sixtieth of a second with every picture, however fast it draws. Its report shows both columns, `Free run` and `Steady 60`. Only the first is judged. At a steady 60 a picture takes 10.7 ms at Recommended, 7.7 of them for fire and steam, and 6.0 and 4.1 at Minimum. The slowest 1% would be 57 a second at Recommended, just short of 60.
 
-X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060. Public tests put such a card at 1.1 to 1.6 times the speed of this Mac. By the same count it would need 3.6 to 5.2 ms, so only a run there can tell.
+X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060. Public tests put such a card at 1.1 to 1.6 times the speed of this Mac. By the same count it would need 3.6 to 5.2 ms, so only a run there can tell. That run waits for The Seat's PC, and until then The Stand has a limit on this Mac ([09](09-risks-and-first-experiments.md)).
 
 The other two settings at 2560 × 1440 and a steady 60, two runs at High and five at Ultra:
 
