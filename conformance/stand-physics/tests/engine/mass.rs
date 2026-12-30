@@ -7,9 +7,12 @@ use conformance_stand_physics::{BAR, Reply, ask, question};
 const HORSEPOWER: f64 = 745.7;
 const POUND: f64 = 0.453_592_37;
 
-/// Turbopumps of NASA SP-8107, tables I to III: weight in lb, and power in hp and speed in rpm of each pump.
+/// Power in hp and speed in rpm.
+type Pump = (f64, f64);
+
+/// Turbopumps of NASA SP-8107, tables I to III: weight in lb, and their pumps.
 #[rustfmt::skip]
-const TURBOPUMPS: [(&str, f64, &[(f64, f64)]); 13] = [
+const TURBOPUMPS: [(&str, f64, &[Pump]); 13] = [
     ("A-7", 332.0, &[(320.0, 4718.0), (418.0, 4718.0)]),
     ("MB-3", 562.0, &[(1830.0, 6303.0), (1210.0, 6303.0)]),
     ("LR87-AJ-3", 720.0, &[(1991.0, 7949.0), (1688.0, 8780.0)]),
@@ -25,7 +28,7 @@ const TURBOPUMPS: [(&str, f64, &[(f64, f64)]); 13] = [
     ("J-2 hydrogen", 369.0, &[(7977.0, 27_130.0)]),
 ];
 
-fn turbopump(pumps: &[(f64, f64)]) -> f64 {
+fn turbopump(pumps: &[Pump]) -> f64 {
     let torque: f64 = pumps.iter().map(|&(power, speed)| power * HORSEPOWER / (speed * std::f64::consts::PI / 30.0)).sum();
     ask(&question("PRP-M4").with("turbopump_torque", torque)).number("turbopump_mass")
 }

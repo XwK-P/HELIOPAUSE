@@ -746,6 +746,7 @@ PRP-V45 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 0.01; 0.5%", w
 PRP-V46 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 0.5%; 2 K; 3%; 10 K; 0.1 s; 0.3 s", words = "2b04119f" }
 PRP-V47 = { in = "docs/simulation/02-propulsion.md", limit = "1%; 2%; exact; 0.003; 0.01 s", words = "4c87378b" }
 PRP-V48 = { in = "docs/simulation/02-propulsion.md", limit = "0.5%; 1%", words = "813558c8" }
+PRP-V49 = { in = "docs/simulation/02-propulsion.md", limit = "0.5%; 1.5%", words = "7697f96d" }
 PRP-V5 = { in = "docs/simulation/02-propulsion.md", limit = "all", words = "e98029af" }
 PRP-V6 = { in = "docs/simulation/02-propulsion.md", limit = "10%; flow 15%", words = "ca57b44e" }
 PRP-V7 = { in = "docs/simulation/02-propulsion.md", limit = "20%; 10%", words = "f7a0c86f" }

@@ -276,7 +276,7 @@ fn what_a_drawing_changes_in_the_mass() {
         let engine = ask(&question("PRP-M4").with("throat_diameter", throat));
         [off(engine.number("exit_diameter"), 2.0 * throat), off(engine.number("chamber_diameter"), 3f64.sqrt() * throat)]
     });
-    let worst = largest(sizes.into_iter().flatten());
+    let worst = largest(sizes.as_flattened().iter().copied());
     report("PRP-V44", "exit and chamber against the throat times the root of their area ratios, worst of two sizes", 100.0 * worst);
     report("PRP-V44", "first engine, length from injector to exit", ask(&question("PRP-M4")).number("length"));
 }

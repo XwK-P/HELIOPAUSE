@@ -58,39 +58,35 @@ fn usual_contraction(thrust: f64) -> f64 {
     low + (high - low) * (thrust / from).ln() / (to / from).ln()
 }
 
-#[rustfmt::skip]
-const fn engine(
-    name: &'static str, propellants: &'static str, cycle: &'static str, mixture_ratio: f64, pressure: f64, area_ratio: f64, thrust: f64,
-    film: f64, at_sea_level: bool,
-) -> Engine {
+const fn engine(name: &'static str, propellants: &'static str, cycle: &'static str, numbers: [f64; 5], at_sea_level: bool) -> Engine {
+    let [mixture_ratio, pressure, area_ratio, thrust, film] = numbers;
     Engine { name, propellants, cycle, build: "conventional", mixture_ratio, pressure, area_ratio, thrust, film, at_sea_level }
 }
 
-/// Mixture ratio, chamber pressure in bar, area ratio, thrust in vacuum in N, film cooling, sea level.
-#[rustfmt::skip]
+/// The numbers are mixture ratio, chamber pressure in bar, area ratio, thrust in vacuum in N and film cooling.
 pub const RATED: [Engine; 22] = [
-    engine("RL10A-3-3A", "lox-lh2", "expander", 5.0, 32.785, 61.0, 73.00e3, 0.0, false),
-    engine("RL10B-2", "lox-lh2", "expander", 5.88, 43.6, 280.0, 110.1e3, 0.0, false),
-    engine("Vinci", "lox-lh2", "expander", 6.1, 60.0, 240.0, 180e3, 0.0, false),
-    engine("HM7B", "lox-lh2", "gas-generator", 5.0, 37.0, 83.1, 62.2e3, 0.0, false),
-    engine("J-2", "lox-lh2", "gas-generator", 5.5, 52.6, 27.5, 1.033e6, 0.0, false),
-    engine("Vulcain 1", "lox-lh2", "gas-generator", 5.3, 100.0, 45.1, 1.14e6, 0.0, false),
-    engine("Vulcain 2", "lox-lh2", "gas-generator", 6.1, 117.3, 58.2, 1.359e6, 0.0, false),
-    engine("RD-0120", "lox-lh2", "fuel-rich-staged", 6.0, 219.0, 85.7, 1.9613e6, 0.0, true),
-    engine("LE-7", "lox-lh2", "fuel-rich-staged", 5.9, 127.0, 52.0, 1.078e6, 0.0, true),
-    engine("LE-7A", "lox-lh2", "fuel-rich-staged", 5.9, 120.0, 51.9, 1.098e6, 0.0, true),
+    engine("RL10A-3-3A", "lox-lh2", "expander", [5.0, 32.785, 61.0, 73.00e3, 0.0], false),
+    engine("RL10B-2", "lox-lh2", "expander", [5.88, 43.6, 280.0, 110.1e3, 0.0], false),
+    engine("Vinci", "lox-lh2", "expander", [6.1, 60.0, 240.0, 180e3, 0.0], false),
+    engine("HM7B", "lox-lh2", "gas-generator", [5.0, 37.0, 83.1, 62.2e3, 0.0], false),
+    engine("J-2", "lox-lh2", "gas-generator", [5.5, 52.6, 27.5, 1.033e6, 0.0], false),
+    engine("Vulcain 1", "lox-lh2", "gas-generator", [5.3, 100.0, 45.1, 1.14e6, 0.0], false),
+    engine("Vulcain 2", "lox-lh2", "gas-generator", [6.1, 117.3, 58.2, 1.359e6, 0.0], false),
+    engine("RD-0120", "lox-lh2", "fuel-rich-staged", [6.0, 219.0, 85.7, 1.9613e6, 0.0], true),
+    engine("LE-7", "lox-lh2", "fuel-rich-staged", [5.9, 127.0, 52.0, 1.078e6, 0.0], true),
+    engine("LE-7A", "lox-lh2", "fuel-rich-staged", [5.9, 120.0, 51.9, 1.098e6, 0.0], true),
     REDSTONE,
-    engine("RL10A-3-3", "lox-lh2", "expander", 5.0, 26.56, 57.1, 66.72e3, 0.0, false),
-    engine("RS-25", "lox-lh2", "fuel-rich-staged", 6.03, 206.4, 69.0, 2.279e6, 0.0, true),
-    engine("F-1", "lox-rp1", "gas-generator", 2.27, 67.7, 16.0, 7.77e6, 0.1, true),
-    engine("H-1", "lox-rp1", "gas-generator", 2.23, 48.6, 8.0, 1.02e6, 0.1, true),
-    engine("Merlin 1D", "lox-rp1", "gas-generator", 2.34, 97.0, 16.0, 0.981e6, 0.1, true),
-    engine("NK-33", "lox-rp1", "oxygen-rich-staged", 2.60, 145.7, 27.7, 1.687e6, 0.1, true),
-    engine("RD-180", "lox-rp1", "oxygen-rich-staged", 2.72, 267.0, 36.87, 2.075e6, 0.1, true),
-    engine("Raptor 2", "lox-lch4", "full-flow", 3.6, 300.0, 34.34, 2.53e6, 0.1, true),
-    engine("RD-253", "nto-udmh", "oxygen-rich-staged", 2.67, 147.0, 26.2, 1.63e6, 0.1, true),
-    engine("Apollo descent engine", "nto-a50", "pressure-fed", 1.6, 7.6, 47.5, 45.0e3, 0.15, false),
-    engine("Apollo service engine", "nto-a50", "pressure-fed", 1.6, 6.7, 62.5, 91.2e3, 0.15, false),
+    engine("RL10A-3-3", "lox-lh2", "expander", [5.0, 26.56, 57.1, 66.72e3, 0.0], false),
+    engine("RS-25", "lox-lh2", "fuel-rich-staged", [6.03, 206.4, 69.0, 2.279e6, 0.0], true),
+    engine("F-1", "lox-rp1", "gas-generator", [2.27, 67.7, 16.0, 7.77e6, 0.1], true),
+    engine("H-1", "lox-rp1", "gas-generator", [2.23, 48.6, 8.0, 1.02e6, 0.1], true),
+    engine("Merlin 1D", "lox-rp1", "gas-generator", [2.34, 97.0, 16.0, 0.981e6, 0.1], true),
+    engine("NK-33", "lox-rp1", "oxygen-rich-staged", [2.60, 145.7, 27.7, 1.687e6, 0.1], true),
+    engine("RD-180", "lox-rp1", "oxygen-rich-staged", [2.72, 267.0, 36.87, 2.075e6, 0.1], true),
+    engine("Raptor 2", "lox-lch4", "full-flow", [3.6, 300.0, 34.34, 2.53e6, 0.1], true),
+    engine("RD-253", "nto-udmh", "oxygen-rich-staged", [2.67, 147.0, 26.2, 1.63e6, 0.1], true),
+    engine("Apollo descent engine", "nto-a50", "pressure-fed", [1.6, 7.6, 47.5, 45.0e3, 0.15], false),
+    engine("Apollo service engine", "nto-a50", "pressure-fed", [1.6, 6.7, 62.5, 91.2e3, 0.15], false),
 ];
 
 /// The Redstone's engine, the nearest relative of the first one.

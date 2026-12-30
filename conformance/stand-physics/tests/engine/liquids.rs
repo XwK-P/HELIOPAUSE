@@ -48,10 +48,12 @@ fn alcohol() {
     report("PRP-V33", "latent heat of 75% alcohol at 298 K", liquid("ethanol75", 298.15).number("latent_heat") / 1e6);
 }
 
-/// Saturated liquid in the surveys by NASA and the National Bureau of Standards: temperature in K, density, vapor pressure,
-/// latent heat, heat capacity, conductivity and viscosity, in SI units.
+/// Temperature in K, density, vapor pressure, latent heat, heat capacity, conductivity and viscosity, in SI units.
+type Measured = (f64, [f64; 6]);
+
+/// Saturated liquid in the surveys by NASA and the National Bureau of Standards.
 #[rustfmt::skip]
-const SURVEYS: [(&str, &[(f64, [f64; 6])]); 4] = [
+const SURVEYS: [(&str, &[Measured]); 4] = [
     ("oxygen", &[
         (70.0, [1236.7, 6180.8, 230.53e3, 1666.9, 0.17671, 363.68e-6]),
         (90.0, [1141.9, 99_400.0, 213.07e3, 1695.7, 0.15171, 196.83e-6]),

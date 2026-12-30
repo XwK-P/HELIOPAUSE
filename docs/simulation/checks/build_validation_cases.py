@@ -24,7 +24,7 @@ COLUMNS = ["id", "row", "quantity", "expected", "tolerance", "unit", "source", "
 # letter goes with its number unless the letter is listed itself.
 MILESTONES = {
     "probe": "ORB-V1, ORB-V3, ORB-V11, ORB-V18, ORB-V24, ORB-V38, ORB-V45 to V48, ESC-T3",
-    "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V35, PRP-V37 to V48, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
+    "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V35, PRP-V37 to V49, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
              "FLR-V8, PRE-V1, PRE-V2, PRE-V6, PRE-V13 to V15, PRE-V19, PRE-V20, PRE-V24, PRE-V25, THP-V26",
     "seat": "SUB-V1 to V9, ORB-V1c, ORB-V2, ORB-V27, ORB-V33, ORB-V37, ORB-V39 to V41, PRP-V10, PRP-V11, STR-V3, STR-V4, "
             "STR-V14, STR-V20, STR-V27, STR-V29 to V31, AER-V1, AER-V6 to V8, AER-V11, AER-V12, AER-V15, AER-V42 to V52, "
@@ -85,7 +85,7 @@ AGAINST = {
     # Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook.
     # Or by us, with one of our own models.
     "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V30.4, PRP-V32, "
-             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, PRP-V36, PRP-V39 to V48, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
+             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, PRP-V36, PRP-V39 to V49, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
              "AER-V21.3, AER-V37, AER-V49, GNC-V10a, GNC-V25, GNC-V30, THP-V14, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
              "SWX-V8 to V11, SWX-V14, SWX-V16, SRF-V5d, SRF-V5e, SRF-V7, SRF-V10a, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, "
              "FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14, MBR-V1, MBR-V3, MBR-V4.7, MBR-V5.7, MBR-V7, APO-V3e, FIR-V4",

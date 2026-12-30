@@ -1274,7 +1274,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and miss, and 113 are fits, where a setting or a tolerance was chosen with the case in view. Three of the fits lie outside their tolerance, and the table calls them misses (PRP-V16, V18 and V35). The script runs in one to two minutes. The rest are targets for the real implementation: V37 to V48, most of them component tests, whose results come from the scripts, another component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and miss, and 113 are fits, where a setting or a tolerance was chosen with the case in view. Three of the fits lie outside their tolerance, and the table calls them misses (PRP-V16, V18 and V35). The script runs in one to two minutes. The rest are targets for the real implementation: V37 to V49, most of them component tests, whose results come from the scripts, another component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1392,6 +1392,8 @@ Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and mi
 | PRP-V48 | Engines that become unstable in 150 s at an index of 0.3, 0.4, 0.5 and 0.6: 0.414, 4.9, 43.4 and 97.6%. At 0.6 after one series of tests 31.3%, after two and after three 3.68% | 1% | 0.4137; 4.896; 43.39; 97.65; 31.27; 3.681 | PRP-M10 | Target |
 | PRP-V48 | Damage of the first engine after 1 start and 30 s, 3 starts and 300 s at 107% pressure, 1 start and 60 s with the turbine 25 K hotter: 0.215, 0.858, 0.2815. Losses at $D$ = 1: 0.01 in combustion, 0.05 in the pumps | 0.5% | 0.2150; 0.8577; 0.2815; 0.01; 0.05 | PRP-M11 | Target |
 | PRP-V48 | Vibration at full and half flow 10 and 5 $g_0$ rms, and at full flow in the middle and at the end of the last tenth of the bearing's life 30 and 50 $g_0$ rms | 0.5% | as wanted | PRP-M11 | Target |
+| PRP-V49 | First engine with one value changed at a time, each of the 41 lines of the table: thrust, specific impulse at sea level and in vacuum, dry mass, throat wall, pump speed. Largest difference: 0 | 0.5% | 0.07% | [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
+| PRP-V49 | The same: peroxide flow, wall needed, flux over burnout, lowest pressure without chug, tone index. Largest difference: 0 | 1.5% | 0.8% | [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
 | PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
 | PRP-V31 | A-7 shutdown impulse against 1.0 s, longer schedule | 10% | +5.3% | [41] | Fit |
 | PRP-V31 | A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer | 10% | −4.5%; **+326%** | [41] | Pass; **miss** |

@@ -1,0 +1,112 @@
+# The first engine with one value changed at a time, line by line as in the table of article 03, section 3.4. Measured by
+# conformance/stand-physics, engine/changes.rs.
+
+[[check]]
+id       = "PRP-V49"
+quantity = "lines of the table that were asked"
+expected = 41
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+note     = "A count, so it is exact."
+
+[[check]]
+id       = "PRP-V49"
+quantity = "thrust, worst line of the table"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "specific impulse at sea level, worst line of the table"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "specific impulse in vacuum, worst line of the table"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "mass, worst line of the table"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "throat wall, worst line of the table"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "pump speed, worst line of the table"
+at_most  = 0.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "peroxide, worst line of the table"
+at_most  = 1.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "wall needed, worst line of the table"
+at_most  = 1.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "flux over burnout, worst line of the table"
+at_most  = 1.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "lowest pressure without chug, worst line of the table"
+at_most  = 1.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V49"
+quantity = "tone index, worst line of the table"
+at_most  = 1.5
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"

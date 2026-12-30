@@ -2,6 +2,12 @@
 
 use std::path::Path;
 
+/// A page of `docs/`, read when the test runs, so that a corrected number needs no new test.
+pub fn page(name: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs").join(name);
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
 /// Lines of numbers and names under one line that names the columns. Lines that begin with # are notes.
 pub struct Table {
     columns: Vec<String>,
@@ -15,10 +21,9 @@ impl Table {
         Table { columns, rows: lines.collect() }
     }
 
-    /// `docs/simulation/reference/first-static-firing.csv`, read when the test runs, so a corrected number needs no new test.
+    /// `docs/simulation/reference/first-static-firing.csv`.
     pub fn of_the_first_firing() -> Table {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/simulation/reference/first-static-firing.csv");
-        Table::read(&std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display())))
+        Table::read(&page("simulation/reference/first-static-firing.csv"))
     }
 
     pub fn has(&self, column: &str) -> bool {
