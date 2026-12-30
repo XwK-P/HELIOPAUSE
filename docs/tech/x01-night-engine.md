@@ -84,12 +84,12 @@ The other two settings at 2560 × 1440 and a steady 60, two runs at High and fiv
 
 | What | High | Ultra |
 |---|---|---|
-| Time of a picture | 26.3 ms | 17.7 ms |
-| Fire and steam | 23.6 ms | 14.9 ms, 25 at most |
-| Frames a second beside the cloud | 30 | 38 |
-| Slowest 1% of frames | 18 a second | 22 a second |
+| Time of a picture | 26.3 ms | 22.8 ms |
+| Fire and steam | 23.6 ms | 20.0 ms, 25 at most |
+| Frames a second beside the cloud | 30 | 25 |
+| Slowest 1% of frames | 18 a second | 15 a second |
 
-Ultra is meant for cards two to three times as fast as this Mac. It costs less than High although it draws more, because it follows one ray in four. With every ray it took 37.7 ms a picture and showed more grain, not more detail. `--benchmark-ultra` measures it, alone or after `--benchmark-both`. No goal is set for it, so its report judges nothing.
+Ultra is meant for cards two to three times as fast as this Mac. On average it costs less than High although it draws more, because it follows one ray in four. Beside the cloud, where rims fill much of the picture, it costs more. The rims take 5.1 of the 22.8 ms. Before it had them, every ray took 37.7 ms a picture instead of 17.7 and showed more grain, not more detail. The longest picture, 120 ms, is the first after a cut, when every ray is followed. Beside the cloud a picture takes about half as long again for part of every half second, while one layer of billows takes over from the other and both are looked up. `--benchmark-ultra` measures it, alone or after `--benchmark-both`. No goal is set for it, so its report judges nothing.
 
 High follows one view ray for every pixel in every picture. Recommended and Minimum follow one ray in 16 pixels, and four times as many while a fire is new. High takes shorter steps through the cloud as well, which finds the thinnest wisps. Within 8 m of the camera the others do so too, or their cloud would have grainy holes there. At full size their cloud is a little softer than High's. The 24-second take was recorded live at High at 40 frames a second on average and 33 at the lowest, before the cloud's work was spread evenly.
 
