@@ -87,6 +87,7 @@ AER-V5 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = 
 AER-V50 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "30%", words = "50cbc497" }
 AER-V51 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "50%", words = "5b43092d" }
 AER-V52 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "15%", words = "c78337fe" }
+AER-V53 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "A factor of 2", words = "9f515b27" }
 AER-V6 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "1e−6", words = "75361480" }
 AER-V7 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "0.1%", words = "83deb831" }
 AER-V8 = { in = "docs/simulation/04-aerodynamics-atmospheres-entry.md", limit = "2%", words = "e10ff077" }

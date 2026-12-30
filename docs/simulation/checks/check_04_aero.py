@@ -1021,7 +1021,7 @@ def entry_light():
         Y, c = seen(lambda nm: _lin(nm, HAY_NM, I))
         L, rho = Y / area(0.4), earth(h * 1e3)[0]
         info("Hayabusa's gas at %.1f km: simulated by NASA, formula; error; color" % h, "%.2g  %.2g cd/m2  %+.0f%%  %s" % (L, gas_light(rho, V * 1e3, 0.2), 100 * (gas_light(rho, V * 1e3, 0.2) / L - 1), c))
-    for nm, h, V, Re, T in (("Hayabusa, 58 km", 58e3, 10700.0, 0.2, 3000), ("Apollo, 58 km", 58e3, 10700.0, r_eff(4.69, 1.96), 3000), ("Mercury, 65 km", 65e3, 7300.0, r_eff(3.05, 0.945), 1900)):
+    for nm, h, V, Re, T in (("Hayabusa, 58 km", 58e3, 10700.0, 0.2, 3000), ("Apollo, 58 km", 58e3, 10700.0, r_eff(4.69, 1.96), 3000), ("Mercury, 65 km", 65e3, 7300.0, r_eff(2.03, 0.945), 1900)):
         L = gas_light(earth(h)[0], V, Re)
         info("%s: gas, shield of emissivity 0.9 at %d K, ratio" % (nm, T), "%.2g  %.2g cd/m2  %.1f" % (L, 0.9 * seen(lambda w: planck(T, w))[0], 0.9 * seen(lambda w: planck(T, w))[0] / L))
     cd = body(sphere_cone(0.202, 0.202, 45.0), 0, newton(1.90))[2]
