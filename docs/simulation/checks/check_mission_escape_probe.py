@@ -621,7 +621,7 @@ for t in (0, 10, 20, 25, 30, 35, 40, 45, 50, 60):
 head("ESC-V8  radio link (GNC-M16)")
 db = lambda x: 10 * math.log10(x)
 LSMALL, LREC = .3 + .05 / math.sin(math.radians(30)), 1.54   # polarization and ground pointing, air at 30 deg elevation; receiver
-LOOPS = ((.2, "from 1995, two-way"), (.5, "1976 to 1995, two-way"), (.8, "the least for a carrier made by the probe's own crystal"), (6., "1964 to 1976"))      # one-sided carrier loop, Hz
+LOOPS = ((.2, "from 1995, two-way"), (.5, "1973 to 1995, two-way"), (.8, "the least for a carrier made by the probe's own crystal"), (1.5, "the narrow setting of 1967"), (6., "from 1964"))      # one-sided carrier loop, Hz
 S_BAND = (("26 m", 53.7, 16.), ("64 m", 61.4, 20.), ("70 m", 63.3, 20.))          # gain (dBi) and noise (K), GNC-M16
 X_BAND = (("34 m", 68.3, 20.), ("64 m", 72.1, 22.), ("70 m", 74.2, 20.))
 P_EIRP, P_F, P_EB = 70., 2.292e9, 3.                                              # Pioneer: 8 W, 2.74 m dish, coded
@@ -685,11 +685,11 @@ for loop, when in LOOPS:
          for nm, e, f, band in (("Pioneer radio", P_EIRP, P_F, S_BAND), ("Voyager radio", V_EIRP, V_F, X_BAND))))
 for kap in (.1, .25, .41):
     info(f"Pioneer radio with {100 * kap:.0f}% of its power in the carrier: " + "; ".join(f"{R} bit/s to " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, R, kap):.0f} au into {g}" for g, G, T in S_BAND) for R in (16, 8, 4, 2, 1)))
-info("a quarter in the carrier and 2 bit/s, with the 0.5 Hz loop of 1976 to 1995: " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .25, .5):.0f} au into {g}" for g, G, T in S_BAND))
+info("a quarter in the carrier and 2 bit/s, with the 0.5 Hz loop of 1973 to 1995: " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .25, .5):.0f} au into {g}" for g, G, T in S_BAND))
 info("the same on the probe's own crystal, which needs a 0.8 Hz loop: " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .25, .8):.0f} au into {g}" for g, G, T in S_BAND)
      + "; with half its power in the carrier " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .5, .8):.0f} au into {g}" for g, G, T in S_BAND))
-info("Pioneer's radio into the stations of the 1960s, a tenth in the carrier and a 6 Hz loop: "
-     + ", ".join(f"{ends(P_EIRP, P_F, G, T, need_lock(.1, 6.)):.1f} au into {g}" for g, G, T in (("26 m of 1964 at 55 K", 53.7, 55.), ("26 m of 1972 at 16 K", 53.7, 16.), ("64 m of 1966 at 25 K", 61.4, 25.))))
+info("Pioneer's radio into the stations of the 1960s, a tenth in the carrier, with a 6 Hz and a 1.5 Hz loop: "
+     + ", ".join(f"{ends(P_EIRP, P_F, G, T, need_lock(.1, 6.)):.1f} and {ends(P_EIRP, P_F, G, T, need_lock(.1, 1.5)):.1f} au into {g}" for g, G, T in (("26 m of 1964 at 55 K", 53.7, 55.), ("26 m of 1972 at 16 K", 53.7, 16.), ("64 m of 1966 at 25 K", 61.4, 25.))))
 info("Voyager radio, slower steps of its ladder: " + "; ".join(f"{R} bit/s to " + ", ".join(f"{link_end(V_EIRP, V_F, G, T, V_EB, R):.0f} au into {g}" for g, G, T in X_BAND) for R in (40, 20, 10)))
 Pr, x = cn0(P_EIRP, P_F, 63.3, 20., 80.2)
 mg = x - need_data(16, P_EB)
