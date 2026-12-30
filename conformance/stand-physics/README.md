@@ -64,9 +64,10 @@ The tests ran against a stand-in that answers with the design scripts, and then 
 - **How the engine moves from one throttle setting to another.** The door has one setting for a whole run. The settling time and the overshoot that document 02 gives for a step stay with its script.
 - **Two gases at the exit, atomic oxygen and nitric oxide,** which are below 1% everywhere, and the Mach number of the jet at outside pressure, which comes with the tests of the jet.
 - **Cycles that the first engine doesn't have:** the pressure that a staged engine can't exceed, the wall of pressure-fed and electric engines, and their mass and that of every cycle but the peroxide turbine's. Two shafts and boost pumps aren't asked for either. The Bench of the Stand offers none of these.
-- **How the tank and its line feed the pumps** (PRP-M8): the weight of the liquid over a pump, the line's loss, running dry. That comes with the tests of the tanks.
+- **How the tank and its line feed the pumps** (PRP-M8): the weight of the liquid over a pump, the line's loss, running dry, warm propellant (`liquid_temp`) and the alcohol pump's own margin (`fuel_suction_margin`). That comes with the tests of the tanks.
+- **Two pumps with different pressures at their inlets** (PRP-M7). The tests always give both the same, so a model that reads only one of them passes.
 - **Part throttle anywhere but in the pressure:** the wall and the cooling at another throttle than 1 (PRP-M6), and a run on the stand with one.
 - **Wear in the thrust:** `damage_D` in PRP-M2. PRP-M11's own losses are measured.
-- **The direction in which a jet pushes that has left the wall** (`side_force_direction`).
-- **What `firing` answers for other tanks, other loads and other engines** than the supplied ones. It is asked for 30 s and for 20 s.
+- **The thrust of a jet that has left the wall, and the direction in which it pushes** (`nozzle_thrust` and `side_force_direction` of PRP-M3).
+- **What `firing` answers for other tanks, other loads and other engines** than the supplied ones, and most of its answers. It is asked for 30 s and for 20 s, and the tests read seven of its curves and a few numbers. The pressures at the pumps' inlets, the valves, what is left in the tanks, the highest values and the first limit that is passed are not among them.
 - **Whether a model knows more than it is asked.** An answer that is right for the 22 engines and wrong between them would pass, except in PRP-M1, which is asked at 2,100 random states.
