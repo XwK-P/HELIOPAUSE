@@ -76,7 +76,11 @@ fn steam_nearby(uv: vec2f) -> Steam {
 // What nine looks around a pixel find in the newest frame.
 struct Around { sum: vec3f, squares: vec3f }
 
-fn look(at: vec2i) -> vec3f { return to_ycocg(squeeze(textureLoad(lit, clamp(at, vec2i(0), vec2i(frame.size) - 1), 0).rgb)); }
+// The color, and how much of the light behind the steam gets through.
+fn look(at: vec2i) -> vec4f {
+    let c = textureLoad(lit, clamp(at, vec2i(0), vec2i(frame.size) - 1), 0);
+    return vec4f(to_ycocg(squeeze(c.rgb)), c.a);
+}
 
 fn add(around: ptr<function, Around>, c: vec3f) {
     (*around).sum += c;
@@ -100,19 +104,23 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     var closest = 0.0;
     var brightest = 0.0;
     var now = vec3f(0.0);
+    var hidden = 0.0;
     for (var k = 0; k < 9; k++) {
         let o = vec2i(k % 3, k / 3) - 1;
-        let c = look(pixel + o);
+        let seen = look(pixel + o);
+        let c = seen.rgb;
         add(&around, c);
         // Undo this frame's sub-pixel shift, so that a still picture stays put.
         let d = vec2f(o) - vec2f(frame.jitter.x, -frame.jitter.y) * 0.5 * frame.size;
         let w = exp(-2.2 * dot(d, d));
         now += c * w;
+        hidden += (1.0 - seen.a) * w;
         weight += w;
         brightest = max(brightest, c.x);
         closest = max(closest, textureLoad(scene_depth, clamp(pixel + o, vec2i(0), vec2i(frame.size) - 1), 0));
     }
     now /= weight;
+    hidden /= weight;
     var before = previous_uv(in.uv, closest);
     let nearby = steam_nearby(in.uv);
     let steam = nearby.moved;
@@ -131,8 +139,10 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
         var sum = now;
         var count = 1.0;
         for (var k = 0; k < 9; k++) {
-            let c = look(pixel + (vec2i(k % 3, k / 3) - 1) * APART);
-            if c.x > FIRE { continue; }
+            let seen = look(pixel + (vec2i(k % 3, k / 3) - 1) * APART);
+            let c = seen.rgb;
+            // Neither the fire nor what stands before the cloud belongs to it.
+            if c.x > FIRE || 1.0 - seen.a < 0.7 * hidden { continue; }
             add(&around, c);
             sum += c;
             count += 1.0;
@@ -143,7 +153,7 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let mean = around.sum / looks;
     let spread = sqrt(max(around.squares / looks - mean * mean, vec3f(0.0)));
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
-    if !known { return vec4f(release(from_ycocg(now)), steam.z); }
+    if !known { return vec4f(release(from_ycocg(now)), hidden); }
     // Where the light jumps with the fire's, the last pictures are brought nearer to the new light and count for less,
     // or a dark ring of the old one would stay around everything that stands before the sky.
     let last_seen = history_at(before) * (frame.exposure / frame.prev_exposure);
@@ -155,10 +165,13 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let jump = smoothstep(0.1, 1.0, abs(log2(grown)));
     let moved = length((before - in.uv) * frame.size);
     let moving = clamp(moved * 4.0, 0.0, 1.0);
-    // Where a cloud's edge has come or gone since, the last frames show something else.
-    let was = textureSampleLevel(history, linear_clamp, before, 0.0).a;
-    let changed = smoothstep(0.15, 0.6, abs(was - nearby.share));
-    let cloud = max(nearby.share, was * 0.75);
+    // Where a cloud's edge has come or gone since, the last frames show something else. So do they where the cloud was
+    // hidden behind a post: a fast cloud would drag the post's old color along with it.
+    let covered = textureGather(3, history, linear_clamp, before);
+    let was = dot(covered, vec4f(0.25));
+    let bared = hidden - min(min(covered.x, covered.y), min(covered.z, covered.w));
+    let changed = select(smoothstep(0.15, 0.6, abs(was - hidden)), smoothstep(0.05, 0.3, bared), cloudy);
+    let cloud = mix(mix(was, hidden, 0.4), hidden, changed);
     // Pull the old color toward the range its neighborhood shows now. Where nothing moves the range is wider and
     // the pull is slower: a wire or a bulb smaller than a pixel is missed by some frames, and would blink. Steam has
     // nothing so small.
