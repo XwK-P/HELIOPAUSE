@@ -671,7 +671,7 @@ APO-V7b,1,"Velocity change, ft/s","3,279",1%,ft/s,[1],design script,miss,"3,241"
 APO-V7c,1,"Correction needed on the way home, m/s",0,5,m/s,[1],design script,pass,1.36,Pass,mission,measured,Apollo 11,later,missions/apollo-11.md
 APO-V8a,1,"Peak deceleration, g",6.56,10%,g,[1],design script,pass,6.50,Pass,mission,measured,Apollo 11,later,missions/apollo-11.md
 APO-V8b,1,"Entry interface to drogue parachutes, s",541.2,2%,s,[1],design script,pass,543.5,Pass,mission,measured,Apollo 11,later,missions/apollo-11.md
-MBR-V1,1,"SAOCOM 1A liftoff thrust, the maker's figure [1] against the one behind the webcast's speed, MN",7.49,5%,MN,[3],design script,pass,7.605,Pass,mission,measured,SAOCOM 1A,orbit,missions/booster-recovery.md
+MBR-V1,1,"SAOCOM 1A liftoff thrust, the maker's figure [1] against the one behind the webcast's speed, MN",7.49,5%,MN,[3],design script,pass,7.605,Pass,mission,model,SAOCOM 1A,orbit,missions/booster-recovery.md
 MBR-V2,1,"CRS-11 speed at cutoff, m/s","1,684",1%,m/s,[3],design script,miss,"1,741",Miss,mission,measured,CRS-11,orbit,missions/booster-recovery.md
 MBR-V2,2,"CRS-12 speed at cutoff, m/s","1,655.5",1%,m/s,[3],design script,pass,"1,661",Pass,mission,measured,CRS-12,orbit,missions/booster-recovery.md
 MBR-V2,3,"CRS-11, CRS-12 altitude at T+100 s, km","23.79, 22.52",2%,km,[3],design script,fit,"23.75, 22.67","Fit, both",mission,measured,CRS-11; CRS-12,orbit,missions/booster-recovery.md
