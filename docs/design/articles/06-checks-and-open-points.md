@@ -171,16 +171,16 @@ On the feel list: whether a player who has built three rockets still finds the o
 - **Document 15:** new runs at every edit and not only after a move of 5% (PRE-M7, our 2.2).
 - **Loads of a stack in wind** (STR-M2) with fins and rudders, and what salt water does to an engine (10.4). Our figures are first ones.
 
-**The technical design,** for the parts that fly
+**The technical design,** for the parts that fly. All of this stands in it now ([06](../../tech/06-content-and-assets.md#7-content-as-text), 7.1 to 7.3):
 
 - **What a vehicle gives a part** (7.4): figures such as `line_load`, which a schema of a part may name as inputs, and passes of `settle` over a vehicle in which a wall only ever grows, 20 at most.
 - **`[values]` of a vehicle,** with one key now (7.3), and solved pairs in a vehicle's `[solve]` (7.12).
 - **New kinds of point:** `ring`, `inside` with a `height`, and `skin` (7.3).
 - **Channels that a design may not have:** a new field `if` on a channel, an expression over numbers and constants (7.2). Then new kinds of channel (below), and the fields `axis` and `position` (7.2).
-- **What a part was sized for, in its block:** the figures that a vehicle gave it (7.4), beside its values. Technical design 06, 7.3, says that the cost of a unit depends on its values alone. The hours of a guidance unit also hang on how many engines it steers, so it should say "on its block alone".
+- **What a part was sized for, in its block:** the figures that a vehicle gave it (7.4), beside its values. The hours of a guidance unit also hang on how many engines it steers, so the cost of a unit depends on its block alone.
 - **The loads of a part:** a table `[loads]` in a family file, with the power and the priority of each (9.1).
 - **One more reason of `settle`:** `walls-never-settle` (7.7).
-- **Two jobs** that a player orders for a unit, `teardown` and `overhaul` (10.3, 10.4), and `refit` for more kinds than the engine.
+- **Jobs that wait for an order:** `teardown`, `overhaul`, and `refit` after a flight (10.3, 10.4).
 
 | New kind | Dimension | Shown in |
 |---|---|---|
@@ -233,8 +233,9 @@ Not in the files, not on the Bench, and not promised. They are the names we expe
 - **The times of 2.2,** from 5 ms to 10 s, haven't been measured on any computer.
 - **Whether 48 runs fit into a second** hangs on how fast one firing can be flown, which nobody has tried.
 - **Four engines on hand** are enough for about 50 firings, if the player lets each bearing run to its end, as the words for `wear` allow. If players run out before the first design of their own is ready, the number of units is the first thing to change, not the physics.
-- **First figures of the second half** are marked F, one by one. The ones that matter most are those of wear and teardown (10.3), the work of every kind, the wind allowance, and what sea water does.
+- **First figures of the second half** are marked F, one by one. The ones that matter most are those of wear and teardown (10.3), the work of every kind, and what sea water does.
 - **Our walls are too light.** STR-M2 computes a booster that weighs half of the Redstone (7.9). Real stages carry brackets, doors, pipes and paint. The growth allowance of 4.5 covers a part of that. If playtests show rockets that are too easy, the factor of 1.80 in 8.1 is the first number to change.
+- **An abort after the tower is gone.** The push of the joint, 5.5 m/s on the hop, clears the capsule of a booster without thrust only where the air presses with less than about 0.2 kPa, so the flight's text waits for that (Procedures, 10.5). No line of the sheet says it.
 - **Ten designs are checked, and most of the space isn't.** CON-24 tries 1,000 random drafts for closing, not for being right. The published engines in document 02 are the real test.
 
 ## 6.6 Sources outside the project

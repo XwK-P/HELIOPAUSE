@@ -831,7 +831,7 @@ This document supplies the peak or accumulated value. Document 10 holds the true
 
 | Quantity | Limit | What fails |
 |---|---|---|
-| $q\,\alpha_T$, Pa rad | $(q\alpha)_{safe}$ from document 03, designed for 2,000 by default | Structure in ascent |
+| $q\,\alpha_T$, Pa rad | $(q\alpha)_{safe}$ from document 03, designed for 3,000 by default | Structure in ascent |
 | Pressure under a panel less pressure outside | Venting rating of the panel, from document 03 | Panel or fairing tears off |
 | Fin or flap hinge moment | Actuator rating | Control surface stalls or jams |
 | Zone surface temperature $T_w$ | Material table in AER-M17, at build | Reusable shield degrades or melts (F27) |
