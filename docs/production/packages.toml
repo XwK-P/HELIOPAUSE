@@ -16,6 +16,7 @@
 #             "allowed"    parts no player sees, and only if Puyang allows it: work_ahead in status.toml.
 # cut         its place in the order in which release 1 shrinks. 1 goes first.
 # follows     the package whose thread goes on with this one, so it needs no free place.
+# tests       the packages whose checks and models this author of tests writes tests for. They wait for it.
 # if_fails    it has a pass mark set in advance. This is what to do when it is missed.
 # checks      acceptance checks of docs/tech, docs/direction and docs/design that must pass when it is merged.
 # models      simulation models of docs/simulation it builds. extends: models it makes bigger.
@@ -754,7 +755,7 @@ lane = "picture"
 who = "builder"
 size = "M"
 follows = "ground/plume-cost"
-what = "Puyang asked on 29 December for more realistic smoke on stronger computers. A setting above High draws a finer cloud whose small billows curl and roll, light that reaches deeper between them, and cleaner edges with thinner wisps. The other settings look and cost the same as before. Puyang compares old and new side by side before it is merged. Neither the rented PC nor the Stand's interfaces wait for it. If it is ready by then, the PC measures it in the same hour, for information and without a mark."
+what = "Puyang asked on 29 December for more realistic smoke on stronger computers. A setting above High draws a finer cloud whose small billows curl and roll, light that reaches deeper between them, and cleaner edges with thinner wisps. The other settings look and cost the same as before. Puyang compares old and new side by side before it is merged. The Stand's interfaces don't wait for it."
 needs = ["ground/plume-cost"]
 owns = ["crates/helio-render", "crates/helio-render-plume"]
 
@@ -777,7 +778,7 @@ lane = "tests"
 who = "builder"
 size = "S"
 follows = "ground/night-engine"
-what = "The night engine's own benchmark for Windows, at Recommended settings and 1440p, so simple that one double click measures and leaves one file to send back. Tried first on GitHub's Windows machine, which draws without a graphics card, so that the rented hour isn't lost to a crash. With it come the exact steps, the service and that day's price for Puyang. It rents nothing."
+what = "The night engine's own benchmark for Windows, at Recommended settings and 1440p, so simple that one double click measures and leaves one file to send back. Tried first on GitHub's Windows machine, which draws without a graphics card, so that no time on a real PC is lost to a crash. With it came the exact steps for a rented PC, the service and that day's price. Puyang decided on 30 December 2026 not to rent one yet, so it serves the Stand's players and later the Seat's PC."
 needs = ["ground/benchmark", "ask/budget"]
 owns = ["bench/scene"]
 
@@ -940,26 +941,85 @@ checks = ["TST-04", "RUN-15", "REN-02", "REC-01", "REC-02", "PAC-01", "TCH-01"]
 
 [[package]]
 id = "stand/tests"
-title = "Write the Stand tests"
+title = "Write the tests of the Stand's core"
 lane = "tests"
 who = "test author"
 size = "M"
-what = "Acceptance tests for the core, the picture and the interface, and the Stand scenarios, written before the code. Also the reference sets that the Stand still misses: a clean recording that crackles, a hard, low Sun on bare steel, and a launch with its plume from near and far and widening with altitude. Also the sentences about the program around the engine, and the cases that nobody has tried, from the list that the review of the night engine's code left. Confirms against sources the figures that the art and audio direction quotes from memory."
+what = "Acceptance tests for the runtime, the files, the Procedures, the calendar and the saves, with the scenarios they fly, written before the code. Also the sentences about the program around the engine, and the cases that nobody has tried, from the list that the review of the night engine's code left."
 needs = ["stand/interfaces", "ground/look-and-sound"]
-owns = [
-  "conformance/stand", "conformance/register/stand", "packs/base/scenarios/stand",
-  "docs/direction/reference/stand", "docs/direction/10-art.md", "docs/direction/20-audio.md",
-]
+tests = ["stand/runtime", "stand/calendar", "stand/wiring", "stand/saves", "stand/procedures", "stand/content"]
+owns = ["conformance/stand", "conformance/register/stand", "packs/base/scenarios/stand"]
 
 [[package]]
 id = "stand/physics-tests"
 title = "Write the Stand physics tests"
 lane = "tests"
 who = "test author"
-size = "M"
-what = "Static-test figures of real engines, and the validation cases of the Stand's models, written before the code. Until then only its builder has measured what the night engine's calculation gives: thrust, pressures, temperatures, times and the tanks. The review of its code lists 41 such sentences of the documents, and the author gets that list without the rest of the review."
+size = "L"
+what = "Static-test figures of real engines, and the validation cases of the engine, its tanks, its structure, the air and the failures, written before the code. Until then only its builder has measured what the night engine's calculation gives: thrust, pressures, temperatures, times and the tanks. The review of its code lists 41 such sentences of the documents, and the author gets that list without the rest of the review."
 needs = ["stand/interfaces", "stand/inputs"]
+tests = ["stand/engine", "stand/structure", "stand/air", "stand/failures"]
 owns = ["conformance/stand-physics", "conformance/register/stand-physics"]
+
+[[package]]
+id = "stand/console-tests"
+title = "Write the tests of the shapes and screens"
+lane = "tests"
+who = "test author"
+size = "M"
+what = "Acceptance tests for the parts' shapes, the Console, and what the Bench and the Why page show, written before the code."
+needs = ["stand/interfaces", "ground/look-and-sound"]
+tests = ["stand/shapes", "stand/console", "stand/bench", "stand/why-view"]
+owns = ["conformance/stand-console", "conformance/register/stand-console"]
+
+[[package]]
+id = "stand/design-tests"
+title = "Write the tests of design, bands and Why"
+lane = "tests"
+who = "test author"
+size = "L"
+what = "Acceptance tests for the calculation behind the Bench, the bands and the Why trace, and the validation cases of the document on prediction and explanation, written before the code."
+needs = ["stand/interfaces", "stand/inputs"]
+tests = ["stand/design", "stand/bands", "stand/why"]
+owns = ["conformance/stand-design", "conformance/register/stand-design", "packs/base/scenarios/stand-design"]
+
+[[package]]
+id = "stand/picture-tests"
+title = "Write the tests of picture and sound"
+lane = "tests"
+who = "test author"
+size = "M"
+what = "Acceptance tests for what the Stand draws and plays, written before the code. Also the reference sets that the Stand still misses: a clean recording that crackles, a hard, low Sun on bare steel, and a launch with its plume from near and far and widening with altitude. Confirms against sources the figures that the art and audio direction quotes from memory."
+needs = ["stand/interfaces", "ground/look-and-sound"]
+tests = ["stand/picture", "stand/sound"]
+owns = [
+  "conformance/stand-picture", "conformance/register/stand-picture", "docs/direction/reference/stand",
+  "docs/direction/10-art.md", "docs/direction/20-audio.md",
+]
+
+[[package]]
+id = "stand/game-tests"
+title = "Write the tests of the whole Stand"
+lane = "tests"
+who = "test author"
+size = "M"
+follows = "stand/tests"
+what = "What only the assembled game can show: the checks of stand/game whose ids begin with ARC, REN, SAV, PRC, PLT, CON, PAC and TCH. The author of the core's tests goes on with them while the parts are built, so no builder waits for them but the last."
+needs = ["stand/tests"]
+tests = ["stand/game"]
+owns = ["conformance/stand-game", "conformance/register/stand-game", "packs/base/scenarios/stand-game"]
+
+[[package]]
+id = "stand/record-tests"
+title = "Write the tests of Bench and Record"
+lane = "tests"
+who = "test author"
+size = "M"
+follows = "stand/design-tests"
+what = "The other half of what only the assembled game can show: the checks of stand/game whose ids begin with BEN and REC. The author of the tests of design, bands and Why goes on with them."
+needs = ["stand/design-tests"]
+tests = ["stand/game"]
+owns = ["conformance/stand-record", "conformance/register/stand-record", "packs/base/scenarios/stand-record"]
 
 [[package]]
 id = "stand/runtime"
@@ -1053,7 +1113,7 @@ lane = "core"
 who = "builder"
 size = "L"
 what = "What the agency believes: starting widths, learning from a firing, which conditions a firing has shown, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench."
-needs = ["stand/wiring", "stand/design", "stand/inputs", "ground/doc-record", "stand/tests"]
+needs = ["stand/wiring", "stand/design", "stand/inputs", "ground/doc-record", "stand/design-tests"]
 owns = ["crates/helio-belief", "crates/helio-design"]
 checks = ["BEN-12", "BEN-13", "BEN-15", "BEN-25", "REC-12", "REC-21", "REC-24", "REC-25"]
 models = ["PRE-M1", "PRE-M2", "PRE-M3", "PRE-M4", "PRE-M5", "PRE-M6", "PRE-M7", "PRE-M8", "PRE-M9"]
@@ -1066,7 +1126,7 @@ lane = "core"
 who = "builder"
 size = "M"
 what = "The event log, the walk back to the true cause, and the Last Good Moment, found by flying copies of the real firing."
-needs = ["stand/wiring", "ground/doc-record", "stand/tests"]
+needs = ["stand/wiring", "ground/doc-record", "stand/design-tests"]
 owns = ["crates/helio-belief-why"]
 checks = ["REC-03", "REC-04", "REC-07", "REC-15", "REC-16", "REC-17", "REC-29", "REC-30"]
 models = ["PRE-M10", "PRE-M11", "PRE-M12"]
@@ -1121,7 +1181,7 @@ lane = "content"
 who = "builder"
 size = "L"
 what = "Geometry of one engine, tank and stand from the same files as the physics, and the rules that lay out a Console from an Article."
-needs = ["stand/content", "stand/tests"]
+needs = ["stand/content", "stand/console-tests"]
 owns = ["crates/helio-shape"]
 checks = [
   "CON-01", "CON-02", "CON-03", "CON-04", "CON-07", "ART-31", "ART-34", "BEN-21", "PAC-17", "PAC-20",
@@ -1134,7 +1194,7 @@ lane = "core"
 who = "builder"
 size = "M"
 what = "The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3)."
-needs = ["stand/engine", "stand/structure", "stand/content", "stand/tests", "stand/physics-tests"]
+needs = ["stand/engine", "stand/structure", "stand/content", "stand/design-tests", "stand/physics-tests"]
 owns = ["crates/helio-design"]
 checks = ["CON-24", "BEN-01", "BEN-02", "BEN-03", "BEN-05", "BEN-06", "BEN-07", "BEN-09", "BEN-17", "BEN-24"]
 
@@ -1145,7 +1205,7 @@ lane = "picture"
 who = "builder"
 size = "L"
 what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished: at most 8 ms of each picture at Recommended, 1440p and a steady 60 a second, where it was 7.7 on 30 December 2026. That is the technical director's stand-in for X-14 until we have a Windows PC, and whatever misses it is made cheaper before more is built on it. Smoke and steam keep the setting for strong graphics cards."
-needs = ["stand/interfaces", "stand/shapes", "judge/night-engine", "ground/drawing-review", "stand/tests"]
+needs = ["stand/interfaces", "stand/shapes", "judge/night-engine", "ground/drawing-review", "stand/picture-tests"]
 owns = ["crates/helio-render", "crates/helio-render-plume"]
 checks = [
   "REN-03", "REN-04", "REN-15", "REN-18", "CON-09", "PLT-03", "ART-21", "ART-22", "ART-23", "ART-27", "ART-28",
@@ -1158,7 +1218,7 @@ lane = "picture"
 who = "builder"
 size = "S"
 what = "Engine sound built from the simulation, arriving late by distance, with captions. Also mends the two points that the review of the night engine's code left for the sound."
-needs = ["stand/interfaces", "judge/night-engine", "stand/tests"]
+needs = ["stand/interfaces", "judge/night-engine", "stand/picture-tests"]
 owns = ["crates/helio-audio"]
 checks = ["CON-15", "AUD-27", "AUD-28", "AUD-30"]
 
@@ -1169,7 +1229,7 @@ lane = "interface"
 who = "builder"
 size = "L"
 what = "The frame around every screen, with the clock and its Run Ahead, the name of the place, which leads to the other places, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument, the Call at the Commit, controls that the player takes by hand and gives back, and cautions and warnings. For a newcomer, one line that says the next step, a bracket around the control it means, a control that turns the steps off and on, and the sentence of a glossary term when it first comes up and whenever the player asks."
-needs = ["stand/interfaces", "stand/shapes", "ground/look-and-sound", "ground/doc-procedures", "stand/tests"]
+needs = ["stand/interfaces", "stand/shapes", "ground/look-and-sound", "ground/doc-procedures", "stand/console-tests"]
 owns = ["crates/helio-ui-console", "crates/helio-ui"]
 checks = [
   "CON-08", "CON-19", "IFC-01", "IFC-02", "IFC-03", "IFC-05", "IFC-07", "IFC-08", "IFC-13", "IFC-18", "IFC-21",
@@ -1186,7 +1246,7 @@ who = "builder"
 size = "M"
 what = "Change the engine and tank, see what it does to the prediction at once, and see what a firing costs in stand time."
 needs = [
-  "stand/content", "stand/design", "ground/doc-bench", "ground/look-and-sound", "stand/tests", "stand/console",
+  "stand/content", "stand/design", "ground/doc-bench", "ground/look-and-sound", "stand/console-tests", "stand/console",
 ]
 owns = ["crates/helio-ui-bench"]
 checks = ["BEN-23"]
@@ -1199,7 +1259,7 @@ lane = "interface"
 who = "builder"
 size = "L"
 what = "Four pages of the Record: a test with its Call and its Why trace, Inquiries, units, and Heritage. The trace has the free component and moment, the chain to walk, what stands at a gap, the Last Good Moment, and the Inquiry it opens."
-needs = ["stand/interfaces", "ground/doc-record", "ground/look-and-sound", "stand/tests", "stand/console"]
+needs = ["stand/interfaces", "ground/doc-record", "ground/look-and-sound", "stand/console-tests", "stand/console"]
 owns = ["crates/helio-ui-record"]
 checks = ["REC-26", "REC-27"]
 covers = ["why-trace"]
@@ -1213,7 +1273,7 @@ size = "L"
 what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call. The whole picture, Consoles and interface included, takes at most 13 ms on the Mac mini at Recommended, 1440p and a steady 60 a second, the other half of the stand-in for X-14."
 needs = [
   "stand/wiring", "stand/bands", "stand/why", "stand/saves", "stand/picture", "stand/sound", "stand/console",
-  "stand/design", "stand/bench", "stand/why-view", "stand/tests",
+  "stand/design", "stand/bench", "stand/why-view", "stand/game-tests", "stand/record-tests",
 ]
 owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
@@ -1363,7 +1423,7 @@ id = "seat/tests"
 title = "Write the Seat tests"
 lane = "tests"
 who = "test author"
-size = "M"
+size = "L"
 early = "allowed"
 what = "Acceptance tests for the core, the picture and the interface of a flight, written before the code. Also the reference sets for hardware and instruments, for the sound of a cabin and of the radio loop, and three named pieces of music to judge the score by."
 needs = ["seat/interfaces", "stand/tests"]
@@ -1376,7 +1436,7 @@ id = "seat/physics-tests"
 title = "Write the flight tests"
 lane = "tests"
 who = "test author"
-size = "M"
+size = "L"
 early = "allowed"
 what = "The Mercury-Redstone 3 scenario from published figures, and the validation cases of the Seat's models."
 needs = ["seat/interfaces", "seat/inputs"]
@@ -1527,7 +1587,7 @@ size = "L"
 early = "X-02"
 if_fails = "Coarser height steps, or coarser land away from Sites (X-09)."
 what = "Pack a million height tiles to learn how big Earth is (X-09), then coarse global Earth, two detailed sites, stars and clouds, each with its license entry. Needs hundreds of gigabytes of temporary disk."
-needs = ["stand/content"]
+needs = ["stand/content", "seat/earth-tests"]
 owns = ["crates/helio-terrain", "packs/base/bodies/earth", "packs/base/sky"]
 checks = ["REN-06", "CON-18"]
 
@@ -1833,7 +1893,7 @@ id = "handover/tests"
 title = "Write the Handover tests"
 lane = "tests"
 who = "test author"
-size = "S"
+size = "M"
 what = "Watched against unattended, taking over at random moments, and certification."
 needs = ["handover/interfaces"]
 owns = ["conformance/handover", "conformance/register/handover", "packs/base/scenarios/handover"]
@@ -2046,7 +2106,7 @@ id = "orbit/physics-tests"
 title = "Write the orbital flight tests"
 lane = "tests"
 who = "test author"
-size = "M"
+size = "L"
 early = "allowed"
 what = "The Saturn V and Falcon 9 ascents as reference flights, and the validation cases of the orbital models."
 needs = ["orbit/interfaces", "orbit/inputs"]
@@ -2540,7 +2600,7 @@ id = "release/tests"
 title = "Write the release tests"
 lane = "tests"
 who = "test author"
-size = "M"
+size = "L"
 what = "The tests still missing from the register, for the agency, the Record, crews and sharing. Also the reference sets for Jupiter and for the Moon from a low pass."
 needs = ["release/interfaces"]
 owns = [
@@ -2553,7 +2613,7 @@ id = "release/physics-tests"
 title = "Write the release flight tests"
 lane = "tests"
 who = "test author"
-size = "M"
+size = "L"
 what = "Acceptance flights for every family, body and reference Procedure, and the remaining validation cases."
 needs = ["release/interfaces", "release/inputs"]
 owns = ["conformance/release-physics", "conformance/register/release-physics"]

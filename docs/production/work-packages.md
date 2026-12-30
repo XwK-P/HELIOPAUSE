@@ -9,13 +9,13 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
 | [Groundwork](#groundwork) | 37 | 12.1 | 16% |
-| [The Stand](#the-stand) | 27 | 12.35 | 21% |
-| [The Seat](#the-seat) | 37 | 16.85 | 22% |
-| [The Handover](#the-handover) | 11 | 4.6 | 36% |
-| [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
+| [The Stand](#the-stand) | 32 | 14.95 | 18% |
+| [The Seat](#the-seat) | 37 | 17.45 | 21% |
+| [The Handover](#the-handover) | 11 | 4.85 | 34% |
+| [Orbit and return](#orbit-and-return) | 32 | 17.35 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
-| [Release 1](#release-1) | 38 | 21.05 | 18% |
-| All | 184 | 84.85 | 20% |
+| [Release 1](#release-1) | 38 | 21.65 | 17% |
+| All | 189 | 89.2 | 19% |
 
 ## Asks for Puyang
 
@@ -365,7 +365,7 @@ At Recommended settings and 1440p fire and steam take 14.2 ms a picture on the M
 
 <a id="groundwindows-kit"></a>**Prepare the test on a Windows PC** (`ground/windows-kit`)
 
-The night engine's own benchmark for Windows, at Recommended settings and 1440p, so simple that one double click measures and leaves one file to send back. Tried first on GitHub's Windows machine, which draws without a graphics card, so that the rented hour isn't lost to a crash. With it come the exact steps, the service and that day's price for Puyang. It rents nothing.
+The night engine's own benchmark for Windows, at Recommended settings and 1440p, so simple that one double click measures and leaves one file to send back. Tried first on GitHub's Windows machine, which draws without a graphics card, so that no time on a real PC is lost to a crash. With it came the exact steps for a rented PC, the service and that day's price. Puyang decided on 30 December 2026 not to rent one yet, so it serves the Stand's players and later the Seat's PC.
 
 - builder, tests, size S, goes on in the thread of [ground/night-engine](#groundnight-engine)
 - Starts after: [ground/benchmark](#groundbenchmark), [ask/budget](#askbudget)
@@ -373,7 +373,7 @@ The night engine's own benchmark for Windows, at Recommended settings and 1440p,
 
 <a id="groundfiner-smoke"></a>**Draw finer smoke on strong cards** (`ground/finer-smoke`)
 
-Puyang asked on 29 December for more realistic smoke on stronger computers. A setting above High draws a finer cloud whose small billows curl and roll, light that reaches deeper between them, and cleaner edges with thinner wisps. The other settings look and cost the same as before. Puyang compares old and new side by side before it is merged. Neither the rented PC nor the Stand's interfaces wait for it. If it is ready by then, the PC measures it in the same hour, for information and without a mark.
+Puyang asked on 29 December for more realistic smoke on stronger computers. A setting above High draws a finer cloud whose small billows curl and roll, light that reaches deeper between them, and cleaner edges with thinner wisps. The other settings look and cost the same as before. Puyang compares old and new side by side before it is merged. The Stand's interfaces don't wait for it.
 
 - builder, picture, size M, goes on in the thread of [ground/plume-cost](#groundplume-cost)
 - Starts after: [ground/plume-cost](#groundplume-cost)
@@ -394,8 +394,8 @@ Packages in one row can run at the same time. A row can start before the row abo
 | Step | Packages |
 |---|---|
 | 1 | [stand/inputs](#standinputs), [stand/interfaces](#standinterfaces) |
-| 2 | [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests), [stand/session-kit](#standsession-kit) |
-| 3 | [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/content](#standcontent), [stand/sound](#standsound) |
+| 2 | [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests), [stand/console-tests](#standconsole-tests), [stand/design-tests](#standdesign-tests), [stand/picture-tests](#standpicture-tests), [stand/session-kit](#standsession-kit) |
+| 3 | [stand/game-tests](#standgame-tests), [stand/record-tests](#standrecord-tests), [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/content](#standcontent), [stand/sound](#standsound) |
 | 4 | [stand/calendar](#standcalendar), [stand/saves](#standsaves), [stand/procedures](#standprocedures), [stand/shapes](#standshapes), [stand/design](#standdesign) |
 | 5 | [stand/wiring](#standwiring), [stand/picture](#standpicture), [stand/console](#standconsole) |
 | 6 | [stand/bands](#standbands), [stand/why](#standwhy), [stand/bench](#standbench), [stand/why-view](#standwhy-view) |
@@ -419,21 +419,50 @@ Commands, events, channels, campaign Rules, both views and the event links, laid
 - Owns: `.github`, `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-terrain`, `crates/helio-tiles`, `crates/helio-content-tiles`, `crates/helio-render-planet`, `crates/helio-render-sky`, `docs/tech/03-rendering-and-planets.md`
 - Must turn to passing: TST-04, RUN-15, REN-02, REC-01, REC-02, PAC-01, TCH-01
 
-<a id="standtests"></a>**Write the Stand tests** (`stand/tests`)
+<a id="standtests"></a>**Write the tests of the Stand's core** (`stand/tests`)
 
-Acceptance tests for the core, the picture and the interface, and the Stand scenarios, written before the code. Also the reference sets that the Stand still misses: a clean recording that crackles, a hard, low Sun on bare steel, and a launch with its plume from near and far and widening with altitude. Also the sentences about the program around the engine, and the cases that nobody has tried, from the list that the review of the night engine's code left. Confirms against sources the figures that the art and audio direction quotes from memory.
+Acceptance tests for the runtime, the files, the Procedures, the calendar and the saves, with the scenarios they fly, written before the code. Also the sentences about the program around the engine, and the cases that nobody has tried, from the list that the review of the night engine's code left.
 
 - test author, tests, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/look-and-sound](#groundlook-and-sound)
-- Owns: `conformance/stand`, `conformance/register/stand`, `packs/base/scenarios/stand`, `docs/direction/reference/stand`, `docs/direction/10-art.md`, `docs/direction/20-audio.md`
+- Owns: `conformance/stand`, `conformance/register/stand`, `packs/base/scenarios/stand`
+- Writes what judges: [stand/runtime](#standruntime), [stand/calendar](#standcalendar), [stand/wiring](#standwiring), [stand/saves](#standsaves), [stand/procedures](#standprocedures), [stand/content](#standcontent)
 
 <a id="standphysics-tests"></a>**Write the Stand physics tests** (`stand/physics-tests`)
 
-Static-test figures of real engines, and the validation cases of the Stand's models, written before the code. Until then only its builder has measured what the night engine's calculation gives: thrust, pressures, temperatures, times and the tanks. The review of its code lists 41 such sentences of the documents, and the author gets that list without the rest of the review.
+Static-test figures of real engines, and the validation cases of the engine, its tanks, its structure, the air and the failures, written before the code. Until then only its builder has measured what the night engine's calculation gives: thrust, pressures, temperatures, times and the tanks. The review of its code lists 41 such sentences of the documents, and the author gets that list without the rest of the review.
 
-- test author, tests, size M
+- test author, tests, size L
 - Starts after: [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs)
 - Owns: `conformance/stand-physics`, `conformance/register/stand-physics`
+- Writes what judges: [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures)
+
+<a id="standconsole-tests"></a>**Write the tests of the shapes and screens** (`stand/console-tests`)
+
+Acceptance tests for the parts' shapes, the Console, and what the Bench and the Why page show, written before the code.
+
+- test author, tests, size M
+- Starts after: [stand/interfaces](#standinterfaces), [ground/look-and-sound](#groundlook-and-sound)
+- Owns: `conformance/stand-console`, `conformance/register/stand-console`
+- Writes what judges: [stand/shapes](#standshapes), [stand/console](#standconsole), [stand/bench](#standbench), [stand/why-view](#standwhy-view)
+
+<a id="standdesign-tests"></a>**Write the tests of design, bands and Why** (`stand/design-tests`)
+
+Acceptance tests for the calculation behind the Bench, the bands and the Why trace, and the validation cases of the document on prediction and explanation, written before the code.
+
+- test author, tests, size L
+- Starts after: [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs)
+- Owns: `conformance/stand-design`, `conformance/register/stand-design`, `packs/base/scenarios/stand-design`
+- Writes what judges: [stand/design](#standdesign), [stand/bands](#standbands), [stand/why](#standwhy)
+
+<a id="standpicture-tests"></a>**Write the tests of picture and sound** (`stand/picture-tests`)
+
+Acceptance tests for what the Stand draws and plays, written before the code. Also the reference sets that the Stand still misses: a clean recording that crackles, a hard, low Sun on bare steel, and a launch with its plume from near and far and widening with altitude. Confirms against sources the figures that the art and audio direction quotes from memory.
+
+- test author, tests, size M
+- Starts after: [stand/interfaces](#standinterfaces), [ground/look-and-sound](#groundlook-and-sound)
+- Owns: `conformance/stand-picture`, `conformance/register/stand-picture`, `docs/direction/reference/stand`, `docs/direction/10-art.md`, `docs/direction/20-audio.md`
+- Writes what judges: [stand/picture](#standpicture), [stand/sound](#standsound)
 
 <a id="standsession-kit"></a>**Prepare the player sessions** (`stand/session-kit`)
 
@@ -442,6 +471,24 @@ Script, consent text, questions and scoring sheet, and the recording that shows 
 - producer, tests, size S
 - Starts after: [ground/doc-teaching](#grounddoc-teaching), [stand/interfaces](#standinterfaces)
 - Owns: `docs/production/sessions`
+
+<a id="standgame-tests"></a>**Write the tests of the whole Stand** (`stand/game-tests`)
+
+What only the assembled game can show: the checks of stand/game whose ids begin with ARC, REN, SAV, PRC, PLT, CON, PAC and TCH. The author of the core's tests goes on with them while the parts are built, so no builder waits for them but the last.
+
+- test author, tests, size M, goes on in the thread of [stand/tests](#standtests)
+- Starts after: [stand/tests](#standtests)
+- Owns: `conformance/stand-game`, `conformance/register/stand-game`, `packs/base/scenarios/stand-game`
+- Writes what judges: [stand/game](#standgame)
+
+<a id="standrecord-tests"></a>**Write the tests of Bench and Record** (`stand/record-tests`)
+
+The other half of what only the assembled game can show: the checks of stand/game whose ids begin with BEN and REC. The author of the tests of design, bands and Why goes on with them.
+
+- test author, tests, size M, goes on in the thread of [stand/design-tests](#standdesign-tests)
+- Starts after: [stand/design-tests](#standdesign-tests)
+- Owns: `conformance/stand-record`, `conformance/register/stand-record`, `packs/base/scenarios/stand-record`
+- Writes what judges: [stand/game](#standgame)
 
 <a id="standruntime"></a>**Run one engine live** (`stand/runtime`)
 
@@ -504,7 +551,7 @@ Typed definitions, the text files, the engine, tank and stand families with ever
 Engine sound built from the simulation, arriving late by distance, with captions. Also mends the two points that the review of the night engine's code left for the sound.
 
 - builder, picture, size S
-- Starts after: [stand/interfaces](#standinterfaces), [judge/night-engine](#judgenight-engine), [stand/tests](#standtests)
+- Starts after: [stand/interfaces](#standinterfaces), [judge/night-engine](#judgenight-engine), [stand/picture-tests](#standpicture-tests)
 - Owns: `crates/helio-audio`
 - Must turn to passing: CON-15, AUD-27, AUD-28, AUD-30
 
@@ -542,7 +589,7 @@ Grammar, checker, formatter, code view, machine, the verbs a stand needs, the su
 Geometry of one engine, tank and stand from the same files as the physics, and the rules that lay out a Console from an Article.
 
 - builder, content, size L
-- Starts after: [stand/content](#standcontent), [stand/tests](#standtests)
+- Starts after: [stand/content](#standcontent), [stand/console-tests](#standconsole-tests)
 - Owns: `crates/helio-shape`
 - Must turn to passing: CON-01 to 04, CON-07, ART-31, ART-34, BEN-21, PAC-17, PAC-20
 
@@ -551,7 +598,7 @@ Geometry of one engine, tank and stand from the same files as the physics, and t
 The calculation behind the Bench: sizes the walls, solves the throat for a thrust the player types, and gives the figures, the Margin Sheet and the hours of work of an engine and a tank, or the reasons when no engine closes (docs/tech/06, section 7.3).
 
 - builder, core, size M
-- Starts after: [stand/engine](#standengine), [stand/structure](#standstructure), [stand/content](#standcontent), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests)
+- Starts after: [stand/engine](#standengine), [stand/structure](#standstructure), [stand/content](#standcontent), [stand/design-tests](#standdesign-tests), [stand/physics-tests](#standphysics-tests)
 - Owns: `crates/helio-design`
 - Must turn to passing: CON-24, BEN-01 to 03, BEN-05 to 07, BEN-09, BEN-17, BEN-24
 
@@ -569,7 +616,7 @@ Every physics crate of the Stand called in the right order by the scheduler, and
 Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished: at most 8 ms of each picture at Recommended, 1440p and a steady 60 a second, where it was 7.7 on 30 December 2026. That is the technical director's stand-in for X-14 until we have a Windows PC, and whatever misses it is made cheaper before more is built on it. Smoke and steam keep the setting for strong graphics cards.
 
 - builder, picture, size L
-- Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [judge/night-engine](#judgenight-engine), [ground/drawing-review](#grounddrawing-review), [stand/tests](#standtests)
+- Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [judge/night-engine](#judgenight-engine), [ground/drawing-review](#grounddrawing-review), [stand/picture-tests](#standpicture-tests)
 - Owns: `crates/helio-render`, `crates/helio-render-plume`
 - Must turn to passing: REN-03, REN-04, REN-15, REN-18, CON-09, PLT-03, ART-21 to 23, ART-27, ART-28
 
@@ -578,7 +625,7 @@ Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the 
 The frame around every screen, with the clock and its Run Ahead, the name of the place, which leads to the other places, the seat, the alerts and the captions, which the Bench and the Why view then use. A Console laid out by rules from the Article, with the Line on every instrument, the Call at the Commit, controls that the player takes by hand and gives back, and cautions and warnings. For a newcomer, one line that says the next step, a bracket around the control it means, a control that turns the steps off and on, and the sentence of a glossary term when it first comes up and whenever the player asks.
 
 - builder, interface, size L
-- Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [ground/look-and-sound](#groundlook-and-sound), [ground/doc-procedures](#grounddoc-procedures), [stand/tests](#standtests)
+- Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [ground/look-and-sound](#groundlook-and-sound), [ground/doc-procedures](#grounddoc-procedures), [stand/console-tests](#standconsole-tests)
 - Owns: `crates/helio-ui-console`, `crates/helio-ui`
 - Must turn to passing: CON-08, CON-19, IFC-01 to 03, IFC-05, IFC-07, IFC-08, IFC-13, IFC-18, IFC-21, PAC-19, TCH-07
 - Delivers: The Line on every instrument, The Call, The Console
@@ -589,7 +636,7 @@ The frame around every screen, with the clock and its Run Ahead, the name of the
 What the agency believes: starting widths, learning from a firing, which conditions a firing has shown, rehearsal runs, and the bands under the Line and the Call and on the figures of the Bench.
 
 - builder, core, size L
-- Starts after: [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
+- Starts after: [stand/wiring](#standwiring), [stand/design](#standdesign), [stand/inputs](#standinputs), [ground/doc-record](#grounddoc-record), [stand/design-tests](#standdesign-tests)
 - Owns: `crates/helio-belief`, `crates/helio-design`
 - Must turn to passing: BEN-12, BEN-13, BEN-15, BEN-25, REC-12, REC-21, REC-24, REC-25
 - Builds models: PRE-M1 to M9
@@ -600,7 +647,7 @@ What the agency believes: starting widths, learning from a firing, which conditi
 The event log, the walk back to the true cause, and the Last Good Moment, found by flying copies of the real firing.
 
 - builder, core, size M
-- Starts after: [stand/wiring](#standwiring), [ground/doc-record](#grounddoc-record), [stand/tests](#standtests)
+- Starts after: [stand/wiring](#standwiring), [ground/doc-record](#grounddoc-record), [stand/design-tests](#standdesign-tests)
 - Owns: `crates/helio-belief-why`
 - Must turn to passing: REC-03, REC-04, REC-07, REC-15 to 17, REC-29, REC-30
 - Builds models: PRE-M10 to M12
@@ -611,7 +658,7 @@ The event log, the walk back to the true cause, and the Last Good Moment, found 
 Change the engine and tank, see what it does to the prediction at once, and see what a firing costs in stand time.
 
 - builder, interface, size M
-- Starts after: [stand/content](#standcontent), [stand/design](#standdesign), [ground/doc-bench](#grounddoc-bench), [ground/look-and-sound](#groundlook-and-sound), [stand/tests](#standtests), [stand/console](#standconsole)
+- Starts after: [stand/content](#standcontent), [stand/design](#standdesign), [ground/doc-bench](#grounddoc-bench), [ground/look-and-sound](#groundlook-and-sound), [stand/console-tests](#standconsole-tests), [stand/console](#standconsole)
 - Owns: `crates/helio-ui-bench`
 - Must turn to passing: BEN-23
 - Delivers: The Bench
@@ -621,7 +668,7 @@ Change the engine and tank, see what it does to the prediction at once, and see 
 Four pages of the Record: a test with its Call and its Why trace, Inquiries, units, and Heritage. The trace has the free component and moment, the chain to walk, what stands at a gap, the Last Good Moment, and the Inquiry it opens.
 
 - builder, interface, size L
-- Starts after: [stand/interfaces](#standinterfaces), [ground/doc-record](#grounddoc-record), [ground/look-and-sound](#groundlook-and-sound), [stand/tests](#standtests), [stand/console](#standconsole)
+- Starts after: [stand/interfaces](#standinterfaces), [ground/doc-record](#grounddoc-record), [ground/look-and-sound](#groundlook-and-sound), [stand/console-tests](#standconsole-tests), [stand/console](#standconsole)
 - Owns: `crates/helio-ui-record`
 - Must turn to passing: REC-26, REC-27
 - Delivers: The Why trace and the Last Good Moment
@@ -631,7 +678,7 @@ Four pages of the Record: a test with its Call and its Why trace, Inquiries, uni
 The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call. The whole picture, Consoles and interface included, takes at most 13 ms on the Mac mini at Recommended, 1440p and a steady 60 a second, the other half of the stand-in for X-14.
 
 - builder, integration, size L
-- Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/tests](#standtests)
+- Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/game-tests](#standgame-tests), [stand/record-tests](#standrecord-tests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
 - Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-14, BEN-16, BEN-18, BEN-19, BEN-22, BEN-26, BEN-28, BEN-29, REC-05, REC-06, REC-08 to 10, REC-13, REC-18 to 20, REC-22, REC-23, REC-28, PAC-05, PAC-07, PAC-10, PAC-12 to 14, PAC-16, PAC-18, PAC-21 to 23, TCH-03 to 06, TCH-09 to 11
 
@@ -659,10 +706,10 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 | Step | Packages |
 |---|---|
-| 1 | [seat/inputs](#seatinputs), [seat/earth-tests](#seatearth-tests), [seat/interfaces](#seatinterfaces), [seat/earth-data](#seatearth-data), [seat/windows-benchmark](#seatwindows-benchmark) |
-| 2 | [seat/tests](#seattests), [seat/physics-tests](#seatphysics-tests), [seat/planet](#seatplanet), [seat/sky](#seatsky) |
-| 3 | [seat/paths](#seatpaths), [seat/motors](#seatmotors), [seat/vehicle](#seatvehicle), [seat/air](#seatair), [seat/entry](#seatentry), [seat/control](#seatcontrol), [seat/heat-and-power](#seatheat-and-power), [seat/person](#seatperson), [seat/contact](#seatcontact), [seat/failures](#seatfailures), [seat/runtime](#seatruntime), [seat/definitions](#seatdefinitions), [seat/pull-back](#seatpull-back), [seat/graphics-lane](#seatgraphics-lane) |
-| 4 | [seat/shapes](#seatshapes), [seat/wiring](#seatwiring), [seat/sound](#seatsound) |
+| 1 | [seat/inputs](#seatinputs), [seat/earth-tests](#seatearth-tests), [seat/interfaces](#seatinterfaces), [seat/windows-benchmark](#seatwindows-benchmark) |
+| 2 | [seat/tests](#seattests), [seat/physics-tests](#seatphysics-tests), [seat/earth-data](#seatearth-data) |
+| 3 | [seat/paths](#seatpaths), [seat/motors](#seatmotors), [seat/vehicle](#seatvehicle), [seat/air](#seatair), [seat/entry](#seatentry), [seat/control](#seatcontrol), [seat/heat-and-power](#seatheat-and-power), [seat/person](#seatperson), [seat/contact](#seatcontact), [seat/failures](#seatfailures), [seat/runtime](#seatruntime), [seat/planet](#seatplanet), [seat/sky](#seatsky), [seat/definitions](#seatdefinitions) |
+| 4 | [seat/shapes](#seatshapes), [seat/wiring](#seatwiring), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/graphics-lane](#seatgraphics-lane) |
 | 5 | [seat/mercury](#seatmercury), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects) |
 | 6 | [seat/vehicle-cost](#seatvehicle-cost), [seat/bands](#seatbands), [seat/help](#seathelp) |
 | 7 | [seat/simulator](#seatsimulator) |
@@ -694,16 +741,6 @@ Packets, frames, scenes and views for one vehicle from pad to sea. Creates the e
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
 - Must turn to passing: PAC-25, REC-31, PPL-01
 
-<a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
-
-Pack a million height tiles to learn how big Earth is (X-09), then coarse global Earth, two detailed sites, stars and clouds, each with its license entry. Needs hundreds of gigabytes of temporary disk.
-
-- builder, data, size L, may start before [judge/stand](#judgestand) as experiment X-02
-- Starts after: [stand/content](#standcontent)
-- Owns: `crates/helio-terrain`, `packs/base/bodies/earth`, `packs/base/sky`
-- Must turn to passing: REN-06, CON-18
-- If it misses its pass mark: Coarser height steps, or coarser land away from Sites (X-09).
-
 <a id="seatwindows-benchmark"></a>**Measure the scene on Windows** (`seat/windows-benchmark`)
 
 The night engine's own benchmark on the Windows PC, at Recommended settings and 1440p. Passes at 40 frames a second or better, with no drawing step over twice its row in docs/tech/03 (X-14). Starts from what the Stand's players measured on their own Windows PCs. It comes first in the Seat, because it was meant to come before the Stand, and Puyang decided against renting a PC then.
@@ -717,7 +754,7 @@ The night engine's own benchmark on the Windows PC, at Recommended settings and 
 
 Acceptance tests for the core, the picture and the interface of a flight, written before the code. Also the reference sets for hardware and instruments, for the sound of a cabin and of the radio loop, and three named pieces of music to judge the score by.
 
-- test author, tests, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
+- test author, tests, size L, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [stand/tests](#standtests)
 - Owns: `conformance/seat`, `conformance/register/seat`, `packs/base/scenarios/seat`, `docs/direction/reference/seat`
 
@@ -725,27 +762,19 @@ Acceptance tests for the core, the picture and the interface of a flight, writte
 
 The Mercury-Redstone 3 scenario from published figures, and the validation cases of the Seat's models.
 
-- test author, tests, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
+- test author, tests, size L, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [seat/inputs](#seatinputs)
 - Owns: `conformance/seat-physics`, `conformance/register/seat-physics`
 
-<a id="seatplanet"></a>**Draw Earth from space to ground** (`seat/planet`)
+<a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
 
-Terrain tiles and streaming around one launch site, from 400 km down to a parked vehicle (X-02, terrain half).
+Pack a million height tiles to learn how big Earth is (X-09), then coarse global Earth, two detailed sites, stars and clouds, each with its license entry. Needs hundreds of gigabytes of temporary disk.
 
-- builder, picture, size L, may start before [judge/stand](#judgestand) as experiment X-02
-- Starts after: [seat/earth-data](#seatearth-data), [stand/picture](#standpicture), [seat/earth-tests](#seatearth-tests)
-- Owns: `crates/helio-tiles`, `crates/helio-render-planet`
-- Must turn to passing: REN-05, REN-07, REN-08, REN-20, REN-23
-
-<a id="seatsky"></a>**Draw air, clouds and sea** (`seat/sky`)
-
-Atmosphere, shell clouds, ocean, Sun and stars (X-02, sky half), and the cloud crossing test (X-13).
-
-- builder, picture, size L, may start before [judge/stand](#judgestand) as experiment X-02
-- Starts after: [stand/picture](#standpicture), [seat/earth-data](#seatearth-data), [seat/earth-tests](#seatearth-tests)
-- Owns: `crates/helio-render-sky`
-- Must turn to passing: REN-13, REN-14, ART-24, ART-36
+- builder, data, size L, may start before [judge/stand](#judgestand) as experiment X-02
+- Starts after: [stand/content](#standcontent), [seat/earth-tests](#seatearth-tests)
+- Owns: `crates/helio-terrain`, `packs/base/bodies/earth`, `packs/base/sky`
+- Must turn to passing: REN-06, CON-18
+- If it misses its pass mark: Coarser height steps, or coarser land away from Sites (X-09).
 
 <a id="seatpaths"></a>**Move a vehicle under thrust** (`seat/paths`)
 
@@ -850,6 +879,24 @@ Ground and local frames, scenes, staging, breakup and Earth's terrain under the 
 - Starts after: [seat/interfaces](#seatinterfaces), [stand/runtime](#standruntime), [seat/tests](#seattests)
 - Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio-frames`
 
+<a id="seatplanet"></a>**Draw Earth from space to ground** (`seat/planet`)
+
+Terrain tiles and streaming around one launch site, from 400 km down to a parked vehicle (X-02, terrain half).
+
+- builder, picture, size L, may start before [judge/stand](#judgestand) as experiment X-02
+- Starts after: [seat/earth-data](#seatearth-data), [stand/picture](#standpicture), [seat/earth-tests](#seatearth-tests)
+- Owns: `crates/helio-tiles`, `crates/helio-render-planet`
+- Must turn to passing: REN-05, REN-07, REN-08, REN-20, REN-23
+
+<a id="seatsky"></a>**Draw air, clouds and sea** (`seat/sky`)
+
+Atmosphere, shell clouds, ocean, Sun and stars (X-02, sky half), and the cloud crossing test (X-13).
+
+- builder, picture, size L, may start before [judge/stand](#judgestand) as experiment X-02
+- Starts after: [stand/picture](#standpicture), [seat/earth-data](#seatearth-data), [seat/earth-tests](#seatearth-tests)
+- Owns: `crates/helio-render-sky`
+- Must turn to passing: REN-13, REN-14, ART-24, ART-36
+
 <a id="seatdefinitions"></a>**Define the capsule and its parts** (`seat/definitions`)
 
 Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. Also a larger test stand, because the engine of the first crew is fired on one before it flies. The separation half of CON-06 already holds here. The docking prototype completes it.
@@ -859,25 +906,6 @@ Hull sections with fins, capsule and heat shield, separation, thrusters, recover
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/first-hop`, `packs/base/sites/pad`, `packs/base/sites/large-stand`
 - Must turn to passing: CON-05, CON-26, CON-27, BEN-30, BEN-31
 - Delivers: Site: pad
-
-<a id="seatpull-back"></a>**Build the Pull-Back** (`seat/pull-back`)
-
-From a switch to the curve of the Earth, with trajectories drawn on it.
-
-- builder, picture, size M
-- Starts after: [judge/stand](#judgestand), [judge/earth](#judgeearth), [seat/tests](#seattests), [seat/interfaces](#seatinterfaces)
-- Owns: `crates/helio-render-paths`, `crates/helio-ui-map`
-- Must turn to passing: REN-11, REN-16, ART-26, IFC-06
-- Delivers: The Pull-Back
-
-<a id="seatgraphics-lane"></a>**Test on real graphics cards** (`seat/graphics-lane`)
-
-A nightly run on a rented graphics machine and regular runs on the Windows PC. Prices an organization against a rented machine first. A rented machine fetches merged code by itself and is never registered with GitHub, because strangers can send code there.
-
-- technical director, integration, size S
-- Starts after: [judge/stand](#judgestand), [ask/windows](#askwindows), [seat/windows-benchmark](#seatwindows-benchmark), [judge/earth](#judgeearth)
-- Owns: `.github`, `bench/machines`
-- Must turn to passing: REN-09, REN-22
 
 <a id="seatshapes"></a>**Finish the capsule and its parts** (`seat/shapes`)
 
@@ -897,6 +925,16 @@ Every flight model called in the right order for one vehicle from pad to sea, he
 - Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio`
 - Must turn to passing: RUN-07, RUN-08, RUN-20
 
+<a id="seatpull-back"></a>**Build the Pull-Back** (`seat/pull-back`)
+
+From a switch to the curve of the Earth, with trajectories drawn on it.
+
+- builder, picture, size M
+- Starts after: [judge/stand](#judgestand), [judge/earth](#judgeearth), [seat/tests](#seattests), [seat/interfaces](#seatinterfaces)
+- Owns: `crates/helio-render-paths`, `crates/helio-ui-map`
+- Must turn to passing: REN-11, REN-16, ART-26, IFC-06
+- Delivers: The Pull-Back
+
 <a id="seatsound"></a>**Make the cabin heard** (`seat/sound`)
 
 Cabin layers, sound inside and outside the air, and radio calls as captions, with the lines for somebody who is hurt, does not answer or has died. Also one short trial piece of music for the Pull-Back, written as notes and played by the game, which Puyang hears before choosing the music.
@@ -905,6 +943,15 @@ Cabin layers, sound inside and outside the air, and radio calls as captions, wit
 - Starts after: [judge/stand](#judgestand), [stand/sound](#standsound), [seat/tests](#seattests), [seat/vehicle](#seatvehicle)
 - Owns: `crates/helio-audio`, `packs/base/text/radio`, `assets/music`
 - Must turn to passing: AUD-12, AUD-14, AUD-15, AUD-23, AUD-24, AUD-29, AUD-25, AUD-26
+
+<a id="seatgraphics-lane"></a>**Test on real graphics cards** (`seat/graphics-lane`)
+
+A nightly run on a rented graphics machine and regular runs on the Windows PC. Prices an organization against a rented machine first. A rented machine fetches merged code by itself and is never registered with GitHub, because strangers can send code there.
+
+- technical director, integration, size S
+- Starts after: [judge/stand](#judgestand), [ask/windows](#askwindows), [seat/windows-benchmark](#seatwindows-benchmark), [judge/earth](#judgeearth)
+- Owns: `.github`, `bench/machines`
+- Must turn to passing: REN-09, REN-22
 
 <a id="seatmercury"></a>**Reproduce Mercury-Redstone 3** (`seat/mercury`)
 
@@ -1045,7 +1092,7 @@ Flight job records, the entries of the schedule with their commands, Envelopes a
 
 Watched against unattended, taking over at random moments, and certification.
 
-- test author, tests, size S
+- test author, tests, size M
 - Starts after: [handover/interfaces](#handoverinterfaces)
 - Owns: `conformance/handover`, `conformance/register/handover`, `packs/base/scenarios/handover`
 
@@ -1191,7 +1238,7 @@ Acceptance tests for the planner, Procedures, saves and the first hours, written
 
 The Saturn V and Falcon 9 ascents as reference flights, and the validation cases of the orbital models.
 
-- test author, tests, size M, may start before [judge/handover](#judgehandover) if Puyang allows working ahead
+- test author, tests, size L, may start before [judge/handover](#judgehandover) if Puyang allows working ahead
 - Starts after: [orbit/interfaces](#orbitinterfaces), [orbit/inputs](#orbitinputs)
 - Owns: `conformance/orbit-physics`, `conformance/register/orbit-physics`
 
@@ -1510,7 +1557,7 @@ The last large change to shared parts before release. Creates the empty crates. 
 
 The tests still missing from the register, for the agency, the Record, crews and sharing. Also the reference sets for Jupiter and for the Moon from a low pass.
 
-- test author, tests, size M
+- test author, tests, size L
 - Starts after: [release/interfaces](#releaseinterfaces)
 - Owns: `conformance/release`, `conformance/register/release`, `packs/base/scenarios/release`, `docs/direction/reference/release`
 
@@ -1518,7 +1565,7 @@ The tests still missing from the register, for the agency, the Record, crews and
 
 Acceptance flights for every family, body and reference Procedure, and the remaining validation cases.
 
-- test author, tests, size M
+- test author, tests, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [release/inputs](#releaseinputs)
 - Owns: `conformance/release-physics`, `conformance/register/release-physics`
 

@@ -31,17 +31,17 @@ flowchart LR
 | **The Handover** | Watch your own flight leave without you | Puyang, 8 players | 2 h | 12 | 19 |
 | **Orbit and return** | Start a campaign, reach orbit, come home | Puyang, 8 players | 3 h | 17 | 28 |
 | Docking prototype | Dock by hand | Puyang, 8 players | 1 h | 18 | 31 |
-| **Release 1** | The whole first era, ending with the crossing | Puyang, 16 players | 10 h | 26 | 44 |
+| **Release 1** | The whole first era, ending with the crossing | Puyang, 16 players | 10 h | 27 | 45 |
 
-Expect the right-hand column more than the left, because some milestone will fail. The weeks count from 29 December 2026. That day we replaced the guessed sizes with measured ones, about a third as large, and the dates moved closer. Before, release 1 stood at 33 and 51 weeks. The full range is now 20 to 61 ([section 12](#12-how-sure-we-are)).
+Expect the right-hand column more than the left, because some milestone will fail. The weeks count from 29 December 2026. That day we replaced the guessed sizes with measured ones, about a third as large, and the dates moved closer. Before, release 1 stood at 33 and 51 weeks. On 30 December we counted what the tests have to measure and made their packages larger, which added a week. The full range is now 20 to 62 ([section 12](#12-how-sure-we-are)).
 
-**People now decide the dates more than AI use does.** If all our own work took no time at all, release 1 would still be 17 of those 26 weeks away: finding players, their sessions, a whole era played by eight people, and the waiting times of a store.
+**People now decide the dates more than AI use does.** If all our own work took no time at all, release 1 would still be 17 of those 27 weeks away: finding players, their sessions, a whole era played by eight people, and the waiting times of a store.
 
 Four rules carry the plan.
 
 1. **One milestone at a time.** Nothing of a later milestone is built before the one in front of it has passed. Only documents, figures and the numbered experiments run ahead.
 2. **At most five busy threads.** Our speed is set by the usage limits of Puyang's Claude plan and not by the number of threads. There are two limits: an allowance for five hours, and a week, which holds between 7 and 10 such allowances ([section 9](#9-money)). The first week was used up in two days, and then everything stood still for two more. In our simulation two threads finish as soon as five. More threads only use the week up sooner. A new week begins on Tuesdays at 11:00 UTC. So each week begins with what Puyang has to look at, because Puyang can judge while we wait.
-3. **One thread, one package, its own paths.** The work is cut into 184 packages for threads, 23 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it before every merge.
+3. **One thread, one package, its own paths.** The work is cut into 189 packages for threads, 23 asks for Puyang and 10 judgments. No two packages that could run together may change the same path, and [a script](checks/plan.py) checks it before every merge.
 4. **The next judgment comes first.** Of all packages that can start, the one the next judgment needs goes before the rest.
 
 ## 2. What we need from Puyang
@@ -91,7 +91,7 @@ Judging a milestone stays with Puyang.
 4. The coordinator passes on every ask in the list at once. People take longer than threads.
 5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
-**What to start next, as things stand on 30 December:** the Stand's interfaces. Everything they need is done. The one thing that still stood before them was the speed on an ordinary gaming PC, and on 30 December Puyang decided against renting one for now. So we build the Stand on what the Mac mini shows. There fire and steam take 5.7 ms of each picture at Recommended when the engine draws as fast as it can. By public tests a PC with an RTX 4060 would need 3.6 to 5.2, where 4.0 are allowed, so the risk is real but not large. Until then a stand-in mark holds on the Mac mini, at Recommended, 1440p and a steady 60 pictures a second: at most 13 ms for the whole picture of the Stand and at most 8 of them for fire and steam. On 30 December the night engine took 10.6 and 7.7. The Stand's players on Windows bring the first real numbers, and `seat/windows-benchmark` settles the question before the Seat builds on it.
+**What to start next, as things stand on 30 December:** the Stand's interfaces. Everything they need is done. The one thing that still stood before them was the speed on an ordinary gaming PC, and on 30 December Puyang decided against renting one for now. So we build the Stand on what the Mac mini shows. There fire and steam take 5.7 ms of each picture at Recommended when the engine draws as fast as it can. By public tests a PC with an RTX 4060 would need 3.6 to 5.2, where 4.0 are allowed, so the risk is real but not large. Until then a stand-in mark holds on the Mac mini, at Recommended, 1440p and a steady 60 pictures a second: at most 13 ms for the whole picture of the Stand and at most 8 of them for fire and steam. On 30 December the night engine took 10.7 and 7.7. The Stand's players on Windows bring the first real numbers, and `seat/windows-benchmark` settles the question before the Seat builds on it.
 
 | When this happens | Start |
 |---|---|
@@ -108,14 +108,14 @@ Judging a milestone stays with Puyang.
 - **The usage limit stops a thread.** A thread that waits for a limit, or for an answer from Puyang, doesn't count as one of the five, so the next package can start in its place. Threads push unfinished work to their branch at every step, so nothing is lost. When the allowance returns, the most urgent thread goes first. A thread still silent a day later is replaced by a new one with the same brief and branch.
 - **Puyang doesn't answer.** We ask again after three days, then once a week, with all open questions in one message. No answer never counts as a pass.
 
-**Working ahead.** While people judge, threads could build parts of the next milestone that no player sees. We counted what that would save: about two weeks of twenty-six, because documents and experiments already fill most of the waiting. It isn't worth bending the design's rule. If players turn out to be hard to find and the waits grow, ask Puyang then. The packages it would free are marked "allowed" in [packages.toml](packages.toml).
+**Working ahead.** While people judge, threads could build parts of the next milestone that no player sees. We counted what that would save: about two weeks of twenty-seven, because documents and experiments already fill most of the waiting. It isn't worth bending the design's rule. If players turn out to be hard to find and the waits grow, ask Puyang then. The packages it would free are marked "allowed" in [packages.toml](packages.toml).
 
 **What a thread's brief contains.** The package's entry from [work-packages.md](work-packages.md), the documents it must follow, the checks it must turn to passing, and these standing rules:
 
 - Change only the paths the package owns. If you need another path, ask the technical director for an interface change.
 - Settle the open points that other documents hand to yours. The art, audio and interface directions list theirs in their last section.
 - Work in steps that merge within two days, and push unfinished work to your branch at every step.
-- You never write or edit the test that accepts your code. Tests come from a test-author package, which is merged before your package starts.
+- You never write or edit the test that accepts your code. Tests come from a test-author package, which is merged before your package starts. [work-packages.md](work-packages.md) says for each author whose tests they write.
 - When you write tests: where a rule holds for every field or every case, the tests need a row for each of them. Of the ten planted errors, the acceptance tests missed only the one where a single field was left out.
 - A change to a protected path (tests, reference data, baselines, build rules) goes in a pull request of its own and needs the technical director's word on the exact commit. It may carry documents and `Cargo.lock`.
 - A change to a table of checks in any document runs `cargo xtask register --write` and carries the changed `conformance/register/ids.toml`. It needs `cargo xtask verify`, holds no code, and needs the technical director's word as well. If a check got looser, `docs/decisions/checks.md` gets a line.
@@ -132,7 +132,7 @@ Judging a milestone stays with Puyang.
 | Production | Keeps this plan and `status.toml`, says what can start next | One thread, kept open |
 | Technical director | Freezes each stage's interfaces, rules on shared files, agrees to every change of a protected path | At each stage's `interfaces` package, and when asked |
 | Builder | Writes code for one package | One thread per package |
-| Test author | Writes acceptance tests from the documents before the code exists | One thread per stage |
+| Test author | Writes acceptance tests from the documents before the code exists | One thread per stage or more, each for its own packages. The Stand has five |
 | Simulation team | Owns `docs/simulation`, settles missing numbers | One thread, kept open |
 | Design | Owns the design documents, answers questions during building | One thread per document |
 
@@ -156,9 +156,9 @@ Then, in this order:
 
 Of the seven experiments that [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments) put before feature work, six end here. The seventh, the speed on Windows (X-14), comes first in the Seat, because Puyang decided not to rent a PC yet. The probe's tests were written beside X-01. The probe and the panel don't wait for the night engine's judgment, which changes the order given there.
 
-### The Stand: 27 packages, about 12 allowances
+### The Stand: 32 packages, about 15 allowances
 
-The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. A test author then writes the tests. After that, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. `stand/design`, the calculation behind the Bench, ties them together: the bands and the Bench both wait for it. It can be built beside the shapes, once the content, the engine and the structure are merged. Both chains end in the assembled game.
+The technical director freezes the interfaces first and creates every empty crate, so that builders never touch a shared file. Then five authors write the tests side by side, one each for the core, the physics, the shapes and screens, the calculation behind bands and Why, and the picture with the sound. As soon as one of them is merged, the parts it judges can start. Two of the authors go on with the tests that need the whole game (`stand/game-tests`, `stand/record-tests`), and only the last package waits for those. One author for everything would have held up every part: the Stand has about 160 checks, 110 cases of the simulation and 41 sentences to measure, and the tests finished so far took about a hundredth of an allowance for each thing they measure. After the tests, most packages can run in any order, and two long chains decide the date, so their first packages go first. One is the simulation: the runtime, then `stand/wiring`, which connects the physics, then the bands and the Why trace. The other is what the player sees: content, shapes, the Console, then the Bench. `stand/design`, the calculation behind the Bench, ties them together: the bands and the Bench both wait for it. It can be built beside the shapes, once the content, the engine and the structure are merged. Both chains end in the assembled game.
 
 Four things settled here are expensive to change later: the layout of the event log, the order of random draws, the names of failure mechanisms, and the conditions a band is learned from. The interface package must fix them for the whole game and not only for one engine, so it waits for the documents that decide them.
 
@@ -181,7 +181,7 @@ Orbital physics, the trajectory planner, the first two hours of a campaign, the 
 
 A prototype for release 2's steepest wall. Release 1 does not wait for it.
 
-### Release 1: 38 packages, about 21 allowances
+### Release 1: 38 packages, about 22 allowances
 
 Weather, storms, radiation, the agency, crew careers, the whole Record, twelve part families, three launch sites, the Long Shot, and the campaign that joins them. Then an agent plays the campaign from the first static fire to the crossing, people play it, and we fix what they find.
 
@@ -226,7 +226,7 @@ The [game design](../design/game-design-document.md#12-the-first-playable-slice)
 | Tests | Passes if |
 |---|---|
 | Can we make one beautiful thing? (X-01) | Puyang says "I would put this in the trailer", beside three photographs of real tests that someone else chose first |
-| Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it. On 30 December the finished scene [ran there at 211 on average](../tech/x01-night-engine.md#what-it-costs), at 1080p on the lowest quality, so the first half is passed. Both tests also ask that no drawing step takes more than twice its share. Fire and steam meet that on the Mac mini with room to spare. On the PC they may or may not: we expect 3.5 to 5.2 ms where 4.0 are allowed, so only a real one can tell. That test was meant to come before the Stand. Puyang decided on 30 December not to rent a PC now, so it comes first in the Seat |
+| Is it fast enough? (X-03, X-14) | At least 20 frames a second on the Mac mini, and 40 on a current Windows gaming PC. The goal on the Mac mini is 30, and orbit and return must reach it. On 30 December the finished scene [ran there at 211 on average](../tech/x01-night-engine.md#what-it-costs), at 1080p on the lowest quality, so the first half is passed. Both tests also ask that no drawing step takes more than twice its share. Fire and steam meet that on the Mac mini with room to spare. On the PC they may or may not: we expect 3.6 to 5.2 ms where 4.0 are allowed, so only a real one can tell. That test was meant to come before the Stand. Puyang decided on 30 December not to rent a PC now, so it comes first in the Seat |
 
 **Stop.** One more round. After a second failure drawing stops, and Puyang chooses between the options in [the technical plan](../tech/09-risks-and-first-experiments.md#3-the-first-experiments). The Stand can't start until then. The test rules and the documents go on. So does the probe, as long as the production thread lists in `status.toml` the paths the repair really needs and leaves the probe's crates out. If only the speed fails, we cut or replace the slowest drawing step first.
 
@@ -410,7 +410,7 @@ If every milestone fails once, this is what more or less AI use would change:
 | Allowances a week | The Stand is judged after | Release 1 after |
 |---|---|---|
 | 5 | 10 weeks | 53 weeks |
-| 7.4, as we plan | 8 weeks | 44 weeks |
+| 7.4, as we plan | 8 weeks | 45 weeks |
 | 10, as in the first week | 7 weeks | 40 weeks |
 | 15, about twice as much | 6 weeks | 37 weeks |
 
@@ -459,12 +459,12 @@ The game design lists [fifteen risks](../design/game-design-document.md#131-the-
 
 | Guess | Based on | Replaced by |
 |---|---|---|
-| Package sizes, 85 allowances in all, of which about 72 are left | What eleven finished packages took. Which package is S, M or L is still our judgment | The cost that each thread reports when it ends |
+| Package sizes, 89 allowances in all, of which about 76 are left | What eleven finished packages took. Which package is S, M or L is still our judgment | The cost that each thread reports when it ends |
 | Every size times 1 to 3, and 1.5 in the middle | 1 is what the groundwork took, and 3 is about our old guess. Most of what we measured was small, early and new, and no milestone that people play was among it | The Stand's packages |
 | 7.4 allowances a week | The two meters on 29 December. They show whole percents, so it is between 7.0 and 7.8. The first week gave about 9.9 | The meters, read again at the end of each week |
 | What a failure costs: 15% of the stage's work, 7 days for new players, and the judging again | Nothing | The first failure |
 | People's waits, such as 14 days to find players | Nothing | The first real search |
-| Release 1 in 20 to 61 weeks | A small simulation of all the above. The short end has the measured sizes, weeks as full as the first, and no failure. The long end has sizes three times as large, and every judgment fails once. The middle is 26 without a failure and 44 with all of them | `plan.py schedule`, run again at each milestone |
+| Release 1 in 20 to 62 weeks | A small simulation of all the above. The short end has the measured sizes, weeks as full as the first, and no failure. The long end has sizes three times as large, and every judgment fails once. The middle is 27 without a failure and 45 with all of them | `plan.py schedule`, run again at each milestone |
 
 Two things would break this plan rather than stretch it. If the night engine fails twice, drawing stops and the engine choice may reopen. If the Stand's packages cost three times what the groundwork's did, we are back at the long end, and bring Puyang the choice of [section 10](#10-if-release-1-must-shrink) early.
 
