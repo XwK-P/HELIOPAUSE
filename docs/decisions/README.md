@@ -32,7 +32,7 @@ The scripts in the folders `checks` under `docs/` calculate the numbers of our d
 
 | Library | License | Why this one | Without it |
 |---|---|---|---|
-| `numpy` 2.5.3 | BSD-3-Clause | Calculates whole tables at once, so a script takes seconds where plain Python takes minutes | Plain loops, and long waits |
+| `numpy` 2.5.3 | BSD-3-Clause, with parts under 0BSD, MIT, Zlib and CC0-1.0 | Calculates whole tables at once, so a script takes seconds where plain Python takes minutes | Plain loops, and long waits |
 | `scipy` 1.18.1 | BSD-3-Clause | Follows motion through time and finds where a curve crosses zero. Many people have tested it, and it shares nothing with our own code | Write these ourselves, and prove them first |
 
 ## Fonts
