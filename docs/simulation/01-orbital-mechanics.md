@@ -564,7 +564,7 @@ Checked cases are reproduced by the script today. A fit is a case whose input or
 | ORB-V26 | Light craft with shadow-edge steps, 1 day | Analytic | 0.05 m | 0 | 10 m | 10 s fixed steps | Checked, pass |
 | ORB-V27 | Live burn on a moving anchor, position | Analytic | 0.01 mm | 0 | 0.1 m | high-order run | Checked, pass |
 | ORB-V28 | Pass 30 km from Phobos, position | Analytic | 3 mm | 0 | 1 m | 5 s fixed steps | Checked, pass |
-| ORB-V29 | Space Station altitude loss with density from 04 | Mission | | about 100 m a day | 30%, the default for upper-atmosphere density | [19] | Target, headless mission. The rate needs a mean density of 3.5 × 10⁻¹² kg/m³ at a C_dA/m of 0.0063 m²/kg. |
+| ORB-V29 | Space Station altitude loss with density from 04, over three months without an engine: quiet Sun in 2021, active Sun with a magnetic storm and without one in 2024 | Mission | | 0.316, 3.740 and 2.910 km | 30%, the default for upper-atmosphere density | [19] | Target, headless mission, the same as AER-V32. That is 10.5, 125 and 98 m a day. With a drag coefficient of 2.2 it needs a mean density of 3.5, 39 and 35 × 10⁻¹³ kg/m³. |
 | ORB-V30 | New Horizons, Voyager 1 and Voyager 2 at Jupiter: flyby time and distance | Mission | | JPL Horizons | 1 hour, 0.1% | [15] | Target, headless mission (Voyager 1 is also ESC-T1 of the [escape probe](missions/escape-probe.md)) |
 | ORB-V31 | Apollo 11 from injection to lunar orbit insertion, with the evasive burn and midcourse correction | Mission | | [18] | 5 m/s of correction | [18] | Target, headless mission ([Apollo 11](missions/apollo-11.md)) |
 | ORB-V32 | LRO position after 24 h at degree 50 | Component | | 0 | 1 km | JPL Horizons [15] | Target, component test |
@@ -633,7 +633,7 @@ None are open.
 16. NASA Science News, 2006, ["Bizarre Lunar Orbits"](https://phys.org/news/2006-11-bizarre-lunar-orbits.pdf), copy at phys.org. Opened. Gives 35 days and 425 orbits, inclinations of 11° and 28°, and frozen orbits at 27°, 50°, 76° and 86°.
 17. NASA, [Apollo 16 Subsatellite](https://science.nasa.gov/mission/apollo-16-subsatellite/). Opened. Gives 34 days and 10°.
 18. NASA SP-4029, *Apollo by the Numbers*: [Apollo 11 Translunar Phase](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11f_Translunar_Phase.htm) and [Translunar Injection](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-24_Translunar_Injection.htm). Opened.
-19. ScienceBlog, [article on Space Station altitude loss](https://scienceblog.com/sb-v-the-international-space-station-loses-about-100-meters-of-altitude-a-day-and-must-be-shoved-back-up-by-a-docked-russian-thruster-roughly-once-a-month-to-keep-from-falling/). Listed; the figure is in its title.
+19. NASA Johnson Space Center, International Space Station trajectory data, files by date in its [public archive](https://nasa-public-data.s3.amazonaws.com/). Read. Three spans of them are in [oracles/orbit](../../oracles/orbit/README.md#the-space-stations-height).
 20. JPL, [Approximate Positions of the Planets](https://ssd.jpl.nasa.gov/planets/approx_pos.html). Listed. Used for ORB-V23 only, with element values from memory; the Earth position agrees with Horizons to 11,400 km or better.
 21. JPL, [Three-Body Periodic Orbits API](https://ssd-api.jpl.nasa.gov/doc/periodic_orbits.html). Listed.
 22. Di Carlo and Vasile, 2021, [Analytical solutions for low-thrust orbit transfers](https://strathprints.strath.ac.uk/77117/1/Di_Carlo_Vasile_CMDA_2021_Analytical_solutions_for_low_thrust_orbit_transfers.pdf). Listed.

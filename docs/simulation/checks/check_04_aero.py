@@ -10,15 +10,19 @@ Bank angles for Apollo 11, Artemis I and MSL are solved so that the flown range 
 range is an input there and not a test.
 
 Run: python check_04_aero.py   (standard library and numpy only, under 90 s)
+With the record of solar and magnetic activity since 1932 [63] as an argument it also estimates AER-V32.
 """
 import csv
 import math
 import os
+import sys
 import time
 from bisect import bisect_right
+from datetime import date, datetime, timedelta
 
 T_START = time.time()
 ROWS = []
+EARTH_EQ = 6378137.0
 SEAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "oracles", "seat")   # tables the game reads
 SIG = 5.670374419e-8
 KB = 1.380649e-23
@@ -976,6 +980,53 @@ def seat_table(name):
         return list(csv.DictReader(line for line in f if line[0] != "#"))
 
 
+def station_fall():
+    """The Space Station while no engine raised it (oracles/orbit), for AER-V32. The mean density behind its fall. With the record of solar
+    and magnetic activity as an argument of this script (source 63, not in the repository), also the fall that AER-M2 gives, in steps of 3 h."""
+    with open(os.path.join(SEAT, "..", "orbit", "station_height.csv"), encoding="utf-8") as f:
+        track = list(csv.DictReader(line for line in f if line[0] != "#"))
+    sun, day = {}, timedelta(days=1)
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], encoding="utf-8") as f:
+            for w in (line.split() for line in f if line[0] != "#"):
+                sun[date(int(w[0]), int(w[1]), int(w[2]))] = [float(x) for x in w[7:15]], float(w[25])
+        flux = lambda d: sun[d][1] if sun[d][1] > 0 else 0.5 * (sun[d - day][1] + sun[d + day][1])      # -1 marks a day without a value
+    inc, tilt = RAD(51.64), RAD(23.44)
+
+    def rho(a, F, Fa, Kp, t, node):
+        """Mean around the orbit"""
+        doy, tot = t.timetuple().tm_yday, 0.0
+        L = 2 * math.pi * (doy - 80) / 365.25
+        dec, ras = math.asin(math.sin(tilt) * math.sin(L)), math.atan2(math.cos(tilt) * math.sin(L), math.cos(L))
+        for j in range(24):
+            u = RAD(15 * j)
+            la = math.asin(math.sin(inc) * math.sin(u))
+            z = a - EARTH_EQ * (1 - math.sin(la) ** 2 / 298.257)
+            tot += bates(z, t_exo(F, Fa, Kp, la, dec, math.atan2(math.cos(inc) * math.sin(u), math.cos(u)) + node - ras))[1]
+        return tot / 24 * (1 + 0.12 * math.cos(4 * math.pi * (doy - 105) / 365.25) + 0.08 * math.cos(2 * math.pi * (doy - 20) / 365.25))
+    for nm in dict.fromkeys(q["span"] for q in track):
+        rows = [{k: v if k == "span" else datetime.fromisoformat(v) if k == "time_utc" else float(v) for k, v in q.items()} for q in track if q["span"] == nm]
+        t, end, hs = rows[0]["time_utc"], rows[-1]["time_utc"], [q["height_km"] for q in rows]
+        cam = [2.2 * q["drag_area_m2"] / q["mass_kg"] for q in rows]
+        sink = lambda a, k: cam[k] * math.sqrt(EARTH.mu * a) * (1 - 7.2921e-5 * a ** 1.5 * math.cos(inc) / math.sqrt(EARTH.mu)) ** 2      # m/s over density
+        a, a0, k = EARTH_EQ + 1e3 * hs[0], EARTH_EQ + 1e3 * hs[0], 0
+        w = [(q["time_utc"] - p["time_utc"]).total_seconds() for p, q in zip(rows, rows[1:])]
+        need = 1e3 * (hs[0] - hs[-1]) / sum(x * sink(a, i) for i, x in enumerate(w))
+        info("Space Station, %s: days, fall, mean Cd A/m, mean density" % nm, "%.1f  %.0f m  %.4f m2/kg  %.2e kg/m3" % (sum(w) / 86400, 1e3 * (hs[0] - hs[-1]), sum(map(lambda x, c: x * c, w, cam)) / sum(w), need))
+        if not sun:
+            continue
+        r, v = ([rows[0][c] for c in names] for names in (("x_km", "y_km", "z_km"), ("vx_km_s", "vy_km_s", "vz_km_s")))
+        node = math.atan2(r[1] * v[2] - r[2] * v[1], r[0] * v[2] - r[2] * v[0])
+        while t < end:
+            while t >= rows[k + 1]["time_utc"]:
+                k += 1
+            lag, F81 = t - timedelta(hours=6.7), sum(flux(t.date() + i * day) for i in range(-40, 41)) / 81
+            turn = RAD(4.99) * (t - rows[0]["time_utc"]).total_seconds() / 86400
+            a -= 10800 * sink(a, k) * rho(a, flux((t - day).date()), F81, sun[lag.date()][0][lag.hour // 3], t, node - turn)
+            t += timedelta(hours=3)
+        info("  AER-M2 with the record of those days: fall; error", "%.0f m  %+.0f%%" % (a0 - a, 100 * ((a0 - a) / (1e3 * (hs[0] - hs[-1])) - 1)))
+
+
 NOSE_RISE = ((0.7, 0.0), (0.8, 0.18), (0.9, 0.35), (0.95, 0.66), (1.0, 0.97), (1.05, 1.41), (1.1, 1.37), (1.2, 1.22), (1.4, 1.06), (1.5, 1.0))
 
 
@@ -1645,6 +1696,7 @@ def main():
 
     ts = lambda K: sum(bates(210e3, t_exo(127, 127, K, RAD(la), RAD(-16), RAD(15 * h)))[1] for h in range(24) for la in (-40, -20, 0, 20, 40))
     info("210 km, F10.7 127: density at Kp 5 over Kp 2", "%.2f" % (ts(5.0) / ts(2.0)))
+    station_fall()
     # Index forecasts of SWX-M15, three days ahead at F10.7 = 150 and Kp 3
     sF = (150 - 62.5) * math.sqrt(0.26 ** 2 * (1 - math.exp(-2 * 3 / 25)) + 0.13 ** 2 * (1 - math.exp(-2 * 3 / 40)))
     td = lambda F, K: sum(bates(400e3, t_exo(F, 150, K, RAD(la), 0.0, RAD(15 * h)))[1] for h in range(24) for la in (-40, -20, 0, 20, 40))

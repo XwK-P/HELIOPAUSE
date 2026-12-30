@@ -1,0 +1,19 @@
+# Nitrogen tetroxide. Liquid properties of PRP-M17, made by make_liquids.py.
+# Density measured from 279 to 351 K and known to 378 K [1]. Vapor pressure from 262 to 431 K, heat capacity to 294 K, conductivity from 278 to 344 K, viscosity from 278 to 411 K [2].
+# The latent heat is measured at 294 K [2]. Elsewhere it follows from the vapor pressure, and it hardly falls, because more and more of the vapor splits into NO2 [6].
+axis,temperature_K,13,linear,265,385
+[liquid]
+density_kg_m3,vapor_pressure_Pa,latent_heat_J_kg,heat_capacity_J_kgK,conductivity_W_mK,viscosity_Pa_s
+1507.4,22539,3.7984e+05,1472.9,0.14318,0.00057288
+1486.8,38631,3.9153e+05,1512.9,0.14062,0.00051336
+1465.2,64177,4.033e+05,1545.2,0.13711,0.00045943
+1442.5,1.036e+05,4.1497e+05,1574,0.13263,0.00041046
+1418.7,1.6288e+05,4.2625e+05,1604,0.1272,0.00036589
+1393.8,2.4991e+05,4.3683e+05,1639.5,0.12082,0.00032518
+1367.9,3.7492e+05,4.4627e+05,1685,0.11347,0.00028787
+1340.8,5.5085e+05,4.5409e+05,1744.8,0.10517,0.00025351
+1312.7,7.9388e+05,4.5975e+05,1823.6,0.09591,0.00022173
+1283.5,1.1238e+06,4.6259e+05,1925.7,0.086242,0.0001922
+1253.2,1.5646e+06,4.6192e+05,2055.5,0.076574,0.00016461
+1221.7,2.1447e+06,4.5696e+05,2217.5,0.066906,0.00013873
+1188.7,2.8978e+06,4.4687e+05,2416.1,0.057239,0.00011437

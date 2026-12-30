@@ -1540,8 +1540,6 @@ print("  radius (in body radii) beyond which stopping at degree N leaves out les
 for nm, mu, R, K in (("Earth", GM_E, R_E, 1.0e-5), ("Moon", GM_M, RG, 2.4e-4), ("Mars", GM["Mars"], 3396e3, 1.3e-4)):
     fo = lambda x, N: mu / (R * x) ** 2 * math.sqrt(sum((n + 1) ** 2 * x ** (-2. * n) * (2 * n + 1) * (K / n ** 2) ** 2 for n in range(N + 1, 400)))
     print(f"    {nm:5s} " + ", ".join(f"N={N}: {brentq(lambda x: fo(x, N) - 1e-9, 1.05, 60):.2f}" for N in (2, 4, 8, 20)))
-rho_iss = (100. / DAY) / (0.0063 * math.sqrt(GM_E * (R_E + 415e3)))
-print(f"  ISS: losing 100 m a day with Cd A/m = 0.0063 m2/kg needs a mean density of {rho_iss:.2e} kg/m3 at 415 km")
 print("  distance at which a body's degree-2 acceleration, at most 3 J2 mu R^2/r^4, falls to 1e-11 m/s2:")
 far = lambda mu, R, J2: (3 * J2 * mu * R * R / 1e-11) ** 0.25
 print("    " + ", ".join(f"{nm} {far(mu, R, J2) / 1e9:.3g} million km" for nm, mu, R, J2 in (

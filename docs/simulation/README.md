@@ -25,7 +25,7 @@ These documents say what HELIOPAUSE computes, how faithfully, and how we will kn
 Small scripts in [`checks/`](checks/) compare the simplified equations with exact solutions and with published data. The [validation plan](13-validation-plan.md) counts every result, says which must pass before each milestone, and lists the misses a player could notice.
 
 <!-- counts: written by checks/build_validation_cases.py -->
-Of 800 rows, 419 pass, 109 miss and 120 are fits, which prove nothing by themselves. 127 are targets that wait for the game's own code, and the other 25 are provisional or hold mixed results.
+Of 807 rows, 421 pass, 110 miss and 124 are fits, which prove nothing by themselves. 125 are targets that wait for the game's own code, and the other 27 are provisional or hold mixed results.
 <!-- end -->
 
 The scripts are evidence for the design. The game's own code has to pass the same tests again.
