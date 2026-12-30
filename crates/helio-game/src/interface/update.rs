@@ -166,9 +166,10 @@ pub fn switch(
     }
 }
 
-/// Twenty times in a second of the scene, however fast a benchmark lets it pass.
-pub fn strip(desk: Res<Desk>, shown: Res<Shown>, mut since: Local<f32>, image: Single<&StripImage>, mut images: ResMut<Assets<Image>>) {
-    *since += shown.dt;
+/// Twenty times in a second of the scene, however fast a benchmark lets it pass, or of the computer's clock while the scene
+/// stands still.
+pub fn strip(desk: Res<Desk>, shown: Res<Shown>, time: Res<Time>, mut since: Local<f32>, image: Single<&StripImage>, mut images: ResMut<Assets<Image>>) {
+    *since += if shown.dt > 0.0 { shown.dt } else { time.delta_secs() };
     if *since < 0.05 {
         return;
     }

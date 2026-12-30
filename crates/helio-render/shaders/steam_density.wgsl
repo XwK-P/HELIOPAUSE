@@ -79,7 +79,7 @@ fn bent(q: vec3f, eddy: f32, blur: f32) -> vec3f {
     let push = far * turn;
     return BEND * (push.x * vec3f(1.0, 1.0, 1.0) + push.y * vec3f(1.0, -1.0, -1.0) + push.z * vec3f(-1.0, 1.0, -1.0) + push.w * vec3f(-1.0, -1.0, 1.0));
 }
-const BEND: f32 = 0.6;          // tuned by judgment to the test stand in the photographs of docs/direction/references
+const BEND: f32 = 0.6;          // tuned by judgment to the test stand in the photographs of docs/direction/reference
 
 // How far the billows stand out from the average at `place`, which is where the air was when the layer was laid down.
 fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
@@ -231,7 +231,7 @@ fn torn_rim(p: vec3f, s: Steamy, depth: f32, cut: f32, soft: f32, rim: f32) -> f
     let left = smoothstep(3.0, 8.0, length(p - steam.exit)) * (1.0 - scorched(p)) * smoothstep(1.0, 3.0, s.level / DRY) * smoothstep(0.04, 0.12, depth + cut);
     return max(thick, SHREDS * rim * smoothstep(0.0, 0.6, out) * left);
 }
-// Tuned by judgment to the rims in the photographs of docs/direction/references.
+// Tuned by judgment to the rims in the photographs of docs/direction/reference.
 const TEAR: f32 = 0.6;          // how deep the finest billows tear a rim,
 const SHREDS: f32 = 1.5;        // how much the shreds hide, 1/m,
 const SHREDS_REACH: f32 = 0.14; // and how far out they are found, in shares of fullness

@@ -23,7 +23,7 @@ heliopause [options]
                          at a steady 60 a second, save the results, and quit
   --benchmark-both       the same at Recommended and 2560x1440 (X-14) and at Minimum. WGPU_BACKEND=vulkan or dx12 in the
                          environment chooses how Windows talks to the graphics card
-  --benchmark-ultra      the same at Ultra and 2560x1440, after those of --benchmark-both if both are asked for
+  --benchmark-ultra      the same at Ultra and 2560x1440, instead of Minimum. With --benchmark-both, all three
   --reduced-motion       a camera that stays put, and a short fade in place of the take's push
   --reduced-flash        brightness on the screen rises slowly, never at once
   --quality NAME         minimum, recommended, high or ultra; the menu offers the same. A benchmark takes its own

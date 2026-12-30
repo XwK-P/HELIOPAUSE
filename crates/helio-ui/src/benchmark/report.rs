@@ -254,7 +254,8 @@ impl Report {
                 format!("Longest frame              {:6.2} ms   of {} frames", f.longest_ms, f.frames),
             ]
         });
-        for (name, fps) in [("Goal", self.test.goal), ("Least", self.test.least)] {
+        let least = (self.test != ULTRA).then_some(("Least", self.test.least));
+        for (name, fps) in [("Goal", self.test.goal)].into_iter().chain(least) {
             let _ = writeln!(t, "{name:<16} {fps:4.0} fps  {}", yes(self.reaches(fps)));
         }
         let _ = writeln!(t, "Go-ahead ({})  {}", self.test.id, self.go_ahead());
@@ -481,7 +482,7 @@ mod tests {
     fn nothing_waits_for_ultra() {
         let r = Report { test: ULTRA, quality: "Ultra".into(), size: ULTRA.size, passes: vec![pass("steam", 25.0)], ..report(0.030) };
         assert_eq!((r.go_ahead(), r.verdict()), (GoAhead::NotJudged("nothing waits for Ultra".into()), "Below the goal of 60 frames a second.".into()));
-        assert!(!r.text().contains("limit"), "{}", r.text());
+        assert!(!r.text().contains("limit") && !r.text().contains("Least"), "{}", r.text());
     }
 
     /// Free runs at both qualities, and a steady one beside the first.
