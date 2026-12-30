@@ -77,6 +77,12 @@ id = "ground/plume-cost"  # in the night engine's thread
 branch = "claude/plume-cost-17985682268975"
 since = 2026-12-29
 
+# The simulation's new radio figures moved the distances at which the Long Shot has to slow its link down.
+[[loan]]
+path = "docs/design/procedures"
+to = "ground/doc-certification"
+since = 2026-12-30
+
 # For the small change that follows ground/doc-sites, and only until it is in.
 [[loan]]
 path = "docs/design/campaign"
