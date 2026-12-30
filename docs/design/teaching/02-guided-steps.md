@@ -72,7 +72,7 @@ The list is short on purpose and frozen with the Stand's interfaces. The steps r
 | `no-test` | no test runs, and none is being got ready | the state of the test (PAC 4.1) |
 | `crew-at-work` | a job of the stand is booked and not done, before a firing or after it (BEN 5.7) | the jobs |
 | `can-start` | the starting Commit could be made: no reason of PAC 3.2 stands against it. A crew that still works on the last firing is none, unless the text has no gate | the gate of the start |
-| `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate or a finding of the inspection stopped a clock that ran at more than 10x (PAC 4.7). It doesn't hold while the clock waits for the choice after a loss, once the test has ended (REC 1.2) | the driver |
+| `clock-held` | the clock stands and the player didn't pause it: Run Ahead came to its end, or an open gate or a finding of the inspection stopped a clock that ran at more than 10x (PAC 4.7), or a campaign was opened again (7.6). It doesn't hold while the clock waits for the choice after a loss, once the test has ended (REC 1.2) | the driver |
 | `result-unseen` | a test of the player's in which the engine lit has ended, and they haven't been at the Console since | the state of the test, the screen |
 | `result-in-view` | the panel of a result is on the screen (REC 1.2) | the screen |
 | `gap-in-view` | that panel shows a Call with what happened and the gap (REC 2.4). After a no go it doesn't | the screen |
@@ -222,7 +222,7 @@ id = "result"
 when = ["result-unseen", "not at-console"]
 until = ["at-console"]
 at = "frame.alert"
-words = "The test has ended. Go there: your Call and what the engine did stand side by side."
+words = "The test has ended. Go there: your Call and what happened stand side by side."
 
 [[step]]
 id = "start-again"
@@ -243,7 +243,7 @@ id = "why"
 when = ["trace-ready"]
 until = ["trace-opened"]
 at = "result.open-page"
-words = "Open the page of firing {firing}. Its Why trace goes back from what happened, cause by cause."
+words = "Open the page of {test}. Its Why trace goes back from what happened, cause by cause."
 
 [[step]]
 id = "close"
@@ -299,8 +299,8 @@ asked = "Any plan can be fired, also past a limit. A broken engine costs days, n
 | `{engine}` | The number of the engine on the stand |
 | `{step-in}`, `{step-out}`, `{pause}` | The key or button that is bound to the action now |
 | `{opens}` | The date and time for which the opening of the next gate is predicted |
-| `{firing}` | The number of the player's last test |
-| `{fired}` | How many engines the Record has a firing of in which they lit, those from before the campaign included, as a word up to ten |
+| `{test}` | The player's last test with its number: "firing 12", or "flight 3" (5) |
+| `{fired}` | How many engines the Record has a firing of in which they lit, those from before the campaign included, as a word up to ten. With one, the sentence begins "One engine fired, and it is whole." |
 | `{spare}` | How many finished engines have never been fired, in the same form. With one it reads "One more is ready", with none the sentence is left out |
 
 ## 2.6 The words of the glossary
@@ -356,7 +356,7 @@ words = "The gap: what happened, less what was predicted. Every gap has a physic
 [[term]]
 name = "band"
 when = ["gap-in-view"]
-words = "The band: the hatching. 99 of 100 healthy engines stay inside it for the whole run."
+words = "The band: the hatching. 99 of 100 runs with sound hardware stay inside it to the end."
 
 [[term]]
 name = "Record"
@@ -391,7 +391,7 @@ words = "Run Ahead: the clock runs fast to the next moment that needs you, and s
 [[term]]
 name = "Procedure"
 when = ["at-console", "start-in-view"]
-words = "A Procedure: anything done over time, written as steps. This one fires the engine."
+words = "A Procedure: anything done over time, written as steps. What you start here is one."
 
 [[term]]
 name = "Why trace"
@@ -422,6 +422,7 @@ words = "Heritage: what the agency knows about its hardware, and the tests that 
 **Every instrument is set to Plain at first, for everybody.** On a Console that hides nothing: the faces always show the Working form, with Line, band, figure and unit, and the wording decides only what the one line of a selected instrument says (PAC 5.5). So a newcomer who picks a gauge gets a sentence, and sees beside it what the sentence was made from.
 
 - **Raw is there from the first picture,** one action on the selected instrument (PAC 5.8). A setting, "Wording at first: Plain, Working or Raw", does it for every instrument that hasn't been set by itself.
+- **The Plain sentence says how a reading stands to its Line** in words that are the same everywhere (interface direction, 3.1). "As planned": it is off the plan by at most half of what the band allows on that side. "High but inside the band", or "low": by more, and still in it. "Outside the band since 14.2 seconds": with the time since it left. The half is a first figure. A reading without a Line gets no such word.
 - **It holds for the Why trace too** (REC 4.3), and for whatever else gets three wordings later.
 - **This setting is the player's** and holds on every Console, also on that of a new engine. A wording that was chosen for one instrument belongs to the Console of its assembly and goes along with that (PAC 5.8).
 

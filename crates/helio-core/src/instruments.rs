@@ -45,9 +45,7 @@ impl Dial {
         let place = 0x1000 + (world.stand.id.0 << 8) + self.channel as u64;
         let unit = self.channel.unit();
         let gain = 1.0 + bias(unit) * chance::normal(world.seed, place, 0);
-        // A normal draw uses two counters for each moment, so the top bit of a clock before the year 2000 has no room.
-        let moment = world.clock.0 as u64 & (u64::MAX >> 1);
-        let noise = NOISE * self.full_scale * chance::normal(world.seed, place | 1 << 32, moment);
+        let noise = NOISE * self.full_scale * chance::normal(world.seed, place | 1 << 32, world.clock.0 as u64);
         let value = self.truth * gain + noise;
         // A pressure, level or temperature cannot read below nothing. A load cell or a flow meter can.
         let value = if matches!(unit, Unit::Newton | Unit::KilogramPerSecond) { value } else { max(0.0, value) };

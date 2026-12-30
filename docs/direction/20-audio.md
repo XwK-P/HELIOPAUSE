@@ -53,6 +53,7 @@ The paths are the lessons. At the first static firing the light arrives, then th
 
 - **Must.** The Simulator sounds like the real thing, because it is a Console in rehearsal fed by what the agency believes (GDD 5.8).
 - **Must.** Nothing is heard from inside a place that is never shown. There is no control room murmur, no crowd and no applause (GDD 9.4). The loop is the only human presence.
+- **Must.** When the person whose seat the player has taken can no longer act, the sound of the cabin ends in that frame, together with the picture (Crew design 5.3). Nothing fades and nothing rings on. What is heard next is the Console on the ground. Its ear starts fresh: how far the cabin had closed the ear is not carried over (section 4). That the seat ends in that frame is settled. The cut to the Console is a proposal that waits for the executive producer (art direction, section 1.3), and this rule follows whatever is decided there.
 
 ## 2. The world
 
@@ -80,9 +81,10 @@ The engine's sound is synthesized from the engine (technical design 06). The nig
 - **Must.** Outdoors there is no reverberation, only echoes: each named surface of a Site returns the sound at its true delay.
 - **Must.** Wind, rain and surf come from the weather the simulation flies in. Thunder follows its lightning by three seconds for every kilometer.
 - **Must.** A world's air is that world's sound. On Mars the air is about a sixtieth as dense as Earth's: everything is far quieter, the high bands die within tens of meters, and sound travels at about 240 m/s, so it is later than on Earth. The same model runs with each world's air, and no world gets a sound of its own by hand. Every world that has air has it from the first release (campaign design 4.5), so the model runs with each of those airs from then on, for anything that carries an ear into them.
-- **Must.** Flight through air is heard. Inside, the rush over the skin grows with dynamic pressure, peaks where the simulation says the loads peak, and is gone by the edge of space. On the outside of the vehicle, once it is faster than sound, the engines cannot be heard through the air at all.
+- **Must.** Flight through air is heard. Inside, the rush over the skin grows with dynamic pressure, is loudest near its greatest value, and is gone by the edge of space (section 2.3). On the outside of the vehicle, once it is faster than sound, the engines cannot be heard through the air at all.
 - **Must.** An explosion is a pressure pulse with the size the simulation gives it, late by its distance. From far away it is a flash, a silence and then one blunt thump. Nothing lingers and nothing is added.
-- **Open.** The simulation leaves out the sonic boom, so a returning vehicle is not yet heard from the ground the way a real one is. Until it has a model it is silent, and it **must not** be played as an effect.
+- **Must.** A body faster than sound is heard by its boom, as the simulation computes it (simulation AER-M20): one or two bangs at the moment when the cone of pressure that the body drags along passes the listener, with the simulation's rise and its time between the two. A returning capsule is a double thump out of a clear sky, minutes before the splash: 25 to 77 pascals from a capsule of Mercury's size, and 9 to 38 under an Apollo's path with 0.14 to 0.5 seconds between the bangs. A climbing rocket lays a louder one on the ground far downrange, because its plume is far wider than the rocket. Beyond the edge that the simulation gives, nobody hears it. A camera that travels with the body is never passed by its cone, so it hears none.
+- **Must.** The boom is a pressure wave like every other sound here: two sharp rises with a slow fall between them, each rise as long as the simulation draws it, between 4 and 43 thousandths of a second. A short front is a crack. A long one is a dull thud that small speakers hardly play. It **must not** be a recording or an effect, and it is not sharpened, lengthened or given a rumble so as to be noticed. Indoors it comes through the wall, as everything does.
 
 ### 2.3 The cabin
 
@@ -90,17 +92,20 @@ The engine's sound is synthesized from the engine (technical design 06). The nig
 
 | Sound | Character | Driven by |
 |---|---|---|
-| Engines | A rumble and a vibration, lower and duller than the roar outside. Rough running is felt at once | The zone's simulated level, chug and thrust |
-| Air over the skin | A rising roar with a rattle through the speed of sound, fading as the air thins | Dynamic pressure and Mach number |
+| Engines | A rumble and a vibration, lower and duller than the roar outside. Rough running is felt at once | The roar through the wall while there is air outside, until the vehicle is faster than sound, and the engine through the structure always (simulation STR-M11). Chug and thrust |
+| Air over the skin | A rising roar with a rattle through the speed of sound, fading as the air thins. It turns shriller as the vehicle gets faster. What stands ahead of the cabin makes it louder: behind an escape tower the sound pressure is two to four times as high from Mach 1.6 on, which is 6 to 12 dB | Dynamic pressure, Mach number and what stands ahead of the cabin (STR-M11) |
 | Staging and separation | One sharp bang through the structure and a change in everything that follows | Separation events |
 | Thrusters | Knocks, each one a real pulse. A busy autopilot can be heard working | Actuator commands |
-| Pumps, fans and valves | The cabin's constant hum. It is the sound of the vehicle being alive, and its stopping is the first sign of lost power | The power state of each load |
-| Cabin air | A cabin at low pressure carries sound poorly: everything aboard grows thin and quiet as pressure falls. A leak hisses | Cabin pressure and its rate of change |
+| Pumps, fans and valves | The cabin's constant hum. It is the sound of the vehicle being alive, and its stopping is the first sign of lost power | The electric power that each load draws (STR-M11) |
+| Cabin air | A cabin at low pressure carries sound poorly: everything aboard grows thin and quiet as pressure falls. In a cabin without gas a suited crew member hears only what the couch carries and the suit's own fan. A leak hisses | The density and the sound speed of the cabin's gas (STR-M11), and how fast its pressure falls |
 | Entry | The air returns as a low roar that builds with the heating. Thrusters knock. The loop is gone. Then the jolt of each parachute stage, and the water | Dynamic pressure, events |
 | Landing on an airless world | The descent engine through the structure, a thud through the legs, engine stop, and the fans | Contact events |
 | A touch on a world that is not yet landable | The same, through whatever touches first: the rim of the nozzle or the hull, where the vehicle has no legs. If it topples, the fall and the second blow come through the structure too. No dust and no grit on the skin, because the plain surface has none (simulation document 09, SRF-M15) | Contact events |
 
-- **Must.** Engine cutoff in orbit is quiet. The hum of the cabin is all that is left, and the player should notice the quiet arrive.
+- **Must.** The cabin is as loud as the simulation says, band by band (STR-M11). Its worked cabin, a capsule like Mercury's at sea-level pressure, hears 113 dB at ignition on the pad, 127 dB at the greatest dynamic pressure behind its escape tower, 99 dB from the same engine near cutoff outside the air, and 72 dB from a fan of 100 W. So the loudest thing on the way up is the air and not the engine.
+- **Must.** Engine cutoff in orbit is quiet. The hum of the cabin is all that is left, and the player should notice the quiet arrive. In the worked cabin with one such fan running, it is a fall of 27 dB.
+- **Must.** The ear in a cabin is the ear of the Crew member whose seat the player has taken. With the helmet closed it hears the cabin 20 dB quieter, as the simulation counts it for that person's noise dose (STR-M11).
+- **Must.** Above 120 dB outside a helmet, talk over the radio becomes doubtful (STR-M11), and a cabin can pass that around the greatest dynamic pressure. The loop is not turned up to save it. It is heard under the noise, a call may be missed, and its caption stands (section 5.4).
 - **Should.** A game controller carries the low part of what the structure carries.
 
 ### 2.4 Mechanisms and small sounds
@@ -123,6 +128,7 @@ Silence is the material this game has most of, and it is never filled for comfor
 | The loop in blackout | The link is really lost |
 | The gap before a distant crew answers | Light time, which grows with every boundary crossed |
 | After a loss | Nothing the game could play would be right |
+| The loop for a minute after somebody is said to have died. The minute is a first figure, to be tuned at the first listening | No step and no event is spoken. Aborts, warnings and whoever else is aboard are heard, and everything else is a caption (Crew design 5.4) |
 
 - **Must.** A silence that carries information has a visible counterpart: a caption line for the lost link, an age on a delayed call, the instruments of an engine that is running unheard.
 
@@ -148,8 +154,9 @@ The real difference between a quiet night and a rocket is more than a hundred de
 
 - **Must.** Voices are openly synthetic and never passed off as human actors. They are made ahead of time as a bank of phrases by a licensed speech tool (technical design 06).
 - **Must.** Every voice passes through the radio: a narrow band from about 300 to 3,400 Hz, with the link's own noise. The band is the costume. It makes a synthetic voice sound like what it is, a voice on a radio.
-- **Must.** The set is small and its voices cannot be confused: they differ in pitch, pace and timbre. Each console position has a voice, and each named Crew member is given one that stays with them for life, so a veteran is known by ear.
-- **Must.** A speaker is identified by call sign or position at the start of a call, in the caption always.
+- **Must.** The set is small and its voices cannot be confused: they differ in pitch, pace and timbre. Each position on the loop has a voice of its own, and a controller who takes a position over sounds like the one before (Procedures design 10.1). Each pilot is given a voice on joining, and it stays with them for life, so a veteran is known by ear. They keep it when they later speak from the ground at the position HOME, which only somebody whose flying has ended can hold (Crew design 1.6 and 3.5).
+- **Must.** AUD-19 leaves room for 28 voices: seven steps of 3 semitones between a mean pitch of 85 and 255 Hz, times four steps of 15% in pace between 110 and 190 words a minute. Six belong to the positions and 22 to pilots (Crew design 1.6). When none is free, a new pilot shares the voice that has been silent longest, by the Crew design's order, which is the one the player hears least. The voice of somebody who died is given to nobody else in that campaign.
+- **Must.** A speaker is identified by call sign or position at the start of a call, in the caption always. No flight hangs on telling two voices apart by ear.
 - **Must not** imitate a real person, a real recording, or the signalling tones of any real program. The loop has its own keying sound: a soft click as a speaker opens and closes the channel.
 - **Must not** suggest a nation by accent (GDD 9.7).
 
@@ -163,13 +170,13 @@ Every callout is templated text before it is voice (GDD 9.6). The loop says five
 | A gate | "Propulsion is go." | Each gate limit beside its live value (GDD 5.7) |
 | An event | "Mainstage." | The simulation's event log, as far as an instrument shows it |
 | An alert | "Chamber pressure low." | An instrument outside its limit, where a position on the loop watches that system |
-| A hint | "Your high point is climbing. What is your low point doing?" | A simulation fact that an instrument shows, such as a trace leaving its band. Hints are Help. They go from a question to a cue to a demonstration, and the teaching document owns them (GDD 8.3) |
+| A hint | "Your high point is climbing. What is your low point doing?" | A simulation fact that an instrument shows, such as a trace leaving its band. Hints are Help. They go from a question to a cue to the Copilot's offer, and the teaching design owns them (its section 6, GDD 8.3) |
 
 - **Must.** Which of the five kinds a place uses is said by the design of that place. At the Stand the loop has one speaker, TEST CONDUCTOR, who says steps, the gate and events. No caution and no warning is spoken there as such: they have their sounders. A rule that trips is an event of the run, so the conductor says "Stop, stop, stop." and the words of the rule, although the rule lights a warning too (Procedures design 4.9).
-- **Must.** A hint is a callout like any other: captioned, late by the light time and lost in the blackout (GDD 8.3). A flight controller's voice speaks it, never a narrator's.
+- **Must.** A hint is a callout like any other: captioned, late by the light time and lost in the blackout (GDD 8.3). A flight controller's voice speaks it, never a narrator's. Only its question is spoken. The cue is a mark, and the offer is text in the caption line and never a voice (teaching design 6.2). A hint is the last in the order of calls: its question waits until the loop has been free for one second, and if its reason has passed by then it is not asked at all (teaching design 6.3).
 - **Must.** The loop says only what an instrument shows. It never knows more than the agency knows, and it never warns before the instrument does.
 - **Must.** Phrases are short, in a fixed order and from fixed lists: who is called, who is calling, the message. Numbers are spoken as an operator would speak them, and a unit is said once.
-- **Must.** The tone is the game's: earnest, dry and warm (GDD 9.2). Nobody shouts, cheers or despairs. "Good test." means that the test gave its data and nothing else, so it is said of a loss too, as in the game design's own sample: "The engine is gone. All channels recorded. Good test." It is said of every firing whose engine lit and whose channels were all recorded. It is left out when the engine did not light, and when the power was off at any time since the start (Procedures design 4.9). A loss is reported in the same voice as anything else, and that restraint is where the weight comes from.
+- **Must.** The tone is the game's: earnest, dry and warm (GDD 9.2). Nobody shouts, cheers or despairs. "Good test." means that the test gave its data and nothing else, so it is said of a loss too, as in the game design's own sample: "The engine is gone. All channels recorded. Good test." It is said of every firing whose engine lit and whose channels were all recorded. It is left out when the engine did not light, when the power was off at any time since the start, and when somebody was hurt or has died (Procedures design 4.9). A loss is reported in the same voice as anything else, and that restraint is where the weight comes from. What is said when somebody is hurt or dies is the Crew design's (its 5.1 and 5.4). Whoever can no longer act says nothing, and the ground asks into the silence.
 - **Must.** The loop does not chatter. When calls queue behind one another at the speaker's end, a call that would have to wait more than two seconds to be spoken is dropped from the voice and kept in the caption log. This has nothing to do with light time, which delays a call and never drops it. During a dynamic phase the highest priority call wins. A gate's roll call is one call: its lines are said in turn, and none is dropped for waiting behind the one before.
 - **Must.** A name the player typed is shown in the caption and never spoken (GDD 9.6).
 - **Should.** At a Commit Gate the loop answers in turn, one short "go" or "no go" for each row of the gate: "Oxygen level is go." Where one speaker has the whole loop, as at the Stand, that speaker reads every row (Procedures design 4.9). A roll call has at most six lines. A gate with more rows than that is called by the rows that read no go, five of them at most, and one last line: "All other limits are go.", or how many more are no go. It is the gate's own state read aloud, and it gives the player the rhythm of a real count.
@@ -219,7 +226,7 @@ The Commit is the one verb of the game, so it gets one sound. It is not a reward
 | At the Bench, the Manifest and the Record | From the Commit that starts a test or a burn until ten seconds after its instruments show the last engine stopped, whether the engine is heard or not |
 | On the Pull-Back, once the listener has left the vehicle | From shortly before a Commit Gate opens until it is answered |
 | In coasting flight, with nothing pending | While a warning is unacknowledged |
-| During Run Ahead | During a failure, and after a loss until the player has accepted it in the Record |
+| During Run Ahead | During a failure, and after a loss until the player has chosen on the panel of the result. After somebody has died, also not before the next place that would have music anyway (Crew design 5.4) |
 
 - **Must.** The score reads only what the instruments show: the place, whether an engine runs, whether a gate or a warning is open. It never reads the true state of the world. A fault that no instrument has shown cannot change one note.
 - **Must.** Music enters and leaves by fading over several seconds. It has no stings, no hits and no swells timed to events.
@@ -267,6 +274,7 @@ When the audio budget is short, quality gives way in this order: the number of e
 | The cabin | The Seat | An ascent recorded from inside: rumble, the air, staging, cutoff and the quiet after |
 | The loop | The Seat | Flight controllers and a crew on a loop through an ascent, for the cadence and brevity of the calls. For rhythm only: no voice or tone is imitated |
 | Entry and landing | Orbit and return | A cabin through entry, parachutes and landing |
+| The boom | Orbit and return | A returning capsule or stage recorded from the ground: the double thump, and how long before the landing it comes |
 | Another world | Release 4 | Microphone recordings made on Mars |
 | A world with thick air | Release 5, when Titan becomes landable (campaign design 4.4) | Any recording made in Titan's air. From memory, a probe recorded sound during its descent there in 2005. Unconfirmed |
 | The score | Orbit and return | Three pieces of existing music that have the wanted restraint, named and not kept |
@@ -279,7 +287,7 @@ Each set says what it cannot show, as the night firing set does. Recordings are 
 |---|---|---|
 | The Stand | Engine synthesis, the paths through air and wall, the ear, the alert, the Commit, captions. Voices are optional | Engine synthesis, captions |
 | The Seat | The cabin, flight through air, sounders, the loop as captions, and voices if the speech tool is chosen | Cabin layers, radio as captions |
-| Orbit and return | The signal's delay and loss, entry, the score | Phrase bank, music |
+| Orbit and return | The signal's delay and loss, entry, the boom of a return, the score | Phrase bank, music |
 | Release 1 | The phrase bank and its voices. The production plan chooses the speech tool after orbit and return is judged | |
 
 ## 12. Checks
@@ -330,9 +338,9 @@ The audio direction adds five things that the game design document does not alre
 | The speech tool and its license, and how many voices a phrase bank can afford | Technical design 06 |
 | The music: written as notes and played by the game, or bought (section 7.3) | Executive producer, after one trial piece |
 | The list of console positions and their call signs beyond the Stand, where the loop has one speaker, TEST CONDUCTOR (Procedures design 4.9). This document supplies how they sound. The campaign design gives no such list: it names the Crew of Era I and says where Consoles stand away from Earth (campaign design 2.14, 3.4 and 6.5) | The Procedure language and the Console (GDD 14.4) |
-| The sonic boom, which the simulation leaves out | Simulation |
-| How the simulation's level for a zone of the vehicle becomes sound in the cabin: the wall's loss by frequency, and the cabin's own air | Simulation and audio direction |
+| A check that the rendered boom has the simulation's moment, rise and time between its bangs, as AUD-12 has for other sources. A new check needs an owner in the production plan first | Audio direction and the production plan, before orbit and return is built |
 | Absorption of sound in air that is not Earth's. The simulation's formula is for Earth's air | Simulation |
 | A clean recording that crackles, and any recording of an alcohol engine | Audio direction |
 | The loudness targets in the night firing sheet, which are starting values to be tuned at the first listening | Executive producer |
 | Figures quoted here from memory and still to be confirmed against a source: the density of the air on Mars, the speed of sound there and how fast that air takes the high bands, and the band of a voice radio | Audio direction, before the first review |
+| Whether 28 voices that pass AUD-19 can be told apart by ear through the radio's band. Only seven of them differ in pitch alone, pace cannot be heard in a call of two words, and the check does not measure timbre. The count is a reckoning, and no voice has been made yet. Meanwhile the caption carries all of it, because it always says who speaks (section 5.1) | Audio direction with the technical director, when the speech tool is chosen (technical design 06) |

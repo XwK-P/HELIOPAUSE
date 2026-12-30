@@ -25,6 +25,10 @@ pub fn run(fast: bool) -> bool {
         step("reference data has checksums", || report(&fetch::check())),
         step("core builds without a standard library", bare_core),
     ];
+    // The plan is a text and the same on every system, and not every machine has Python.
+    if cfg!(target_os = "linux") {
+        results.push(step("the plan of our work fits together", || show("python3", &["-B", "docs/production/checks/plan.py"])));
+    }
     if !fast {
         results.push(step("no known vulnerability", || report(&advisories::check(advisories::SERVICE))));
         results.push(step("no warnings", || cargo(&["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"])));
@@ -51,11 +55,15 @@ fn step(name: &str, check: impl FnOnce() -> bool) -> bool {
     passed
 }
 
-/// Runs Cargo and shows what it said only if it failed.
 fn cargo(words: &[&str]) -> bool {
-    let out = match Command::new("cargo").args(words).output() {
+    show("cargo", words)
+}
+
+/// Runs a program and shows what it said only if it failed.
+fn show(program: &str, words: &[&str]) -> bool {
+    let out = match Command::new(program).args(words).output() {
         Ok(out) => out,
-        Err(e) => return report(&[format!("cargo: {e}")]),
+        Err(e) => return report(&[format!("{program}: {e}")]),
     };
     if !out.status.success() {
         eprint!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
@@ -63,16 +71,14 @@ fn cargo(words: &[&str]) -> bool {
     out.status.success()
 }
 
-/// Our own tests. The acceptance tests only report, and `conform` runs them.
+/// Our own tests. The packages of tests that report are left to `conform`.
 fn unit_tests() -> bool {
-    let crates = match deps::read() {
-        Ok(crates) => crates,
+    let reporting = match conform::packages() {
+        Ok(reporting) => reporting,
         Err(e) => return report(&[e]),
     };
     let mut words = vec!["test", "--workspace", "--locked", "--quiet"];
-    for name in crates.iter().map(|c| c.name.as_str()).filter(|n| n.starts_with("conformance-") && *n != "conformance-register") {
-        words.extend(["--exclude", name]);
-    }
+    words.extend(reporting.iter().flat_map(|name| ["--exclude", name]));
     cargo(&words)
 }
 

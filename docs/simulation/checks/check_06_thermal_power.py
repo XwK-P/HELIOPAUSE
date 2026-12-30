@@ -6,6 +6,8 @@ Run: python check_06_thermal_power.py
 """
 from math import (acos, asin, atan, cos, degrees, exp, log, log10, pi, radians, sin,
                   sqrt, tan)
+import csv
+import os
 import time
 
 import numpy as np
@@ -401,7 +403,7 @@ CLIMATE = {  # class: yearly half-range per degree of latitude, coldest day, dai
     "desert": (.35, 20, 9.), "ice": (.18, 20, 4.)}
 GROUND = {   # albedo, emissivity, conductivity, density x specific heat, wetness
     "concrete": (.30, .92, 1.4, 2.1e6, 0.), "desert": (.35, .92, .30, 1.3e6, 0.),
-    "coast": (.25, .95, 1.0, 2.0e6, .3), "land": (.20, .96, 1.0, 2.2e6, .4),
+    "coast": (.25, .95, 1.0, 2.0e6, .7), "land": (.20, .96, 1.0, 2.2e6, .7),
     "ice": (.75, .97, .30, 7e5, 1.)}
 HUMID = {"sea": .75, "coast": .75, "desert": .30, "land": .65, "ice": .65}  # document 04
 
@@ -434,15 +436,17 @@ def sun_ground(mu, c=0.):
     return 0. if mu <= 0 else .807 * S0 * mu * exp(-.057 / mu) * (1 - .75 * c**3.4)
 
 
-def earth_ground(lat, day, surf, cls, z=0., c=0., V=3., dt=900., days=10, nz=10, z1=.004, gr=1.45):
-    """Ten-day run of the column; returns ground and air temperature over the last day."""
+def earth_ground(lat, day, surf, cls, z=0., c=0., V=3., dt=900., days=10, nz=10, z1=.004, gr=1.45, air=None, rv=None):
+    """Ten-day run of the column; returns ground and air temperature over the last day.
+    air, rv: the air temperature by hour of the day and the density of vapor, where they were measured."""
+    air_at = (lambda dd, hr: air(hr)) if air else (lambda dd, hr: air_T(lat, dd, hr, cls, z, c))
     al, ep, k, C, wet = GROUND[surf]
     dz = z1 * gr ** np.arange(nz)
     G = np.zeros(nz + 1)
     G[1:nz] = 2 * k / (dz[:-1] + dz[1:])
     Gs = 2 * k / dz[0]
-    mean = air_T(lat, day, 9, cls, z, c)      # the daily term is zero at 9 h
-    rv = min(HUMID[cls], 1.) * rho_sat(mean)
+    mean = air_at(day, 9)                     # the daily term is zero at 9 h
+    rv = min(HUMID[cls], 1.) * rho_sat(mean) if rv is None else rv
     p = 101325 * exp(-z / 8400)
     T, Ts, out = np.full(nz, mean), mean, []
     n = int(86400 / dt)
@@ -453,7 +457,7 @@ def earth_ground(lat, day, surf, cls, z=0., c=0., V=3., dt=900., days=10, nz=10,
         hr = (i + 1) * dt / 3600 % 24
         dec = -radians(23.44) * cos(2 * pi * (dd + 10) / 365.25)
         mu = sin(radians(lat)) * sin(dec) + cos(radians(lat)) * cos(dec) * cos(radians(15 * (hr - 12)))
-        Ta = air_T(lat, dd, hr, cls, z, c)
+        Ta = air_at(dd, hr)
         sky = (.74 + .23 * c) * p / 101325 * SIG * Ta**4
         h = h_conv("N2", (Ta + Ts) / 2, p, V, 9.81, max(abs(Ts - Ta), .1), 1.)
         rc = p * .028964 / (8.314462618 * Ta) * 1005
@@ -508,6 +512,26 @@ def earth():
     case("THP-V27a", "Sea, coldest month, worst of ten US stations", max(lo, key=abs), 0, 10, "K", True)
     case("THP-V27b", "Sea, warmest month, worst of ten US stations", max(hi, key=abs), 0, 10, "K", True)
     val("floating hull at 330 K in 295 K water, 500 W/(m2 K)", 500 * 35 / 1e3, "kW/m2")
+    # Clear days at twelve US climate stations, driven by the air measured there
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../oracles/seat/clear_days.csv"), encoding="utf-8") as f:
+        rows = list(csv.DictReader(line for line in f if line[0] != "#"))
+    err = {}
+    for q in rows:
+        la, lo, mo = float(q["latitude"]), float(q["longitude"]), int(q["month"])
+        T, off = [float(q[f"air_{i:02d}"]) for i in range(24)], lo / 15 - round(lo / 15)      # hour means, standard time
+        air = lambda hr: float(np.interp((hr - off + .5) % 24, np.arange(25), T + T[:1]))
+        dry = "Cruces" in q["station"]
+        rv = float(q["humidity"]) / 1e3 if q["humidity"] else .7 * rho_sat(np.mean(T))
+        o = earth_ground(la, 15 if mo == 1 else 196, "desert" if dry else "land", "land", 1300. if dry else 100., air=air, rv=rv)
+        e = o[:, 1].min() - float(q["ground_low"]), o[:, 1].max() - float(q["ground_high"])
+        print(f"    {q['station']}, month {mo}: lowest {o[:, 1].min():.1f} K, error {e[0]:+.1f}, highest {o[:, 1].max():.1f} K, error {e[1]:+.1f}")
+        err.setdefault(("desert" if dry else "dry soil" if "Palestine" in q["station"] and mo == 7 else "green", mo), []).append(e)
+    for cid, key, nm in (("THP-V28a", ("green", 1), "January, 11 green stations"), ("THP-V28b", ("green", 7), "July, 9 green stations"),
+                         ("THP-V28c", ("dry soil", 7), "July, Palestine in Texas"), ("THP-V28d", ("desert", 1), "January, desert"), ("THP-V28e", ("desert", 7), "July, desert")):
+        for k, end in ((0, "lowest"), (1, "highest")):
+            e = [q[k] for q in err[key]]
+            case(cid, f"Clear day, {nm}, {end}, worst", max(e, key=abs), 0, 10, "K", True, fit=key[0] == "green")
+            val("   mean", np.mean(e), "K")
 
 
 # ------------------------------------------------------------ THP-M4, M10
@@ -703,6 +727,12 @@ def rtg():
     for t in (10, 20, 45, 47.1, 48):
         val(f"   Voyager 1 predicted after {t} years", P(t), "W")
     val("   predicted loss rate in year 45", P(45) - P(46), "W/year")
+    aged = lambda P0, t, b, n, tau=lam: P0 * exp(-tau * t - b * t**n)
+    case("THP-V12d", "NASA's next silicon-germanium generator after 17 years, from its 245 W", aged(245., 17., .0317, .63), 177., .05, "W")
+    val("   Curiosity type with better couples after 17 years", aged(135., 17., .0174, 1), "W")
+    val("   the same over a year, all losses", 100 * (1 - aged(1., 1., .0174, 1)), "%")
+    val("   Stirling converter after 14 years (specified: at least 85%)", 100 * aged(1., 14., 0., 1), "%")
+    val("   americium generator after 10 years (at least 90% expected)", 100 * aged(1., 10., .009, 1, 1 / 625), "%")
     # SNAP-19: four units on Pioneer 10, launched 3 March 1972. Fitted to 94 W on
     # 1 January 1987 (read from the plotted telemetry) and 65 W after 29 years.
     t1, p1, t2, p2 = 14.83, 94., 29., 65.

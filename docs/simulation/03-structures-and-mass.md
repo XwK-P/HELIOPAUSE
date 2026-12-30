@@ -123,7 +123,7 @@ Until the player flies the design and replaces it with real loads from STR-M5, t
 
 $$M_d(s)=2\,(q\alpha)_d\,S\,\ell\;\xi(1-\xi)^2,\qquad \xi=s/\ell$$
 
-The 2 is the slender-body normal force slope per radian. $(q\alpha)_d$, dynamic pressure times angle of attack, is the player's structural design choice. Its default of 2,000 Pa rad is Tuned, a little over twice the 855 that the sizing course quotes for the Saturn V in flight [2]. It gives a Saturn V a design moment of 5.2 MN m. Apollo 11 met 3.75 MN m, less than 15% of the Saturn V's real design criterion [12], so a player who wants that much tolerance to wind has to raise it.
+The 2 is the slender-body normal force slope per radian. $(q\alpha)_d$, dynamic pressure times angle of attack, is the player's structural design choice. Its default on the Bench is 3,000 Pa rad (Tuned, [Articles 7.3](../design/articles/07-vehicles.md)), with which the wind aloft lets the first crewed rocket fly on more than nine of ten winter days at Cape Canaveral. The stages in section 8 are checked with 2,000, a little over twice the 855 that the sizing course quotes for the Saturn V in flight [2]. That gives a Saturn V a design moment of 5.2 MN m. Apollo 11 met 3.75 MN m, less than 15% of the Saturn V's real design criterion [12], so a player who wants that much tolerance to wind has to raise it.
 
 The wall that carries $N$ depends on how it is built:
 
@@ -370,6 +370,48 @@ In flight the noise comes from the air rushing past. [Document 04](04-aerodynami
 
 Each zone has a qualified level. The default is 145 dB outside and 140 dB inside a fairing, whose wall and blankets take off 12 dB (Tuned). Random vibration of a mounted part follows Miles' equation, $g_{rms}=\sqrt{\tfrac{\pi}{2}f_nQ\,W_g(f_n)}$, with $f_n$ its natural frequency, $Q$ = 10 and $W_g$ the base acceleration spectrum in g²/Hz. The default spectrum is 0.04 g²/Hz at 145 dB, scaled by 10 for every 10 dB (Tuned). The peak load on the part is three times $g_{rms}$. [Document 10](10-failures-and-reliability.md) adds up the time spent above the qualified level (fault F26).
 
+**Sound in a cabin.** *F1, fitted to Mercury capsules, Tuned for machinery.* A cabin hears four things: the engine's roar through the wall, the air over the skin, the engine through the structure, and its own machines. Their powers add in every band. All four grow weaker as the cabin's air gets thinner, by $\Delta_c=20\log_{10}(\rho c/410)$ dB, with $\rho$ and $c$ the density and sound speed of the cabin's gas. In a cabin without gas a suited crew member hears only what comes through the couch and the suit's own fan.
+
+- **Through the wall.** The level inside is the level outside minus
+
+$$TL(f)=20\log_{10}(m''f_r)-53+15\log_{10}\max\left(1,\frac{f}{f_r}\right)\ \text{dB},\qquad f_r=\frac{c_L}{\pi D}$$
+
+  $m''$ is the wall's mass per area with everything on it (kg/m²), $D$ the cabin's diameter and $c_L$ the speed of sound along its skin (5,100 m/s in steel, titanium and aluminum alloys). Below the ring frequency $f_r$ a round shell is stiff and stops all bands alike. Above it, its mass counts. The formula is a fit to the noise outside and inside the Mercury capsule on an Atlas on the ground [28], with $D$ = 1.9 m and $m''$ = 9.4 kg/m². The report doesn't give the mass of the wall. That value is ours (Tuned), and the constant 53 goes with it. The wall takes off 25 dB up to 855 Hz and 34 dB at 3.4 kHz. The worst of the seven bands is the one from 75 to 150 Hz, where the cabin was 5 dB louder than this. The level includes the furniture and the crew's own absorption. For a cabin ahead of its engines this path ends at Mach 1. From there on the vehicle outruns the engine's roar in the air, and only the engine through the structure is left.
+
+- **Air over the skin.** Three flights of Mercury capsules recorded the root-mean-square pressure inside [28]. For any cabin
+
+$$p_{in}=N(Ma)\,q\,10^{(TL_M-TL)/20},$$
+
+  with $TL_M$ = 25.1 dB and $TL$ this cabin's loss, both below the ring frequency. $N$ is linear between the Mach numbers of this table and holds beyond its ends:
+
+| $N$ in 10⁻³, at Mach | 0.8 | 1 | 1.25 | 1.65 | 2 | 3.2 | 6 | 10 |
+|---|---|---|---|---|---|---|---|---|
+| Capsule nose first, no escape tower (Big Joe) | 0.80 | 0.92 | 0.95 | 0.71 | 0.63 | 0.40 | 0.26 | 0.18 |
+| With an escape tower (Little Joe 2) | 0.80 | 0.88 | 1.27 | 1.56 | 1.40 | 0.75 | 0.95 | holds |
+| With a tower and a ring that sticks out ahead of the cabin (Little Joe 1B) | 2.2 | 2.5 | 3.1 | 4.5 | 4.4 | holds | holds | holds |
+
+  What stands ahead of the cabin matters more than speed. From Mach 1.6 the cabin behind a tower was two to four times as loud, and the one behind a ring six to seven times. For the ring the report suspects separated flow. In the first row the line from Mach 3.2 to 10 is dashed in the report, and its end belongs to the capsule on its way down, heat shield first. A cabin that falls that way takes 0.18 at every Mach number (Tuned below Mach 10). A cabin behind a smooth nose takes 0.3 of the first row, which matches the $0.005\,q$ outside that document 04 gives there (Tuned). The spectrum turns shriller with speed. It is linear in Mach number between the rows below, which are octave bands relative to the whole.
+
+| Octave band, Hz | 20–75 | 75–150 | 150–300 | 300–600 | 600–1,200 | 1,200–2,400 | 2,400–4,800 | 4,800–9,600 |
+|---|---|---|---|---|---|---|---|---|
+| Mach 0.8 and below, dB | −26 | −12 | −5 | −3 | −10 | −19 | −28 | −36 |
+| Mach 3.4 and above, dB | −26 | −21 | −9 | −5 | −6 | −8 | −12 | −22 |
+
+- **The engine through the structure** is what remains in space. A share of 10⁻¹¹ of the jet's power $\tfrac12Fu_e$ becomes sound in the cabin, halved at each joint between stages and at each docking port, spread evenly over the third-octave bands from 20 to 500 Hz and falling 6 dB per octave above (Tuned). Doubling the thrust adds 3 dB.
+
+- **Machines.** A fan, pump or valve turns 10⁻⁷ of its electric power into sound (Tuned).
+
+For the last two, a sound power $W_c$ gives a level of $10\log_{10}(W_c/10^{-12}\,\mathrm W)+6-10\log_{10}A$ dB in the cabin, with $A$ in m² its absorption, 0.3 times its inside surface (Tuned).
+
+| A capsule like Mercury's, cabin at sea-level pressure | Level inside, dB |
+|---|---|
+| Ignition of the 347 kN engine on the pad, cabin 20 m above the deflector | 113 |
+| The greatest dynamic pressure of the climb behind an escape tower, $q$ = 36 kPa at Mach 1.3 | 127 |
+| The same engine near cutoff, outside the air | 99 |
+| A 100 W fan | 72 |
+
+Above 120 dB outside a helmet, talk over the radio becomes doubtful [28], so a crew may miss calls around the greatest dynamic pressure. The noise dose of document 07 (CRW-M14) uses these levels, less 20 dB inside a closed helmet (Tuned).
+
 ### STR-M12 Staging and separation
 
 **F2. Established. State: 2 rigid bodies until clear, each owned by document 01. About 100 operations per 10 ms step.** Bolts or a cutting charge free the joint at one instant. After that, springs, pushers, retro rockets or the upper engine act as ordinary forces on two bodies. Springs with stored energy $E_s$ give a relative speed of $\sqrt{2E_s/\mu_r}$, with reduced mass $\mu_r=m_1m_2/(m_1+m_2)$. If energy is uneven by a fraction $\epsilon$ across a ring of radius $R$, each body also picks up a turn rate $\epsilon JR/(2I)$, where $J$ is the total impulse (N s) and $I$ its pitch inertia. $\epsilon$ is a normal draw with a standard deviation of 5% (Tuned), fixed when the joint is built and keyed by its serial number.
@@ -548,7 +590,7 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 
 ## 8. Validation
 
-[checks/check_03_structures.py](checks/check_03_structures.py) makes 58 comparisons in under 30 seconds: 35 pass, 11 miss and 12 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
+[checks/check_03_structures.py](checks/check_03_structures.py) makes 67 comparisons in under 30 seconds: 35 pass, 11 miss and 21 are fits. A fit had a coefficient, a rule or an input chosen with the answer in view, and is never counted as a pass. Analytic tolerances are looser than the foundations' 10⁻⁶ where the check itself is a coarse numerical sum. The venue of every case in the first two tables is the design script, and some rows hold several comparisons.
 
 | Case | Kind | Quantity | Computed | Expected | Error | Tolerance | Source | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -586,6 +628,8 @@ The limits on strength and life are the true ones of each unit, hidden until a t
 | STR-V17 | Component | 1975 torus, shell mass with allowance 1.3, t | 153,000 | 156,000 | −1.7% | 10% | [25] | Fit: allowance from the same study |
 | STR-V20 | Component | Apollo 11 at 161.6 s, axial load between first and second stage, MN | 25.5 | 25.0 | +1.9% | 10% | [12], read from a graph | Checked, pass |
 | STR-V20 | Component | Same, between second and third stage, MN | 6.74 | 7.16 | −5.9% | 10% | [12], read from a graph | Checked, pass |
+| STR-V30 | Component | Cabin of a Mercury capsule while its Atlas fires on the ground, whole level, dB | 119.3 | 120.7 | −1.4 dB | 3 dB | [28] | Fit |
+| STR-V31 | Component | Noise inside three Mercury capsules in flight, thousandths of $q$, between the Mach numbers of the table: Big Joe at Mach 1.5, 2.5 and 8; Little Joe 2 at 1.5, 2.5 and 4.5; Little Joe 1B at 1.4 and 1.8 | 0.80, 0.53, 0.22; 1.45, 1.13, 0.84; 3.6, 4.5 | 0.86, 0.52, 0.21; 1.54, 1.02, 0.84; 3.7, 4.7 | −7, +3, +5; −6, +11, 0; −1, −5% | 15% | [28], figure 8 | Fit, all |
 
 STR-V20 takes the stage masses of [12] as input. STR-V8 uses the pressure rule alone, with ullage pressures of 200 kPa for kerosene, which Apollo 11 recorded just before liftoff, and 159 kPa for oxygen, which is inside that flight's predicted range [12].
 
@@ -593,31 +637,31 @@ STR-V20 takes the stage masses of [12] as input. STR-V8 uses the pressure rule a
 
 The kind is Component. The tolerance is ±30% per stage and ±10% on the average, because NASA's course quotes ±30% for its own top-down tank formula [2].
 
-| Case | Stage | Computed, kg | Published, kg | Error | Source of the mass | Status |
-|---|---|---|---|---|---|---|
-| STR-V9 | S-IC | 125,508 | 130,422 | −4% | [15] | Fit |
-| STR-V9 | S-II | 40,807 | 36,158 | +13% | [15] | Fit |
-| STR-V9 | S-IVB | 11,194 | 11,273 | −1% | [15] | Fit |
-| STR-V9 | External Tank, lightweight | 30,464 | 29,937 | +2% | [16][17] | Fit |
-| STR-V9 | External Tank, super light | 24,564 | 26,535 | −7% | [16] | Fit |
-| STR-V9 | SLS core | 80,758 | 85,275 | −5% | [18] | Fit |
-| STR-V9 | Atlas V core | 14,517 | 20,743 | −30% | [19] | Fit, just outside the tolerance |
-| STR-V9 | Delta IV core | 18,774 | 26,760 | −30% | [19] | Fit |
-| STR-V9 | Centaur III | 2,833 | 1,914 | +48% | [19] | Fit, outside the tolerance |
-| STR-V9 | Delta IV 5 m upper stage | 4,037 | 3,490 | +16% | [19] | Fit |
-| STR-V9 | Mean of the ten, computed over published | 1.001 | 1 | +0.1% | | Fit |
-| STR-V15 | Ariane 5 EPC | 12,314 | 14,700 | −16% | [22] | Checked, pass |
-| STR-V15 | Ariane 5 ESC-A | 3,292 | 4,540 | −27% | [22] | Checked, pass |
-| STR-V15 | H-IIA first stage | 8,669 | 13,600 | −36% | [21] | Checked, **miss** |
-| STR-V15 | H-IIA second stage | 2,688 | 3,000 | −10% | [21] | Checked, pass |
-| STR-V15 | Mean of the four, computed over published | 0.774 | 1 | −23% | | Checked, **miss** |
-| STR-V29 | Mercury-Redstone booster | 2,239 | 3,717 | −40% | [Mission](missions/suborbital-mercury-redstone-3.md) | Checked, **miss** |
+| Case | Stage | Computed, kg | Published, kg | Error | Tolerance | Source of the mass | Status |
+|---|---|---|---|---|---|---|---|
+| STR-V9 | S-IC | 125,508 | 130,422 | −4% | 30% | [15] | Fit |
+| STR-V9 | S-II | 40,807 | 36,158 | +13% | 30% | [15] | Fit |
+| STR-V9 | S-IVB | 11,194 | 11,273 | −1% | 30% | [15] | Fit |
+| STR-V9 | External Tank, lightweight | 30,464 | 29,937 | +2% | 30% | [16][17] | Fit |
+| STR-V9 | External Tank, super light | 24,564 | 26,535 | −7% | 30% | [16] | Fit |
+| STR-V9 | SLS core | 80,758 | 85,275 | −5% | 30% | [18] | Fit |
+| STR-V9 | Atlas V core | 14,517 | 20,743 | −30% | 30% | [19] | Fit, just outside the tolerance |
+| STR-V9 | Delta IV core | 18,774 | 26,760 | −30% | 30% | [19] | Fit |
+| STR-V9 | Centaur III | 2,833 | 1,914 | +48% | 30% | [19] | Fit, outside the tolerance |
+| STR-V9 | Delta IV 5 m upper stage | 4,037 | 3,490 | +16% | 30% | [19] | Fit |
+| STR-V9 | Mean of the ten, computed over published | 1.001 | 1 | +0.1% | 10% | | Fit |
+| STR-V15 | Ariane 5 EPC | 12,314 | 14,700 | −16% | 30% | [22] | Checked, pass |
+| STR-V15 | Ariane 5 ESC-A | 3,292 | 4,540 | −27% | 30% | [22] | Checked, pass |
+| STR-V15 | H-IIA first stage | 8,669 | 13,600 | −36% | 30% | [21] | Checked, **miss** |
+| STR-V15 | H-IIA second stage | 2,688 | 3,000 | −10% | 30% | [21] | Checked, pass |
+| STR-V15 | Mean of the four, computed over published | 0.774 | 1 | −23% | 10% | | Checked, **miss** |
+| STR-V29 | Mercury-Redstone booster | 2,239 | 3,717 | −40% | 30% | [Mission](missions/suborbital-mercury-redstone-3.md) | Checked, **miss** |
 
 **How far to trust this.** The first ten stages were in view while the sizing rules were written. They decided the load cases and the allowance of 1.80 (1.54 leaves them 9% light), so they are a fit and their average error of +0.1% is flattering. The last four were used for no choice of rule, and they are 23% light on average. The figures to quote are those for all fourteen: average −6%, root-mean-square 22%, worst +48%. The Mercury-Redstone booster is far smaller and older, and was computed last, from assumed tank pressures and engine mass and with the default alloy. With it the average is −9% and the root-mean-square 24%.
 
 The script lists each stage's tank pressures, load factors, engine masses and masses carried on top, most of them unconfirmed. These rules matter to the totals:
 
-- **Design $q\alpha$.** All stages use the default 2,000 Pa rad except the External Tanks, which are given no bending. At 855 the average error of the fourteen is −9% and the root-mean-square 20%. At 4,000 they are +3% and 38%.
+- **Design $q\alpha$.** All stages use 2,000 Pa rad except the External Tanks, which are given no bending. At 855 the average error of the fourteen is −9% and the root-mean-square 20%. At 4,000 they are +3% and 38%.
 - **Skirts and intertanks** of STR-M2. Without skirts the average falls to −21.5%.
 - **External Tank.** Half of the oxygen weight is assumed to reach the hydrogen tank, because the boosters lift the rest through the intertank beam. With none or all of it the lightweight tank comes out 13% light or 11% heavy.
 - **Oxygen tank foam** is counted for both External Tanks, the SLS and Delta IV cores and the H-IIA first stage.
@@ -625,7 +669,7 @@ The script lists each stage's tank pressures, load factors, engine masses and ma
 The scatter has a pattern:
 
 - **Cores built to fly with side boosters** (Atlas V, Delta IV, H-IIA) come out 30 to 36% light. They carry attachment loads that the inputs do not show.
-- **Centaur** comes out 48% heavy. Half of that is the bending default: at 855 Pa rad it is 24% heavy. The rest is avionics and wiring relationships that are too heavy for a 2 t stage, and an allowance that assumes more frames than a balloon tank has.
+- **Centaur** comes out 48% heavy. Half of that is the bending allowance of 2,000 Pa rad: at 855 Pa rad it is 24% heavy. The rest is avionics and wiring relationships that are too heavy for a 2 t stage, and an allowance that assumes more frames than a balloon tank has.
 - **The Mercury-Redstone booster** is 40% light. The rules were built on much larger stages. They have no entry for its instrument section, and the default alloy is probably stronger than the metal of its tanks (unconfirmed).
 - The rest are within 28%. For the Saturn stages, both External Tanks and the SLS core, the allowance that would match lies between 1.45 and 1.96.
 
@@ -693,3 +737,4 @@ Opened for this document unless noted.
 25. NASA SP-413, Space Settlements: A Design Study, [chapter 5](https://settlement.nss.org/75SummerStudy/Chapt5.html), with table 5-2 of component masses.
 26. S. A. Karamanos and K. P. Andreadakis, [Denting of internally pressurized tubes under lateral loads](https://ir.lib.uth.gr/xmlui/handle/11615/29002), 2006. Only the abstract was read.
 27. G. Karpati, T. Hyde, H. Peabody and M. Garrison, [Resource Management and Contingencies in Aerospace Concurrent Engineering](https://ntrs.nasa.gov/api/citations/20120013284/downloads/20120013284.pdf), NTRS 20120013284. Table VI-1, growth allowances adapted from AIAA S-120.
+28. D. A. Hilton, W. H. Mayes and H. H. Hubbard, [Noise Considerations for Manned Reentry Vehicles](https://ntrs.nasa.gov/citations/19980227963), NASA TN D-450, 1960. Figures 4 to 9.

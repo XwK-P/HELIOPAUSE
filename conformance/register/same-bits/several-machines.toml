@@ -1,0 +1,98 @@
+# Whether every machine calculates alike. How: conformance/same-bits/README.md.
+
+[[check]]
+id       = "TST-07"
+quantity = "answers that differ between machines"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "several machines"
+state    = "passing"
+note     = "The document says the same value and hash, so none may differ. An answer that a machine doesn't give counts as one that differs. A sheet that can't be read, sheets of different commits, two of one machine, or none of Linux, of ARM or of another machine that is expected, and sheets of no commit or of another than the expected one are no result, and then this doesn't pass."
+
+[[check]]
+id       = "TST-07"
+quantity = "flights and functions compared"
+at_least = 54
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "several machines"
+state    = "passing"
+note     = "Sheets with next to nothing in them agree too. The first ones had 22 flights, firings and the sky, and 32 functions of helio-math. The systems' own functions don't count. The number of answers would be a bad measure, because a change of the core may show other numbers and can't change this row."
+
+[[check]]
+id       = "TST-07"
+quantity = "machines compared"
+at_least = 2
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "several machines"
+state    = "passing"
+note     = "The document says a second machine, so there are at least two. Two sheets of one machine count as one."
+
+[[check]]
+id       = "TST-07"
+quantity = "planted differences that the comparison doesn't name, or names wrongly"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "passing"
+note     = "A comparison that says nothing would look like machines that agree. So a bit in a file, a bit in one result of a function, and answers that are missing are planted, and each must be named with its machine."
+
+[[check]]
+id       = "TST-07"
+quantity = "comparisons that give a number though they prove nothing, or none though they do"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "passing"
+note     = "A machine always agrees with itself, and two old programs may agree as well. So a sheet that is missing, two of one machine, or one of a wrong or unknown commit must not pass."
+
+[[check]]
+id       = "TST-07"
+quantity = "comparisons that count the flights or the machines wrongly"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "passing"
+note     = "The two smallest numbers above rest on these counts."
+
+[[check]]
+id       = "TST-07"
+quantity = "flights that moved from their recorded hash without being named, or were named wrongly"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "passing"
+note     = "A recorded hash stops nothing yet, so somebody has to be told that a flight is no longer as recorded."
+
+[[check]]
+id       = "TST-07"
+quantity = "sheets that give an order or fill the log with what they say"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "passing"
+note     = "Two lines of every comparison are always shown, and GitHub's machines obey some lines. So what a sheet or its folder says is cut and cleaned before."
+
+[[check]]
+id       = "TST-07"
+quantity = "spoiled sheets that are taken for good ones"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, acceptance checks"
+venue    = "component test"
+state    = "passing"
+note     = "An empty sheet, or one that was cut off, would compare fewer answers than there are. A question that helio refused on every machine calculated nothing, so only the place of a craft after its impact may be refused. The files come from other machines, and nothing in them may give an order to the one that reads them."

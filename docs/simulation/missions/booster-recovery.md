@@ -16,6 +16,12 @@ For the player, the landing comes down to when the engine lights. At a fixed thr
 
 The numbers come from [check_mission_booster.py](../checks/check_mission_booster.py), which is evidence for the design and not game code.
 
+**What we put in.** *SAOCOM 1A, 8 October 2018.* The booster's thrust as read from the first 46 s of its own climb, the maker's figure for the upper stage, masses from secondary sources, and the flight computer's commands as read from the webcast. The first lean was set to give the altitude just before the engines stop. Three things were set on another flight, CRS-11: the strength of the drag on the way down, how far a firing engine shields the booster from it, and the flow of the entry burn. How the drag changes with speed is an average of six flights, this one among them. So the way down was also flown with the drag of CRS-11 alone, and what depends on drag has to agree both times.
+
+**What we put in.** *CRS-11, 3 June 2017.* The same kinds of input. This is the flight that the model was set on: the strength of its drag, how far a firing engine shields the booster, and the flow of the entry burn. So how its booster comes back proves nothing and isn't counted.
+
+**What we put in.** *CRS-12, 14 August 2017.* The same kinds of input as for SAOCOM 1A, and the same three things set on CRS-11. This flight too is one of the six behind the drag, and its way down was also flown with the drag of CRS-11 alone.
+
 ## 1. What this flight tests
 
 After separation the booster turns around and makes three more burns. The boostback burn sends it toward the launch site, and the entry burn slows it before the dense air. The landing burn uses one engine, whose lowest thrust is more than the vehicle weighs, so it can't hover.
@@ -39,7 +45,7 @@ Grades: **A** is the manufacturer's own figure. **B** is flight data, or a publi
 | Spacecraft: SAOCOM 1A; CRS-11; CRS-12 | 3.05 t; 8.2 t; 8.4 t. The last two are the Dragon capsule and its cargo plus 1.3 t of propellant (unconfirmed). | [9], [10] | C, D |
 | Time from cutoff to upper-stage ignition | 11 s | [6] | A |
 | Speed and altitude against time | In the script, every 2 s | [3] | B |
-| Dynamic pressure and drag deceleration in flight | Derived from [3] with the US Standard Atmosphere 1976 | [3] | B, without that day's weather |
+| Dynamic pressure and drag deceleration in flight | The drag from the change of the webcast's speed, the pressure from its speed in the US Standard Atmosphere 1976 | [3] | B, the pressure without that day's weather |
 | Heating limit for ship landings | 200 kW/m² on a 0.5 m nose radius, from a reconstruction of SES-10 | [4] | B |
 | Drag, engines first | The table in [AER-M11](../04-aerodynamics-atmospheres-entry.md#aer-m11-engine-plumes-and-the-vehicles-own-flow) | Tuned | D |
 | Drag, nose first; pad coordinates | In the script (unconfirmed) | Tuned | D |
@@ -87,11 +93,11 @@ Every case runs in the design script.
 
 | Case | Quantity | Computed | Published | Error | Allowed | Source | Status |
 |---|---|---|---|---|---|---|---|
-| MBR-V1 | SAOCOM 1A liftoff thrust from webcast speed, MN | 7.49 | 7.605 | −1.5% | 5% | [1] | Pass |
+| MBR-V1 | SAOCOM 1A liftoff thrust, the maker's figure [1] against the one behind the webcast's speed, MN | 7.605 | 7.49 | +1.5% | 5% | [3] | Pass |
 | MBR-V2 | CRS-11 speed at cutoff, m/s | 1,741 | 1,684 | +3.4% | 1% | [3] | **Miss** |
 | MBR-V2 | CRS-12 speed at cutoff, m/s | 1,661 | 1,655.5 | +0.3% | 1% | [3] | Pass |
 | MBR-V2 | CRS-11, CRS-12 altitude at T+100 s, km | 23.75, 22.67 | 23.79, 22.52 | −0.2%, +0.7% | 2% | [3] | Fit, both |
-| MBR-V3 | CRS-11, CRS-12 maximum dynamic pressure, kPa | 23.3, 21.8 | 22.9, 21.9 | +1.8%, −0.4% | 10% | [3] | Fit, both |
+| MBR-V3 | CRS-11, CRS-12 maximum dynamic pressure, from the webcast's speed in our own air, kPa | 23.3, 21.8 | 22.9, 21.9 | +1.8%, −0.4% | 10% | [3] | Fit, both |
 
 The cutoff speeds assume full thrust after the throttle-down. The recoveries below start from ascents with the throttle read all the way to cutoff, which end 0.6% (SAOCOM 1A), 1.7% (CRS-11) and 0.8% (CRS-12) fast.
 
@@ -107,7 +113,7 @@ Each cell gives computed / webcast [3], then the error, then the error of the he
 | Entry burn start, s | 2% | 361.2 / 360.7 | +0.2% | 368.8 / 369.6 | −0.2% |
 | Speed there, m/s | 1% | 1,255 / 1,252 | +0.2% | 1,232 / 1,227 | +0.4% |
 | Entry burn duration, s | 10% | 23.8 / 25.1 | −5.1% | 13.7 / 13.9 | −1.1% |
-| Peak dynamic pressure, kPa | 10% | 44.3 / 45.0 | −1.6%; +2.8% | 62.9 / 60.0 | +4.8%; +5.5% |
+| Peak dynamic pressure, from the webcast's speed in our own air, kPa | 10% | 44.3 / 45.0 | −1.6%; +2.8% | 62.9 / 60.0 | +4.8%; +5.5% |
 | Peak drag deceleration, m/s² | 10% | 27.2 / 27.4 | −0.8%; −0.6% | 40.9 / 38.6 | +6.0%; +2.0% |
 | Landing burn start, s | 2% | 437.8 / 436.5 | +0.3%; +0.1% | 428.6 / 433.2 | −1.1%; −1.2% |
 | Altitude there, km | 10% | 4.45 / 4.88 | −8.8%; −7.4% Fit | 4.89 / 4.59 | +6.5%; +8.7% Fit |
@@ -115,7 +121,7 @@ Each cell gives computed / webcast [3], then the error, then the error of the he
 | Landing burn duration, s | 10% | 30.8 / 33.5 | −8.0%; −8.0% Fit | 32.9 / 32.6 | +1.0%; +1.3% Fit |
 | Touchdown, s | 2% | 468.7 / 470 | −0.3%; −0.5% | 461.5 / 465.8 | −0.9%; −1.0% |
 
-Entries without a label pass. Apogee time and entry-burn start are weak tests, because the altitudes behind them are commands. The SAOCOM 1A webcast stops at 11.9 m/s, so its touchdown time is extrapolated.
+Entries without a label pass. The webcast shows no dynamic pressure. Ours is its speed in the standard atmosphere, so a wrong density would spoil both sides alike. Apogee time and entry-burn start are weak tests, because the altitudes behind them are commands. The SAOCOM 1A webcast stops at 11.9 m/s, so its touchdown time is extrapolated.
 
 | Case | Quantity | Computed | Reference | Allowed | Status |
 |---|---|---|---|---|---|

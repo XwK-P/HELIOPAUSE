@@ -6,12 +6,18 @@ A probe built with the hardware of the 1970s can cross the heliopause, the edge 
 |---|---|
 | The final goal can be met with 1970s hardware, and a Voyager-class probe is the default design. | From a good window it arrives in 35 to 40 years with 249 to 265 W and a working link. |
 | The launch planner shows four numbers for each launch date: crossing year, and the watts, bit rate and Jupiter dose that go with it. | The launch year decides the direction, and the direction changes the trip from 35 years to as much as 87. |
-| A copy of Pioneer 10 fails. A probe of that size needs six or seven of its generators or one Voyager-type unit, slower telemetry steps, a quarter of its radio power kept in the carrier, and a 64 m or 70 m ground antenna. | Its power falls below what its transmitter needs after 32 years. Its slowest telemetry rate stops closing at 82 au, and the ground loses its carrier, the steady tone a receiver locks onto, at 130 au. The heliopause is at 109 au or more. |
+| A copy of Pioneer 10 fails. A probe of that size needs six or seven of its generators or one Voyager-type unit, slower telemetry steps, a quarter of its radio power kept in the carrier, and a 64 m or 70 m ground antenna that also sends to it. | Its power falls below what its transmitter needs after 32 years. Its slowest telemetry rate stops closing at 82 au, and the ground loses its carrier, the steady tone a receiver locks onto, at 130 au. The heliopause is at 109 au or more. |
 | Probes fly on the full planetary ephemeris. The approximate planet positions used here serve only the planner. | They put Voyager 1 at Jupiter 26 hours early and 1.0% too close. |
 | The planner shows every crossing date with a band, taken from the agency's own estimate of the heliopause ([document 14](../14-world-knowledge.md)). In the good windows the band is about 63 years wide once the solar wind has been measured near Earth, 16 once an earlier probe has crossed the heliopause, and 5.5 one year before the crossing. Down the tail it is up to 93 years wide for a Voyager-class probe and 104 for a Pioneer-class one, even when the distance toward the nose is known, and those dates are labeled speculative. | The heliopause moves by about 9 au with the solar cycle, and nobody has measured the tail. |
 | Payload against launch energy comes from flying the player's own launcher. | The launcher table here is fitted to one flight each and is only a check. |
 
 The numbers come from [check_mission_escape_probe.py](../checks/check_mission_escape_probe.py), which is evidence for the design and not game code. Of 15 comparisons with published values, 3 pass and 1 misses. The other 11 agree, but an input, the tolerance or the model itself was chosen with the result in view, so they are fits and don't count as passes ([foundations, section 9](../00-foundations.md#9-how-we-know-it-is-right)).
+
+**What we put in.** *Pioneer 10, 3 March 1972.* The launch date and the published date, distance and inclination of its flyby of Jupiter. Two paths fit these, and the one was taken that gives the published plane of its later orbit. How fast its generators fade was fitted to what this probe reported in 1987 and after 29 years, and the radio model lost a reserve of 2 dB after this probe's link had missed. The error allowed for the shape of its later orbit and for its distance in 1987 was chosen after a first run.
+
+**What we put in.** *Voyager 1, 5 September 1977.* The launch date, the published time and distance at Saturn, and an inclination there whose source we still have to find. So its flyby of Jupiter is a prediction, though the error allowed for its distance there was chosen after a first run. We don't know from which plane the inclination was measured. We took the one that puts the probe at the right distance in 2012, so its distances and speed out there prove little.
+
+**What we put in.** *New Horizons, 19 January 2006.* The launch date, and the date and distance of its flyby of Jupiter. How fast it left the Earth is a result. Nothing was set, but the error allowed for its distance at Pluto was chosen after a first run.
 
 ## 1. What this flight tests
 
@@ -94,8 +100,8 @@ Cases that need the real implementation, for [document 13](../13-validation-plan
 - **Approximate elements can plan a window but cannot fly it.** Their stated errors explain the 26 h and 1.0% at Jupiter. The game flies on DE440 (ORB-M1) and must meet 1 h and 0.1% in distance (ESC-T1, ESC-T2).
 - **The planner must hand over to the integrator.** Adding Jupiter's pull during the approach lowers Pioneer 10's launch energy from 84.7 to 84.1 and its approach speed from 8.76 to 8.52 km/s. The window tables carry an error of that size.
 - **Pioneer's generators were weaker at the end than the model says.** THP-M15's SNAP-19 row follows this probe in 1987 and at 29 years, then gives 63 W at the last telemetry and 62 W at the last signal, when the probe had less than 60. The Pioneer lifetimes below are therefore generous by at least a year.
-- **The radio model has no margin to spare at S band.** With the 70 m antenna's 63.3 dBi and 20 K, 0.3 dB of small losses and 0.1 dB of air at 30° elevation, Pioneer 10's last telemetry closes by 0.2 dB, and the 16 bit/s link ends at 82 au. With 2 dB held back it would end at 65 au.
-- **Slower telemetry alone doesn't save Pioneer's radio.** The receiver must also hold the carrier. GNC-M16 puts about a tenth of Pioneer 10's power there and loses it beyond 130 au into a 70 m antenna, 104 au into 64 m and 48 au into 26 m, at any bit rate.
+- **The radio model has no margin to spare at S band.** With the 70 m antenna's 63.3 dBi and 20 K, 0.3 dB of small losses and 0.1 dB of air at 30° elevation, Pioneer 10's last telemetry closes by 0.2 dB, and the 16 bit/s link ends at 82 au. With 2 dB held back it would end at 65 au. The carrier measured in 1987 was 1.2 dB stronger than the model's, which a quieter station would explain (GNC-V16f).
+- **Slower telemetry alone doesn't save Pioneer's radio.** The receiver must also hold the carrier. GNC-M16 puts about a tenth of Pioneer 10's power there and loses it beyond 130 au into a 70 m antenna, 104 au into 64 m and 48 au into 26 m, at any bit rate. That is for a two-way link, in which the probe sends a station's own signal back. On its own crystal oscillator, which wanders, the probe is lost at 65 au into 70 m.
 - **Direction matters more than any of these.** The heliopause is measured only near the nose, the side facing the incoming interstellar gas. SWX-M14 labels the tail speculative.
 
 ## 6. The player's probe
@@ -124,16 +130,16 @@ A window opens every 399 days, and each one sends the probe about 30° further a
 | As flown, power falls below 60 W | 32 years after launch | The same | The same |
 | As flown, the 16 bit/s link ends at 82 au into 70 m, or 66 au into 64 m | 27 to 35 years after launch | 26 to 29 years | 25 to 33 years |
 | Generators for 60 W at the crossing | 6 or 7 SNAP-19 units, or 1 Voyager-type | 6 to 10, or 1 to 2 | 7 to 16, or 1 to 2 |
-| With slower steps but a tenth of its power in the carrier, contact ends at 130 au into 70 m, or 104 au into 64 m | Enough in 9 of 13 windows into 70 m, in none into 64 m | Enough in 1 of 4 into 70 m | Never enough |
-| With a quarter in the carrier, 4 bit/s reaches 150 au into 70 m and 121 au into 64 m, and 2 bit/s reaches 206 au and 166 au | Enough in every window, but only just into 64 m for 1969 | Enough in 2 of 4 | Enough in 2 of 6 into 70 m |
+| Over a two-way link, with slower steps but a tenth of its power in the carrier, contact ends at 130 au into 70 m, or 104 au into 64 m | Enough in 9 of 13 windows into 70 m, in none into 64 m | Enough in 1 of 4 into 70 m | Never enough |
+| Over the same link, with a quarter in the carrier, 4 bit/s reaches 150 au into 70 m and 121 au into 64 m, and 2 bit/s reaches 206 au and 166 au | Enough in every window, but only just into 64 m for 1969 | Enough in 2 of 4 | Enough in 2 of 6 into 70 m |
 | The most it could carry at the crossing if the split were chosen for that distance | 3.7 to 9.3 bit/s into 70 m, 2.1 to 5.8 into 64 m, under 1 into 26 m | 1.6 to 6.6 into 70 m | 0.5 to 3.6 into 70 m |
 | **Fast class:** years to the crossing; crossing year | 25 to 32; 1980 to 2008 | 29 to 45; 1988 to 2017 | 36 to 67; 1996 to 2039 |
 
 The 60 W and 200 W are the least powers for a working transmitter in THP-M15. With three units the model gives 221 W after 49 years, when Voyager 2 was still returning science from three instruments [8].
 
-**The smallest probe that works** is a Pioneer-size probe with four changes. It carries one Voyager-type generator (157 W and 37.7 kg when new, 80 W after 42 years) or six to seven SNAP-19 units. Its telemetry has steps of 8, 4 and 2 bit/s below the 16 bit/s that flew, and a quarter of its power stays in the carrier. The agency has a 64 m or 70 m antenna, a 20 K receiver and a 0.2 Hz carrier loop, which is how narrowly it can track the carrier, by the crossing year. And it leaves in a good window with at least the launch energy in the table below.
+**The smallest probe that works** is a Pioneer-size probe with four changes. It carries one Voyager-type generator (157 W and 37.7 kg when new, 80 W after 42 years) or six to seven SNAP-19 units. Its telemetry has steps of 8, 4 and 2 bit/s below the 16 bit/s that flew, and a quarter of its power stays in the carrier. The agency has a 64 m or 70 m antenna, a 20 K receiver and a 0.2 Hz carrier loop, which is how narrowly it can track the carrier, by the crossing year. The link is two-way. So a station has been sending to the probe one round trip before, 30 to 33 hours at 110 to 120 au. And it leaves in a good window with at least the launch energy in the table below.
 
-The antenna is a ground facility that the player builds. GNC-M16 dates the real ones. With the 0.5 Hz loop of about 1975 to 1995, the same 2 bit/s reaches only 130 au into 70 m and 104 au into 64 m. Launch energy is worth most near the minimum:
+The antenna is a ground facility that the player builds. GNC-M16 dates the real ones. With the 0.5 Hz loop of 1973 to 1995, which was seldom used, the same 2 bit/s reaches only 130 au into 70 m and 104 au into 64 m. A probe that nobody sends to, with half its power in the carrier, reaches 146 au into 70 m and 117 au into 64 m at 2 bit/s. Launch energy is worth most near the minimum:
 
 | C3 limit, km²/s² | 90 | 93 | 95 | 100 | 105 | 120 | 150 |
 |---|---|---|---|---|---|---|---|
@@ -143,7 +149,7 @@ The antenna is a ground facility that the player builds. GNC-M16 dates the real 
 
 This table uses a flyby at 4.9 R_J or farther. At C3 90 only 8 of the 13 good windows are open. One Voyager-type unit gives 60 W in every column.
 
-Hardware of the late 1950s cannot report the crossing, or even the flyby of Jupiter. With a 5 W radio at 0.96 GHz and a 2.74 m dish, GNC-M16's 26 m antenna of 1958, at 1,000 K and with a 6 Hz loop, loses the carrier 0.5 au out. At 120 au the signal is 47 dB too weak. Pioneer's radio into the 26 m antenna of the early 1960s holds to 9 au, enough for Jupiter. A player who launches in October 1955 has until 1991 to build the station that hears a Voyager-class crossing, and until 2008 for a Pioneer-class one.
+Hardware of the late 1950s cannot report the crossing, or even the flyby of Jupiter. With a 5 W radio at 0.96 GHz and a 2.74 m dish, GNC-M16's 26 m antenna of 1958, at 1,500 K and with a 10 Hz loop, loses the carrier 0.3 au out. At 120 au the signal is 51 dB too weak. With the amplifiers of 1962 it holds to 1.7 au. Pioneer's radio into the 26 m antenna of 1964 holds to 4.8 au, which is enough for Jupiter only while Earth is on the near side of the Sun, and into the 64 m antenna of 1966 to 17 au. The narrow loop of 1967 doubles that, to 9.5 and 34 au. In 1976 the plan for the real probe expected its 16 bit/s to end at 22 au, or at 25 with the loop at its narrow setting [16]. Both lie between our 17 and 34. In the plan a wide loop costs the data some strength, 1 dB here, while our rule has a hard edge. A player who launches in October 1955 has until 1991 to build the station that hears a Voyager-class crossing, and until 2008 for a Pioneer-class one.
 
 ### Windows
 
@@ -245,7 +251,7 @@ Fuel decay alone (plutonium-238, 87.7-year half-life) leaves 76% after 35 years.
 
 - Document 08: Pioneer 10's measured dose at Jupiter has not been compared with SWX-M10's 48 and 285 krad.
 - Document 01: ORB-V30 should confirm ESC-V5 and ESC-T1 with JPL Horizons vectors.
-- Unconfirmed values not listed in section 2: the 220 s specific impulse behind the hydrazine figure (spin inertia, spin rate and thruster arm are from [1]), and GNC-M16's 3 dB coding threshold, loop widths and antenna dates.
+- Unconfirmed values not listed in section 2: the 220 s specific impulse behind the hydrazine figure (spin inertia, spin rate and thruster arm are from [1]). GNC-M16's 3 dB coding threshold is Tuned.
 
 ## 9. Sources
 
@@ -266,3 +272,4 @@ Opened, except that [13] was read as an abstract:
 13. W. Webber, F. McDonald et al., [At Voyager 1 Starting on about August 25, 2012 at a Distance of 121.7 AU From the Sun, a Sudden Disappearance of Anomalous Cosmic Rays and an Unusually Large Sudden Increase of Galactic Cosmic Ray H and He Nuclei and Electron Occurred](https://arxiv.org/abs/1212.0883), 2012.
 14. Wikipedia, [New Horizons](https://en.wikipedia.org/wiki/New_Horizons). Read December 2026.
 15. Wikipedia, [Star 37](https://en.wikipedia.org/wiki/Star_37). Read December 2026. Row for the TE-M-364-4.
+16. D. J. Mudgway, [Uplink-Downlink: A History of the Deep Space Network](https://www.nasa.gov/wp-content/uploads/2023/04/sp-4227.pdf), NASA SP-4227, 2001 (year from memory). Chapter 3, for the 64 m antenna as it was in 1976.

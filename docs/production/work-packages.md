@@ -8,14 +8,14 @@ Which size a package has is a guess. What each size takes was measured on the fi
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 36 | 11.7 | 13% |
-| [The Stand](#the-stand) | 27 | 12.1 | 22% |
+| [Groundwork](#groundwork) | 38 | 12.25 | 16% |
+| [The Stand](#the-stand) | 27 | 12.35 | 21% |
 | [The Seat](#the-seat) | 36 | 16.7 | 22% |
-| [The Handover](#the-handover) | 10 | 3.9 | 42% |
+| [The Handover](#the-handover) | 11 | 4.6 | 36% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
-| [Release 1](#release-1) | 36 | 20.8 | 18% |
-| All | 179 | 83.1 | 19% |
+| [Release 1](#release-1) | 38 | 21.05 | 18% |
+| All | 184 | 84.85 | 20% |
 
 ## Asks for Puyang
 
@@ -29,7 +29,8 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | <a id="askmac-screen"></a>`ask/mac-screen` | **Unlock the Mac mini's screen.** About 15 minutes with the screen unlocked. A locked Mac draws no window, so the night engine's clip can't be recorded there and its speed can't be measured. We need it a few times until the night engine is judged, so a Mac that doesn't lock by itself during these weeks would save asking again. | [ask/mac](#askmac) | [judge/night-engine](#judgenight-engine) | 1 |
 | <a id="askwindows-day"></a>`ask/windows-day` | **Rent a Windows gaming PC for a day.** One day on a PC with a graphics card like an RTX 4060, rented online, to run the benchmark once (X-14). ground/windows-kit brings the steps and the price first, and ground/plume-cost makes the scene fast enough that one day is likely to do. | [ask/budget](#askbudget), [ground/windows-kit](#groundwindows-kit), [ground/plume-cost](#groundplume-cost) | [ground/windows-benchmark](#groundwindows-benchmark) | 3 |
 | <a id="askplayers"></a>`ask/players` | **Find players for the Stand.** Eight people who have never seen the game, plus four on call, booked before the Stand is ready. | Now | [judge/stand](#judgestand) | 14 |
-| <a id="askapple"></a>`ask/apple` | **Join Apple's developer program.** $99 a year, so that players with a Mac can open the game. | Now | [stand/nightly](#standnightly) | 2 |
+| <a id="askapple"></a>`ask/apple` | **Join Apple's developer program.** $99 a year, so that players with a Mac can open the game. | Now | [ask/mac-certificate](#askmac-certificate) | 2 |
+| <a id="askmac-certificate"></a>`ask/mac-certificate` | **Create the Mac certificate.** About 15 minutes on the Mac mini, with exact steps. Only the holder of the developer account can do it. The key and the password for Apple's check go into that Mac's own keychain, and through no thread, no file and not the repository. A signed app shows the name of the account to everybody who looks, so Puyang says first whether that is all right. | [ask/apple](#askapple) | [ground/mac-signing](#groundmac-signing) | 2 |
 | <a id="askseat-budget"></a>`ask/seat-budget` | **Approve the budget for the Seat.** A new limit before the Seat: the Windows PC, a rented graphics machine, and a testing service if we use one. The other test machines are free. | [judge/night-engine](#judgenight-engine) | [ask/windows](#askwindows), [seat/interfaces](#seatinterfaces) | 2 |
 | <a id="askwindows"></a>`ask/windows` | **Get a Windows gaming PC.** Bought, or rented by the day. | [ask/seat-budget](#askseat-budget) | [seat/graphics-lane](#seatgraphics-lane) | 7 |
 | <a id="askplayers-seat"></a>`ask/players-seat` | **Find players for the Seat.** Eight more people who have never played, plus four on call. | [stand/interfaces](#standinterfaces) | [judge/seat](#judgeseat) | 14 |
@@ -42,14 +43,14 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | <a id="askrelease-limit"></a>`ask/release-limit` | **Set a limit for release 1.** A date or an amount of work that release 1 may take after orbit and return. The measured cost of a finished change gives you the numbers to choose from. | [ground/way-of-working](#groundway-of-working), [judge/stand](#judgestand) | [judge/orbit](#judgeorbit) | 2 |
 | <a id="askfeel-list"></a>`ask/feel-list` | **Approve the feel list.** The ten moments you will play before release 1 ships. Fixed before the release is built. | [judge/orbit](#judgeorbit) | [ask/public-build](#askpublic-build), [release/interfaces](#releaseinterfaces) | 2 |
 | <a id="askpublic-build"></a>`ask/public-build` | **Set up for selling the game.** A lawyer, who also checks the data sets named in section 11 of the plan, a Windows signing certificate, four test machines, the answer on Windows 10, the price, and whether later releases are sold as expansions or as one growing edition. | [ask/early-access](#askearly-access), [ask/feel-list](#askfeel-list), [ask/store-account](#askstore-account) | [release/speed](#releasespeed), [release/store](#releasestore) | 30 |
-| <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |
+| <a id="askera-players"></a>`ask/era-players` | **Find eight players for a whole era.** Eight people who will play 25 to 40 hours each over several weeks, three of whom agree never to open the code view. Also eight new people, plus four on call, for the first two hours, and half an hour on another day. | [judge/orbit](#judgeorbit) | [judge/era-players](#judgeera-players) | 21 |
 | <a id="askvoices"></a>`ask/voices` | **Choose a voice tool.** A license for a speech tool, if none that is free is good enough. It must allow CC BY-SA 4.0 for what it makes, or the files stay outside the repository. | [judge/orbit](#judgeorbit) | [release/voices](#releasevoices) | 7 |
 
 ## Milestones people judge
 
 | Id | What | Starts after | Opens | Days, a guess |
 |---|---|---|---|---|
-| <a id="judgenight-engine"></a>`judge/night-engine` | **Judge the night engine firing.** Puyang watches the scene and the clip beside three photographs. Pass: "I would put this in the trailer" (X-01). Puyang may look earlier. A yes then counts once the tests pass too, unless a repair has visibly changed the scene. | [ground/night-engine-tests](#groundnight-engine-tests), [ground/references](#groundreferences), [ask/mac-screen](#askmac-screen) | [ground/windows-benchmark](#groundwindows-benchmark), [stand/interfaces](#standinterfaces), [stand/engine](#standengine), [stand/picture](#standpicture) and 1 more | 1 |
+| <a id="judgenight-engine"></a>`judge/night-engine` | **Judge the night engine firing.** Puyang watches the scene and the clip beside three photographs. Pass: "I would put this in the trailer" (X-01). Puyang may look earlier. A yes then counts once the tests pass too, unless a repair has visibly changed the scene. | [ground/night-engine-tests](#groundnight-engine-tests), [ground/references](#groundreferences), [ask/mac-screen](#askmac-screen) | [ground/windows-benchmark](#groundwindows-benchmark), [ground/mac-signing](#groundmac-signing), [stand/interfaces](#standinterfaces), [stand/engine](#standengine) and 2 more | 1 |
 | <a id="judgestand"></a>`judge/stand` | **Judge the Stand.** Puyang signs plume, sound and light against the reference sets. Eight first-time players predict, fire, diagnose and change the engine. | [stand/headless](#standheadless), [stand/nightly](#standnightly), [stand/session-kit](#standsession-kit), [ask/players](#askplayers) | [seat/shapes](#seatshapes), [seat/bands](#seatbands), [seat/simulator](#seatsimulator), [seat/saves](#seatsaves) and 7 more | 7 |
 | <a id="judgeearth"></a>`judge/earth` | **Judge Earth from space to ground.** Puyang compares the descent with three real photographs (X-02) and tries to point at the moment a flight enters a cloud (X-13). | [seat/planet](#seatplanet), [seat/sky](#seatsky) | [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/graphics-lane](#seatgraphics-lane) | 1 |
 | <a id="judgeseat"></a>`judge/seat` | **Judge the Seat.** Puyang launches ten times and says whether the guarded switch still has weight. Eight new players fly with Help on. | [seat/headless](#seatheadless), [ask/players-seat](#askplayers-seat) | [handover/interfaces](#handoverinterfaces) | 10 |
@@ -57,7 +58,7 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | <a id="judgeorbit"></a>`judge/orbit` | **Judge orbit and return.** Puyang flies up and home. Eight new players play the first two hours of a campaign, and on another day fly to orbit and back. | [orbit/headless](#orbitheadless), [orbit/long-shot-proof](#orbitlong-shot-proof), [orbit/try-worlds](#orbittry-worlds), [orbit/try-agency](#orbittry-agency), [ask/players-orbit](#askplayers-orbit), [ask/release-limit](#askrelease-limit) | [docking/path](#dockingpath), [release/interfaces](#releaseinterfaces) | 14 |
 | <a id="judgedocking"></a>`judge/docking` | **Judge the docking prototype.** Puyang docks by hand and with the Copilot. Eight players from the orbit sessions try it. | [docking/prototype](#dockingprototype) | The release | 4 |
 | <a id="judgecampaign"></a>`judge/campaign` | **Judge a whole campaign evening.** Puyang plays the opening hours of a real campaign, then a finished campaign's Chronicle and a Long Shot crossing from bookmarks. | [release/game](#releasegame) | [release/polish](#releasepolish) | 3 |
-| <a id="judgeera-players"></a>`judge/era-players` | **Watch players finish the era.** Eight players start and play 25 to 40 hours each over several weeks. Eight others play the first two hours. | [release/game](#releasegame), [ask/era-players](#askera-players) | [release/polish](#releasepolish) | 28 |
+| <a id="judgeera-players"></a>`judge/era-players` | **Watch players finish the era.** Eight players start and play 25 to 40 hours each over several weeks. Eight others play the first two hours, and on another day sit down in a seat and fly an entry by hand. | [release/game](#releasegame), [ask/era-players](#askera-players) | [release/polish](#releasepolish) | 28 |
 | <a id="judgerelease"></a>`judge/release` | **Sign release 1.** Puyang plays the ten moments of the feel list, signs each, and signs the release with a certificate only Puyang holds. | [release/polish](#releasepolish) | The release | 7 |
 
 ## Groundwork
@@ -70,9 +71,10 @@ Packages in one row can run at the same time. A row can start before the row abo
 | 2 | [ground/plume-models](#groundplume-models), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/test-rules](#groundtest-rules), [ground/doc-bench](#grounddoc-bench), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-crew](#grounddoc-crew) |
 | 3 | [ground/validation-plan](#groundvalidation-plan), [ground/merge-job](#groundmerge-job), [ground/probe-tests](#groundprobe-tests), [ground/picture-checks](#groundpicture-checks), [ground/doc-families](#grounddoc-families), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-teaching](#grounddoc-teaching), [ground/doc-cockpit](#grounddoc-cockpit), [ground/doc-sites](#grounddoc-sites) |
 | 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/night-engine-tests](#groundnight-engine-tests), [ground/doc-walls](#grounddoc-walls), [ground/doc-certification](#grounddoc-certification) |
-| 5 | [ground/planted-errors](#groundplanted-errors), [ground/same-bits](#groundsame-bits), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark) |
+| 5 | [ground/planted-errors](#groundplanted-errors), [ground/same-bits](#groundsame-bits), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark), [ground/mac-signing](#groundmac-signing) |
 | 6 | [ground/way-of-working](#groundway-of-working), [ground/plume-cost](#groundplume-cost), [ground/windows-kit](#groundwindows-kit) |
-| 7 | [ground/drawing-review](#grounddrawing-review), [ground/windows-benchmark](#groundwindows-benchmark) |
+| 7 | [ground/finer-smoke](#groundfiner-smoke), [ground/windows-benchmark](#groundwindows-benchmark) |
+| 8 | [ground/drawing-review](#grounddrawing-review) |
 
 <a id="groundsimulation-docs"></a>**Specify the spaceflight simulation model** (`ground/simulation-docs`)
 
@@ -282,7 +284,7 @@ Whether the drawn picture and the sound show what the simulation computed: secti
 
 - test author, tests, size M, goes on in the thread of [ground/picture-checks](#groundpicture-checks)
 - Starts after: [ground/test-rules](#groundtest-rules), [ground/night-engine](#groundnight-engine), [ground/look-and-sound](#groundlook-and-sound), [ground/picture-checks](#groundpicture-checks)
-- Owns: `conformance/night-engine`, `conformance/register/night-engine`, `conformance/night-engine-look`, `conformance/register/night-engine-look`
+- Owns: `conformance/night-engine`, `conformance/register/night-engine`, `conformance/night-engine-look`, `conformance/register/night-engine-look`, `conformance/night-engine-take`, `conformance/night-engine-reduced-flash`
 - Must turn to passing: ART-01 to 14, ART-16 to 19, AUD-01 to 11
 
 <a id="grounddoc-walls"></a>**Design help beyond the Stand** (`ground/doc-walls`)
@@ -336,6 +338,14 @@ The night scene with a benchmark button on the Mac mini. Passes at 20 frames a s
 - Owns: `bench/scene`
 - If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-03).
 
+<a id="groundmac-signing"></a>**Sign a first Mac build** (`ground/mac-signing`)
+
+The night engine packed as a Mac app from a commit on main, signed and checked by Apple. The signed copy opens on the Mac mini without a warning, marked as a download. An unsigned one opens on one of GitHub's Mac machines, because a signed one shows Puyang's name and anybody can download what a run there hands back. Early, because Apple can hold the first app of a new account for days, and because the way it works should be known before players wait for a build. The key stays on Puyang's Mac at least until the Stand is judged. Leaves the script that stand/nightly goes on with.
+
+- builder, integration, size S
+- Starts after: [ask/mac-certificate](#askmac-certificate), [judge/night-engine](#judgenight-engine)
+- Owns: `packaging/mac`
+
 <a id="groundway-of-working"></a>**Judge our way of working** (`ground/way-of-working`)
 
 Count what a finished change cost, in core and in picture code, and how many of the ten planted errors were caught. Nine pass X-05. Replaces the sizes and dates of this plan, and gives Puyang a first estimate of release 1.
@@ -362,12 +372,12 @@ The night engine's own benchmark for Windows, at Recommended settings and 1440p,
 - Starts after: [ground/benchmark](#groundbenchmark), [ask/budget](#askbudget)
 - Owns: `bench/scene`
 
-<a id="grounddrawing-review"></a>**Review the code that draws** (`ground/drawing-review`)
+<a id="groundfiner-smoke"></a>**Draw finer smoke on strong cards** (`ground/finer-smoke`)
 
-The second half of the review of the night engine's code. It waits until fire and steam are drawn faster, because until then this code changes.
+Puyang asked on 29 December for more realistic smoke on stronger computers. A setting above High draws a finer cloud whose small billows curl and roll, light that reaches deeper between them, and cleaner edges with thinner wisps. The other settings look and cost the same as before. Puyang compares old and new side by side before it is merged. Neither the rented PC nor the Stand's interfaces wait for it. If it is ready by then, the PC measures it in the same hour, for information and without a mark.
 
-- technical director, integration, size S, goes on in the thread of [ground/engine-review](#groundengine-review)
-- Starts after: [ground/engine-review](#groundengine-review), [ground/plume-cost](#groundplume-cost)
+- builder, picture, size M, goes on in the thread of [ground/plume-cost](#groundplume-cost)
+- Starts after: [ground/plume-cost](#groundplume-cost)
 - Owns: `crates/helio-render`, `crates/helio-render-plume`
 
 <a id="groundwindows-benchmark"></a>**Measure the scene on Windows** (`ground/windows-benchmark`)
@@ -378,6 +388,14 @@ The same benchmark on the rented PC, at Recommended settings and 1440p. Passes a
 - Starts after: [ground/windows-kit](#groundwindows-kit), [ground/plume-cost](#groundplume-cost), [judge/night-engine](#judgenight-engine), [ask/windows-day](#askwindows-day)
 - Owns: `bench/scene`
 - If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14).
+
+<a id="grounddrawing-review"></a>**Review the code that draws** (`ground/drawing-review`)
+
+The second half of the review of the night engine's code. It waits until fire and steam are drawn faster and the finer smoke is in, because until then this code changes. Also reads what the first half left out: the benchmark's report, the builders of single parts and the layout of the interface.
+
+- technical director, integration, size S, goes on in the thread of [ground/engine-review](#groundengine-review)
+- Starts after: [ground/engine-review](#groundengine-review), [ground/finer-smoke](#groundfiner-smoke)
+- Owns: `crates/helio-render`, `crates/helio-render-plume`
 
 ## The Stand
 
@@ -404,7 +422,7 @@ Fetch or compute the tables that document 13, section 6, lists for the Stand: pr
 
 <a id="standinterfaces"></a>**Freeze the Stand interfaces** (`stand/interfaces`)
 
-Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: the curve that maps light to the display, marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label "alters results", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket.
+Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label "alters results", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket.
 
 - technical director, core, size M
 - Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/windows-benchmark](#groundwindows-benchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ask/main-rule](#askmain-rule), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-teaching](#grounddoc-teaching), [ground/validation-plan](#groundvalidation-plan)
@@ -413,7 +431,7 @@ Commands, events, channels, campaign Rules, both views and the event links, laid
 
 <a id="standtests"></a>**Write the Stand tests** (`stand/tests`)
 
-Acceptance tests for the core, the picture and the interface, and the Stand scenarios, written before the code. Also the reference sets that the Stand still misses: a clean recording that crackles, a hard, low Sun on bare steel, and a launch with its plume from near and far and widening with altitude. Confirms against sources the figures that the art and audio direction quotes from memory.
+Acceptance tests for the core, the picture and the interface, and the Stand scenarios, written before the code. Also the reference sets that the Stand still misses: a clean recording that crackles, a hard, low Sun on bare steel, and a launch with its plume from near and far and widening with altitude. Also the sentences about the program around the engine, and the cases that nobody has tried, from the list that the review of the night engine's code left. Confirms against sources the figures that the art and audio direction quotes from memory.
 
 - test author, tests, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/look-and-sound](#groundlook-and-sound)
@@ -421,9 +439,9 @@ Acceptance tests for the core, the picture and the interface, and the Stand scen
 
 <a id="standphysics-tests"></a>**Write the Stand physics tests** (`stand/physics-tests`)
 
-Static-test figures of real engines, and the validation cases of the Stand's models, written before the code.
+Static-test figures of real engines, and the validation cases of the Stand's models, written before the code. Until then only its builder has measured what the night engine's calculation gives: thrust, pressures, temperatures, times and the tanks. The review of its code lists 41 such sentences of the documents, and the author gets that list without the rest of the review.
 
-- test author, tests, size S
+- test author, tests, size M
 - Starts after: [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs)
 - Owns: `conformance/stand-physics`, `conformance/register/stand-physics`
 
@@ -446,7 +464,7 @@ Live steps for one fixed vehicle, commands, faults, copies and rewind to a gate 
 
 <a id="standengine"></a>**Model the engine and tank** (`stand/engine`)
 
-Combustion, cycle, cooling, start and shutdown, throttling, instability, wear and built-unit differences, on from the night engine.
+Combustion, cycle, cooling, start and shutdown, throttling, instability, wear and built-unit differences, on from the night engine. Also mends the places where that engine still differs from the documents, which the review of its code lists. They change the vent's cloud and the hiss, so the package ends with one change of the reference pictures and recorded results, and not one for each repair.
 
 - builder, physics, size L
 - Starts after: [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs), [judge/night-engine](#judgenight-engine), [stand/physics-tests](#standphysics-tests)
@@ -493,7 +511,7 @@ Typed definitions, the text files, the engine, tank and stand families with ever
 
 <a id="standsound"></a>**Make the engine heard** (`stand/sound`)
 
-Engine sound built from the simulation, arriving late by distance, with captions.
+Engine sound built from the simulation, arriving late by distance, with captions. Also mends the two points that the review of the night engine's code left for the sound.
 
 - builder, picture, size S
 - Starts after: [stand/interfaces](#standinterfaces), [judge/night-engine](#judgenight-engine), [stand/tests](#standtests)
@@ -521,7 +539,7 @@ The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry rec
 
 <a id="standprocedures"></a>**Build the Procedure machine** (`stand/procedures`)
 
-Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test.
+Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing with its spoken words, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test.
 
 - builder, core, size L
 - Starts after: [stand/interfaces](#standinterfaces), [stand/content](#standcontent), [stand/tests](#standtests)
@@ -558,7 +576,7 @@ Every physics crate of the Stand called in the right order by the scheduler, and
 
 <a id="standpicture"></a>**Draw the Stand near final quality** (`stand/picture`)
 
-Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished.
+Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished. Smoke and steam keep the setting for strong graphics cards.
 
 - builder, picture, size L
 - Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [judge/night-engine](#judgenight-engine), [ground/drawing-review](#grounddrawing-review), [stand/tests](#standtests)
@@ -632,8 +650,8 @@ The playable program: start, fire, read, change, fire again. Joins bands, the Wh
 A Mac build that opens without a warning, and a Windows build. No Windows 10 machine has been found yet, so that half of PLT-01 stays open.
 
 - technical director, integration, size S
-- Starts after: [stand/game](#standgame), [ground/merge-job](#groundmerge-job), [ask/apple](#askapple), [ask/licenses](#asklicenses)
-- Owns: `.github`
+- Starts after: [stand/game](#standgame), [ground/merge-job](#groundmerge-job), [ground/mac-signing](#groundmac-signing), [ask/licenses](#asklicenses)
+- Owns: `.github`, `packaging`
 - Must turn to passing: PLT-01, TST-17
 
 <a id="standheadless"></a>**Complete the Stand without a screen** (`stand/headless`)
@@ -682,9 +700,9 @@ Acceptance tests for tiles, terrain, sky and sea, from public elevation data and
 Packets, frames, scenes and views for one vehicle from pad to sea. Creates the empty crates, and example recordings of a whole flight with a gate, alerts and warnings, for the cockpit and the sound to be built against.
 
 - technical director, core, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit)
+- Starts after: [stand/game](#standgame), [ask/seat-budget](#askseat-budget), [ground/doc-cockpit](#grounddoc-cockpit), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-crew](#grounddoc-crew)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
-- Must turn to passing: PAC-25
+- Must turn to passing: PAC-25, REC-31, PPL-01
 
 <a id="seatearth-data"></a>**Build Earth from real data** (`seat/earth-data`)
 
@@ -766,7 +784,7 @@ Wind, and the drag, lift and damping of any shape a player builds.
 - builder, physics, size L, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [seat/inputs](#seatinputs), [stand/air](#standair), [seat/physics-tests](#seatphysics-tests)
 - Owns: `crates/sim-atmosphere`
-- Builds models: AER-M5, AER-M7 to M11
+- Builds models: AER-M5, AER-M7 to M11, AER-M20
 - Makes bigger: AER-M1
 
 <a id="seatentry"></a>**Come back through the air** (`seat/entry`)
@@ -803,6 +821,7 @@ Breathing, cabin air, leaks, hypoxia, acceleration and landing injury, and the o
 - builder, physics, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
 - Starts after: [seat/interfaces](#seatinterfaces), [seat/inputs](#seatinputs), [seat/physics-tests](#seatphysics-tests)
 - Owns: `crates/sim-life`, `crates/helio-world-crew`
+- Must turn to passing: PPL-02
 - Builds models: CRW-M1, CRW-M2, CRW-M4, CRW-M5, CRW-M12, CRW-M20
 
 <a id="seatcontact"></a>**Touch ground and sea** (`seat/contact`)
@@ -834,12 +853,12 @@ Ground and local frames, scenes, staging, breakup and Earth's terrain under the 
 
 <a id="seatdefinitions"></a>**Define the capsule and its parts** (`seat/definitions`)
 
-Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. The separation half of CON-06 already holds here. The docking prototype completes it.
+Hull sections with fins, capsule and heat shield, separation, thrusters, recovery, guidance and instruments, each in one supplied configuration: definitions, masses and the plain shapes the physics needs. No finish. Also a larger test stand, because the engine of the first crew is fired on one before it flies. The separation half of CON-06 already holds here. The docking prototype completes it.
 
 - builder, content, size M, may start before [judge/stand](#judgestand) if Puyang allows working ahead
-- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/sites/pad`
-- Must turn to passing: CON-05
+- Starts after: [seat/interfaces](#seatinterfaces), [stand/content](#standcontent), [stand/shapes](#standshapes), [stand/bands](#standbands), [ground/doc-families](#grounddoc-families), [seat/tests](#seattests), [ground/doc-sites](#grounddoc-sites)
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/thrusters`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/first-hop`, `packs/base/sites/pad`, `packs/base/sites/large-stand`
+- Must turn to passing: CON-05, CON-26, CON-27, BEN-30, BEN-31
 - Delivers: Site: pad
 
 <a id="seatpull-back"></a>**Build the Pull-Back** (`seat/pull-back`)
@@ -863,7 +882,7 @@ A nightly run on a rented graphics machine and regular runs on the Windows PC. P
 
 <a id="seatshapes"></a>**Finish the capsule and its parts** (`seat/shapes`)
 
-The visible detail of the capsule, its parts and the pad, down to the level a hand touches.
+The visible detail of the capsule, its parts, the pad and the larger stand, down to the level a hand touches.
 
 - builder, content, size M
 - Starts after: [judge/stand](#judgestand), [seat/definitions](#seatdefinitions), [stand/shapes](#standshapes), [ground/look-and-sound](#groundlook-and-sound), [seat/tests](#seattests)
@@ -881,7 +900,7 @@ Every flight model called in the right order for one vehicle from pad to sea, he
 
 <a id="seatsound"></a>**Make the cabin heard** (`seat/sound`)
 
-Cabin layers, sound inside and outside the air, and radio calls as captions. Also one short trial piece of music for the Pull-Back, written as notes and played by the game, which Puyang hears before choosing the music.
+Cabin layers, sound inside and outside the air, and radio calls as captions, with the lines for somebody who is hurt, does not answer or has died. Also one short trial piece of music for the Pull-Back, written as notes and played by the game, which Puyang hears before choosing the music.
 
 - builder, picture, size M
 - Starts after: [judge/stand](#judgestand), [stand/sound](#standsound), [seat/tests](#seattests), [seat/vehicle](#seatvehicle)
@@ -913,17 +932,17 @@ Procedure statements for flight, the Copilot by axis and by phase, and taking an
 - builder, core, size L
 - Starts after: [judge/stand](#judgestand), [stand/procedures](#standprocedures), [seat/wiring](#seatwiring), [ground/doc-procedures](#grounddoc-procedures), [seat/tests](#seattests)
 - Owns: `crates/helio-procedure`, `packs/base/procedures/suborbital`
-- Must turn to passing: PRC-05, PAC-26, PAC-27, PAC-35, PAC-36
+- Must turn to passing: PRC-05, PRC-18, PAC-26, PAC-27, PAC-35, PAC-36
 - Makes bigger: GNC-M18
 - Delivers: The Copilot, Procedure: suborbital flight
 
 <a id="seatcockpit"></a>**Generate the cockpit and controls** (`seat/cockpit`)
 
-A cockpit of a few dozen working controls from the Article, with stick, throttle, keyboard and gamepad.
+A cockpit of a few dozen working controls from the Article, with stick, throttle, keyboard and gamepad. Also the way to the Console when the person in the seat can no longer act, and the panel after a death.
 
 - builder, interface, size L
 - Starts after: [judge/stand](#judgestand), [stand/console](#standconsole), [seat/shapes](#seatshapes), [seat/tests](#seattests)
-- Owns: `crates/helio-ui-console`, `crates/helio-ui-cockpit`, `crates/helio-ui-input`
+- Owns: `crates/helio-ui-console`, `crates/helio-ui-cockpit`, `crates/helio-ui-input`, `crates/helio-ui-record`
 - Must turn to passing: ART-32, IFC-09, IFC-14, IFC-16, IFC-17, PAC-32, PAC-33, PAC-38
 - Delivers: The Seat
 
@@ -962,7 +981,7 @@ More guided steps, which go on from the file and the line of the Stand, radio hi
 - builder, interface, size M
 - Starts after: [judge/stand](#judgestand), [ground/doc-walls](#grounddoc-walls), [seat/copilot](#seatcopilot), [seat/tests](#seattests)
 - Owns: `crates/helio-ui-help`, `packs/base/text/help`
-- Must turn to passing: IFC-20
+- Must turn to passing: IFC-20, TCH-12, TCH-13, TCH-15 to 17
 - Delivers: Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints
 
 <a id="seatsimulator"></a>**Build the Simulator** (`seat/simulator`)
@@ -977,12 +996,12 @@ Rehearsal from belief alone, by code that cannot reach the truth, replay from th
 
 <a id="seatgame"></a>**Put the Seat together** (`seat/game`)
 
-Cold panel to splashdown with no loading screen, and the same flight in the Simulator. Fixes what does not fit together.
+The larger engine on its stand, then cold panel to splashdown with no loading screen, and the same flight in the Simulator. Fixes what does not fit together.
 
 - builder, integration, size L
 - Starts after: [seat/simulator](#seatsimulator), [seat/saves](#seatsaves), [seat/copilot](#seatcopilot), [seat/cockpit](#seatcockpit), [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/sound](#seatsound), [seat/help](#seathelp), [seat/graphics-lane](#seatgraphics-lane), [seat/mercury](#seatmercury), [seat/vehicle-cost](#seatvehicle-cost), [seat/earth-data](#seatearth-data), [seat/tests](#seattests)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39
+- Must turn to passing: RUN-19, SAV-25, PRC-16, REN-21, TST-03, TST-11, TST-19, PLT-04, PLT-06, PLT-08, PLT-11, PAC-28 to 31, PAC-34, PAC-37, PAC-39, BEN-32, TCH-14, TCH-18, PPL-03 to 06
 
 <a id="seatheadless"></a>**Fly the Seat without a screen** (`seat/headless`)
 
@@ -1000,9 +1019,10 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [handover/sentence-test](#handoversentence-test), [handover/interfaces](#handoverinterfaces) |
 | 2 | [handover/tests](#handovertests) |
-| 3 | [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins) |
-| 4 | [handover/game](#handovergame) |
-| 5 | [handover/headless](#handoverheadless) |
+| 3 | [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/entries](#handoverentries), [handover/margins](#handovermargins) |
+| 4 | [handover/schedule](#handoverschedule) |
+| 5 | [handover/game](#handovergame) |
+| 6 | [handover/headless](#handoverheadless) |
 
 <a id="handoversentence-test"></a>**Test sentences with non-coders** (`handover/sentence-test`)
 
@@ -1015,11 +1035,12 @@ A throwaway mock-up of editing a Procedure as sentences, with three real Procedu
 
 <a id="handoverinterfaces"></a>**Freeze the Handover interfaces** (`handover/interfaces`)
 
-Flight job records, Envelopes and alerts. Creates the empty crates.
+Flight job records, the entries of the schedule with their commands, Envelopes and alerts. Creates the empty crates.
 
 - technical director, core, size S
-- Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification)
+- Starts after: [judge/seat](#judgeseat), [ground/doc-envelopes](#grounddoc-envelopes), [ground/doc-certification](#grounddoc-certification), [ground/doc-sites](#grounddoc-sites)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
+- Must turn to passing: REC-32, PAC-40, SIT-01
 
 <a id="handovertests"></a>**Write the Handover tests** (`handover/tests`)
 
@@ -1046,7 +1067,7 @@ Envelopes, the conditions they record, worst-case margins, and what clears a cer
 - builder, core, size L
 - Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-envelopes](#grounddoc-envelopes), [handover/tests](#handovertests)
 - Owns: `crates/helio-belief`, `crates/helio-procedure`
-- Must turn to passing: PRC-07
+- Must turn to passing: PRC-07, REC-33, PAC-41
 - Makes bigger: PRE-M3, PRE-M6, PRE-M9, PRE-M10, GNC-M18
 - Delivers: Certification and the hand-over
 
@@ -1060,32 +1081,44 @@ Capture the hand-flown flight as a draft, and edit it as sentences or as code.
 - Must turn to passing: PRC-08
 - Delivers: Procedures as sentences and as code
 
-<a id="handoverschedule"></a>**Build the two-line schedule** (`handover/schedule`)
+<a id="handoverentries"></a>**Keep the schedule** (`handover/entries`)
 
-The first Manifest, along which the Run Ahead of the Stand carries the clock.
+The entries of the schedule, the line at each Site, what holds an entry, and the forecast that every date on the Manifest comes from. Also the hours of the pad and of the assembly building.
 
-- builder, interface, size M
+- builder, core, size M
 - Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-sites](#grounddoc-sites), [handover/tests](#handovertests)
-- Owns: `crates/helio-ui-manifest`
-- Delivers: The Manifest, Run Ahead, through decades to the crossing
+- Owns: `crates/helio-world-agency`, `packs/base/sites/pad`, `packs/base/sites/stand`
+- Must turn to passing: SIT-02 to 05, SIT-07, SIT-09, SIT-10
+- Delivers: The Manifest
 
 <a id="handovermargins"></a>**Show the worst case** (`handover/margins`)
 
-A small Margin Sheet that a delegated flight must clear.
+A small Margin Sheet that a delegated flight must clear. Also the page of an Envelope in the Record, with the region that its flights have shown.
 
 - builder, interface, size M
-- Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-families](#grounddoc-families), [handover/tests](#handovertests)
-- Owns: `crates/helio-ui-bench`, `crates/helio-design`
+- Starts after: [handover/interfaces](#handoverinterfaces), [ground/doc-families](#grounddoc-families), [ground/doc-envelopes](#grounddoc-envelopes), [handover/tests](#handovertests)
+- Owns: `crates/helio-ui-bench`, `crates/helio-design`, `crates/helio-ui-record`
+- Must turn to passing: BEN-33
 - Delivers: The Margin Sheet
+
+<a id="handoverschedule"></a>**Build the two-line schedule** (`handover/schedule`)
+
+The first Manifest: its chart, its lines and its list, along which the Run Ahead of the Stand carries the clock.
+
+- builder, interface, size M
+- Starts after: [handover/entries](#handoverentries), [handover/tests](#handovertests)
+- Owns: `crates/helio-ui-manifest`
+- Must turn to passing: SIT-11
+- Delivers: The Manifest, Run Ahead, through decades to the crossing
 
 <a id="handovergame"></a>**Put the Handover together** (`handover/game`)
 
 Fly, capture, edit, supervise, certify, then let it leave without you. Fixes what does not fit together.
 
-- builder, integration, size M
+- builder, integration, size L
 - Starts after: [handover/jobs](#handoverjobs), [handover/certify](#handovercertify), [handover/draft](#handoverdraft), [handover/schedule](#handoverschedule), [handover/margins](#handovermargins), [handover/tests](#handovertests)
 - Owns: `crates/helio-game`, `crates/helio-save`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: IFC-12
+- Must turn to passing: IFC-12, REC-34, REC-35, REC-37, PAC-42 to 44, PAC-46, PAC-47, SIT-06, SIT-08, SIT-12, SIT-13
 
 <a id="handoverheadless"></a>**Hand over without a screen** (`handover/headless`)
 
@@ -1126,15 +1159,16 @@ The tables that document 13, section 6, lists for orbit and return. The record o
 Interfaces for orbital flight, coasting fleets, the planner, workforce, Commitments and Studies. Creates the empty crates.
 
 - technical director, core, size M, may start before [judge/handover](#judgehandover) if Puyang allows working ahead
-- Starts after: [handover/game](#handovergame), [ask/orbit-budget](#askorbit-budget)
+- Starts after: [handover/game](#handovergame), [ask/orbit-budget](#askorbit-budget), [ground/doc-sites](#grounddoc-sites)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
+- Must turn to passing: SIT-14
 
 <a id="orbitearth"></a>**Ship all of Earth** (`orbit/earth`)
 
-Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measured map of night lights that we may use, and ships it with its credit.
+Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measured map of night lights that we may use, and ships it with its credit. Its code says of a point and of an area whether it is sea, and makes the second file of a launch site (docs/design/sites/08, section 8.9).
 
 - builder, data, size M
-- Starts after: [judge/handover](#judgehandover), [seat/earth-data](#seatearth-data)
+- Starts after: [judge/handover](#judgehandover), [seat/earth-data](#seatearth-data), [ground/doc-sites](#grounddoc-sites)
 - Owns: `packs/base/bodies/earth`, `crates/helio-terrain`
 
 <a id="orbittry-agency"></a>**Try release 1's agency roughly** (`orbit/try-agency`)
@@ -1199,7 +1233,7 @@ The upper air, long entries, side heating, burn-through and the radio blackout.
 - builder, physics, size L, may start before [judge/handover](#judgehandover) if Puyang allows working ahead
 - Starts after: [orbit/interfaces](#orbitinterfaces), [orbit/inputs](#orbitinputs), [seat/air](#seatair), [seat/entry](#seatentry), [orbit/physics-tests](#orbitphysics-tests)
 - Owns: `crates/sim-atmosphere`, `crates/sim-atmosphere-entry`
-- Builds models: AER-M2, AER-M13, AER-M15, AER-M16, AER-M18
+- Builds models: AER-M2, AER-M13, AER-M15, AER-M16, AER-M18, AER-M21
 - Makes bigger: AER-M7, AER-M9, AER-M11, AER-M17, AER-M19
 
 <a id="orbitguidance"></a>**Point, track and talk** (`orbit/guidance`)
@@ -1253,20 +1287,22 @@ Changes of regime, a coasting fleet, and the campaign clock.
 
 <a id="orbitfamilies"></a>**Open the first part families** (`orbit/families`)
 
-Guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All five are open on day one of a campaign.
+Hull sections with fins, guidance, recovery and instruments that the player shapes at the Bench, not only the engine and tank. All are open on day one of a campaign. Also the sounding rocket that a campaign begins with, as a vehicle file.
 
 - builder, content, size L
 - Starts after: [judge/handover](#judgehandover), [seat/shapes](#seatshapes), [handover/margins](#handovermargins), [ground/doc-families](#grounddoc-families), [orbit/tests](#orbittests)
-- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`
+- Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/recovery`, `packs/base/families/guidance`, `packs/base/families/instruments`, `packs/base/families/structure`, `packs/base/reference/sounding-rocket`
+- Must turn to passing: BEN-34, BEN-35, BEN-37, BEN-38, BEN-48
 - Delivers: Family: guidance and avionics, Family: recovery, Family: instruments
 
 <a id="orbitworkforce"></a>**Give the agency a workforce** (`orbit/workforce`)
 
-The first workforce, first Commitments and first Studies, enough for the opening hours.
+The workforce, how it grows and shrinks, Pace, the first promises and the first Study, enough for the opening hours.
 
 - builder, core, size M
 - Starts after: [judge/handover](#judgehandover), [ground/doc-sites](#grounddoc-sites), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests), [orbit/interfaces](#orbitinterfaces)
 - Owns: `crates/helio-world-agency`, `packs/base/campaign`
+- Must turn to passing: REC-45, SIT-16 to 18
 - Delivers: Studies
 
 <a id="orbitfar-space"></a>**Model the far edge and Jupiter's belts** (`orbit/far-space`)
@@ -1285,6 +1321,7 @@ Stages, fairing, power and communications families, and a one-person orbital cap
 - builder, content, size L
 - Starts after: [orbit/families](#orbitfamilies), [orbit/tests](#orbittests)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `packs/base/families/capsule`, `packs/base/families/separation`, `packs/base/families/fairing`, `packs/base/families/power`, `packs/base/families/communications`, `packs/base/families/structure`, `packs/base/reference/orbital`
+- Must turn to passing: BEN-40
 
 <a id="orbitwiring"></a>**Connect the orbital physics** (`orbit/wiring`)
 
@@ -1302,6 +1339,7 @@ Bands on a coasting craft and on the upper air, narrowed by tracking.
 - builder, core, size M
 - Starts after: [judge/handover](#judgehandover), [orbit/wiring](#orbitwiring), [orbit/tests](#orbittests)
 - Owns: `crates/helio-belief`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
+- Must turn to passing: REC-39
 - Builds models: PRE-M14, WLD-M1, WLD-M2, WLD-M4
 - Makes bigger: PRE-M4, PRE-M7 to M13
 
@@ -1311,8 +1349,8 @@ Burns and aims, waits that last years, ground runs, standing orders and the Watc
 
 - builder, core, size L
 - Starts after: [judge/handover](#judgehandover), [handover/certify](#handovercertify), [orbit/wiring](#orbitwiring), [orbit/tests](#orbittests)
-- Owns: `crates/helio-procedure`, `packs/base/procedures/orbit`
-- Must turn to passing: PRC-09 to 13, PRC-17
+- Owns: `crates/helio-procedure`, `packs/base/procedures/orbit`, `packs/base/procedures/long-shot`
+- Must turn to passing: PRC-09 to 13, PRC-17, PAC-50
 - Makes bigger: GNC-M18
 - Delivers: Procedure: ascent to orbit, Procedure: deorbit, entry and splashdown
 
@@ -1359,7 +1397,7 @@ Plan a burn by dragging it, with its band, from the Pull-Back.
 - builder, interface, size L
 - Starts after: [judge/handover](#judgehandover), [orbit/belief](#orbitbelief), [ground/doc-certification](#grounddoc-certification), [orbit/tests](#orbittests)
 - Owns: `crates/helio-ui-map`
-- Must turn to passing: RUN-22, RUN-23, IFC-19
+- Must turn to passing: RUN-22, RUN-23, IFC-19, PAC-55
 - Delivers: Trajectory planning, interplanetary included
 
 <a id="orbitlong-shot-proof"></a>**Prove the Long Shot is buildable** (`orbit/long-shot-proof`)
@@ -1374,12 +1412,12 @@ A probe made of parts that release 1 has, with a plain probe bus and standing or
 
 <a id="orbitfirst-hours"></a>**Build the first two hours** (`orbit/first-hours`)
 
-A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall.
+A new campaign from the first firing to the first hand-over, a start screen that puts a player in a seat within five minutes, the orbit Scenario with its Copilot, and the path over the orbit wall. Also the Earth's page of the Atlas and the first lines of the Chronicle, to which these hours lead.
 
 - builder, interface, size L
 - Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-walls](#grounddoc-walls), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
-- Owns: `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`, `packs/base/reference/sounding-rocket`
-- Must turn to passing: IFC-11
+- Owns: `crates/helio-ui-record`, `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`
+- Must turn to passing: IFC-11, TCH-19 to 21, SIT-15
 - Delivers: A campaign from 1 January 1951, Procedure: sounding rocket, Help: guided steps
 
 <a id="orbitgame"></a>**Put orbit and return together** (`orbit/game`)
@@ -1389,7 +1427,7 @@ Uncrewed first, then crewed: launch, orbit, a day of living there, deorbit and s
 - builder, integration, size L
 - Starts after: [orbit/tests](#orbittests), [orbit/wiring](#orbitwiring), [orbit/planner](#orbitplanner), [orbit/procedures](#orbitprocedures), [orbit/saves](#orbitsaves), [orbit/first-hours](#orbitfirst-hours), [orbit/launcher](#orbitlauncher), [orbit/picture](#orbitpicture), [orbit/earth](#orbitearth), [orbit/music](#orbitmusic)
 - Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: RUN-25, SAV-05
+- Must turn to passing: RUN-25, SAV-05, BEN-36, BEN-39, BEN-45, BEN-46, REC-36, REC-41, PAC-49, PAC-51
 
 <a id="orbitspeed"></a>**Meet the frame rate on real machines** (`orbit/speed`)
 
@@ -1442,10 +1480,10 @@ Packages in one row can run at the same time. A row can start before the row abo
 |---|---|
 | 1 | [release/inputs](#releaseinputs), [release/interfaces](#releaseinterfaces) |
 | 2 | [release/tests](#releasetests), [release/physics-tests](#releasephysics-tests) |
-| 3 | [release/paths](#releasepaths), [release/weather](#releaseweather), [release/storms](#releasestorms), [release/hardware](#releasehardware), [release/hazards](#releasehazards), [release/worlds](#releaseworlds), [release/agency](#releaseagency), [release/families](#releasefamilies), [release/worlds-close](#releaseworlds-close), [release/sites](#releasesites), [release/voices](#releasevoices), [release/procedures](#releaseprocedures), [release/saves](#releasesaves) |
-| 4 | [release/radiation](#releaseradiation), [release/manifest](#releasemanifest), [release/record](#releaserecord), [release/crew-families](#releasecrew-families), [release/more-sites](#releasemore-sites) |
-| 5 | [release/wiring](#releasewiring), [release/crew](#releasecrew), [release/solid-motors](#releasesolid-motors), [release/satellites](#releasesatellites), [release/access](#releaseaccess) |
-| 6 | [release/long-shot](#releaselong-shot) |
+| 3 | [release/paths](#releasepaths), [release/weather](#releaseweather), [release/storms](#releasestorms), [release/hardware](#releasehardware), [release/hazards](#releasehazards), [release/worlds](#releaseworlds), [release/agency](#releaseagency), [release/names](#releasenames), [release/families](#releasefamilies), [release/worlds-close](#releaseworlds-close), [release/sites](#releasesites), [release/voices](#releasevoices), [release/procedures](#releaseprocedures), [release/saves](#releasesaves) |
+| 4 | [release/radiation](#releaseradiation), [release/founding](#releasefounding), [release/record](#releaserecord), [release/crew-families](#releasecrew-families), [release/more-sites](#releasemore-sites) |
+| 5 | [release/wiring](#releasewiring), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/solid-motors](#releasesolid-motors), [release/satellites](#releasesatellites) |
+| 6 | [release/long-shot](#releaselong-shot), [release/access](#releaseaccess) |
 | 7 | [release/library](#releaselibrary), [release/way-home](#releaseway-home) |
 | 8 | [release/campaign](#releasecampaign) |
 | 9 | [release/headless](#releaseheadless) |
@@ -1455,7 +1493,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 <a id="releaseinputs"></a>**Settle numbers for release 1** (`release/inputs`)
 
-The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. And the campaign document's open asks for release 1, S1 to S10 in docs/design/campaign/06. Start from the notes in /mnt/project-files/production/simulation-inputs.md.
+The tables that document 13, section 6, lists for release 1: moons of Jupiter and Saturn, gravity fields, radiation belts and cosmic rays, debris, and 20,000 sampled atmospheres. The belt data stay out of the repository until a lawyer has read their terms. Also check values from JPL Horizons, solid grain tables, and monthly temperatures for each of the three launch sites, because our general formula is 10 K or more too cold in winter in northern Europe and on the Alaskan coast. And the campaign document's open asks for release 1, S1 to S10 in docs/design/campaign/06. Start from the notes in /mnt/project-files/production/simulation-inputs.md. Also what ends a state in which a person can't act, which docs/design/crew/07, section 7.8, leaves open.
 
 - simulation team, data, size L, may start before [judge/orbit](#judgeorbit), documents only
 - Starts after: [orbit/inputs](#orbitinputs)
@@ -1463,7 +1501,7 @@ The tables that document 13, section 6, lists for release 1: moons of Jupiter an
 
 <a id="releaseinterfaces"></a>**Freeze the release interfaces** (`release/interfaces`)
 
-The last large change to shared parts before release. Creates the empty crates.
+The last large change to shared parts before release. Creates the empty crates. Settles how the build of the content gets the results of the tests, which the Record shows against real missions.
 
 - technical director, core, size M
 - Starts after: [judge/orbit](#judgeorbit), [ask/feel-list](#askfeel-list)
@@ -1549,12 +1587,23 @@ What the agency believes about each body in 1951, and how probe data narrows it.
 
 <a id="releaseagency"></a>**Run the agency** (`release/agency`)
 
-Commitments and what they earn, stores and throughput, Studies and their prerequisites, and the antenna of 64 to 70 m that can hear the crossing.
+Every kind of promise and what a kept one earns, and all Studies with their prerequisites.
 
-- builder, core, size L
+- builder, core, size M
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/workforce](#orbitworkforce), [ground/doc-sites](#grounddoc-sites), [release/tests](#releasetests)
 - Owns: `crates/helio-world-agency`, `packs/base/campaign`
-- Delivers: Workforce, Commitments, Studies, A 64 to 70 m antenna that can hear the crossing
+- Must turn to passing: SIT-21, SIT-26
+- Delivers: Workforce, Commitments, Studies
+
+<a id="releasenames"></a>**Write the lists of names** (`release/names`)
+
+Given and family names from 24 naming traditions for the people of the agency, each checked against an open source, and the tool that keeps the names of real astronauts out.
+
+- builder, content, size S
+- Starts after: [release/interfaces](#releaseinterfaces), [ground/doc-crew](#grounddoc-crew), [release/tests](#releasetests)
+- Owns: `packs/base/names`, `tools/names`
+- Must turn to passing: PPL-07
+- Delivers: Crew
 
 <a id="releasefamilies"></a>**Finish the probe families** (`release/families`)
 
@@ -1563,6 +1612,7 @@ Probe bus, power with radioisotope generators opened by a Study, and communicati
 - builder, content, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [release/inputs](#releaseinputs), [orbit/launcher](#orbitlauncher), [ground/doc-families](#grounddoc-families), [release/tests](#releasetests)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/probe`, `packs/base/families/power`, `packs/base/families/communications`
+- Must turn to passing: BEN-41, BEN-42
 - Delivers: Family: probe bus, Family: power, Family: communications, Radioisotope generators, opened by a Study
 
 <a id="releaseworlds-close"></a>**Bring the Moon and Jupiter close** (`release/worlds-close`)
@@ -1580,8 +1630,9 @@ Close detail for both, every other listed body from afar, and a crewed vehicle s
 The assembly building, recovery ship, range stations, and the three launch sites Cape Canaveral, Kourou and Kodiak, each with the site file that docs/design/campaign/06 asks for (A7).
 
 - builder, content, size L
-- Starts after: [release/interfaces](#releaseinterfaces), [ground/campaign](#groundcampaign), [seat/earth-data](#seatearth-data), [orbit/earth](#orbitearth), [release/tests](#releasetests)
+- Starts after: [release/interfaces](#releaseinterfaces), [ground/campaign](#groundcampaign), [ground/doc-sites](#grounddoc-sites), [seat/earth-data](#seatearth-data), [orbit/earth](#orbitearth), [release/tests](#releasetests)
 - Owns: `packs/base/sites`, `packs/base/bodies/earth`
+- Must turn to passing: SIT-24
 - Delivers: Site: assembly building, Site: recovery ship, Site: range and tracking stations, Several launch sites
 
 <a id="releasevoices"></a>**Give the radio a voice** (`release/voices`)
@@ -1601,7 +1652,7 @@ The whole grammar, waivers, content packs, shareable files, and editing by keybo
 - builder, core, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/procedures](#orbitprocedures), [ground/doc-certification](#grounddoc-certification), [release/tests](#releasetests)
 - Owns: `crates/helio-procedure`, `crates/helio-procedure-draft`, `crates/helio-ui-procedure`, `crates/helio-content-load`
-- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17
+- Must turn to passing: PRC-14, PRC-15, CON-13, SAV-16, SAV-17, REC-56, PAC-52
 - Makes bigger: GNC-M18
 - Delivers: Waivers, Shareable files, Procedures as sentences and as code
 
@@ -1625,15 +1676,15 @@ Belts, planetary fields, cosmic rays and effects on hardware, and the models of 
 - Makes bigger: SWX-M1, SWX-M4, SWX-M10, SWX-M11, SWX-M14
 - Delivers: Space weather
 
-<a id="releasemanifest"></a>**Grow the Manifest** (`release/manifest`)
+<a id="releasefounding"></a>**Found and grow Sites** (`release/founding`)
 
-Many flights at once, stores, queues, alerts by exception, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's.
+Founding, changing and closing Sites, stores and throughput, several pads for one entry, and the antenna of 64 to 70 m that can hear the crossing. Tunes the calendar of the era at three paces.
 
-- builder, interface, size L
-- Starts after: [release/agency](#releaseagency), [orbit/first-hours](#orbitfirst-hours), [release/tests](#releasetests)
-- Owns: `crates/helio-ui-manifest`, `crates/helio-ui`
-- Must turn to passing: IFC-22, IFC-26
-- Delivers: The Manifest, Run Ahead, through decades to the crossing
+- builder, core, size M
+- Starts after: [release/agency](#releaseagency), [release/sites](#releasesites), [release/tests](#releasetests)
+- Owns: `crates/helio-world-agency`, `packs/base/campaign`
+- Must turn to passing: SIT-22, SIT-23, SIT-25
+- Delivers: Workforce, A 64 to 70 m antenna that can hear the crossing
 
 <a id="releaserecord"></a>**Build the whole Record** (`release/record`)
 
@@ -1642,6 +1693,7 @@ Heritage, Atlas, Chronicle with its Almanac page, Inquiries, and the validation 
 - builder, interface, size L
 - Starts after: [release/interfaces](#releaseinterfaces), [release/worlds](#releaseworlds), [ground/doc-envelopes](#grounddoc-envelopes), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-record`, `packs/base/text/chronicle`
+- Must turn to passing: REC-52 to 54
 - Delivers: Record: Heritage, Record: Atlas, Record: Chronicle with its Almanac page, Record: Inquiries, The validation page
 
 <a id="releasecrew-families"></a>**Finish the crewed families** (`release/crew-families`)
@@ -1651,6 +1703,7 @@ Capsule and heat shield, reaction control, and separation and fairing, shaped by
 - builder, content, size L
 - Starts after: [release/families](#releasefamilies), [release/tests](#releasetests)
 - Owns: `crates/helio-shape`, `crates/helio-content`, `crates/helio-design`, `crates/helio-ui-bench`, `packs/base/families/capsule`, `packs/base/families/thrusters`, `packs/base/families/separation`, `packs/base/families/fairing`
+- Must turn to passing: BEN-44
 - Delivers: Family: capsule and heat shield, Family: reaction control, Family: separation and fairing
 
 <a id="releasemore-sites"></a>**Add more launch sites** (`release/more-sites`)
@@ -1670,13 +1723,24 @@ Every new model of release 1 called in the right order, in the game and in the h
 - Starts after: [release/paths](#releasepaths), [release/weather](#releaseweather), [release/radiation](#releaseradiation), [release/hardware](#releasehardware), [release/hazards](#releasehazards), [release/agency](#releaseagency), [release/tests](#releasetests)
 - Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
 
+<a id="releasemanifest"></a>**Grow the Manifest** (`release/manifest`)
+
+Many flights at once, stores, queues, alerts by exception, the panel of a waiver, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's.
+
+- builder, interface, size L
+- Starts after: [release/founding](#releasefounding), [orbit/first-hours](#orbitfirst-hours), [release/procedures](#releaseprocedures), [release/tests](#releasetests)
+- Owns: `crates/helio-ui-manifest`, `crates/helio-ui`
+- Must turn to passing: IFC-22, IFC-26, PAC-45
+- Delivers: The Manifest, Run Ahead, through decades to the crossing
+
 <a id="releasecrew"></a>**Build crew careers** (`release/crew`)
 
-Joining, with the mark a person keeps for life, qualifications, dose budgets, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight.
+Joining, with the name and the mark a person keeps for life, training and qualifications, dose budgets, careers, the page of a person, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight.
 
 - builder, core, size L
-- Starts after: [release/interfaces](#releaseinterfaces), [ground/doc-crew](#grounddoc-crew), [release/hazards](#releasehazards), [release/radiation](#releaseradiation), [release/record](#releaserecord), [release/tests](#releasetests)
+- Starts after: [release/interfaces](#releaseinterfaces), [ground/doc-crew](#grounddoc-crew), [release/hazards](#releasehazards), [release/radiation](#releaseradiation), [release/record](#releaserecord), [release/names](#releasenames), [release/sites](#releasesites), [release/tests](#releasetests)
 - Owns: `crates/helio-world-crew`, `crates/helio-ui-crew`
+- Must turn to passing: PPL-08, PPL-10, PPL-11, PPL-13 to 15, PPL-19, PPL-21, PPL-24
 - Delivers: Crew, Grounding by Inquiry
 
 <a id="releasesolid-motors"></a>**Add the solid motor family** (`release/solid-motors`)
@@ -1686,6 +1750,7 @@ Solid motors a player can design.
 - builder, content, size S, number 3 to be cut
 - Starts after: [release/crew-families](#releasecrew-families), [release/tests](#releasetests), [release/hardware](#releasehardware)
 - Owns: `packs/base/families/solid`
+- Must turn to passing: BEN-47
 - Delivers: Family: solid motor
 
 <a id="releasesatellites"></a>**Let players build satellite networks** (`release/satellites`)
@@ -1697,6 +1762,16 @@ Navigation and relay satellites as things the player designs and keeps running.
 - Owns: `packs/base/reference/satellites`, `packs/base/procedures/satellites`
 - Delivers: Navigation and relay satellites
 
+<a id="releaselong-shot"></a>**Fly the Long Shot** (`release/long-shot`)
+
+The reference probe, its Jupiter window, its standing orders and the reading of the crossing, plannable without the code view, with a list of windows that shows what each one costs and gains. Also the lunar flyby.
+
+- builder, integration, size L
+- Starts after: [release/wiring](#releasewiring), [release/families](#releasefamilies), [release/procedures](#releaseprocedures), [orbit/planner](#orbitplanner), [orbit/long-shot-proof](#orbitlong-shot-proof)
+- Owns: `packs/base/reference/long-shot`, `packs/base/procedures/long-shot`, `packs/base/procedures/lunar-flyby`, `crates/helio-ui-map`, `crates/helio-ui-console`
+- Must turn to passing: IFC-04, IFC-25, PAC-48, PAC-54, PAC-56, PAC-59
+- Delivers: Procedure: the Long Shot and its standing orders, Procedure: uncrewed lunar flyby, Trajectory planning, interplanetary included
+
 <a id="releaseaccess"></a>**Make it playable for everyone** (`release/access`)
 
 Text sizes, contrast, captions, reduced flash and motion, one-handed input, and every control by keyboard or gamepad.
@@ -1707,23 +1782,14 @@ Text sizes, contrast, captions, reduced flash and motion, one-handed input, and 
 - Must turn to passing: REN-26, IFC-10
 - Delivers: The accessibility floor
 
-<a id="releaselong-shot"></a>**Fly the Long Shot** (`release/long-shot`)
-
-The reference probe, its Jupiter window, its standing orders and the reading of the crossing, plannable without the code view, with a list of windows that shows what each one costs and gains. Also the lunar flyby.
-
-- builder, integration, size L
-- Starts after: [release/wiring](#releasewiring), [release/families](#releasefamilies), [release/procedures](#releaseprocedures), [orbit/planner](#orbitplanner), [orbit/long-shot-proof](#orbitlong-shot-proof)
-- Owns: `packs/base/reference/long-shot`, `packs/base/procedures/long-shot`, `packs/base/procedures/lunar-flyby`, `crates/helio-ui-map`, `crates/helio-ui-console`
-- Must turn to passing: IFC-04, IFC-25
-- Delivers: Procedure: the Long Shot and its standing orders, Procedure: uncrewed lunar flyby, Trajectory planning, interplanetary included
-
 <a id="releaselibrary"></a>**Ship vehicles, Scenarios and Free Flight** (`release/library`)
 
-A finished vehicle for every reference Procedure, a satellite launcher with its satellite, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless.
+A finished vehicle for every reference Procedure, a satellite launcher with its satellite, the Procedures of a radar session and of a satellite's disposal, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless.
 
 - builder, content, size L
 - Starts after: [release/crew-families](#releasecrew-families), [release/procedures](#releaseprocedures), [release/long-shot](#releaselong-shot), [release/sites](#releasesites), [release/tests](#releasetests)
-- Owns: `packs/base/reference/library`, `packs/base/reference/scenarios`, `crates/helio-ui-start`
+- Owns: `packs/base/reference/library`, `packs/base/reference/scenarios`, `packs/base/procedures/library`, `crates/helio-ui-start`
+- Must turn to passing: PAC-57
 - Delivers: Reference vehicles, Six Scenarios, Free Flight, A satellite launcher with a satellite
 
 <a id="releaseway-home"></a>**Show the way home before a flight** (`release/way-home`)
@@ -1733,7 +1799,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, interface, size S
 - Starts after: [release/long-shot](#releaselong-shot), [release/crew](#releasecrew), [release/sites](#releasesites), [release/tests](#releasetests)
 - Owns: `crates/helio-ui-map`, `crates/helio-ui-console`
-- Must turn to passing: IFC-23, IFC-24
+- Must turn to passing: IFC-23, IFC-24, PPL-20
 - Delivers: Trajectory planning, interplanetary included, Crew
 
 <a id="releasecampaign"></a>**Build the whole Era I campaign** (`release/campaign`)
@@ -1741,8 +1807,9 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 1 January 1951 to the crossing: Studies, Commitments, capstones, Checkrides, all Help and the four Rules.
 
 - builder, integration, size L
-- Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures)
+- Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures), [release/saves](#releasesaves)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
+- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40, PAC-53, PAC-58, PPL-09, PPL-12, PPL-16 to 18, PPL-22, PPL-23, SIT-19, SIT-20
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)
@@ -1752,7 +1819,7 @@ An agent plays from the first firing to the crossing every week, and writes the 
 - test author, tests, size L
 - Starts after: [release/campaign](#releasecampaign), [release/tests](#releasetests), [release/saves](#releasesaves), [release/worlds-close](#releaseworlds-close), [release/physics-tests](#releasephysics-tests)
 - Owns: `conformance/headless-release`, `conformance/register/headless-release`, `packs/base/scenarios/last-watts`
-- Must turn to passing: TST-16, CON-12
+- Must turn to passing: TST-16, CON-12, REC-48, REC-49, REC-51, REC-55, REC-57, PPL-25
 - Delivers: A headless campaign, static fire to crossing, Six Scenarios
 
 <a id="releasegame"></a>**Put release 1 together** (`release/game`)
@@ -1810,7 +1877,7 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | The Seat | 2.5 | [seat/cockpit](#seatcockpit) |
 | The Console | 2.5 | [stand/console](#standconsole) |
 | The Bench | 2.5 | [stand/bench](#standbench) |
-| The Manifest | 2.5 | [handover/schedule](#handoverschedule), [release/manifest](#releasemanifest) |
+| The Manifest | 2.5 | [handover/entries](#handoverentries), [handover/schedule](#handoverschedule), [release/manifest](#releasemanifest) |
 | The Pull-Back | 2.5 | [seat/pull-back](#seatpull-back) |
 | Help: guided steps | 8.1 | [seat/help](#seathelp), [orbit/first-hours](#orbitfirst-hours), [release/campaign](#releasecampaign) |
 | Help: plain, working or raw wording | 8.1 | [seat/help](#seathelp), [release/campaign](#releasecampaign) |
@@ -1822,10 +1889,10 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | Shareable files | 7.11 | [release/procedures](#releaseprocedures) |
 | Procedures as sentences and as code | 2.3 | [handover/draft](#handoverdraft), [release/procedures](#releaseprocedures) |
 | Waivers | 5.11 | [release/procedures](#releaseprocedures) |
-| Workforce | 7.4 | [stand/calendar](#standcalendar), [release/agency](#releaseagency) |
+| Workforce | 7.4 | [stand/calendar](#standcalendar), [release/agency](#releaseagency), [release/founding](#releasefounding) |
 | Commitments | 7.4 | [release/agency](#releaseagency) |
 | Studies | 6.7 | [orbit/workforce](#orbitworkforce), [release/agency](#releaseagency) |
-| Crew | 7.6 | [release/crew](#releasecrew), [release/way-home](#releaseway-home) |
+| Crew | 7.6 | [release/names](#releasenames), [release/crew](#releasecrew), [release/way-home](#releaseway-home) |
 | Grounding by Inquiry | 7.6 | [release/crew](#releasecrew) |
 | Launch weather | 11.2 | [release/weather](#releaseweather) |
 | Space weather | 11.2 | [release/storms](#releasestorms), [release/radiation](#releaseradiation) |
@@ -1852,7 +1919,7 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | Site: assembly building | 11.2 | [release/sites](#releasesites) |
 | Site: pad | 11.2 | [seat/definitions](#seatdefinitions) |
 | Site: range and tracking stations | 11.2 | [release/sites](#releasesites) |
-| A 64 to 70 m antenna that can hear the crossing | 6.10 | [release/agency](#releaseagency) |
+| A 64 to 70 m antenna that can hear the crossing | 6.10 | [release/founding](#releasefounding) |
 | Site: recovery ship | 11.2 | [release/sites](#releasesites) |
 | Several launch sites | 9.1 | [release/sites](#releasesites), [release/more-sites](#releasemore-sites) |
 | Record: Heritage | 7 | [release/record](#releaserecord) |
@@ -1874,5 +1941,5 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 
 ## Left for later releases
 
-- Acceptance checks: SAV-09, SAV-15, SAV-22, RUN-17, RUN-26, RUN-27, REN-24, ART-33, AUD-13
+- Acceptance checks: SAV-09, SAV-15, SAV-22, RUN-17, RUN-26, RUN-27, REN-24, ART-33, AUD-13, REC-58
 - Simulation models: ADV-M1 to M16, CRW-M6, CRW-M16, CRW-M18, FLR-M11, GNC-M10, GNC-M11, IND-M1 to M4, IND-M6 to M13, ORB-M13, PRP-M15, PRP-M19, PRP-M20, SRF-M4, SRF-M6 to M8, SRF-M10 to M14, STR-M15, STR-M16, SWX-M12, THP-M8, THP-M10, THP-M14, THP-M16, THP-M17, WLD-M8

@@ -426,21 +426,23 @@ Step with the explicit midpoint method at 10 ms. $E$ may not fall below 0. Rated
 
 | Cycle | Main valve opens in | Turbine valve starts, then ramps | $P_{start}$, duration | Spool time $\tau_s$ | Time to 90% | Shutdown impulse, seconds of full thrust |
 |---|---|---|---|---|---|---|
-| Gas generator, peroxide turbine | 0.4 s | 0.3 s, 0.5 s | 0.25, 1.0 s | 0.35 s | 0.77 s | 0.38, with a peroxide turbine 1.05 |
-| Expander | 0.5 s | 0.2 s, 2.0 s | 0.06, 3.0 s | 0.40 s | 2.05 s | 0.39 |
-| Oxygen-rich staged | 0.5 s | 0.5 s, 1.5 s | 0.25, 1.0 s | 0.90 s | 2.52 s | 0.46 |
-| Fuel-rich staged | 0.7 s | 0.7 s, 3.0 s | 0.20, 1.5 s | 0.90 s | 3.93 s | 0.46 |
+| Gas generator, peroxide turbine | 0.4 s | 0.3 s, 0.5 s | 0.25, 1.0 s | 0.35 s | 0.77 s | 0.37, with a peroxide turbine 1.05 |
+| Expander | 0.5 s | 1.4 s, 0.2 s | 0.02, 3.0 s | 0.25 s | 1.89 s | 0.085 |
+| Oxygen-rich staged | 0.5 s | 0.5 s, 1.5 s | 0.25, 1.0 s | 0.90 s | 2.52 s | 0.45 |
+| Fuel-rich staged | 0.7 s | 0.7 s, 3.0 s | 0.20, 1.5 s | 0.90 s | 3.93 s | 0.45 |
 | Full flow | 0.5 s | 0.5 s, 1.5 s | 0.25, 1.0 s | 0.60 s | 2.22 s | 0.42 |
 
 For the expander and the fuel-rich hydrogen cycle, $P_{start}$ is heat stored in the cooling jacket. For the others it is a cartridge, spin bottle or peroxide charge, one per start.
 
-Shutdown closes the turbine valve over 0.25 s, then the main valve between 0.3 and 0.7 s. The times are plausible, not fitted, because no start record of a 1950s engine was found.
+Shutdown closes the turbine valve over 0.25 s, then the main valve between 0.3 and 0.7 s. The times are plausible, not fitted, except for the expander's. No start record of a 1950s engine was found.
+
+**The expander is fitted to a real engine,** the RL10A-3-3A [19]. Its chamber lights at a tenth of rated pressure or less and stays there while the cooling jacket warms the turbine's gas. Full thrust then comes within about 0.3 s. Its main valve closes between 0.05 and 0.11 s, so hardly any impulse follows a cutoff. The model has one start, and the real engine never starts twice alike. Nine starts took 1.43 to 2.56 s to reach 42% of the pressure [19]. The model takes 1.92 s, which is their mean. Single starts came up to 0.5 s earlier and 0.6 s later. A second start in space took 0.8 s longer than the first one of another flight, and the model doesn't have that (PRP-V16). NASA's own model of the engine gets it from a colder jacket, which the report calls a guess.
 
 **Peroxide-turbine engines of the 1950s stop slowly.** Close their turbine valve over 1.2 s and the main valve between 0.3 and 3.2 s. Thrust falls to half after 0.9 s, to 10% after 2.1 s and to nothing after 3.2 s, which decides how a night firing ends. This is a fit to one flight. A Redstone gained 43 m/s after cutoff, which takes about 1.0 s of full thrust, and its report expected zero thrust 3.2 s after cutoff ([reconstruction](missions/suborbital-mercury-redstone-3.md)). The shorter schedule gives 13 m/s.
 
 One record disagrees. When the first Mercury-Redstone was cut off just as it lifted from its pad, its chamber pressure was gone 0.7 to 0.8 s later [41], as the shorter schedule gives (0.70 s). The reason for the difference isn't known. Use the shorter schedule for a cutoff in the first 2 s of thrust and the longer one after that (Tuned).
 
-**Delays and spreads** (Tuned). First thrust comes 0.3 s after the command for a pump-fed engine and 0.05 s for a pressure-fed one. The time to 90% varies by 5% from engine to engine (PRP-M18) and by another 0.03 s, one standard deviation, from start to start. The shutdown impulse varies by 5% between engines and 2% between shutdowns, and each engine carries its own value.
+**Delays and spreads** (Tuned). First thrust comes 0.3 s after the command for a pump-fed engine and 0.05 s for a pressure-fed one. The time to 90% varies by 5% from engine to engine (PRP-M18) and by another 0.03 s, one standard deviation, from start to start. Take 0.3 s from start to start for an expander: four first starts on a stand took 1.43 to 2.26 s to reach 42% of their pressure [19]. Part of that comes from different conditions at the inlet. The shutdown impulse varies by 5% between engines and 2% between shutdowns, and each engine carries its own value.
 
 Pressure-fed engines have no shaft and follow $\dot p_c=(p_{c,cmd}-p_c)/\tau$ with $\tau$ = 0.05 s below 1 kN and 0.15 s above. Electric pumps use $\tau$ = 0.25 s.
 
@@ -627,7 +629,7 @@ Values without a source are unconfirmed. Thrust is $F=0.96 C_{F,v}(\varepsilon) 
 |---|---|---|---|
 | Escape, one motor with three nozzles | 231 kN | 0.78 s | [48] |
 | Escape tower jettison | 3.5 kN | 1.3 s | [48] |
-| Retrofire, three, fired 5 s apart (interval unconfirmed) | 4.45 kN each | 10 s each | [49] |
+| Retrofire, three, fired 5 s apart | 4.45 kN each | 10 s each | [49] |
 | Separation from the booster, three | 1.78 kN each | 1 s | [49] |
 
 ### PRP-M15 Hybrid motors
@@ -666,12 +668,14 @@ $$\dot m_l=-\dot m_{out}-\dot m_{ev},\qquad \dot m_v=\dot m_{ev}-y_v\dot m_{vent
 
 The interface sits at the saturation temperature $T_i$ of the vapor's partial pressure. $T_0$ is the boiling point at $p_0$ = 1 atm, where $h_{fg}$ is taken. With this denominator, total energy balances to rounding. $Z_v$ is 0.968 for oxygen vapor and 0.905 for hydrogen. $A_i$ is the surface area, $y_v$ the vapor's mass share of the gas, and $\dot Q_u$, $\dot Q_l$ are heat to gas and liquid from document 06. During filling $\dot m_{out}$ is negative and the bulk also gains $\dot m_{in}c_l(T_{in}-T_l)$. The layer keeps the mass $m_s=\rho_lA_i\times0.05$ m, refilled from the bulk, and merges with the bulk when less than that remains.
 
-| Tuned coefficient | Free fall | Under thrust | Mixer on |
-|---|---|---|---|
-| Gas to surface $h_i$, W/(m² K) | 5 | 30 | 30 |
-| Surface to layer $h_s$ | 20 | 100 | 500 |
-| Layer to bulk $h_b$ | 2 | 10 | 500 |
-| Share of wall heat rising to the layer $f_s$ | 0.2 | 0.5 | 0 |
+| Tuned coefficient | Free fall | At rest under weight | Under thrust | Mixer on |
+|---|---|---|---|---|
+| Gas to surface $h_i$, W/(m² K) | 5 | 30 | 30 | 30 |
+| Surface to layer $h_s$ | 20 | 100 | 100 | 500 |
+| Layer to bulk $h_b$ | 2 | $k_l/0.05$ m: 2 for hydrogen, 3 for oxygen | 10 | 500 |
+| Share of the liquid's wall heat rising to the layer $f_s$ | 0.2 | 0.3 | 0.5 | 0 |
+
+"At rest under weight" is a tank on a pad, a stand or a surface from which no pump draws. Nothing stirs it, so heat gets through the layer only by conduction, with $k_l$ the liquid's conductivity. The 0.3 is fitted to a closed hydrogen tank of NASA that was 83% full [20]. For the same tank 49% full the pressure then rises at the measured rate within 8%, and 29% full it rises 20 to 28% too slowly (PRP-V18). These count as fits too, because we saw them when we chose the 0.3. The authors say that the runs at 29% may not have been quite steady. Over whole tests of 13 to 98 hours the rise ends between 20% too small and 24% too large. The coefficients under thrust are for an engine that draws from the tank. For a tank at rest they would be 5 to 65% too slow. Neither they nor those of free fall have been compared with a flight yet.
 
 When the bulk is warmer than the layer it turns over, so $h_b$ is then at least 500. Slosh of amplitude $\zeta$ in a tank of radius $R$ (from document 03) multiplies $h_i$ and $h_s$ by $1+20\zeta/R$ (Tuned), which can collapse tank pressure. The warm layer is drawn last.
 
@@ -687,7 +691,7 @@ The wall cools by the same heat. At 300 bar and 293 K the bottle holds 43 kg/m³
 
 **Transfer in orbit** (Studied for large cryogenic tanks): settle or use screens, chill the receiver, fill, top off. Flow is $\dot m=0.8A\sqrt{2\rho \Delta p}$ or pump-limited. Chilling 1,000 kg of aluminum from 293 K takes 54 kg of hydrogen, 195 kg of methane or 473 kg of oxygen when 70% of the vapor's warming is used. The receiver can stay sealed below its relief pressure.
 
-**Liquid properties.** The game reads nine liquids from [oracles/stand](../../oracles/stand/README.md): oxygen, hydrogen, methane, nitrogen, 75% ethanol, RP-1, and peroxide of 98%, 90% and 76%. Each file gives density, vapor pressure, latent heat, heat capacity, conductivity and viscosity on an even grid of temperature, with its sources and how far to trust it. Curves for nitrogen tetroxide and the hydrazines have not been made yet.
+**Liquid properties.** The game reads nine liquids from [oracles/stand](../../oracles/stand/README.md): oxygen, hydrogen, methane, nitrogen, 75% ethanol, RP-1, and peroxide of 98%, 90% and 76%. Five more are in [oracles/orbit](../../oracles/orbit/README.md): nitrogen tetroxide, hydrazine, MMH, UDMH and Aerozine-50. Each file gives density, vapor pressure, latent heat, heat capacity, conductivity and viscosity on an even grid of temperature, with its sources and how far to trust it.
 
 Vapor pressure and latent heat of the pure fluids also follow short formulas, with $X=1-T_1/T$:
 
@@ -727,6 +731,19 @@ Liquid oxygen at 70, 90, 100 and 120 K has a viscosity of 372, 196, 153 and 97 �
 | Latent heat, MJ/kg | 0.35 | 0.31 | 0.26 | 1.55 | 1.64 | 1.78 |
 
 Hot RP-1 breaks down: half of it in 167 min at 648 K, 30 min at 698 K and 11 min at 773 K [54]. Its curves end at 600 K, where that would take about 19 hours, by extrapolation. Its file also says how density rises with pressure, within 0.8% up to 690 bar.
+
+**Nitrogen tetroxide and the hydrazines,** from their files:
+
+| | N2O4, 293 K | N2O4, 343 K | Hydrazine, 293 K | MMH, 293 K | UDMH, 293 K | Aerozine-50, 293 K |
+|---|---|---|---|---|---|---|
+| Vapor pressure, kPa | 95 | 743 | 1.39 | 4.98 | 16.8 | 15.0 |
+| Density, kg/m³ | 1,447 | 1,318 | 1,008 | 876 | 791 | 903 |
+| Heat capacity, J/(kg K) | 1,570 | 1,810 | 3,070 | 2,920 | 2,790 | 3,050 |
+| Conductivity, W/(m K) | 0.134 | 0.098 | 0.32 | 0.249 | 0.159 | 0.287 |
+| Viscosity, mPa s | 0.42 | 0.23 | 0.98 | 0.85 | 0.53 | 0.88 |
+| Latent heat, MJ/kg | 0.413 | 0.459 | 1.40 | 0.88 | 0.59 | 0.98 |
+
+The vapor of nitrogen tetroxide is partly NO2, so it is lighter than N2O4 and its latent heat rises with temperature. A share $\alpha=\sqrt{K_p/(K_p+4p)}$ of it has split, with $K_p=0.1486\,e^{-6869(1/T-1/298.15)}$ bar and $p$ its own pressure in bar (Established, from the JANAF tables). That is 16% at 293 K and 31% at 343 K. In a tank its gas constant $R_v$ is $90.4(1+\alpha)$ J/(kg K).
 
 **Propellants.** Oxygen, hydrogen, methane, nitrous oxide, ammonia, xenon and krypton are from CoolProp 8.1.0 [4], and 75% ethanol, RP-1 and peroxide from the curves above. Nitrogen tetroxide is from [63], and hydrazine and its relatives from [64]. Published densities of these differ by up to 0.6%.
 
@@ -1251,7 +1268,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 428 comparisons, 372 are checked and pass, 15 are checked and miss, and 41 are fits, where the case helped to choose a setting. The script runs in one to two minutes. Another 5 are targets for the real implementation: component tests (V16 to V18) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and miss, and 113 are fits, where a setting or a tolerance was chosen with the case in view. Two of the fits lie outside their tolerance, and the table calls them misses (PRP-V16 and V18). The script runs in one to two minutes. Another 3 are targets for the real implementation: a component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1267,7 +1284,8 @@ Of the script's 428 comparisons, 372 are checked and pass, 15 are checked and mi
 | PRP-V10 | Grain mass balance | 0.5% | 0.008% | Analytic | Pass |
 | PRP-V11 | Nitrogen and hydrazine thrusters | 5% | −4.3%, −1.6% | Memory | Pass |
 | PRP-V12 | Adiabatic helium expulsion; 20 ms against 2 ms; mass and energy balance | 0.3%; 0.5%; 10⁻⁶ | −0.08%; below 0.001%; met | Analytic | Pass |
-| PRP-V13 | NRX-A6 power; $I$. $I$ of NERVA flight design, Pewee | 5% | +3.8%; **−5.5%**; −1.5%, +0.7% | [14]; memory | Pass; **miss**; pass |
+| PRP-V13 | Nuclear engines on their stand: NRX-A6 power; its $I$; $I$ of Pewee | 5% | +3.8%; **−5.5%**; +0.7% | [14]; memory | Pass; **miss**; pass |
+| PRP-V13 | Nuclear engine, NERVA flight design: $I$ | 5% | −1.5% | [14]; memory | Pass |
 | PRP-V13 | XE′ power, with one of two published flows. Its $I$ lacks an area ratio and is not scored | 5% | +2.4% | [14] | Fit |
 | PRP-V13 | Nuclear engine start, 10 ms against 1 ms | 0.5% | −0.01% | Analytic | Pass |
 | PRP-V14 | Thrust, NEXT; NSTAR thrust, flow, $I$ | 3% | −0.3%; 0.0%, −0.5%, −0.9% | [12], [13] | Pass |
@@ -1301,6 +1319,8 @@ Of the script's 428 comparisons, 372 are checked and pass, 15 are checked and mi
 | PRP-V33 | 75% alcohol file: density at 283, 293, 303 and 313 K; conductivity at 299 and 338 K | 0.5%; 5% | worst −0.08%; −2.6% | [74]; [77] | Pass |
 | PRP-V33 | Latent heat at 298 K: three peroxide files, from heats of formation; 75% alcohol file, from the pure liquids | 2% | worst +0.4%; +0.1% | [5], memory; [76] | Pass |
 | PRP-V33 | Files of oxygen at 70, 90 and 110 K, hydrogen at 16, 20 and 26 K, methane at 100, 120 and 150 K and nitrogen at 80 and 100 K, against surveys by NASA and the National Bureau of Standards: density and latent heat; vapor pressure; heat capacity; viscosity; conductivity | 0.5%; 2%; 5%; 7%; 9% | worst −0.3%; +1.3%; +4.1%; +4.5%; +6.3%. Nothing judges colder liquid, where the sources differ by up to 21% ([README of the tables](../../oracles/stand/README.md#liquids)) | [68] to [73] | Pass |
+| PRP-V33 | Files of nitrogen tetroxide, hydrazine, MMH, UDMH and Aerozine-50 at 280 and 340 K against RocketProps, which comes in part from the same handbooks: density; vapor pressure; latent heat and heat capacity; conductivity; viscosity. Three columns that differ for a known reason are left out | 0.5%; 10%; 5%; 2%; 7% | worst −0.48%; −7.2%; +3.6%; +0.8%; −6.5% | [64] | Fit |
+| PRP-V33 | Latent heat of nitrogen tetroxide at 300 and 350 K against heats of formation | 5% | −0.01%, −2.3% | JANAF tables | Fit |
 | PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition | 2%; 0.5%; 0.5% | −0.1%; 0.01%; 0.18% | [9]; [1]; Analytic | Pass |
 | PRP-V34 | The same file at 13 strengths against the check solver: molar mass, $\gamma$, heat capacity, sound speed, share of steam; viscosity against simple kinetic theory | 0.5%; 25% | worst 0.07%; +9% | [1]; [67] | Pass |
 | PRP-V35 | Pressure lost by gas heated in a narrow chamber, as a share of $p_c$: $0.21/(A_c/A_t)^2$ against heated flow, 60 cases | 0.01 | worst 0.007 | Analytic | Fit |
@@ -1315,9 +1335,15 @@ Of the script's 428 comparisons, 372 are checked and pass, 15 are checked and mi
 | PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
 | PRP-V31 | A-7 shutdown impulse against 1.0 s, longer schedule | 10% | +5.3% | [41] | Fit |
 | PRP-V31 | A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer | 10% | −4.5%; **+326%** | [41] | Pass; **miss** |
-| PRP-V16 | RL10 start and shutdown trace | 10% in time and impulse | | [19] | Target |
+| PRP-V16 | RL10A-3-3A, first start on a stand and in space: time from the command to 90% of its pressure; impulse to the end of the record, 4 and 3 s | 10% | +6.3%, +1.9%; +5.9%, **+14.0%** | [19] | Fit; fit, **miss** |
+| PRP-V16 | The same engine started again on the stand: time; impulse in 4 s | 10% | +6.3%; +4.1% | [19] | Fit |
+| PRP-V16 | Started again in space: time; impulse in 4 s | 10% | **−25.3%**; **+64%** | [19] | **Miss** |
+| PRP-V16 | Nine starts, first and second, on the stand and in space: mean time to 42% of the pressure, 1.93 s | 10% | −0.3% | [19] | Fit |
+| PRP-V16 | Impulse after cutoff on the stand and in space, 0.080 and 0.089 s of full thrust | 10% | +6.2%, −4.0% | [19] | Fit |
 | PRP-V17 | Shuttle motor thrust trace from grain drawings | 5% | | [11] | Target |
-| PRP-V18 | Hydrogen tank self-pressurization test | 20% in pressure rate | | [20] | Target |
+| PRP-V18 | Closed hydrogen tank at rest, 83% full: steady rate of pressure at 0.35, 2.0 and 3.5 W/m² | 20% | −2.2%, −1.8%, −1.0% | [20] | Fit |
+| PRP-V18 | The same tank 49% full, at 2.0 and 3.5 W/m² | 20% | +7.2%, −7.7% | [20] | Fit |
+| PRP-V18 | The same tank 29% full, at 2.0 and 3.5 W/m² | 20% | −19.9%, **−28.5%** | [20] | Fit; **miss** |
 | PRP-V19 | S-IVB coast and restart, propellant and pressure | 2% of load | | | Target |
 | PRP-V20 | Dawn propellant used over the mission | 2% | | | Target |
 
@@ -1439,7 +1465,7 @@ Read for engines, tanks and small motors:
 46. Keller, Wlokas, Kohns and Hasse, *Thermophysical properties of solutions of iron(III) nitrate-nonahydrate in mixtures of ethanol and water*, [engrXiv 1759](https://engrxiv.org/preprint/download/1759/3586). Its correlations for the solvent alone hold from 293 to 333 K.
 47. *Alcohol properties*, [viscosity of ethyl alcohol and its aqueous mixtures](https://chestofbooks.com/food/beverages/Alcohol-Properties/Viscosity-Of-Ethyl-Alcohol-And-Its-Aqueous-Mixtures.html). The value for 75% is interpolated between 70% and 80%.
 48. Baber, Carter and English, *Flight test of a Little Joe boosted full-scale spacecraft model and escape system for Project Mercury*, NASA technical memorandum, [NTRS 19670022650](https://ntrs.nasa.gov/citations/19670022650).
-49. Weebau, [Mercury](https://weebau.com/flights/mercury.htm).
+49. Weebau, [Mercury](https://weebau.com/flights/mercury.htm). The 5 s between the retrorockets are from the flight report of Mercury-Redstone 3, source 1 of the [mission page](missions/suborbital-mercury-redstone-3.md).
 50. Lee, *Qualification evaluation of the tower jettison motor for the Apollo spacecraft program launch escape system*, NASA technical note, [NTRS 19710015557](https://ntrs.nasa.gov/citations/19710015557).
 
 Read for the liquids and for limits of walls and tanks:
@@ -1472,9 +1498,12 @@ Read for the liquids and for limits of walls and tanks:
 77. Zhou, Che, Wu, Shen and He, *Thermal conductivity of DMSO + C2H5OH, DMSO + H2O, and DMSO + C2H5OH + H2O mixtures*, Journal of Chemical and Engineering Data 58, 663, 2013, in [NIST's ThermoML archive](https://trc.nist.gov/ThermoML/10.1021/je301171y.html). Values for 75% are interpolated between 70% and 80%.
 78. Special Metals, [Nickel 200 and 201](https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf). Yield strength of annealed Nickel 200 read from figure 3.
 
+Opened later, so their numbers are out of order:
+
+19. Binder, Tomsik and Veres, *RL10A-3-3A rocket engine modeling project*, NASA TM 107318, 1997, [NTRS 19970010379](https://ntrs.nasa.gov/citations/19970010379). Table 6.2.1 and six curves, read into [oracles/orbit](../../oracles/orbit/README.md).
+20. Hasan, Lin and Van Dresar, *Self-pressurization of a flightweight liquid hydrogen storage tank subjected to low heat flux*, NASA TM 103804, 1991, [NTRS 19910011011](https://ntrs.nasa.gov/citations/19910011011), and Van Dresar, Lin and Hasan, *Self-pressurization of a flightweight liquid hydrogen tank: effects of fill level at low wall heat flux*, 1992, [NTRS 19920009200](https://ntrs.nasa.gov/citations/19920009200). Read into the same folder.
+
 Found by search but not opened:
 
 18. Karabeyoglu, Cantwell and Zilliac, *Development of Scalable Space–Time Averaged Regression Rate Expressions for Hybrid Rockets*, Journal of Propulsion and Power 23, 2007, [copy](https://web.stanford.edu/~cantwell/AA284A_Course_Material/AA284A_Resources/Karabeyoglu,%20Cantwell%20and%20Zilliac,%20Development%20of%20Scalable%20Space%e2%80%93Time%20Averaged%20Regression%20Rate%20Expressions%20for%20Hybrid%20Rockets%20JPP%20Vol%2023%202007.pdf), for PRP-M15.
-19. *RL10A-3-3A rocket engine modeling project*, [library record](https://libcat.library.tamu.edu/Record/in00003718730), with [NTRS 19970010379](https://ntrs.nasa.gov/citations/19970010379), for PRP-V16.
-20. Hydrogen tank self-pressurization, [NTRS 19910011011](https://ntrs.nasa.gov/citations/19910011011) and [19920009200](https://ntrs.nasa.gov/citations/19920009200), for PRP-V18.
 51. Lubin and Springer, *The formation of a dip on the surface of a liquid draining from a tank*, Journal of Fluid Mechanics, 1967. Only the abstract was read, for PRP-M8.

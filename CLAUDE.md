@@ -27,7 +27,7 @@ This says that this very commit was read and may go in. If you push while the jo
   -f 'inputs[technical-director]=https://github.com/XwK-P/HELIOPAUSE/pull/<number>#issuecomment-<number>'
 ```
 
-**A workflow file** is tested the same way, and then the technical director merges it by hand. Its branch has to hold the newest `main`, so ask when nobody else stands in line.
+**A workflow file** is a protected path like any other. If `main` and your branch have both changed the same one, merge `main` into your branch first. When a change to the merge job itself goes in while you stand in line, ask again.
 
 **Wait.** One change is tested at a time, and the others stand in line. A full run takes about 20 minutes, one that changes only text and pictures under `docs/` usually about 4. Otherwise you don't have to merge `main` into your branch unless the two conflict. The answer is the status "merge job" on your commit, with a link to the run:
 

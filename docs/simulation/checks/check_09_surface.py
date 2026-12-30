@@ -3,9 +3,11 @@
 Reproduces the worked numbers and the validation cases marked "checked" or "fit".
 A case is a FIT when an input or a tolerance was chosen after seeing the answer; a fit is never counted as a pass.
 This is evidence for the design, not game code. Nothing in the game may import it.
-Standard library plus numpy only. Run time is under a minute.
+Standard library plus numpy only. It runs for about three minutes, most of it for the stiffness of the terrain.
 """
+import csv
 import math
+import os
 import time
 import numpy as np
 
@@ -646,31 +648,102 @@ show("bearing factor Nc for 35 deg; failure pressure at 0.5 kPa cohesion", f"{(n
 head("SRF-M9 splashdown and airbags")
 
 
-def splash(M, V, R, a_max, tilt_deg=0.0, w=1.0, rho=1025.0, dt=1e-4):
-    """Added-mass (momentum) impact of a spherical cap. w = 1 von Karman, w = 1.5 Wagner. Returns peak g, time."""
-    z, v, t, pk, tp = 0.0, V, 0.0, 0.0, 0.0
-    a_edge = a_max
+def wet_plane(prof, tilt, sg, depths, n=1200):
+    """Water plane through a hull of revolution whose lowest point is at each of the depths. prof: (station, radius) from
+    the base, sg: station of the center of mass. Returns the area cut by the plane and the distance of its middle from
+    the center of mass toward the low side."""
+    xs, rs = (np.array(q) for q in zip(*prof))
+    s = xs[0] + (np.arange(n) + 0.5)*(xs[-1] - xs[0])/n
+    ds, r = (xs[-1] - xs[0])/n, np.interp(s, xs, rs)
+    sn, cs = math.sin(max(abs(tilt), math.radians(1.0))), math.cos(max(abs(tilt), math.radians(1.0)))
+    low, vol, mom = (s*cs - r*sn).min(), [], []
+    for z in depths:
+        d = np.clip((s*cs - low - z)/sn, -r, r)
+        chord = np.sqrt(np.maximum(r*r - d*d, 0.0))
+        area = r*r*np.arccos(np.clip(d/np.maximum(r, 1e-12), -1, 1)) - d*chord
+        vol.append(area.sum()*ds)
+        mom.append(((cs*2/3*chord**3 + sn*(s - sg)*area)*ds).sum())
+    area = np.gradient(np.array(vol), depths)
+    return area, np.gradient(np.array(mom), depths)/np.maximum(area, 1e-9)
+
+
+def capsule(R, a_max, cone, height):
+    """Profile of a spherical cap with a cone above it. Stations count from the lowest point of the cap."""
+    sag = R - math.sqrt(R*R - a_max*a_max)
+    cap = [(R*(1 - math.cos(u)), R*math.sin(u)) for u in np.linspace(0, math.asin(a_max/R), 60)]
+    return cap + [(height, max(a_max - (height - sag)*math.tan(cone), 0.01))]
+
+
+WET = {}
+
+
+def splash(M, V, R, a_max, tilt_deg=0.0, w=1.15, rho=1025.0, I=None, sg=0.0, U=0.0, cone=0.0, height=None, dt=5e-5):
+    """Added-mass (momentum) impact of a capsule. w = 1 von Karman, w = 1.5 Wagner. Flat, or tilted when I is given.
+    Returns the peak along the axis in g and its time."""
+    tilt, U = math.radians(abs(tilt_deg)), min(U, 0.55*V)
+    if I is None:                        # flat: the water plane is a circle, and the force passes through the center of mass
+        z = np.linspace(0, 1.0, 4001)
+        area, arm = np.pi*np.minimum(2*R*z, a_max**2), 0*z
+        I = 1e30
+    else:
+        key = (R, a_max, cone, height, tilt, sg)
+        if key not in WET:
+            z = np.linspace(0, 0.5, 251)
+            WET[key] = (z, *wet_plane(capsule(R, a_max, cone, height), tilt, sg, z))
+        z, area, arm = WET[key]
+    ma = np.maximum.accumulate(4/3*rho*(np.maximum(area, 0)/np.pi)**1.5)
+    dz = z[1]
+    ma, dm, arm, area = (q.tolist() for q in (ma, np.gradient(ma, z), arm, area))
+    dep, v, turn, t, pk, tp = 0.0, V, 0.0, 0.0, 0.0, 0.0
     while t < 0.6 and v > 0.05:
-        a = min(math.sqrt(2*w*R*z), a_edge)
-        ma = 4/3*rho*a**3
-        dm = 2*rho*(2*w*R)**1.5*math.sqrt(z) if a < a_edge else 0.0
-        drag = 0.5*rho*math.pi*a*a*v*v if a >= a_edge else 0.0
-        acc = (dm*v*v + drag)/(M + ma)
-        if acc > pk:
-            pk, tp = acc, t
-        v += (M*9.81/(M + ma) - acc)*dt
-        z += v*dt
+        i = min(int(w*dep/dz), len(z) - 2)
+        f = min(w*dep/dz - i, 1.0)
+        m, g, x, A = (q[i] + f*(q[i + 1] - q[i]) for q in (ma, dm, arm, area))
+        vc = v + turn*x
+        if vc <= 0:
+            break
+        push = w*g*(vc*vc + U*U) + (0.5*rho*A*vc*vc if g <= 0 else 0.0)
+        F = (push + m*9.81)/(1 + m*(1/M + x*x/I))
+        if F/M*math.cos(tilt) > pk:
+            pk, tp = F/M*math.cos(tilt), t
+        elif F/M*math.cos(tilt) < 0.5*pk:
+            break
+        v += dt*(9.81 - F/M)
+        turn -= dt*F*x/I
+        dep += vc*dt
         t += dt
     return pk/G0, tp
 
 
 for V in (8.5, 9.5, 11.0):
-    a, b = splash(5300, V, 4.69, 1.95), splash(5300, V, 4.69, 1.95, w=1.5)
-    c = splash(5300, V, 4.69, 1.95, w=1.25)
-    show(f"Apollo command module flat at {V} m/s: von Karman / Wagner / w = 1.25", f"{a[0]:.1f} / {b[0]:.1f} / {c[0]:.1f} g")
-for M, V, R, a_max in ((1051, 8.9, 2.03, 0.946), (9300, 8.0, 6.04, 2.51)):
-    a, b, c = (splash(M, V, R, a_max, w=w)[0] for w in (1.0, 1.5, 1.25))
-    show(f"{M} kg, {V} m/s, base radius {a_max} m, no bag: mean of the two rules / w = 1.25", f"{(a + b)/2:.1f} / {c:.1f} g")
+    a, b, c = (splash(5300, V, 4.69, 1.95, w=w) for w in (1.0, 1.5, 1.15))
+    show(f"Apollo command module flat at {V} m/s: von Karman / Wagner / w = 1.15", f"{a[0]:.1f} / {b[0]:.1f} / {c[0]:.1f} g")
+for M, V, R, a_max in ((1051, 8.9, 2.03, 0.946), (9300, 8.0, 6.04, 2.51), (916, 8.3, 2.03, 0.946)):
+    a, b, c = (splash(M, V, R, a_max, w=w)[0] for w in (1.0, 1.5, 1.15))
+    show(f"{M} kg, {V} m/s, base radius {a_max} m, no bag: the two rules / w = 1.15", f"{a:.1f}, {b:.1f} / {c:.1f} g")
+    show("  the same, sideways at 0.55 of the fall or faster; and on a wave that rises at 1.3 m/s",
+         f"{splash(M, V, R, a_max, U=V)[0]:.1f} g; {splash(M, V + 1.3, R, a_max, U=V + 1.3)[0]:.1f} g")
+# Drops of a capsule onto water by NASA Langley, oracles/seat/water_drops.csv
+SEAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "oracles", "seat")
+DROPS = {"full": (975.0, 732.0, 0.710, 1025.0), "model": (1035.0, 611.0, 0.640, 1000.0)}
+ratio = []
+with open(os.path.join(SEAT, "water_drops.csv"), encoding="utf-8") as f:
+    for row in csv.DictReader(q for q in f if q[0] != "#"):
+        tilt, down, side, peak = (float(row[k]) for k in ("tilt_deg", "down_mps", "sideways_mps", "peak_g"))
+        M, I, sg, rho = DROPS[row["scale"]]
+        got = splash(M, down, 3.200, 1.067, tilt, 1.15, rho, I, sg, side, math.radians(14.5), 3.200)[0]
+        still = splash(M, down, 3.200, 1.067, tilt, 1.15, rho, I, sg, 0.0, math.radians(14.5), 3.200)[0]
+        ratio.append((abs(tilt), side, row["scale"], math.log(got/peak), math.log(still/peak)))
+for name, ok in (("flat, straight down", lambda q: q[0] < 4.5 and q[1] == 0), ("flat, 65 deg path", lambda q: q[0] < 4.5 and q[1] > 0),
+                 ("5 to 8 deg", lambda q: 4.5 < q[0] < 8), ("17 to 21 deg", lambda q: 15 < q[0] < 22),
+                 ("23 to 27 deg", lambda q: 22 < q[0] < 28), ("33 to 38 deg", lambda q: q[0] > 30)):
+    e = [q[3] for q in ratio if ok(q)]
+    case("SRF-V12", f"capsule drops onto water, computed over measured, {name}, {len(e)}", math.exp(sum(e)/len(e)), 1.0, 0.20, fit=True)
+    e = [q[4] for q in ratio if ok(q)]
+    show("  the same without the sideways term", f"{math.exp(sum(e)/len(e)):.2f}")
+for scale in DROPS:
+    e = [q[3] for q in ratio if q[2] == scale]
+    show(f"{len(e)} drops, {scale}: mean ratio, scatter", f"{math.exp(sum(e)/len(e)):.2f}, {100*math.sqrt(sum(x*x for x in e)/len(e)):.0f}%")
 
 
 def righting(prof, vol, sg, eg, tilts, n=240):

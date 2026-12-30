@@ -9,7 +9,7 @@ This document defines the air, water, food and waste that keep a crew alive, the
 | Cabin air is one mixed volume per compartment, plus a small local air pocket around each crew member (F1) | Full flow simulation is not needed to show a rising carbon dioxide gauge. The pocket keeps the one hazard that mixing hides: stale air around a sleeping person in weightlessness. |
 | Crew metabolism drives everything, computed from activity and the Weir equation (F1) | It reproduces the published daily oxygen and carbon dioxide totals within 3%, and Apollo 13's measured oxygen use within 4%. |
 | Leaks, scrubbers and stocks use closed-form solutions within a step (F0 and F1) | Coast and Campaign then give the same answer as Live. A 10-day run flown as 2 days Live, 6 days Coast and 2 days Live differs from the same run entirely in Live by at most 0.08% on every stock. |
-| Each crew member has a modeled body state of 67 values (F1) | Acceleration, fatigue, hypoxia, carbon dioxide, heat, decompression and long-term change all act through it. |
+| Each crew member has a modeled body state of 74 values (F1) | Acceleration, fatigue, hypoxia, carbon dioxide, heat, decompression and long-term change all act through it. |
 | Human limits come from the crew health standard, and the numbers we tuned are kept apart from them | Much of human performance in space has no good public data. The game's technical display shows which is which. |
 | Nothing about a person is drawn during a flight | Tolerances and the exposure at which a medical event occurs are fixed when a crew member joins, so they can be screened for, and warping cannot change them. |
 
@@ -291,7 +291,7 @@ $P$ in psia, $t$ in minutes. Nitrogen inspired is the ambient nitrogen partial p
 | 8.2 psia with 34% oxygen, 15 min of oxygen, 4.3 psia | 1.22 | 1% |
 | Sea-level air, no preparation, 8.2 psia | 1.42 | 3% |
 
-Whether one person is affected is not drawn in flight. Each crew member carries a hidden tolerance $TR_p$, fixed when they join from the distribution above, and a case follows whenever $TR$ exceeds it; a new tolerance is drawn afterward, which reproduces the fleet share over many exposures, and serious cases use a second, higher threshold. Exercise during preparation divides the half-time by 1.5, symptoms start 0.5 to 6 h after depressurization with impairment 0.2 or 0.8 for serious cases, and returning to cabin pressure clears 90% of cases within 2 h (all Tuned).
+Whether one person is affected is not drawn in flight. Each crew member carries a hidden tolerance $TR_p$, fixed when they join from the distribution above, and a case follows whenever $TR$ exceeds it; a new tolerance is drawn afterward with the key of [FLR-M2](10-failures-and-reliability.md#flr-m2-use-against-hidden-life), so that a rewind changes nothing. For people that key is the campaign seed, the process, the person's number, which limit it is, and how many of that limit they have used up. This reproduces the fleet share over many exposures, and serious cases use a second, higher threshold. Exercise during preparation divides the half-time by 1.5, symptoms start 0.5 to 6 h after depressurization with impairment 0.2 or 0.8 for serious cases, and returning to cabin pressure clears 90% of cases within 2 h (all Tuned).
 
 Two published limits bound this. A suit at 5.8 psia keeps serious cases below 15% after saturation at sea-level cabin pressure [3], where our curve gives 17%, a fit and not a check. A program must also show that its protocol keeps cases below 4% with 95% confidence in ground tests [3], which is what the player's planning tool reports.
 
@@ -329,7 +329,7 @@ $$\ddot\delta + 2\zeta\omega\dot\delta + \omega^2\delta = A(t), \qquad DR = \fra
 
 All values are from [22], where the standing limits are a proposal for lunar landers. The row follows the sign of $\delta$ (our reading). A limit of 0 means that nothing holds a standing person down. Leave that term out of $\beta$, since the spring's own rebound does no harm. A standing person loses their footing when the floor falls away, which is when it pushes with less than 5% of local gravity for more than 0.1 s, and then can't act for 5 s (both Tuned). Deconditioned means more than 30 days of flight. The largest $\beta$ of the landing must stay at or below the standard's 1.0 [3]. A seated person may thus take a half-sine pulse that peaks after 45 ms at 25 g on the back but only 11 g along the spine. In a very short hit the limits are speed changes of 7.2 and 3.8 m/s. At 7 m/s onto something rigid, $\beta$ is 0.97 lying down and 1.8 sitting upright. A steady crush over 20 cm makes that 0.54 and 1.2, and one over 10 cm only 0.84 and 1.7. The seated limits hold only for a rigid seat (above 15 Hz), side supports and a multipoint harness [22]. The seat acceleration is taken after any stroke of the couch, and a person without a harness gets the standing limits (Tuned).
 
-Injury follows from the largest $\beta$ divided by the person's hidden g tolerance (1 for the typical person), with the events of CRW-M18 (Tuned): none up to 1.5, minor up to 1.7, moderate up to 2, serious up to 2.5, and beyond that the landing is not survived. NASA puts the risk at the limit of 1.0 at about 0.5% [26]. With the 15% spread between people, about 1 in 80 is hurt there, 1 in 20 at 1.13 and half at 1.5.
+Injury follows from the largest $\beta$ divided by the person's hidden g tolerance, drawn from a normal distribution with mean 1 and spread 0.15, with the events of CRW-M18 (Tuned): none up to 1.5, minor up to 1.7, moderate up to 2, serious up to 2.5, and beyond that the landing is not survived. NASA puts the risk at the limit of 1.0 at about 0.5% [26]. With that spread, about 1 in 80 is hurt there, 1 in 20 at 1.13 and half at 1.5.
 
 **Vibration.** Reading and fine control degrade above 0.2 g RMS at 0.5 to 80 Hz (Tuned): $d_{vib} = \min(0.8,\ a_{rms} - 0.2)$ with $a_{rms}$ in g. Before launch, motion between 0.1 and 0.5 Hz stays below 0.05 g RMS [3]. Cross-coupled rotation above 2 rad/s² sustained is not allowed [3].
 
@@ -390,7 +390,7 @@ All values in the table are unconfirmed. At 1 Gy-Eq, 8% vomit and nobody dies. W
 
 ### CRW-M18 Illness, injury and team
 
-Medical events are not drawn in flight either. Each crew member is given three hidden exposure limits when they join, for minor, moderate and serious events, drawn from an exponential distribution with means of 1/3, 2.5 and 16.7 person-years (rates of 3, 0.4 and 0.06 per year, all unconfirmed). Exposure accumulates with time lived, weighted by hazard factors from the other models; an event happens when a limit is reached, and a new limit is drawn. Over a fleet this reproduces the published rates: a crew of four over 900 days expects 0.59 serious events and a 45% chance of at least one. Each event carries a treatment requirement in skill, equipment and days off that the player's medical kit either meets or does not.
+Medical events are not drawn in flight either. Each crew member is given three hidden exposure limits when they join, for minor, moderate and serious events, drawn from an exponential distribution with means of 1/3, 2.5 and 16.7 person-years (rates of 3, 0.4 and 0.06 per year, all unconfirmed). Exposure accumulates with time lived, weighted by hazard factors from the other models; an event happens when a limit is reached, and a new limit is drawn with the same key as in CRW-M11. Over a fleet this reproduces the published rates: a crew of four over 900 days expects 0.59 serious events and a 45% chance of at least one. Each event carries a treatment requirement in skill, equipment and days off that the player's medical kit either meets or does not. How long somebody then stays off flights is a rule of the crew's design and not of this model.
 
 Team cohesion $X$ moves toward a target with a 60-day time constant. The target is 0.8, minus 0.2 if there is under 25 m³ of living space per person, minus 0.1 if the communication delay exceeds 5 minutes, minus 0.2 times the fraction of days with over 10 h of work, plus 0.1 after a completed mission objective, clipped to 0.2 to 1.0 (all Tuned). Its impairment is $0.1(1 - X)$. The game reports effects on the team, never a diagnosis of a person.
 
@@ -409,7 +409,7 @@ $$PF = \prod_i (1 - w_i d_i), \qquad t_{task} = \frac{t_{nominal}}{\max(PF, 0.05
 
 Fatigue uses $d = 1 - E_f/100$, clipped at 0. Hypoxia uses $d = y^4/(y^4+90^4)$, where $y = \max(0,\ 149 - p_I)$ mmHg (Tuned): 8% at 10,000 ft and 37% at 18,000 ft. An unconscious person has $PF = 0$ and does no tasks.
 
-The chance that an action is done wrong follows the SPAR-H method for human reliability [15], with nominal error rates of 0.001 for actions and 0.01 for diagnosis (unconfirmed):
+The chance that an action is done wrong follows the SPAR-H method for human reliability [15], with its nominal error rates of 0.001 for actions and 0.01 for diagnosis:
 
 $$f = \min\left(100,\ e^{6.44(1-PF)}\right), \qquad P_{err} = \frac{P_0 f}{P_0(f-1)+1}$$
 
@@ -457,15 +457,15 @@ This document owns and publishes CREW. Settlement ledgers in document 11 call CR
 | Compartment | 9, plus 2 while burning | 160 | 1 s |
 | Air pocket | 2 per person | 30 | 1 s |
 | Machine | 4 | 40 | 10 s |
-| Crew member | 67 | 450 | 10 s, or 0.1 s for acceleration and hypoxia |
+| Crew member | 74 | 450 | 10 s, or 0.1 s for acceleration and hypoxia |
 | Suit in use | 6 | 80 | 1 s |
 | Seated or standing person during ground contact | 6 | 60 | 1 ms |
 
-Four vehicles with 4 crew, 5 compartments and 10 machines each need about 1,700 values and, with every crew member on the 0.1 s step, about 80,000 operations per second, a thousandth of the vehicle budget. Models use exp, ln, sqrt, powers, sine, cosine and the error function from the shared math library, which must therefore provide erf. Nothing iterates. The background fleet uses the Campaign ledger: 12 values per crew and one update per day.
+Four vehicles with 4 crew, 5 compartments and 10 machines each need about 1,800 values and, with every crew member on the 0.1 s step, about 80,000 operations per second, a thousandth of the vehicle budget. Models use exp, ln, sqrt, powers, sine, cosine and the error function from the shared math library, which must therefore provide erf. Nothing iterates. The background fleet uses the Campaign ledger: 12 values per crew and one update per day.
 
-The 67 values for a crew member are: sleep reservoir, last sleep intensity, time awake and clock phase (4); accumulated time above six levels in each of three acceleration axes, reset at the start of a dynamic phase (18); hypoxia debt and blood-pressure compensation (2); heat storage, water deficit and energy deficit (3); tissue nitrogen, one-hour and 7-day CO₂ (3); hand fatigue (1); motion sickness severity and current amount (2); bone, aerobic capacity, strength, fluid loss and the vision flag (5); spin adaptation (1); acute, 30-day and career dose (3); illness type, severity and time left (3); headache and decompression-symptom timers (2); activity and compartment (2); exercise compliance and individual multiplier (2); team cohesion and latest performance factor (2); nine hidden thresholds, for g tolerance, radiation tolerance, motion-sickness severity, decompression tolerance in two severities, three medical-event limits and the CO₂ headache level (9); and the exposure accumulated toward seven of them (7). The record of the last 50 limit crossings in CRW-M20 holds three more values per entry, outside the step.
+The 74 values for a crew member are: sleep reservoir, last sleep intensity, time awake and clock phase (4); accumulated time above six levels in each of three acceleration axes, reset at the start of a dynamic phase (18); hypoxia debt and blood-pressure compensation (2); heat storage, water deficit and energy deficit (3); tissue nitrogen, one-hour and 7-day CO₂ (3); hand fatigue (1); motion sickness severity and current amount (2); bone, aerobic capacity, strength, fluid loss and the vision flag (5); spin adaptation (1); acute, 30-day and career dose (3); illness type, severity and time left (3); headache and decompression-symptom timers (2); activity and compartment (2); exercise compliance and individual multiplier (2); team cohesion and latest performance factor (2); nine hidden thresholds, for g tolerance, radiation tolerance, motion-sickness severity, decompression tolerance in two severities, three medical-event limits and the CO₂ headache level (9); the exposure accumulated toward seven of them (7); and how many have been used up of each of the five that are drawn again, the two for decompression and the three for medical events (5). The record of the last 50 limit crossings in CRW-M20 holds three more values per entry, outside the step.
 
-The individual multiplier scales, by one factor per person, the quantities with the widest spread between people: metabolic power, the reservoir drain rate, the compensation $B$, and every hidden threshold. Its standard deviation is 15% (Tuned), and the player is shown the value.
+The individual multiplier scales, by one factor per person, the quantities with the widest spread between people: metabolic power, the reservoir drain rate and the compensation $B$. Its standard deviation is 15% (Tuned). The hidden tolerances and limits are drawn one by one and don't follow it, so that nothing the player sees gives them away.
 
 ## 7. Limits passed to the failure model
 
@@ -556,7 +556,7 @@ Seen in search results only, not read:
 12. Weir formula. https://pmc.ncbi.nlm.nih.gov/articles/PMC1392602
 13. US Patent 6579233, *System and method for evaluating task effectiveness based on sleep pattern*. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6579233
 14. *Relationship between carbon dioxide levels and reported headaches on the International Space Station*. https://ntrs.nasa.gov/api/citations/20140003857/downloads/20140003857.pdf
-15. US NRC, *The SPAR-H Human Reliability Analysis Method*, NUREG/CR-6883, 2005. https://www.nrc.gov/reading-rm/doc-collections/nuregs/contract/cr6883
+15. US NRC, *The SPAR-H Human Reliability Analysis Method*, NUREG/CR-6883, 2005. https://www.nrc.gov/reading-rm/doc-collections/nuregs/contract/cr6883. The nominal rates as quoted in Idaho National Laboratory, INL/CON-08-14386, https://inldigitallibrary.inl.gov/sites/sti/sti/4074955.pdf
 16. Williamson and Feyer, sleep deprivation and alcohol, 2000. https://pmc.ncbi.nlm.nih.gov/articles/PMC1739867
 17. *The NASA Twins Study*, Science, 2019. https://pubmed.ncbi.nlm.nih.gov/30975860/
 18. NASA TN D-7883, metabolic rates on Apollo. https://www.nasa.gov/wp-content/uploads/static/history/alsj/tnD7883Metabolic.pdf

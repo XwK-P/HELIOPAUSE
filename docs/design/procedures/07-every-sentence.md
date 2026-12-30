@@ -98,6 +98,7 @@ They add to the second table of 1.2.
 | `C.sigma`, `C.age` | the uncertainty of {C}, the age of {C} |
 | `C - 2 * C.sigma`, `C + 2 * C.sigma` | {C} less twice its uncertainty, {C} plus twice its uncertainty |
 | `C.valid` | {C} can be read |
+| `C.wanted` | what the flight wants for {C} |
 | `p[3].c`, `p[*].c` | {c} of {p} 3, {c} of every {p} |
 | `do p[*].c` | the order of `c`, with "every {p}": "Stop every engine." |
 | `C[2]` | {C} at sensor 2 |
@@ -110,7 +111,7 @@ They add to the second table of 1.2.
 | `sqrt(E)`, `E^2`, `E^3` | the square root of {E}, {E} squared, {E} cubed |
 | `sin(E)` and its kin | the sine of {E}, and so on |
 | `-E` | minus {E} |
-| `0.05 g0`, `90 deg`, `3 m/s` | the number with its unit as written, "g0" shown as "g", "deg" as "°", and "deg/s" as "° per second" |
+| `0.05 g0`, `90 deg`, `3 m/s` | the number with its unit as written, "g0" shown as "g", "deg" as "°", and "deg/s" as "° per second". A product of units has a space: "3750 Pa rad" |
 
 - **Between two points a table goes in a straight line,** and beyond its ends it keeps the last value. The view says so when it is asked, and draws the line beside the grid where there is room.
 - **"Its uncertainty"** is one standard deviation. That too is said when it is asked.

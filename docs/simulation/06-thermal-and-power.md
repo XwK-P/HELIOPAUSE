@@ -180,20 +180,23 @@ On an Earth pad at 288 K under a clear sky, a 300 K plate with $\varepsilon$ = 0
 
 | Surface | α new | α aged | ε | Use |
 |---|---|---|---|---|
-| Quartz mirror tile | 0.08 | 0.20 | 0.80 | Best radiator |
+| Quartz mirror tile, silver behind | 0.07 | 0.20 | 0.80 | Best radiator |
 | Silvered Teflon | 0.08 | 0.25 | 0.78 | Radiator |
-| Zinc-oxide white paint | 0.17 | 0.25 | 0.91 | Radiator, station |
-| Aluminized Kapton, film outside | 0.39 | 0.55 | 0.63 | Outer blanket layer |
+| Zinc-oxide white paint | 0.17 | 0.25 | 0.92 | Radiator, station |
+| Titanium-dioxide white paint | 0.20 | 0.35 | 0.90 | Rockets, capsules |
+| Aluminum paint | 0.29 | 0.35 | 0.30 | Rockets |
+| Aluminized Kapton, 25 µm of film outside | 0.38 | 0.55 | 0.67 | Outer blanket layer |
 | Beta cloth | 0.40 | 0.45 | 0.86 | Impact blankets |
-| Black paint | 0.95 | 0.92 | 0.87 | Internal walls, star trackers |
-| Polished aluminum | 0.15 | 0.20 | 0.05 | Low-loss surfaces; hot in sun |
-| Gold film | 0.25 | 0.25 | 0.04 | Local shields |
-| Bare stainless steel | 0.45 | 0.50 | 0.15 | Uninsulated stages |
+| Black paint | 0.96 | 0.92 | 0.91 | Internal walls, star trackers |
+| Polished aluminum | 0.16 | 0.20 | 0.03 | Low-loss surfaces; hot in sun |
+| Gold plating | 0.23 | 0.23 | 0.03 | Local shields |
+| Bare stainless steel, as rolled | 0.39 | 0.50 | 0.11 | Uninsulated stages |
+| Bare nickel alloy, clean | 0.52 | 0.52 | 0.10 | Hot skins before their first heating |
 | Bare carbon composite | 0.92 | 0.92 | 0.85 | Interstages |
 | Orange tank foam | 0.70 | 0.85 | 0.80 | Cryogenic tanks |
 | Solar cell under glass | 0.92 | 0.92 | 0.85 | Subtract electric output |
 
-NASA's survey [25] lists new values of 0.07 to 0.09 for silvered Teflon and 0.38 to 0.41 for aluminized Kapton. The rest are typical handbook values (unconfirmed). Aging follows $\alpha(h)=\alpha_{new}+(\alpha_{aged}-\alpha_{new})(1-e^{-h/h_0})$ with $h$ in hours of full sun at 1 au equivalent and $h_0$ = 15,000 h (Tuned). Dust or soot covering a fraction $d$ of the surface gives $\alpha=(1-d)\alpha+0.9\,d$ and $\varepsilon=(1-d)\varepsilon+0.93\,d$. Rocket plume deposits from 09 use the same rule.
+The new values of the mirror tile, the paints, Kapton, aluminum, gold, steel and nickel alloy are measurements that NASA collected, good to 0.02 [46]. Silvered Teflon lies within the 0.07 to 0.09 of NASA's survey [25]. Beta cloth, carbon composite, tank foam and the glassed cell are typical handbook values (unconfirmed), and so are all aged values. The finish of the metal matters as much as its kind: the same report gives stainless steel 0.42 and 0.11 polished, 0.47 and 0.14 machined, and 0.58 and 0.38 sandblasted. Aging follows $\alpha(h)=\alpha_{new}+(\alpha_{aged}-\alpha_{new})(1-e^{-h/h_0})$ with $h$ in hours of full sun at 1 au equivalent and $h_0$ = 15,000 h (Tuned). Dust or soot covering a fraction $d$ of the surface gives $\alpha=(1-d)\alpha+0.9\,d$ and $\varepsilon=(1-d)\varepsilon+0.93\,d$. Rocket plume deposits from 09 use the same rule.
 
 ### THP-M4 Insulation
 
@@ -243,11 +246,11 @@ A bypass valve holds the supply temperature: the fraction of flow sent around th
 | Sodium-potassium alloy | 270 to 1,000 | 900 | 800 | 25 | 261 | 100 | Reactor loops |
 | Lithium | 460 to 1,500 | 4,200 | 490 | 48 | 454 | 432 | Hot reactors |
 
-(Fluid values unconfirmed.) Each outside loop of the space station carries 35 kW with 1.03 kg/s of ammonia, a supply held at 2.8 °C, three radiators of eight panels, and a radiator outlet no colder than −40 °C [3].
+Single values for the whole range. Ammonia and water agree with NIST's tables [54], the glycol mixture with a published fit [55], sodium-potassium with a survey by Argonne National Laboratory [56] and lithium with one by NASA [57]: heat capacity within 12% anywhere in the range, density within 20% and conductivity within 26%. The worst places are the hot and cold ends of ammonia and lithium. Most latent heats are not from those tables. Water, ammonia and lithium have handbook values, and lithium's is where [57] puts two measurements, about 6% below its own fit. The 200 of the glycol mixture and the 100 of sodium-potassium are Tuned. Each outside loop of the space station carries 35 kW with 1.03 kg/s of ammonia, a supply held at 2.8 °C, three radiators of eight panels, and a radiator outlet no colder than −40 °C [3].
 
-**Heat pipes** are a conductance with a ceiling. Default limits as heat times distance: ammonia-aluminum 150 W m per pipe at 200 to 340 K; water-copper 100 at 300 to 500 K; sodium 3,000 at 800 to 1,200 K; lithium 10,000 at 1,200 to 1,700 K (all Tuned). Above the ceiling the pipe dries out, its conductance falls to 1% and it recovers only after the load drops below half. Under gravity or thrust, a pipe with its hot end up loses its capacity in proportion to height, reaching zero at 0.02 m of rise for axial grooves and 0.3 m for sintered wicks per g₀ (Tuned).
+**Heat pipes** are a conductance with a ceiling. Default limits as heat times distance: ammonia-aluminum 150 W m per pipe at 200 to 340 K; water-copper 100 at 300 to 500 K; sodium 3,000 at 800 to 1,200 K; lithium 10,000 at 1,200 to 1,700 K (all Tuned). Ammonia pipes with a better wick than plain grooves reached 254 W m in a radiator panel that NASA tested in the 1970s [58]. Above the ceiling the pipe dries out, its conductance falls to 1% and it recovers only after the load drops below half. Under gravity or thrust, a pipe with its hot end up loses its capacity in proportion to height, reaching zero at 0.02 m of rise for axial grooves and 0.3 m for sintered wicks per g₀ (Tuned).
 
-**Evaporators** cool when radiators are stowed, during ascent, entry and landing. Heat removed is $\dot m L$, with $L$ = 2.45 MJ/kg for water below 600 Pa ambient and 1.26 MJ/kg for ammonia at any altitude (unconfirmed). One kilowatt costs 1.5 kg of water an hour.
+**Evaporators** cool when radiators are stowed, during ascent, entry and landing. Heat removed is $\dot m L$, with $L$ = 2.45 MJ/kg for water below 600 Pa ambient and 1.26 MJ/kg for ammonia at any altitude, their latent heats near 293 K and 273 K [54]. One kilowatt costs 1.5 kg of water an hour.
 
 **Heaters** switch on below the lower setpoint and off above the upper one (defaults 5 K apart). In Coast they supply whatever power holds the lower setpoint, up to their rating.
 
@@ -285,13 +288,13 @@ In low Earth orbit the sink is far from zero, and a 280 K panel against a 220 K 
 | Radiator type | Temperature, K | Mass, kg per m² of panel | Status |
 |---|---|---|---|
 | Body-mounted, honeycomb with heat pipes | 200 to 330 | 6 | Flown |
-| Deployed, pumped ammonia | 220 to 320 | 10 | Flown |
+| Deployed, pumped ammonia | 220 to 320 | 14 | Flown |
 | Titanium-water heat pipes | 370 to 550 | 7 | Ground-tested |
 | Carbon composite with liquid-metal heat pipes | 700 to 1,100 | 5 | Studied |
 | Refractory metal, lithium heat pipes | 1,100 to 1,500 | 12 | Studied |
 | Liquid droplet sheet | 300 to 1,000 | 1.5 | **Studied** |
 
-The masses are Tuned to keep relative sizes sensible (THP-Q7). Panels above 1,500 K belong to [document 12](12-advanced-propulsion-and-deep-space.md), which uses the same equation.
+The 14 is the space station's radiator with everything that unfolds it: 1,123 kg for 23.3 by 3.4 m [3]. The smaller ones beside its solar wings have 17 kg/m². NASA puts panels of current spacecraft at 6 to 10 kg/m² [59], and the first row is the light end of that. Graphite panels with titanium-water heat pipes had about 3.5 kg/m² in a test at 400 K, and mature systems have about 12 [60], so our 7 lies between. For carbon panels 5 kg/m² was the goal of a NASA program [61]. The other two are Tuned guesses, and nothing like them has been built. Panels above 1,500 K belong to [document 12](12-advanced-propulsion-and-deep-space.md), which uses the same equation.
 
 **Liquid droplet radiator (Studied).** Droplets fly from a generator to a collector and radiate on the way. We treat the sheet as a panel with $\varepsilon$ = 0.6 and the low mass above. It loses fluid by evaporation at a rate set by the fluid's vapor pressure at the hot end, and it stops working when sideways acceleration exceeds $2w/t_f^2$, where $w$ is the collector's half-width margin and $t_f$ the flight time.
 
@@ -353,18 +356,18 @@ with $h$ from M9 for $L_c$ = 1 m, $L_v$ = 2.5 MJ/kg, $\rho_v$ from ENV and $\rho
 |---|---|---|---|---|---|
 | Concrete pad or runway | 0.30 | 0.92 | 1.4 | 2.1 | 0 |
 | Desert | 0.35 | 0.92 | 0.30 | 1.3 | 0 |
-| Coast | 0.25 | 0.95 | 1.0 | 2.0 | 0.3 |
-| Other land | 0.20 | 0.96 | 1.0 | 2.2 | 0.4 |
+| Coast | 0.25 | 0.95 | 1.0 | 2.0 | 0.7 |
+| Other land | 0.20 | 0.96 | 1.0 | 2.2 | 0.7 |
 | Ice and snow, never above 273.15 K | 0.75 | 0.97 | 0.30 | 0.7 | 1 |
 
-The surface class comes from the terrain tiles of [SRF-M1](09-surface-contact-and-landing.md), and a site file marks its concrete. All values are Tuned within ordinary handbook ranges.
+The surface class comes from the terrain tiles of [SRF-M1](09-surface-contact-and-landing.md), and a site file marks its concrete. The wetness of 0.7 is a fit to clear days at stations of the US climate network [47]: driven by the air measured there, the model's hottest hour in July is 3 K too warm on average at nine green places. All nine ran as "other land", and the coast takes the same 0.7. The older value of 0.3 to 0.4 read up to 13 K too warm. The other values are Tuned within ordinary handbook ranges, and those of the desert were not touched (THP-V28). Ground that has dried out runs hotter than the table: a Texas pasture in July reached 329 K where the model gives 316.
 
-**Air at the site.** Document 04 publishes it in ENV from the values here (AER-M1). Where a site file gives no climate, the day's mean at height $z$ in m is $300-45|\sin\varphi|^3-0.0065z-A_y|\varphi|\cos\big(2\pi(d-d_0)/365.25\big)$ K, with $\varphi$ in degrees in the last term, and the air swings around it by $\pm A_d(1-0.6c)$, warmest at 15:00 local solar time (Tuned). $A_y$ is 0.21 on a coast, 0.35 inland and 0.18 on ice, $A_d$ is 4 K on a coast, 6 on other land, 9 in a desert and 4 on ice, and $d_0$ is 25 on a coast and 20 inland, 182.6 days later in the south. Over the sea the mean is $T_{sea}$ and $A_d$ = 1 K.
+**Air at the site.** Document 04 publishes it in ENV from the values here (AER-M1). The eight launch sites on Earth have measured monthly means from 1991 to 2020 [48], in `oracles/seat/climate.csv`. The day's mean there is linear between the middles of the months. Everywhere else the day's mean at height $z$ in m is $300-45|\sin\varphi|^3-0.0065z-A_y|\varphi|\cos\big(2\pi(d-d_0)/365.25\big)$ K, with $\varphi$ in degrees in the last term, and the air swings around it by $\pm A_d(1-0.6c)$, warmest at 15:00 local solar time (Tuned). $A_y$ is 0.21 on a coast, 0.35 inland and 0.18 on ice, $A_d$ is 4 K on a coast, 6 on other land, 9 in a desert and 4 on ice, and $d_0$ is 25 on a coast and 20 inland, 182.6 days later in the south. Over the sea the mean is $T_{sea}$ and $A_d$ = 1 K. A launch site keeps the swing of its class. The formula is good to 5 K at six of the eight sites. At Kodiak and Andøya, which the sea keeps mild, it reads 11 and 23 K too cold in January.
 
 | Clear day, 3 m/s of wind | Air, K | Ground before dawn and highest, mid-January | Air, K | The same, mid-July |
 |---|---|---|---|---|
 | Concrete pad on a coast at 28.5° N | 285 to 293 | 284 and 305 K | 297 to 305 | 298 and 330 K |
-| Scrub around it | 285 to 293 | 283 and 304 K | 297 to 305 | 295 and 322 K |
+| Scrub around it | 285 to 293 | 282 and 300 K | 297 to 305 | 294 and 315 K |
 | Concrete pad inland at 46° N | 261 to 273 | 261 and 275 K | 293 to 305 | 296 and 327 K |
 | Desert at 33° N and 1,200 m | 264 to 282 | 260 and 294 K | 287 to 305 | 282 and 331 K |
 
@@ -542,15 +545,19 @@ The first exponent is plutonium-238 with its 87.7-year half-life; the second is 
 
 | Generator | $P_0$, W | $Q_0$, W | Mass, kg | $b$ | $n$ | Status |
 |---|---|---|---|---|---|---|
-| Voyager type (silicon-germanium) | 157 | 2,400 | 37.7 | 0.0317 | 0.63 | Flown |
+| SNAP-9A (telluride, 1963) | 25 | 525 | 12.3 | 0.0597 (Tuned) | 0.719 | Flown |
 | SNAP-19 class (Pioneer, telluride, 1972) | 40 | 650 | 13.6 | 0.0597 | 0.719 | Flown |
+| Voyager type (silicon-germanium, 1977) | 157 | 2,400 | 37.7 | 0.0317 | 0.63 | Flown |
+| Galileo type (silicon-germanium, 1989) | 300 | 4,500 | 55.9 | 0.0317 | 0.63 | Flown |
 | Curiosity type (telluride), on Mars | 114 at landing | 1,880 when new | 45 | 0.0401 | 1 | Flown |
 | Curiosity type, in deep space | 110 | 1,880 | 45 | 0.0301 (Tuned) | 1 | Flown |
-| Improved telluride | 135 | 2,000 | 45 | 0.022 | 1 | Studied |
+| Curiosity type with better couples | 135 | 2,000 | 45 | 0.0174 | 1 | Studied |
 | Stirling converter | 140 | 500 | 32 | 0 | 1 | Ground-tested |
-| Americium-241 (433-year half-life) | 50 | 1,000 | 60 | 0.02 | 1 | Ground-tested |
+| Americium-241 (433-year half-life) | 50 | 1,000 | 54 | 0.009 | 1 | Ground-tested |
 
-The Voyager constants are fitted to two points for Voyager 1, 470 W at launch [9] with 439.87 W in 1979 [8], and 267.9 W on 7 October 2011 [9]. After 47 years they give 226 W, against "about 230" quoted in October 2024 [34]. The Curiosity-type value on Mars is the 4.8% average yearly loss used in NASA planning, minus fuel decay [13]. The split assumes the 4.8% includes decay, which the source doesn't say. It has no data for deep space; the 3.8% behind that row is only a label in one of its charts. NASA's fact sheet is more hopeful, with 72 W after 17 years [14] where these give 50 to 58 W. The SNAP-19 row is fitted to two points for Pioneer 10's four units: 94 W at the start of 1987, read from the plotted telemetry [33], and about 65 W after 29 years [32]. It then loses 2.6 W a year in 1987, as published [32]. Against the same plot it reads up to 5 W high in 1974 and at most 2 W high after 1984. At the last signal it gives 62 W, where the source says less than 60 [33]. The aging law is a fit per generator type and doesn't carry over to a new type. Curiosity's heat and mass are from [13] and [14], Voyager's from [10] and [11]. SNAP-19's heat is from [33] and its mass from [32]. The last three rows are unconfirmed. For americium replace 126.5 years by 625. The heat never stops, including on the pad and inside a fairing.
+The Voyager constants are fitted to two points for Voyager 1, 470 W at launch [9] with 439.87 W in 1979 [8], and 267.9 W on 7 October 2011 [9]. After 47 years they give 226 W, against "about 230" quoted in October 2024 [34]. The Curiosity-type value on Mars is the 4.8% average yearly loss used in NASA planning, minus fuel decay [13]. The split assumes the 4.8% includes decay, which the source doesn't say. It has no data for deep space; the 3.8% behind that row is only a label in one of its charts. NASA's fact sheet is more hopeful, with 72 W after 17 years [14] where these give 50 to 58 W. The SNAP-19 row is fitted to two points for Pioneer 10's four units: 94 W at the start of 1987, read from the plotted telemetry [33], and about 65 W after 29 years [32]. It then loses 2.6 W a year in 1987, as published [32]. Against the same plot it reads up to 5 W high in 1974 and at most 2 W high after 1984. At the last signal it gives 62 W, where the source says less than 60 [33]. The aging law is a fit per generator type and doesn't carry over to a new type. Curiosity's heat and mass are from [13] and [14], Voyager's from [10] and [11]. SNAP-19's heat is from [33] and its mass from [32]. For americium replace 126.5 years by 625.
+
+The other rows rest on these. SNAP-9A and the Galileo type are from a history of the American generators [49], where the second gives up to 300 W and is heated by 18 blocks of up to 250 W each. For SNAP-9A we use the aging of SNAP-19. The Galileo type has couples of Voyager's alloy. NASA's estimate for the next generator of that kind is 245 W at the start and 177 W after 17 years [50], and Voyager's aging law gives 177 W (THP-V12d). The better couples for the Curiosity type were expected to give 21 to 24% more at the start and to lose 2.5% a year, fuel decay included [51]. The Stirling converter was specified at 140 W in deep space from 488 W of heat, with at least 85% of that left after 14 years, and up to 32 kg with its controller and cables [52]. Fuel decay alone leaves 90%. The European design with americium gives 10 W from 200 W of heat at 10.8 kg. A model of it with electric heaters in place of the fuel gave 9.1 to 9.3 W. The design should lose less than 1% a year, which leaves at least 9 W after ten years [53]. The row is five of them. The heat never stops, including on the pad and inside a fairing.
 
 **Least power for a working transmitter.** The transmitter stops when M11 can no longer feed it, so the limit comes from the design's own loads. A design of either class below should have loads of priority 0 to 2 that add up to about the bus figure, which is 95% of the generators' output.
 
@@ -706,7 +713,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 
 ## 8. Validation
 
-[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 21 pass, 12 miss and 4 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
+[check_06_thermal_power.py](checks/check_06_thermal_power.py) runs every case in this table. Counting sub-cases, 27 pass, 13 miss and 8 are fits, which don't count as passes. Tolerances are the foundations' defaults: 10⁻⁶ for analytic cases, 5% for performance, 10% for temperature differences, 10 K for absolute temperatures, and 5 K and 2 points of charge for time warp. Four differ: V1 allows 0.1 K because the method is first order in time, V2 and V25 are held to 10⁻⁹, and V4 to 5 K, half the default.
 
 | Case | Test | Computed | Expected | Error (limit) | Result |
 |---|---|---|---|---|---|
@@ -724,6 +731,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V12a | Voyager 2 power in October 2011 [9] | 267.8 W | 269.2 W | −0.5% (5%) | FIT |
 | THP-V12b | Curiosity power lost in 80 sols, 2018 [12] | 0.93 W | about 1 W | −7% (5%) | **MISS** |
 | THP-V12c | Pioneer 10 power in 1984, 1992 and 1996, worst of three [32] | 101 W | 105 W | −3.8% (5%) | FIT |
+| THP-V12d | Next silicon-germanium generator after 17 years, by Voyager's aging law [50] | 177.3 W | 177 W, NASA's estimate | +0.2% (5%) | PASS |
 | THP-V13a | KRUSTY period after 0.15 dollars [6] | 55 s | about 50 s | +10% (5%) | **MISS** |
 | THP-V13b | KRUSTY first power peak [6] | 3.1 kW | 3.7 kW | −16% (5%) | **MISS** |
 | THP-V13c | KRUSTY fuel overshoot, cooling lost at 27 h [6] | 10.0 K | 16 K | −38% (10%) | **MISS** |
@@ -741,13 +749,20 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V19 | State of charge over 15 orbits, 120 s steps against 5 s | 0.06 points | 0 | (2 points) | PASS |
 | THP-V25 | Stored heat through a change from 40 nodes to 12 and back, with capacities changed meanwhile | 2 × 10⁻¹⁶ | 0 | (10⁻⁹) | PASS |
 | THP-V27a, b | Sea temperature of M8 at ten places on the US coast, coldest and warmest month, worst error [45] | +6.6; +8.3 K | 0 | (10 K) | PASS |
+| THP-V28a | Clear days in January at 11 green stations: ground before dawn; hottest hour, worst error [47] | +2.1; −3.6 K | 0 | (10 K) | FIT, both |
+| THP-V28b | The same in July at 9 green stations [47] | −1.9; +6.9 K | 0 | (10 K) | FIT, both |
+| THP-V28c | The same in July on dry soil at Palestine, Texas: before dawn [47] | 293.0 K | 295.6 K | −2.6 K (10 K) | PASS |
+| | hottest hour | 315.9 K | 328.9 K | −13 K (10 K) | **MISS** |
+| THP-V28d | Clear days in January in the desert at Las Cruces: before dawn; hottest hour [47] | 262.5; 297.1 K | 265.8; 295.3 K | −3.3; +1.8 K (10 K) | PASS, both |
+| THP-V28e | The same in July [47] | 286.0; 334.6 K | 290.9; 328.6 K | −4.9; +6.0 K (10 K) | PASS, both |
 
-**What the passes prove.** Fourteen of the 21 test the solver, not nature. V27 compares a formula of latitude and season, set before the comparison, with monthly means between 21° and 58° N; the mean error is 2.9 K. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
+**What the passes prove.** Fourteen of the 27 test the solver, not nature. V12d compares our aging law with NASA's estimate for a generator that hasn't flown, so it tests neither. V28d and V28e test the ground model with values set before we saw the measurements. The air and its humidity come from the station, so they don't test the climate. V27 compares a formula of latitude and season, set before the comparison, with monthly means between 21° and 58° N; the mean error is 2.9 K. V6 uses soil properties measured by the same satellite whose temperatures it is compared with, so it mainly tests our coarse grid. V11 tests Faraday's law with a published cell voltage.
 
-**Why four cases are fits.** V7 takes the published front temperature as input and compares a stack without edge openings with the one spot where that is reasonable. The cell efficiency, cell temperature and wiring factor in V8 were chosen with the 31 kW figure in view. V12a uses constants fitted to Voyager 1, a sister ship with the same generators, partly on the same day. V12c uses constants fitted to the same spacecraft in other years.
+**Why eight results are fits.** V28a and V28b, four of them, use a wetness chosen on those stations. V7 takes the published front temperature as input and compares a stack without edge openings with the one spot where that is reasonable. The cell efficiency, cell temperature and wiring factor in V8 were chosen with the 31 kW figure in view. V12a uses constants fitted to Voyager 1, a sister ship with the same generators, partly on the same day. V12c uses constants fitted to the same spacecraft in other years.
 
 **Why the others miss.**
 
+- V28c: the model's soil never dries out. We read the hot ground at Palestine as dry soil, without having checked the station's soil moisture. The game keeps no history of rain, so it can't tell when ground has dried.
 - V9: see weak light in M12. Lucy's figures are plans, not measurements.
 - V10: the source gives 645 Wh on 1 June without an optical depth, and 22 Wh about a week later. We paired them with 0.6 (assumed) and the 10.8 estimated for 10 June. Dust settling during the storm is ignored, and the answer depends strongly on how much light dust absorbs (27 Wh at 90% scattering, 58 Wh at 94%). All are far below what the rover needs to survive.
 - V12b: the published loss is a one-digit figure, and 4.8% a year is a planning average.
@@ -765,14 +780,13 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 | THP-V23 | Whole Coast procedure against Live for 7 days | same extremes and charge | 5 K, 2 points | headless mission |
 | THP-V24 | Lander through a lunar night, with and without heaters | flight data, not opened yet | 10 K | headless mission |
 | THP-V26 | Frost thickness on a bare oxygen tank after a hold of known length and weather | measurement, not found yet | factor of 2 | component test |
-| THP-V28 | Ground temperature on Earth over a clear day in January and in July | station record, not opened yet | 10 K | component test |
 
 ## 9. What is uncertain, speculative or left out
 
 - **Speculative:** fission above 1 kW/kg. **Studied, never flown:** liquid droplet radiators, megawatt reactors, hot Brayton and Rankine cycles, kilometer-scale beamed power.
 - Insulation and joint conductance are the weakest numbers in ordinary spacecraft. The heat leak of each carries a hidden spread of ±40%: 35% shared by the design and 20% per unit (Tuned). A thermal vacuum test on the ground measures it. Battery capacity (±3%), cell output (±2%) and cooler efficiency (±10%) vary per unit. All are fixed at design or build, and all are zero while the campaign rule "hardware surprises" is off.
 - The unconfirmed values that matter most are surface properties, dust optical properties, solar-cell temperature coefficients and reactor plant masses.
-- Ground and air temperatures at sites on Earth are Tuned averages. They have no cold waves or heat waves, which move real launch sites by 10 K or more. In winter they read 10 K or more too cold in northern Europe and on the Alaskan coast, which the sea keeps mild (from memory, unconfirmed), so every launch site in the game gets its own monthly means in its site file.
+- Ground and air temperatures at sites on Earth are Tuned averages. They have no cold waves or heat waves, which move real launch sites by 10 K or more. Away from the eight launch sites, which have measured monthly means, they read 10 to 23 K too cold in winter on coasts that the sea keeps mild, such as Norway's and southern Alaska's.
 - Solar array output beyond 3 au rests on two fits and one comparison that misses by 15%.
 - Reactor constants come from one small reactor. Larger cores will differ, and moderated cores also have xenon poisoning, which we leave out. Restarts of moderated reactors are therefore too easy. Decay heat covers fission products of uranium-235 only.
 - Left out because no decision depends on it: thermal bending of structure, two-phase loop instabilities, electrical switching transients, partial-shadow hot spots, Saturn ring shine, and temperature-dependent emissivity.
@@ -781,7 +795,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 
 | ID | To | Request |
 |---|---|---|
-| THP-Q7 | Reference data | Before tuning starts we need sourced values for surface properties, radiator masses and solar-cell efficiency below 200 K. |
+| THP-Q7 | Reference data | Before tuning starts we need sourced values for the masses of lithium and droplet radiators, solar-cell efficiency below 200 K, and how surfaces age. |
 
 ## 11. Sources
 
@@ -830,3 +844,19 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 43. L. Thaller, A. Zimmerman, [Overview of the Design, Development, and Application of Nickel-Hydrogen Batteries](https://ntrs.nasa.gov/api/citations/20030062140/downloads/20030062140.pdf), NASA/TP-2003-211905, 2003.
 44. J. Dunlop, G. Rao, T. Yi, [NASA Handbook for Nickel-Hydrogen Batteries](https://ntrs.nasa.gov/api/citations/19940008792/downloads/19940008792.pdf), NASA RP-1314, 1993.
 45. NOAA, [Coastal Water Temperature Guide, all regions](https://www.ncei.noaa.gov/access/coastal-water-temperature-guide/all_table.html). Monthly means, read December 2026.
+46. J. Henninger, [Solar Absorptance and Thermal Emittance of Some Common Spacecraft Thermal-Control Coatings](https://ntrs.nasa.gov/citations/19840015630), NASA RP-1121, 1984.
+47. NOAA, [U.S. Climate Reference Network, hourly data](https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/). Twelve stations. Which days count and how they were averaged is in `oracles/seat/README.md`.
+48. NOAA, [Global Historical Climatology Network, monthly, version 4](https://www.ncei.noaa.gov/pub/data/ghcn/v4/). Mean temperatures of the stations in `oracles/seat/climate.csv`.
+49. G. Schmidt, T. Sutliff, L. Dudzinski, NASA, [Radioisotope Power: A Key Technology for Deep Space Exploration](https://ntrs.nasa.gov/api/citations/20120016365/downloads/20120016365.pdf), IAC-09-C4.7-C3.5.4, 2009.
+50. NASA, [Next Generation Radioisotope Thermoelectric Generators](https://science.nasa.gov/wp-content/uploads/2024/02/nf%E2%80%932022%E2%80%9311%E2%80%93628%E2%80%93hq-next-gen-factsheet-508.pdf), fact sheet NF-2022-11-628. The 17 years include three in store.
+51. J. Zakrajsek, D. Cairns-Gallimore, [Radioisotope Power Systems](https://newfrontiers.larc.nasa.gov/NF4/PDF_FILES/02-Zakrajsek.pdf), New Frontiers 4 Technology Workshop, 2016. The chart "eMMRTG Power Predictions".
+52. [ASRG User Interface Control Document](https://discovery.larc.nasa.gov/PDF_FILES/16ASRG_User_ICD.pdf), 912IC002085, revision 3, May 2010. Sections 4.2 and 5.1.2.
+53. R. Ambrosi et al., [European Radioisotope Thermoelectric Generators and Radioisotope Heater Units for Space Science and Exploration](https://link.springer.com/content/pdf/10.1007/s11214-019-0623-9.pdf), *Space Science Reviews* 215:55, 2019. Table 6 and section 4.
+54. NIST, [Thermophysical Properties of Fluid Systems](https://webbook.nist.gov/chemistry/fluid/). Ammonia and water along the saturation line, read December 2026.
+55. Å. Melinder, *Properties of Secondary Working Fluids for Indirect Systems*, 2010, as given by the program [CoolProp](https://www.coolprop.org/fluid_properties/Incompressibles.html). Not opened itself. Propylene glycol, half by mass.
+56. W. O'Donnell, P. Papanikolaou, C. Reed, [The Thermophysical and Transport Properties of Eutectic NaK near Room Temperature](https://www.osti.gov/servlets/purl/5935241), ANL/FPP/TM-237, 1989.
+57. H. Davison, [Compilation of Thermophysical Properties of Liquid Lithium](https://ntrs.nasa.gov/citations/19680018893), NASA TN D-4650, 1968.
+58. W. Ellis, NASA Johnson Space Center, [Spacecraft Active Thermal Control Technology Status](https://ntrs.nasa.gov/citations/19790001965), 1978.
+59. A. Juhasz, [High Conductivity Carbon-Carbon Heat Pipes for Light Weight Space Power System Radiators](https://ntrs.nasa.gov/citations/20080045532), NASA TM-2008-215420, 2008.
+60. T. El Dannaoui et al., [Production and Characterization of Additively Manufactured Radiator Panels](https://ntrs.nasa.gov/citations/20240009793), Thermal and Fluids Analysis Workshop, 2024. Its introduction, which quotes Mason 2007 and Mason et al. 2008.
+61. A. Juhasz, G. Peterson, [Review of Advanced Radiator Technologies for Spacecraft Power Systems and Space Thermal Control](https://ntrs.nasa.gov/citations/19940032314), NASA TM-4555, 1994.

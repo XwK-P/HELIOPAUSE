@@ -2,9 +2,9 @@
 
 use conformance_rules::{Folder, Planted, Wrong, xtask};
 
-use crate::merge::{DIRECTED, FAST, Judged, Merges, PLAIN, Told, candidate, leave, starts_a_line, taken};
+use crate::merge::{DIRECTED, FAST, Judged, Merges, PLAIN, candidate, leave, starts_a_line, taken};
 use crate::plain::{executable, submodule};
-use crate::plant::{CODE, GUARD, LOCK, OTHERS, PAGE, PROTECTED, ROOT, ROWS, TOOLS, WORKFLOW, WORKFLOW_TEXT, edit, mend};
+use crate::plant::{CODE, GUARD, LOCK, OTHERS, PAGE, PROTECTED, ROOT, ROWS, TOOLS, edit, mend};
 
 pub fn add(cases: &mut Merges) {
     conflicts(cases);
@@ -12,9 +12,6 @@ pub fn add(cases: &mut Merges) {
     nothing_new(cases);
     protected(cases);
     updates(cases);
-    workflows(cases);
-    taken_back(cases);
-    taken_back_by_merges(cases);
     checks(cases);
     named_by_code(cases);
     not_named_by_code(cases);
@@ -26,7 +23,7 @@ pub fn add(cases: &mut Merges) {
 }
 
 /// `main` takes this step after the branch left it, and then the branch takes the other.
-fn both(f: &Folder, main: impl Fn(&Folder) -> Planted, change: impl Fn(&Folder) -> Planted) -> Planted {
+pub fn both(f: &Folder, main: impl Fn(&Folder) -> Planted, change: impl Fn(&Folder) -> Planted) -> Planted {
     f.on_main(main)?;
     change(f)
 }
@@ -124,7 +121,7 @@ fn nothing_new(cases: &mut Merges) {
     cases.refused("a commit without any change", &[], |f| f.git(&[&COMMIT[..], &["--allow-empty"]].concat()));
 }
 
-type Step = fn(&Folder) -> Planted;
+pub type Step = fn(&Folder) -> Planted;
 
 /// Changes that touch a protected path and are otherwise in order, with a path that the complaint may name.
 const TOUCHES: [(&str, &str, Step); 10] = [
@@ -231,127 +228,6 @@ fn updates(cases: &mut Merges) {
         cases.taken(&format!("{name}, which the guard isn't built from"), PLAIN, move |f| {
             from_pear(f)?;
             change(f)
-        });
-    }
-}
-
-const BY_HAND: Told = Told { by_hand: true, ..DIRECTED };
-
-fn workflows(cases: &mut Merges) {
-    const NIGHTLY: &str = ".github/workflows/nightly.yaml";
-    let steps: [(&str, &str, Step); 4] = [
-        ("a workflow file edited", WORKFLOW, |f| edit(f, WORKFLOW)),
-        ("a new workflow file", NIGHTLY, |f| f.write(NIGHTLY, &f.read(WORKFLOW)?.replace("Check", "Nightly"))),
-        ("a workflow file deleted", WORKFLOW, |f| f.remove(WORKFLOW)),
-        ("a workflow file under another name", NIGHTLY, |f| f.rename(WORKFLOW, NIGHTLY)),
-    ];
-    for (name, path, change) in steps {
-        cases.taken(name, BY_HAND, change);
-        cases.taken(&format!("{name}, with the newest main in the branch"), BY_HAND, move |f| {
-            change(f)?;
-            f.commit()?;
-            f.on_main(|f| edit(f, CODE))?;
-            f.git(&["merge", "--quiet", "main"])
-        });
-        cases.refused(&format!("{name}, and main moved on"), &[path, WORKFLOW], move |f| both(f, |f| edit(f, CODE), change));
-        cases.refused_if(false, &format!("{name}, without the technical director"), &[path, WORKFLOW], change);
-    }
-    cases.refused("a workflow file, and main moved on since the branch took it over", &[WORKFLOW], |f| {
-        both(f, |f| edit(f, CODE), |f| edit(f, WORKFLOW))?;
-        f.commit()?;
-        f.git(&["merge", "--quiet", "main"])?;
-        f.on_main(|f| edit(f, PAGE))
-    });
-    cases.refused("a workflow file with an open door", &[WORKFLOW], |f| f.swap(WORKFLOW, "ubuntu-24.04", "our-mac"));
-    cases.taken("a change beside the workflow files, and main moved on", DIRECTED, |f| both(f, |f| edit(f, CODE), |f| f.write(".github/README.md", "Ours.\n")));
-    cases.taken("code, and main has another workflow file since", PLAIN, |f| both(f, |f| edit(f, WORKFLOW), |f| edit(f, CODE)));
-}
-
-/// GitHub looks at every commit of a branch, and not only at what is left of them.
-fn taken_back(cases: &mut Merges) {
-    const NEW: &str = ".github/workflows/new.yml";
-    let steps: [(&str, Step); 3] = [
-        ("a commit that edits a workflow file and one that takes it back", |f| {
-            edit(f, WORKFLOW)?;
-            f.commit()?;
-            f.git(&["revert", "--no-edit", "HEAD"])
-        }),
-        ("a commit with a new workflow file and one without it", |f| {
-            f.write(NEW, WORKFLOW_TEXT)?;
-            f.commit()?;
-            f.remove(NEW)?;
-            f.commit()
-        }),
-        ("a merge that edits a workflow file and a commit that takes it back", |f| {
-            f.git(&["switch", "--quiet", "--create", "side"])?;
-            edit(f, OTHERS[1])?;
-            f.commit()?;
-            f.git(&["switch", "--quiet", "change"])?;
-            edit(f, PAGE)?;
-            f.commit()?;
-            f.git(&["merge", "--quiet", "--no-commit", "side"])?;
-            edit(f, WORKFLOW)?;
-            f.commit()?;
-            f.git(&["checkout", "--quiet", "main", "--", WORKFLOW])?;
-            f.commit()
-        }),
-    ];
-    for (name, change) in steps {
-        cases.taken(&format!("code after {name}"), BY_HAND, move |f| {
-            change(f)?;
-            edit(f, CODE)
-        });
-        cases.refused(&format!("code after {name}, and main moved on"), &[WORKFLOW, NEW], move |f| {
-            change(f)?;
-            edit(f, CODE)?;
-            f.commit()?;
-            f.on_main(|f| edit(f, "README.md"))
-        });
-    }
-    cases.taken("code in a branch that took over another workflow file of main, and main moved on", PLAIN, |f| {
-        edit(f, CODE)?;
-        f.commit()?;
-        f.on_main(|f| edit(f, WORKFLOW))?;
-        f.git(&["merge", "--quiet", "--no-edit", "main"])?;
-        f.on_main(|f| edit(f, PAGE))
-    });
-}
-
-/// No ordinary commit shows it, or the newest one leads past it. Nothing is left of it, so nobody has to agree.
-fn taken_back_by_merges(cases: &mut Merges) {
-    let steps: [(&str, Step); 2] = [
-        ("a merge that edits a workflow file and a merge that takes it back", |f| {
-            for (branch, path) in [("one", OTHERS[1]), ("two", OTHERS[3])] {
-                f.git(&["switch", "--quiet", "--create", branch, "main"])?;
-                edit(f, path)?;
-                f.commit()?;
-            }
-            f.git(&["switch", "--quiet", "change"])?;
-            edit(f, CODE)?;
-            f.commit()?;
-            f.git(&["merge", "--quiet", "--no-commit", "one"])?;
-            edit(f, WORKFLOW)?;
-            f.commit()?;
-            f.git(&["merge", "--quiet", "--no-commit", "two"])?;
-            f.git(&["checkout", "--quiet", "main", "--", WORKFLOW])?;
-            f.commit()
-        }),
-        ("a workflow file edited and taken back, under a merge that has main first", |f| {
-            edit(f, WORKFLOW)?;
-            f.commit()?;
-            f.git(&["revert", "--no-edit", "HEAD"])?;
-            edit(f, CODE)?;
-            f.commit()?;
-            f.git(&["switch", "--quiet", "--detach", "main"])?;
-            f.git(&["merge", "--quiet", "--no-ff", "--no-edit", "change"])?;
-            f.git(&["switch", "--quiet", "--force-create", "change"])
-        }),
-    ];
-    for (name, change) in steps {
-        cases.taken(name, Told { by_hand: true, ..PLAIN }, change);
-        cases.refused(&format!("{name}, and main moved on"), &[WORKFLOW], move |f| {
-            change(f)?;
-            f.on_main(|f| edit(f, "README.md"))
         });
     }
 }

@@ -49,22 +49,33 @@ impl Shared {
     fn plant(self, f: &Folder, yard: &str, barn: &str) -> Planted {
         write(f, &[], &[])?;
         say(f, "", "", SLOW)?;
-        for (path, side) in [(YARD, self.yard), (BARN, self.barn)] {
-            let text = if side == "north" { IN_FULL } else { COMPUTED };
-            // Cargo builds a file again that was written again.
-            if !f.read(path).is_ok_and(|old| old == text) {
-                f.write(path, text)?;
-            }
-        }
-        f.add("values.txt", &format!("{}:{yard}\n{}:{barn}\n", self.yard, self.barn))?;
-        let row = |side: &str| {
-            format!(
-                "[[check]]\nid = \"{ID}\"\nquantity = \"{}\"\nat_most = 2\nunit = \"\"\nsource = \"docs/tech/07\"\nvenue = \"component test\"\nstate = \"passing\"\nnote = \"By judgment.\"\n\n",
-                quantity(side)
-            )
-        };
-        f.add(ROWS, &format!("{}{}", row("north"), row("south")))
+        let test = |side: &str| if side == "north" { IN_FULL } else { COMPUTED }.to_string();
+        put(f, [(self.yard, test(self.yard), yard), (self.barn, test(self.barn), barn)])
     }
+}
+
+/// The side, the test and the value of the yard and of the barn.
+fn put(f: &Folder, two: [(&str, String, &str); 2]) -> Planted {
+    for (path, (side, text, value)) in [YARD, BARN].into_iter().zip(two) {
+        // Cargo builds a file again that was written again.
+        if !f.read(path).is_ok_and(|old| old == text) {
+            f.write(path, &text)?;
+        }
+        f.add("values.txt", &format!("{side}:{value}\n"))?;
+    }
+    let row = |side: &str| {
+        format!(
+            "[[check]]\nid = \"{ID}\"\nquantity = \"{}\"\nat_most = 2\nunit = \"\"\nsource = \"docs/tech/07\"\nvenue = \"component test\"\nstate = \"passing\"\nnote = \"By judgment.\"\n\n",
+            quantity(side)
+        )
+    };
+    f.add(ROWS, &format!("{}{}", row("north"), row("south")))
+}
+
+/// Adds the shared id to a folder that is in order otherwise. Both packages write their quantity out in full, the yard that
+/// of the north valve and the barn that of the south valve.
+pub fn in_full(f: &Folder, yard: &str, barn: &str) -> Planted {
+    put(f, [("north", IN_FULL.into(), yard), ("south", IN_FULL.replace("north", "south"), barn)])
 }
 
 fn quantity(side: &str) -> String {
@@ -132,7 +143,7 @@ fn told(cases: &mut Cases, shared: Shared) {
 }
 
 /// The rows of the shared id have to be these and no others.
-fn compare(list: &[Value], wanted: &[(&str, &str, f64)]) -> Vec<Wrong> {
+pub fn compare(list: &[Value], wanted: &[(&str, &str, f64)]) -> Vec<Wrong> {
     let of_it: Vec<&Value> = list.iter().filter(|entry| entry["id"] == ID).collect();
     let mut wrong = Vec::new();
     for (side, verdict, value) in wanted {

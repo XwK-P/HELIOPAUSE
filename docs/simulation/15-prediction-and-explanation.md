@@ -44,7 +44,7 @@ $$x_{ij}=g_j(\mathbf w,\mathbf z)+u_{ij},\qquad y=x_{ij}+b_s+\epsilon$$
 | $b_s$ | Setup bias, spread $\beta$ | Every test on facility $s$ until it is recalibrated | At calibration, keyed by the facility's serial number |
 | $\epsilon$ | Repeat noise, spread $r$ | Nothing | Keyed by facility and start time of the test |
 
-**The type offset never changes, and copying a design can't redraw it.** Testing only shrinks the agency's uncertainty about it. It is a fixed random function of the design variables $\mathbf w$ and of the flight's conditions $\mathbf z$, which are the 13 measured conditions of [PRE-M9](#pre-m9-range-of-demonstrated-conditions). Each is divided by a correlation length, the distance over which behavior stays alike:
+**The type offset never changes, and copying a design can't redraw it.** Testing only shrinks the agency's uncertainty about it. It is a fixed random function of the design variables $\mathbf w$ and of the flight's conditions $\mathbf z$, which are the first 13 conditions of [PRE-M9](#pre-m9-range-of-demonstrated-conditions). Each is divided by a correlation length, the distance over which behavior stays alike:
 
 $$g_j=\tau_j\left[\sqrt{1-\gamma^2} f_{1}(\mathbf w)+\gamma f_{2}(\mathbf w,\mathbf z)\right],\qquad f(\mathbf v)=\sqrt{\tfrac2K}\sum_{k=1}^{K}\cos(\boldsymbol\omega_k\cdot\mathbf v+\phi_k)$$
 
@@ -287,6 +287,17 @@ Raising propellant by 5% and dry mass by 2.5% put the linear center 0.02 half wi
 
 Start new quick runs in the background when any design value has moved more than 5%, and at once if the edit adds, removes or reorders an event. Until they finish, draw the band dashed.
 
+**Which unknown makes a band wide.** The same sensitivities tell how wide a band would be if one group $g$ of hidden inputs were known exactly, such as the type offsets of an engine or the density of an atmosphere. That takes no new run. Let $P$ be the covariance of everything uncertain: the belief of PRE-M3, the world estimates, and the weather and loads of the day. $P_{\cdot g}$ holds its columns of the group, $P_{g\cdot}$ the rows and $P_{gg}$ both. With $\mathbf j$ the sensitivities of the quantity, the variance that is left is
+
+$$V_g=\mathbf j^T\left(P-P_{\cdot g}P_{gg}^{-1}P_{g\cdot}\right)\mathbf j$$
+
+and the band shrinks by the factor $\sqrt{V_g/V}$, where $V=\mathbf j^TP\mathbf j$.
+
+- $\mathbf j$ has a 0 for what doesn't act on this flight, such as the setup bias of a stand, but $P$ keeps it. Knowing that bias would sharpen what its firings said about the engine, and so narrow the band. Entries that are already known exactly are left out of the group.
+- If the band came from the 128 runs of PRE-M4, $\mathbf j$ is the slope of a straight line through those runs whose sequence of events is the one shown.
+- Rival explanations of a world are branches of their own (PRE-M4), and the formula holds within one. When more than one branch is drawn, name what would tell them apart before anything else.
+- The parts of several groups don't add up to the whole, because tests tie the groups together. Each figure is also the best case: a real test leaves more than exact knowledge would.
+
 ### PRE-M8 Updating in flight
 
 **F1.** Early readings narrow the rest of the band without new runs, because the stored runs show how early and late values move together. For any channel at any time, let $\mathbf d$ hold its deviations in the $2n$ runs divided by $\sqrt{2n}$, plus one entry for each bias that several readings share, such as a gauge's, equal to that bias's spread for its own readings and zero otherwise. Keep a vector $\boldsymbol\eta$ (zero at the start of the phase) and a square matrix $T$ (identity) of the same size. For a reading $y$ with noise $\sigma$ at time $t$ since the last event, evaluate every stored run at that $t$, letting runs that have passed the next event use their next phase. Then:
@@ -314,30 +325,43 @@ What remains late in the burn is mostly how long the engine will still run. A ta
 
 ### PRE-M9 Range of demonstrated conditions
 
-**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 13 measured conditions below, divided by the length scale, with the Site that it started from and a flag for a crew aboard. These two don't enter the distance. A flight is compared only with stored flights that have the same Site and the same flag. So flights without a crew never cover the first flight of a procedure with one, and flights from one Site never cover the first from another, whose water, gas and weather are its own. A procedure that starts away from any Site has none to match. When the list is full, a new flight replaces whichever stored one lies closest to another of the same Site and flag, and the oldest if no two are alike.
+**F1, Tuned limits.** The range says where a vehicle block and a procedure have been shown to work together. A flight can run unattended only inside it. Each pair stores up to 32 certifying flights (PRE-M6), each as a point in the 17 measured conditions below, divided by their length scales. They are taken over the part of the flight that this procedure ran. What adds up over a life, such as burn time, starts and dose, is taken at the end of that part.
 
-| Condition | Length scale | Harsher is |
-|---|---|---|
-| Payload mass over design payload | 0.3 | higher |
-| Peak dynamic pressure, peak acceleration, each over design limit | 0.15 | higher |
-| Wind aloft, surface wind | 15 m/s, 4 m/s | higher |
-| Air temperature at launch, propellant temperature | 12 K, 5 K | neither |
-| Burn time and starts, each over design life | 0.25 | higher |
-| Peak heat flux, total heat, each over design value | 0.2 | higher |
-| Touchdown speed over design limit | 0.2 | higher |
-| Time since launch or refurbishment, natural logarithm | 0.7 | higher |
-| Crew aboard, yes or no | must match exactly | |
-| Site that it starts from | must match exactly | |
+| Condition | Length scale | Harsher is | Moves a hidden offset |
+|---|---|---|---|
+| Payload mass over design payload | 0.3 | higher | yes |
+| Peak dynamic pressure, peak acceleration, each over design limit | 0.15 | higher | yes |
+| Wind aloft, surface wind | 15 m/s, 4 m/s | higher | yes |
+| Air temperature at launch, propellant temperature | 12 K, 5 K | neither | yes |
+| Burn time and starts of the engine in its whole life so far, each over design life | 0.25 | higher | yes |
+| Peak heat flux, total heat, each over design value | 0.2 | higher | yes |
+| Touchdown speed over design limit | 0.2 | higher | yes |
+| Time since launch or refurbishment in days, natural logarithm. Less than 1 day counts as 1 | 0.7 | higher | yes |
+| Smallest distance from the Sun in au, natural logarithm | 0.25 | lower | no |
+| Largest distance from the Sun in au, natural logarithm. More than 10 au counts as 10 | 0.25 | higher | no |
+| Lowest margin of the radio link while a report was due. More than 10 dB counts as 10 | 3 dB | lower | no |
+| Radiation dose so far over the dose that the electronics are rated for | 0.25 | higher | no |
+| Crew aboard, yes or no | must match exactly | | |
+| Site that it starts from | must match exactly | | |
+| Site where it comes down | must match exactly | | |
 
-**Novelty** $\nu$, from 0 to 1, is the share of the condition-dependent offset that the demonstrated flights leave unknown at a new point $\mathbf z$. With $\mathbf k$ and $\mathcal K$ as in PRE-M3, taken over the stored flights, and $E$ the identity matrix:
+**The first 13 conditions move hidden offsets** ([PRE-M1](#pre-m1-three-kinds-of-offset)). The next four are for flights that go far out or last for years, and decide only whether a flight counts as demonstrated. A vehicle that stays near the Earth is at 1 au. Beyond 10 au sunlight adds less than a tenth of a warm probe's heat, so going farther asks nothing new of a probe with its own generators. One that lives on solar arrays has its power on the margin sheet, and that has to clear its limit in any case (PRE-M6). The weaker signal is in the link margin. The signal also takes longer to arrive, but that time is known exactly, so no flight has to show it.
+
+**What must match** doesn't enter the distance. A flight is compared only with stored flights that have the same two Sites and the same flag for a crew. So flights without a crew never cover the first flight of a procedure with one, and flights from one Site never cover the first from another, whose water, gas and weather are its own. A landing at one Site shows nothing about another either, with other ground, air and guidance. Two Sites are never one, even on the same coast. A stored flight also doesn't count for a plan if a limit in the text of the procedure is looser now than it was on that flight.
+
+**One list serves everything that flies,** so nobody has to say what kind a procedure is. A condition that its part of the flight didn't touch stands where it asks nothing. That is 0 for payload, loads, winds, wear, heat, touchdown and dose, 1 au for both distances and 10 dB for the link. The two temperatures are left out for all flights when the plan has none, for example because its day isn't fixed. When the plan has one, a stored flight that never read it isn't compared. The time since launch or refurbishment always has a value. These stand-ins serve only this comparison and never the hidden offset. A part that starts away from any Site, or ends in a splashdown or a landing away from one, has no Site there. It is compared only with flights that have none there either.
+
+**Novelty** $\nu$, from 0 to 1, is the share of the condition-dependent offset that the demonstrated flights leave unknown at a new point $\mathbf z$. With $\mathbf k$ and $\mathcal K$ as in PRE-M3, taken over the stored flights, and $E$ the identity matrix, and with all 17 conditions counted as if they moved the offset:
 
 $$\nu(\mathbf z)=1-\mathbf k^T(\mathcal K+0.05 E)^{-1}\mathbf k$$
 
 A point is **inside the range** when $\nu\le0.25$ (Tuned).
 
-Along one condition, the range reaches 0.49 lengths beyond a single flight, 0.53 beyond ten identical ones and 0.58 beyond three flights one length apart. Two flights join into one unbroken range if they are at most 1.71 lengths apart. Small differences add up: a flight that is 0.25 lengths off on each of five conditions has $\nu$ = 0.30 and is outside.
+Along one condition, the range reaches 0.49 lengths beyond a single flight, which is 7 m/s of wind aloft, 13% farther from the Sun or 1.5 dB of link margin. It reaches 0.53 lengths beyond ten identical ones and 0.58 beyond three flights one length apart. Two flights join into one unbroken range if they are at most 1.71 lengths apart. Small differences add up: a flight that is 0.25 lengths off on each of five conditions has $\nu$ = 0.30 and is outside.
 
 **Milder conditions count as covered.** For conditions where harsher is higher, also compute $\nu$ at the points obtained by raising $\mathbf z$ to each stored flight's harsher values. Where harsher is lower, lower $\mathbf z$ instead. Use the smallest result. This decides only whether a flight counts as demonstrated. It doesn't narrow the band.
+
+**When the list is full,** the flight that the others cover best is dropped, be it a stored one or the new one. That is the one with the smallest $\nu$, milder conditions counted as covered, and of those within $10^{-9}$ of the smallest the oldest. Here $\nu$ is taken against the other flights that count wherever this one counts: the same Sites, the same flag, and no limit in the text of the procedure stricter than its own. Without any such flight it is 1. So a flight under looser limits can cover one under stricter limits, but never the reverse. Dropping one of the two flights that lie closest to each other would be simpler, but it loses much more of the range when the flights are far apart.
 
 **A procedure for a test stand** has other conditions, which decide only whether a firing counts as demonstrated and move no offset:
 
@@ -451,6 +475,7 @@ The number in the first column is the type field. New types go at the end, and n
 | 43 | Ground work | 10, 11 | G | {part} was built / inspected / tested / repaired / moved [, and the record says {finding}]. |
 | 44 | Design or planning decision | 15 | G | {source} chose {action} for {part}. |
 | 45 | First observation, or its report | 15 | The observation itself | {source} showed {event}. / The report reached {console}. |
+| 46 | A person joins, trains or stops | 07 | G | {person} joined / was trained for {action} / flew for the last time / took {place} / left the agency. |
 
 A sentence begins with its time, or with its date for work on the ground. Slashes separate the words or sentences to choose from. A clause in square brackets is printed only if evidence supports its number, so a unit's hidden limit appears only after that part itself was tested or opened. The same holds for {expected} when no prediction existed. {fault} is printed once the part has been inspected, or once the crossing that caused the fault is itself shown. Until then the sentence is "{part} failed", because a chamber pressure that drops doesn't say what broke.
 
@@ -569,7 +594,7 @@ The band on a predicted path is the navigation covariance of document 05 carried
 | Factor of the drawn band, 200 channels × 200 samples | 1 value | 77 billion operations | Once per flight plan, in the background |
 | Gap test | 1 counter per channel | 10 operations per channel | 10 Hz |
 | Fault scores (PRE-M13), 60 faults × 30 readings | None; signatures are document 10's | 0.12 million operations | 1 Hz while a gap event is open |
-| Demonstrated range | 32 points × 13 values, a Site and a flag, 4 kB | 35,000 operations per query | On plan change |
+| Demonstrated range | 32 points × 17 values, two Sites, a flag and the limits in the text, about 5 kB | 0.1 million operations per query | On plan change |
 | Quick run, 90 steps | 10 values | about 0.1 million operations | Batches of 2n |
 | Full run, 9-minute ascent | One vehicle copy | 54,000 steps of 10 ms | 48 per prediction, up to 31 per cause test, about 15 per last good moment |
 

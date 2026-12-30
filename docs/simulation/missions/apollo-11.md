@@ -12,6 +12,8 @@ The flight models planned for the game reproduce Apollo 11 from release at the p
 
 The numbers come from [check_mission_apollo.py](../checks/check_mission_apollo.py), which is evidence for the design and not game code.
 
+**What we put in.** *Apollo 11, 16 to 24 July 1969.* The measured masses, the measured thrust and flow of the rocket's engines and of the lander's ascent engine, the strongest wind near the greatest air load, and the positions and speeds that the ground tracked. The engine that brakes into lunar orbit has its rated thrust there, and on the way home the thrust that follows from the published masses and time of the first burn. The lander's descent engine has figures close to those of three other flights, and the drag of the rocket is our own estimate. Each part of the flight starts from the published state at its beginning, so an error doesn't carry over into the next. The first lean, the direction of each burn and the bank during entry were set to reach the published orbits, landing site and splashdown, and what they were set to isn't counted as a result. Nine more figures agree only because an input was added or changed after a run had shown them, and they are marked.
+
 ## 1. What this flight tests
 
 This is the first of the [reference missions](../00-foundations.md#reference-missions).

@@ -10,13 +10,20 @@ Bank angles for Apollo 11, Artemis I and MSL are solved so that the flown range 
 range is an input there and not a test.
 
 Run: python check_04_aero.py   (standard library and numpy only, under 90 s)
+With the record of solar and magnetic activity since 1932 [63] as an argument it also estimates AER-V32.
 """
+import csv
 import math
+import os
+import sys
 import time
 from bisect import bisect_right
+from datetime import date, datetime, timedelta
 
 T_START = time.time()
 ROWS = []
+EARTH_EQ = 6378137.0
+SEAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "oracles", "seat")   # tables the game reads
 SIG = 5.670374419e-8
 KB = 1.380649e-23
 NA = 6.02214076e23
@@ -965,6 +972,275 @@ def ringsail(q0, m, D0, cds, share, t_reef, h, extra=0.0, reefed=RING_REEFED, fu
     return peak[0], peak[1], q_rel
 
 
+# ----------------------------------------------------------------------------------------
+# Tables of oracles/seat: winds of AER-M5, noses of AER-M8, constants of AER-M14, sonic boom of AER-M20
+# ----------------------------------------------------------------------------------------
+def seat_table(name):
+    with open(os.path.join(SEAT, name), encoding="utf-8") as f:
+        return list(csv.DictReader(line for line in f if line[0] != "#"))
+
+
+# Light of the gas ahead of the Hayabusa capsule by NASA's simulation [64], figure 9 read by eye: W/(sr nm) at the foot of the bands,
+# most lines of single atoms left out. A finer reading of the 58 km curve gives a quarter more light
+HAY_NM = [380, 400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 780]
+HAY_GAS = {  # height in km: speed in km/s (figure 2), values
+    74.0: (11.7, [4.0, 1.4, 1.4, .45, .35, .16, .18, .30, .45, .70, .75, .60, .75, 1.0, .75, .40, .55, .30]),
+    58.0: (10.7, [5.0, 2.7, 2.7, 1.2, 1.0, .62, .60, .75, .90, 1.2, 1.35, 1.2, 1.5, 1.7, 1.4, 1.0, 1.1, .90]),
+    54.9: (10.2, [4.0, 2.0, 2.0, .80, .70, .42, .40, .60, .75, 1.0, 1.1, 1.0, 1.15, 1.35, 1.1, .70, .85, .50]),
+    51.0: (9.3, [2.5, 1.1, 1.2, .45, .40, .20, .19, .27, .37, .50, .55, .50, .60, .75, .65, .35, .42, .25]),
+    45.0: (7.2, [.80, .40, .40, .15, .10, .05, .035, .045, .06, .10, .12, .10, .13, .20, .18, .08, .12, .10])}
+
+
+def planck(T, nm):
+    """W/(m2 sr nm)"""
+    return 1.191043e-25 / (nm * 1e-9) ** 5 / (math.exp(1.438777e7 / nm / T) - 1)
+
+
+def seen(spectrum):
+    """Luminous value (683 lm/W) and linear red : green : blue of a spectrum per nm, with the eye's curves of 1931 as sums of bells (Wyman, 2013)."""
+    b = lambda nm, m, lo, hi: math.exp(-0.5 * ((nm - m) * (lo if nm < m else hi)) ** 2)
+    X = Y = Z = 0.0
+    for nm in range(380, 781, 5):
+        w = 5 * 683 * spectrum(nm)
+        X += w * (1.056 * b(nm, 599.8, .0264, .0323) + .362 * b(nm, 442.0, .0624, .0374) - .065 * b(nm, 501.1, .0490, .0382))
+        Y += w * (0.821 * b(nm, 568.8, .0213, .0247) + .286 * b(nm, 530.9, .0613, .0322))
+        Z += w * (1.217 * b(nm, 437.0, .0845, .0278) + .681 * b(nm, 459.0, .0385, .0725))
+    c = (3.2406 * X - 1.5372 * Y - .4986 * Z, -.9689 * X + 1.8758 * Y + .0415 * Z, .0557 * X - .2040 * Y + 1.0570 * Z)
+    return Y, " : ".join("%.2f" % max(x / max(c), 0.0) for x in c)
+
+
+def gas_light(rho, V, Re):
+    """AER-M21: mean luminance of the gas ahead, cd/m2"""
+    L = 6.0e5 * (rho / 4e-4) ** 0.64 * (min(V, 11700.0) / 10700.0) ** 8.8 * Re / 0.2
+    return L * q_rad_earth(rho, V, Re) / q_rad_earth(rho, 11700.0, Re) if V > 11700.0 else L      # beyond the fit it rises as the heating does
+
+
+def entry_light():
+    head("AER-M21 light of the shield and the gas")
+    for T in (1500, 1800, 1900, 2000, 2042, 2500, 3000, 3400):      # platinum froze at 2,042 K and 6.0e5 cd/m2 when it defined the candela
+        info("black surface at %d K: luminance, color" % T, "%.2g cd/m2  %s" % seen(lambda nm: planck(T, nm)))
+    for h, (V, I) in HAY_GAS.items():
+        Y, c = seen(lambda nm: _lin(nm, HAY_NM, I))
+        L, rho = Y / area(0.4), earth(h * 1e3)[0]
+        info("Hayabusa's gas at %.1f km: simulated by NASA, formula; error; color" % h, "%.2g  %.2g cd/m2  %+.0f%%  %s" % (L, gas_light(rho, V * 1e3, 0.2), 100 * (gas_light(rho, V * 1e3, 0.2) / L - 1), c))
+    for nm, h, V, Re, T in (("Hayabusa, 58 km", 58e3, 10700.0, 0.2, 3000), ("Apollo, 58 km", 58e3, 10700.0, r_eff(4.69, 1.96), 3000), ("Mercury, 65 km", 65e3, 7300.0, r_eff(2.03, 0.945), 1900)):
+        L = gas_light(earth(h)[0], V, Re)
+        info("%s: gas, shield of emissivity 0.9 at %d K, ratio" % (nm, T), "%.2g  %.2g cd/m2  %.1f" % (L, 0.9 * seen(lambda w: planck(T, w))[0], 0.9 * seen(lambda w: planck(T, w))[0] / L))
+    rho = earth(60e3)[0]
+    for V in (9000.0, 10700.0, 12000.0, 14000.0):
+        info("nose of 1 m at 60 km and %.1f km/s: gas, over the radiative heating" % (V / 1e3), "%.2g cd/m2  %.1f cd/W" % (gas_light(rho, V, 1.0), gas_light(rho, V, 1.0) / q_rad_earth(rho, V, 1.0)))
+    info("Shuttle over Texas in 1984 [65], 240 m2, R_e 1 m, 4.9 km/s at 60 km, seen from 190 km: magnitude", "%.1f" % (-13.98 - 2.5 * math.log10(gas_light(rho, 4900.0, 1.0) * 240 / 190e3 ** 2)))
+    cd = body(sphere_cone(0.202, 0.202, 45.0), 0, newton(1.90))[2]
+    o = fly(EARTH, -30.0, 131.0, 11700.0, -12.3, 100.0, 16.27, area(0.404), blunt_cd(cd), rn=0.202, h0=200e3, relative=True, stop=lambda I: 2 - I["M"])
+    rec = o["rec"]
+
+    def hist(share, end):
+        def f(t):
+            if t > end:
+                return None
+            i = min(int(t), len(rec) - 2)
+            g = lambda j: rec[i][j] + (rec[i + 1][j] - rec[i][j]) * (t - rec[i][0])
+            return share[0] * g(6), share[1] * g(7), 0.5 * g(2) ** 2 + 3e5, g(8) * g(2) ** 2 + 10
+        return f
+    for h, d, turn, meas in ((58.0, 239.9e3, 28.6, 5.4e-10), (51.0, 199.1e3, 34.7, 1.03e-9)):
+        t = min(rec, key=lambda r: abs(r[1] - h * 1e3))[0]
+        T = [ablate(PICA_LIKE, 0.03, hist(s, t), dt=0.1)["T"][0] for s in ((1.0, 1.0), (0.65, 0.5))]     # nose and cone, half of the light each
+        E = 0.75 * 0.9 * area(0.404) * math.cos(RAD(turn)) * 0.5 * sum(planck(x, 600) for x in T) / d ** 2     # the air between lets 0.75 through at 600 nm (figure 11)
+        info("Hayabusa at %.0f km, shield like PICA: nose, cone; at 600 nm at the aircraft; over measured" % h, "%.0f %.0f K  %.2g W/m2/nm  %.1f" % (*T, E, E / meas))
+
+
+def station_fall():
+    """The Space Station while no engine raised it (oracles/orbit), for AER-V32. The mean density behind its fall. With the record of solar
+    and magnetic activity as an argument of this script (source 63, not in the repository), also the fall that AER-M2 gives, in steps of 3 h."""
+    with open(os.path.join(SEAT, "..", "orbit", "station_height.csv"), encoding="utf-8") as f:
+        track = list(csv.DictReader(line for line in f if line[0] != "#"))
+    sun, day = {}, timedelta(days=1)
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], encoding="utf-8") as f:
+            for w in (line.split() for line in f if line[0] != "#"):
+                sun[date(int(w[0]), int(w[1]), int(w[2]))] = [float(x) for x in w[7:15]], float(w[25])
+        flux = lambda d: sun[d][1] if sun[d][1] > 0 else 0.5 * (sun[d - day][1] + sun[d + day][1])      # -1 marks a day without a value
+    inc, tilt = RAD(51.64), RAD(23.44)
+
+    def rho(a, F, Fa, Kp, t, node):
+        """Mean around the orbit"""
+        doy, tot = t.timetuple().tm_yday, 0.0
+        L = 2 * math.pi * (doy - 80) / 365.25
+        dec, ras = math.asin(math.sin(tilt) * math.sin(L)), math.atan2(math.cos(tilt) * math.sin(L), math.cos(L))
+        for j in range(24):
+            u = RAD(15 * j)
+            la = math.asin(math.sin(inc) * math.sin(u))
+            z = a - EARTH_EQ * (1 - math.sin(la) ** 2 / 298.257)
+            tot += bates(z, t_exo(F, Fa, Kp, la, dec, math.atan2(math.cos(inc) * math.sin(u), math.cos(u)) + node - ras))[1]
+        return tot / 24 * (1 + 0.12 * math.cos(4 * math.pi * (doy - 105) / 365.25) + 0.08 * math.cos(2 * math.pi * (doy - 20) / 365.25))
+    for nm in dict.fromkeys(q["span"] for q in track):
+        rows = [{k: v if k == "span" else datetime.fromisoformat(v) if k == "time_utc" else float(v) for k, v in q.items()} for q in track if q["span"] == nm]
+        t, end, hs = rows[0]["time_utc"], rows[-1]["time_utc"], [q["height_km"] for q in rows]
+        cam = [2.2 * q["drag_area_m2"] / q["mass_kg"] for q in rows]
+        sink = lambda a, k: cam[k] * math.sqrt(EARTH.mu * a) * (1 - 7.2921e-5 * a ** 1.5 * math.cos(inc) / math.sqrt(EARTH.mu)) ** 2      # m/s over density
+        a, a0, k = EARTH_EQ + 1e3 * hs[0], EARTH_EQ + 1e3 * hs[0], 0
+        w = [(q["time_utc"] - p["time_utc"]).total_seconds() for p, q in zip(rows, rows[1:])]
+        need = 1e3 * (hs[0] - hs[-1]) / sum(x * sink(a, i) for i, x in enumerate(w))
+        info("Space Station, %s: days, fall, mean Cd A/m, mean density" % nm, "%.1f  %.0f m  %.4f m2/kg  %.2e kg/m3" % (sum(w) / 86400, 1e3 * (hs[0] - hs[-1]), sum(map(lambda x, c: x * c, w, cam)) / sum(w), need))
+        if not sun:
+            continue
+        r, v = ([rows[0][c] for c in names] for names in (("x_km", "y_km", "z_km"), ("vx_km_s", "vy_km_s", "vz_km_s")))
+        node = math.atan2(r[1] * v[2] - r[2] * v[1], r[0] * v[2] - r[2] * v[0])
+        while t < end:
+            while t >= rows[k + 1]["time_utc"]:
+                k += 1
+            lag, F81 = t - timedelta(hours=6.7), sum(flux(t.date() + i * day) for i in range(-40, 41)) / 81
+            turn = RAD(4.99) * (t - rows[0]["time_utc"]).total_seconds() / 86400
+            a -= 10800 * sink(a, k) * rho(a, flux((t - day).date()), F81, sun[lag.date()][0][lag.hour // 3], t, node - turn)
+            t += timedelta(hours=3)
+        info("  AER-M2 with the record of those days: fall; error", "%.0f m  %+.0f%%" % (a0 - a, 100 * ((a0 - a) / (1e3 * (hs[0] - hs[-1])) - 1)))
+
+
+NOSE_RISE = ((0.7, 0.0), (0.8, 0.18), (0.9, 0.35), (0.95, 0.66), (1.0, 0.97), (1.05, 1.41), (1.1, 1.37), (1.2, 1.22), (1.4, 1.06), (1.5, 1.0))
+
+
+def lerp(points, x):
+    xs = [q[0] for q in points]
+    i = min(max(bisect_right(xs, x) - 1, 0), len(xs) - 2)
+    f = min(max((x - xs[i]) / (xs[i + 1] - xs[i]), 0.0), 1.0)
+    return points[i][1] + f * (points[i + 1][1] - points[i][1])
+
+
+def nose_rise(M):
+    """AER-M8: pressure drag of a cone below Mach 1.5 over its value at Mach 1.5."""
+    return lerp(NOSE_RISE, M)
+
+
+def fast_share(mu, mv, su, sv, share, n=80):
+    """Speed that the given share of days stays below, when both components of the wind are normal and independent."""
+    x = [(i + 0.5) / n * 8 - 4 for i in range(n)]
+    w = [math.exp(-q * q / 2) for q in x]
+    t = sorted((math.hypot(mu + su * a, mv + sv * b), p * q) for a, p in zip(x, w) for b, q in zip(x, w))
+    goal, run = share * sum(q for _, q in t), 0.0
+    for speed, q in t:
+        run += q
+        if run >= goal:
+            return speed
+
+
+def boom_ray(hv, Me, n=30):
+    """AER-M20: ray from height hv (m) to the sea, Me the Mach number it has along the ground.
+    Returns the pressure and duration factors against uniform air at the geometric mean pressure, and the ground distance, or None."""
+    Tv, pv, _ = ussa76(hv)
+    pg = ussa76(0.0)[1]
+    a = lambda T: math.sqrt(1.4 * 287.053 * T)
+    cv, pr = a(Tv), math.sqrt(pv * pg)
+    sh = 1 / (Me * cv)
+    szv = math.sqrt(1 / cv ** 2 - sh ** 2)
+    rv, ru = 1.4 * pv / cv ** 2, 1.4 * pr / cv ** 2
+    J = Ju = tau = tu = X = 0.0
+    for i in range(n):
+        u = (i + 0.5) / n
+        w = 2 * u * hv / n                      # steps shrink toward the vehicle
+        T, p, _ = ussa76(hv * (1 - u * u))
+        c = a(T)
+        if c * sh >= 1:
+            return None                          # the ray turns back up
+        sz, r = math.sqrt(1 / c ** 2 - sh ** 2), 1.4 * p / c ** 2
+        J0, J0u = J, Ju
+        J, Ju, X = J + w / sz, Ju + w / szv, X + w * sh / sz
+        mean = lambda b, e: 2 * (math.sqrt(e) - math.sqrt(b)) / (e - b)
+        tau += pv * math.sqrt(r * szv / (rv * sz)) * mean(J0, J) / (r * c ** 4 * sz) * w
+        tu += pr * mean(J0u, Ju) / (ru * cv ** 4 * szv) * w
+    T, p, _ = ussa76(0.0)
+    c = a(T)
+    if c * sh >= 1:
+        return None
+    sz, r = math.sqrt(1 / c ** 2 - sh ** 2), 1.4 * p / c ** 2
+    P, Pu = pv * math.sqrt(r * szv / (rv * sz)) / math.sqrt(J), pr / math.sqrt(Ju)
+    return P / math.sqrt(tau) / (Pu / math.sqrt(tu)), math.sqrt(tau / tu), X
+
+
+def boom_from(h, M, path, size):
+    """Peak rise at the ground (Pa), duration (s) and distance ahead (m) of the boom made at height h (m), Mach M, flight path angle
+    path (deg, up positive), under the path. size: shape factor times root area over the fourth root of length."""
+    dip, side = math.degrees(math.acos(1 / M)) - path, 1.0          # ray below the horizontal; straight past the vertical it runs back
+    if dip > 90:
+        dip, side = 180 - dip, -1.0
+    ray = boom_ray(h, 1 / math.cos(RAD(min(dip, 89.9)))) if dip > 0 else None
+    if ray is None:
+        return None
+    beta, (T, p, _), X = math.sqrt(M * M - 1), ussa76(h), ray[2]
+    he = math.hypot(X, h) * beta / M
+    return (2 * ray[0] * math.sqrt(p * ussa76(0.0)[1]) * beta ** 0.25 * he ** -0.75 * size,
+            ray[1] * 3.42 / math.sqrt(1.4 * 287.053 * T) * M / beta ** 0.75 * he ** 0.25 * size, side * X)
+
+
+def boom_heard(h_over, M, path, size):
+    """The boom at a listener whom the vehicle passes at height h_over, and the height where it was made."""
+    h = h_over
+    for _ in range(40):
+        h += 0.5 * (h_over - boom_from(h, M, path, size)[2] * math.tan(RAD(path)) - h)
+    return boom_from(h, M, path, size) + (h,)
+
+
+def seat_checks():
+    head("Tables for the Seat")
+    winds = {site: {(int(r["month"]), float(r["height_km"])): [float(r[k]) for k in ("east", "north", "east_spread", "north_spread", "median", "most_95")]
+                    for r in seat_table("winds/%s.csv" % site)} for site in ("canaveral", "kourou", "kodiak")}
+    for site, t in winds.items():
+        for m in (1, 7):
+            w = t[m, 12.0]
+            case("AER-V47", "%s, month %d, 12 km: speed that 95%% of days stay below" % (site, m), fast_share(*w[:4], 0.95), w[5], 0.10, "m/s")
+    for low, high in ((3, 15), (16, 30)):
+        e = sorted((fast_share(*w[:4], 0.95) / w[5], site, m, h) for site, t in winds.items() for (m, h), w in t.items() if low <= h <= high)
+        info("the same for %d cells from %d to %d km: mean ratio, lowest, highest" % (len(e), low, high),
+             "%.3f, " % math.exp(sum(math.log(q[0]) for q in e) / len(e)) + ", ".join("%.3f (%s, month %d, %g km)" % q for q in (e[0], e[-1])))
+    memory = seat_table("winds/memory.csv")
+    for site in winds:
+        q = lambda hours: [float(r[k]) for r in memory if r["site"] == site and r["hours"] == hours for k in ("east", "north")]
+        info(site + ": correlation of winds 12, 24, 48 h apart, 5 to 12 km; 5 km apart in height",
+             ", ".join("%.2f" % (sum(q(h)) / len(q(h))) for h in ("12", "24", "48")) + "; %.2f to %.2f" % (min(q("0")), max(q("0"))))
+    for nm, m, V, wd in (("Apollo 11, July", 7, 9.6, 297.0), ("Apollo 9, March", 3, 76.2, 264.0)):
+        w = [0.5 * (a + b) for a, b in zip(winds["canaveral"][m, 11.0], winds["canaveral"][m, 12.0])]
+        info(nm + ": wind of the launch day; share of days with less", "%.1f m/s, %.0f%%" % (V, 100 * next(q / 500 for q in range(1, 500) if fast_share(*w[:4], q / 500) >= V)))
+    # Noses three diameters long: the cone of AER-M8 against models in free flight
+    th = math.degrees(math.atan(1 / 6))
+    nose = {float(r["mach"]): r for r in seat_table("nose_drag.csv")}
+    for M in (1.6, 2.0):
+        case("AER-V48", "cone nose three diameters long, pressure drag, Mach %g" % M, cone_cp(M, th), float(nose[M]["cone"]), 0.10)
+    c15 = cone_cp(1.5, th)
+    info("cone at Mach 1.5; measured rise over it", "%.4f; " % c15 + ", ".join("%g: %.2f" % (M, float(r["cone"]) / c15) for M, r in nose.items() if M < 1.5))
+    for k in ("parabola", "power_3_4", "power_1_2", "von_karman", "ellipsoid"):
+        info("  %s over the cone at the same Mach" % k, ", ".join("%g: %.2f" % (M, float(r[k]) / float(r["cone"])) for M, r in nose.items() if r[k]))
+    # Constants of AER-M14: heat-transfer coefficients of NASA TR R-376, table II, kg/(s m^1.5 atm^0.5), mixed by its equation 44
+    K = {"N2": 0.1112, "CO2": 0.1210, "H2": 0.0395, "He": 0.0797}
+    for body, used, mix in (("Earth", 1.7415e-4, None), ("Mars", 1.9027e-4, {"CO2": 0.97, "N2": 0.03}), ("Venus", 1.896e-4, {"CO2": 0.965, "N2": 0.035}),
+                            ("Titan", 1.7415e-4, {"N2": 1.0}), ("Jupiter", 6.56e-5, {"H2": 0.76, "He": 0.24})):
+        k = 0.1113 if mix is None else sum(c / K[g] ** 2 for g, c in mix.items()) ** -0.5
+        case("AER-V49", "Sutton-Graves constant, %s" % body, used, k / (2 * math.sqrt(101325)), 0.05, "SI")
+    # Sonic boom of the Apollo command module, 3.91 m across, cap 0.43 m deep. One number, 0.46, is fitted to the five rises.
+    size = 0.46 * math.sqrt(area(3.91)) / 0.43 ** 0.25
+    rise, last = [], []
+    for r in seat_table("sonic_boom.csv"):
+        dp, dt, X, h = boom_heard(float(r["height_m"]), float(r["mach"]), float(r["path_deg"]), size)
+        rise.append(math.log(dp / float(r["pressure_Pa"])))
+        last.append(math.log(dt / float(r["duration_s"])))
+        info("%s, %s: rise Pa, duration s; made at" % (r["flight"], r["ship"]), "%.1f (%s), %.3f (%s); %.1f km up, %.1f km before the ship" % (dp, r["pressure_Pa"], dt, r["duration_s"], h / 1e3, X / 1e3))
+    mean = lambda q: math.exp(sum(q) / len(q))
+    case("AER-V50", "sonic boom of five Apollo returns, computed over measured rise", mean(rise), 1.0, 0.30, kind="fit")
+    case("AER-V51", "the same, duration", mean(last), 1.0, 0.50, kind="fit")
+    info("  scatter of one rise, of one duration", "factor %.2f, %.2f" % tuple(math.exp(math.sqrt(sum(x * x for x in q) / len(q))) for q in (rise, last)))
+    # Climbing Saturn V: the plume makes the boom. The first point is sample problem 3 of the report [59], 32.9 km from the pad. The others go
+    # on from it for 10 and 19 s with 28 m/s2 along the path, which bends down by 0.3 deg/s: our estimate of the climb.
+    for nm, h, M, g, x, got in (("Apollo 16, ship at 69 km", 36.1e3, 4.08, 31.6, 32.9, 134), ("Apollo 16, ship at 92 km", 50.0e3, 5.45, 25.9, 58.2, 111),
+                                ("Apollo 15, ship at 79 km", 43.1e3, 4.79, 28.6, 44.9, 50)):
+        p = ussa76(h)[1]
+        A = 2.2 * (38.7e6 - 88 * p) / (0.7 * p * M ** 2)
+        dp = boom_from(h, M, g, 0.65 * math.sqrt(A) / (1.3 * math.sqrt(A)) ** 0.25)
+        info("climb of " + nm + ": plume area; rise (measured); duration; heard at", "%.0f m2; %.0f Pa (%d); %.1f s; %.0f km" % (A, dp[0], got, dp[1], x + dp[2] / 1e3))
+    r, R = 0.946, 2.03
+    size = 0.46 * math.sqrt(math.pi) * r / (R - math.sqrt(R * R - r * r)) ** 0.25
+    for h, M, g in ((25e3, 4.0, -60.0), (15e3, 1.3, -75.0)):
+        dp = boom_from(h, M, g, size)
+        info("Mercury-size capsule falling, %g km, Mach %g" % (h / 1e3, M), "no boom reaches the ground" if dp is None else "%.0f Pa, %.2f s" % dp[:2])
+
+
 def ringsail_checks():
     D, cds = 84.2 * FT, 4080 * FT ** 2                         # Gemini: 84.2 ft; 4,080 and, reefed, 520 ft2 of drag area
     old = dict(reefed=(8.0, 1.0, 1.1), full=(8.0, 1.0, 1.1))
@@ -1127,13 +1403,7 @@ def main():
         rho, a, T = earth(z)[:3]
         Re = half_re * rho * M * a * Lb * (T + 110.4) / (1.458e-6 * T ** 1.5)
         fr = 0.455 / (math.log10(Re) ** 2.58 * (1 + 0.144 * M * M) ** 0.65) * wet * (1 + 60 / fin ** 3 + 0.0025 * fin if M < 1 else 1)
-        if M <= 0.8:
-            nose = 0.0
-        elif M < 1.5:
-            x, c15 = (M - 0.8) / 0.3, cone_cp(1.5, th)
-            nose = c15 * (1.1 * (3 * x * x - 2 * x ** 3) if M <= 1.1 else 1.1 - 0.1 * (M - 1.1) / 0.4)
-        else:
-            nose = cone_cp(M, th)
+        nose = cone_cp(1.5, th) * nose_rise(M) if M < 1.5 else cone_cp(M, th)
         return fr, nose, 0.12 + 0.13 * M * M if M < 1 else min(0.25 / M, 2 / (1.4 * M * M))
     for M, z, tot, bas in ((0.6, 4e3, 0.32, 0.095), (1.1, 9e3, 0.81, 0.145), (2.0, 17e3, 0.47, -0.06), (3.0, 25e3, 0.325, -0.08), (5.0, 40e3, 0.25, -0.08)):
         fr, nose, base = build_up(M, z)
@@ -1170,6 +1440,7 @@ def main():
     info("ASPIRE inflation distance / D0 at 317 m/s sound speed", *("%.1f" % (M * 317 * ti / 21.35) for _, _, M, ti in asp))
 
     ringsail_checks()
+    seat_checks()
 
     print("   info  log10 electron density (1/m3) behind a normal shock; columns 4 to 13 km/s")
     for lr in (-6, -5, -4, -3, -2):
@@ -1494,6 +1765,9 @@ def main():
 
     ts = lambda K: sum(bates(210e3, t_exo(127, 127, K, RAD(la), RAD(-16), RAD(15 * h)))[1] for h in range(24) for la in (-40, -20, 0, 20, 40))
     info("210 km, F10.7 127: density at Kp 5 over Kp 2", "%.2f" % (ts(5.0) / ts(2.0)))
+    station_fall()
+    entry_light()
+    head("Worked numbers, continued")
     # Index forecasts of SWX-M15, three days ahead at F10.7 = 150 and Kp 3
     sF = (150 - 62.5) * math.sqrt(0.26 ** 2 * (1 - math.exp(-2 * 3 / 25)) + 0.13 ** 2 * (1 - math.exp(-2 * 3 / 40)))
     td = lambda F, K: sum(bates(400e3, t_exo(F, 150, K, RAD(la), 0.0, RAD(15 * h)))[1] for h in range(24) for la in (-40, -20, 0, 20, 40))

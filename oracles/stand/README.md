@@ -93,7 +93,7 @@ Under a pressure p in Pa, divide the density of RP-1 by 1 − 0.07963578 ln((p +
 
 Peroxide decomposes faster as it warms. Its file says what the liquid is like while it lasts.
 
-Nitrogen tetroxide and the hydrazines have no curves yet. Only spacecraft engines need them, from the milestone "Orbit and return" on.
+Nitrogen tetroxide and the hydrazines are in [oracles/orbit](../orbit/README.md#liquids), in the same format. Only spacecraft engines need them, from the milestone "Orbit and return" on.
 
 ## Sources
 
