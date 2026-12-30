@@ -675,7 +675,7 @@ MBR-V1,1,"SAOCOM 1A liftoff thrust, the maker's figure [1] against the one behin
 MBR-V2,1,"CRS-11 speed at cutoff, m/s","1,684",1%,m/s,[3],design script,miss,"1,741",Miss,mission,measured,CRS-11,orbit,missions/booster-recovery.md
 MBR-V2,2,"CRS-12 speed at cutoff, m/s","1,655.5",1%,m/s,[3],design script,pass,"1,661",Pass,mission,measured,CRS-12,orbit,missions/booster-recovery.md
 MBR-V2,3,"CRS-11, CRS-12 altitude at T+100 s, km","23.79, 22.52",2%,km,[3],design script,fit,"23.75, 22.67","Fit, both",mission,measured,CRS-11; CRS-12,orbit,missions/booster-recovery.md
-MBR-V3,1,"CRS-11, CRS-12 maximum dynamic pressure, from the webcast's speed in our own air, kPa","22.9, 21.9",10%,kPa,[3],design script,fit,"23.3, 21.8","Fit, both",mission,measured,CRS-11; CRS-12,orbit,missions/booster-recovery.md
+MBR-V3,1,"CRS-11, CRS-12 maximum dynamic pressure, from the webcast's speed in our own air, kPa","22.9, 21.9",10%,kPa,[3],design script,fit,"23.3, 21.8","Fit, both",mission,model,CRS-11; CRS-12,orbit,missions/booster-recovery.md
 MBR-V4,1,"SAOCOM 1A: Boostback end, s",199.3,2%,s,[3],design script,pass,198.4,−0.4%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
 MBR-V5,1,"CRS-12: Boostback end, s",212.5,2%,s,[3],design script,pass,212.9,+0.2%,mission,measured,CRS-12,later,missions/booster-recovery.md
 MBR-V4,2,"SAOCOM 1A: Apogee, s",232.0,2%,s,[3],design script,pass,232.3,+0.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
@@ -688,8 +688,8 @@ MBR-V4,5,"SAOCOM 1A: Speed there, m/s","1,252",1%,m/s,[3],design script,pass,"1,
 MBR-V5,5,"CRS-12: Speed there, m/s","1,227",1%,m/s,[3],design script,pass,"1,232",+0.4%,mission,measured,CRS-12,later,missions/booster-recovery.md
 MBR-V4,6,"SAOCOM 1A: Entry burn duration, s",25.1,10%,s,[3],design script,pass,23.8,−5.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
 MBR-V5,6,"CRS-12: Entry burn duration, s",13.9,10%,s,[3],design script,pass,13.7,−1.1%,mission,measured,CRS-12,later,missions/booster-recovery.md
-MBR-V4,7,"SAOCOM 1A: Peak dynamic pressure, from the webcast's speed in our own air, kPa",45.0,10%,kPa,[3],design script,pass,44.3,−1.6%; +2.8%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
-MBR-V5,7,"CRS-12: Peak dynamic pressure, from the webcast's speed in our own air, kPa",60.0,10%,kPa,[3],design script,pass,62.9,+4.8%; +5.5%,mission,measured,CRS-12,later,missions/booster-recovery.md
+MBR-V4,7,"SAOCOM 1A: Peak dynamic pressure, from the webcast's speed in our own air, kPa",45.0,10%,kPa,[3],design script,pass,44.3,−1.6%; +2.8%,mission,model,SAOCOM 1A,later,missions/booster-recovery.md
+MBR-V5,7,"CRS-12: Peak dynamic pressure, from the webcast's speed in our own air, kPa",60.0,10%,kPa,[3],design script,pass,62.9,+4.8%; +5.5%,mission,model,CRS-12,later,missions/booster-recovery.md
 MBR-V4,8,"SAOCOM 1A: Peak drag deceleration, m/s²",27.4,10%,m/s²,[3],design script,pass,27.2,−0.8%; −0.6%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
 MBR-V5,8,"CRS-12: Peak drag deceleration, m/s²",38.6,10%,m/s²,[3],design script,pass,40.9,+6.0%; +2.0%,mission,measured,CRS-12,later,missions/booster-recovery.md
 MBR-V4,9,"SAOCOM 1A: Landing burn start, s",436.5,2%,s,[3],design script,pass,437.8,+0.3%; +0.1%,mission,measured,SAOCOM 1A,later,missions/booster-recovery.md
@@ -732,7 +732,7 @@ FIR-V2,1,"Pressure impulse, 10 ms against 1 ms steps, s",30.35,0.5%,s,Analytic,d
 FIR-V2,2,"Time to 90%, same, s",1.069,0.02,s,Analytic,design script,pass,1.070,Pass,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V3,1,"Cell length, flow solution against formula, $D_e$",2.55,10%,,Analytic,design script,pass,2.46,Pass,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V3,2,"First bright spot, same, $D_e$",1.00,10%,,Analytic,design script,pass,1.02,Pass,analytic,exact,,stand,missions/first-static-firing.md
-FIR-V4,1,"V-2 stand of 1946, 57 kg/s of water on 130 kg/s of exhaust: outflow against the 1,300 K above which document 02 expects plates to fail, K","above 1,300",in expected,K,[4],design script,pass,"1,910",Pass,component,measured,,stand,missions/first-static-firing.md
+FIR-V4,1,"V-2 stand of 1946, 57 kg/s of water on 130 kg/s of exhaust: outflow against the 1,300 K above which document 02 expects plates to fail, K","above 1,300",in expected,K,[4],design script,pass,"1,910",Pass,component,model,,stand,missions/first-static-firing.md
 FIR-V5,1,"Sound power summed over bands and directions, dB",177.2,0.5,dB,Analytic,design script,pass,177.0,Pass,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V6,1,Heat taken up by water over heat given up,1,1%,,Analytic,design script,pass,0.9999,Pass,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V7,1,Thrust; propellant flow,93.0 kN; 44.9 kg/s,1%,kN,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md

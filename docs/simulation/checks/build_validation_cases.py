@@ -76,18 +76,19 @@ AGAINST = {
                 "SWX-V1, SWX-V2, SWX-V4 to V7, SWX-V12, SWX-V13, SWX-V15, SWX-V17 to V20, SWX-V22, SWX-V23, SRF-V5, SRF-V8, SRF-V9, "
                 "SRF-V11 to V16, SRF-V19, SRF-V20b, SRF-V20c, FLR-V6, FLR-V7, FLR-V12, FLR-V13c, FLR-V14b, "
                 "FLR-V17 to V25, FLR-V27, FLR-V28, FLR-F1 to F3, FLR-F5, FLR-F6, IND-V2, IND-V12, IND-V15, IND-V16, "
-                "IND-V21, ADV-V3f, ADV-V6, WLD-V7, WLD-V8, WLD-V11, WLD-V14, WLD-V16, PRE-V18, FIR-V4, SUB-V2, SUB-V3, SUB-V5, "
-                "MBR-V1 to V5, MBR-V10, ESC-V2, ESC-V3, ESC-V5, ESC-V7, ESC-V8, ESC-T1, ESC-T2, ESC-T4, APO-V1 to V8",
+                "IND-V21, ADV-V3f, ADV-V6, WLD-V7, WLD-V8, WLD-V11, WLD-V14, WLD-V16, PRE-V18, SUB-V2, SUB-V3, SUB-V5, "
+                "MBR-V1, MBR-V2, MBR-V4, MBR-V5, MBR-V10, ESC-V2, ESC-V3, ESC-V5, ESC-V7, ESC-V8, ESC-T1, ESC-T2, ESC-T4, APO-V1 to V8",
     # Published for a machine that exists, by its maker, its operator or a handbook: a rating, a capacity,
     # a mass, a size or a design value. Nobody says how it was measured, or on which one.
     "rating": "ORB-V4, PRP-V3, PRP-V6, PRP-V11, PRP-V35.4, PRP-V35.6, STR-V8, STR-V9, STR-V13, STR-V15, STR-V24, STR-V29, AER-V12, "
               "GNC-V22, THP-V8, THP-V20, THP-V21, MBR-V9, FIR-V1, SUB-V1, SUB-V6",
     # Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook.
+    # Or by us, from something measured or from another of our models.
     "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V30.4, PRP-V32, "
              "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
              "AER-V21.3, AER-V37, AER-V49, GNC-V10a, GNC-V25, GNC-V30, THP-V14, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
              "SWX-V8 to V11, SWX-V14, SWX-V16, SRF-V5d, SRF-V5e, SRF-V7, SRF-V10a, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, "
-             "FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14, MBR-V7, APO-V3e",
+             "FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14, MBR-V3, MBR-V4.7, MBR-V5.7, MBR-V7, APO-V3e, FIR-V4",
     # A plan, a design or a study of something that hasn't been built or flown, or of a flight before it was flown.
     "plan": "ORB-V14, ORB-V23b, PRP-V13.2, PRP-V35.5, STR-V17, GNC-V8, GNC-V9, GNC-V15, GNC-V16a, GNC-V16d, GNC-V18, "
             "THP-V7, THP-V9, THP-V12d, SRF-V4, IND-V11, IND-V13, IND-V14, IND-V18, IND-V19, "
@@ -121,6 +122,7 @@ ROW_WORDS = {
     "PRP-V35.4": "Turbopump mass", "PRP-V35.5": "The same rule", "PRP-V35.6": "Share of the turbopumps", "STR-V10.1": "Bending mode 3",
     "AER-V20.1": "Stardust: peak load", "AER-V21.2": "Apollo 11: peak heating", "AER-V21.3": "Apollo 11: total heat",
     "SUB-V5.5": "Mercury-Redstone 2", "SUB-V5.6": "Mercury-Redstone 2", "MBR-V2.2": "CRS-12 speed", "MBR-V2.3": "CRS-11, CRS-12 altitude",
+    "MBR-V4.7": "SAOCOM 1A: Peak dynamic pressure", "MBR-V5.7": "CRS-12: Peak dynamic pressure",
 }
 PREFIX = {"01": "ORB", "02": "PRP", "03": "STR", "04": "AER", "05": "GNC", "06": "THP", "07": "CRW",
           "08": "SWX", "09": "SRF", "10": "FLR", "11": "IND", "12": "ADV", "14": "WLD", "15": "PRE"}
