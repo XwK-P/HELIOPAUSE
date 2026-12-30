@@ -16,7 +16,7 @@ What the answers leave open is a field with a value in it: how near, how high, h
 
 - **At least three solutions, at most twelve,** at once and as sketches, sharpened one after the other (interface direction, 7.4). For windows between planets at least eight.
 - **Each row** has its departure, its arrival, the push of every burn, what is left of the propellant in the worst case, and the time it takes. What the flight is for, such as a crossing year, stands first where there is one. Windows between planets have what the interface direction, 7.4, asks for besides.
-- **In the order of their dates.** Selected is the first whose worst case clears every line of the Margin Sheet. If none does, none is selected, and each row says which line it breaks and by how much.
+- **In the order of their dates.** Selected is the first whose worst case clears every line of the Margin Sheet. If none does, none is selected, and each row says which line it breaks and by how much. Among launch windows one is always selected (interface direction, 7.4): the first that clears every line, or else the one with the earliest middle estimate of what the flight is for.
 - **A row that can't be flown** from the player's Site, or with this vehicle, stays in the list in dim ink with its reason. So the player sees what a better engine would open.
 - **If nothing is found,** the planner says what stood in the way and shows the nearest thing that works: "No path with this push. The least is 3.12 km/s, on 6 October."
 - **"Solve"** at a correction point does the same for one burn, from the vehicle's state as the agency knows it now. It has one answer.
@@ -49,8 +49,8 @@ The five frames are those of the interface direction, 7.3. Which one comes by it
 | The part of the path in view | Frame |
 |---|---|
 | The target is a vehicle and nearer than 500 km | Beside the target |
-| It has an entry in it, or it lies below 200 km over a body with a Site or a place that is aimed at | Fixed to the turning body |
 | It has a piece inside the reach of a moon and a piece outside of it, around the same planet. Or it stays near a Lagrange point | Turning with the two |
+| It begins or ends on the surface or in the air, inside the reach of one body. A closed orbit never counts here | Fixed to the turning body |
 | It lies whole inside the reach of one body | Around it, not turning |
 | Any other | Around the Sun |
 
@@ -79,24 +79,23 @@ GDD 11.2 asks for one for every hard maneuver of the era. Each comes with a vehi
 
 | Id | What it does | What it has to show | Alone | From |
 |---|---|---|---|---|
-| `base.static-fire` | Fires an engine on the stand (document 2) | A plan, a limit, two Commits | yes | the Stand |
-| `base.acceptance-firing` | The same for a new unit: 5 s, at one throttle, with stricter limits and no step for the player | What a certified text is, and the first hand-over | yes | the Handover |
+| `base.static-fire` | Fires an engine on the stand (document 2). With 5 s in the plan it is the acceptance firing of a new unit | A plan, a limit, two Commits. And at the Handover what a certified text is | yes | the Stand |
 | `base.sounding-flight` | A rocket without a crew goes straight up and comes down on its parachute | A first flight in which the text ends on the ground. One gate | yes | Orbit and return |
 | `base.staged-sounding` | The same with two stages | Something is left behind, and the text goes on without it | yes | Orbit and return |
-| `base.first-hop-count`, `-ascent`, `-entry`, `-drain` | The suborbital flight (document 8) | Four texts, an ending for each, ways out, a person aboard | the entry and the drain | the Seat |
+| `base.first-hop-count`, `-ascent`, `-entry`, `-drain` | The suborbital flight (document 8) | Four texts, an ending for each, ways out, a person aboard | without a crew | the Seat |
 | `base.orbit-ascent` | To a circular orbit, for one or two stages after the first | A path that is judged by the orbit and no longer by the height: "What is your low point doing?" And a last cutoff that waits for a speed | yes | Orbit and return |
 | `base.capsule-return` | Out of orbit, entry, splashdown | One burn toward a place. After it there is no way back, and its gate says so | without a crew | Orbit and return |
 | `base.moon-flyby` | From orbit past the Moon, without a crew | A window. A burn by a set amount, a burn toward an aim, and a hold point before it (CAM 2.4) | no | release 1 |
 | `base.radar-session` | One night of radar at a planet | A text `for site`, without a vehicle | yes | release 1 |
 | `base.disposal` | Brings a satellite down over an empty sea at the end of its life | That somebody has to plan the end | yes | release 1 |
-| `base.longshot-escape` | From orbit past Jupiter and out | Two corrections and a pass that nobody can watch | no, always a first | release 1 |
+| `base.longshot-escape` | From orbit past Jupiter and out | Two corrections and a pass that nobody can watch | yes | release 1 |
 | `base.longshot-orders` | The decades after it (12.6) | Orders that wait for things | no end | release 1 |
 
 - **Each flight has a count like `base.first-hop-count`** before it and a drain for its no go. They are written for the vehicle and follow the pattern of 8.3 and 8.6.
-- **What a machine can see that they keep to:** every wait has an end and every text an ending, except standing orders. At most four gates that a player answers. A table only for a climb. No number twice: what stands in two lines is a `given` or a `let`.
-- **What a reader has to see:** every number that a player might want to change is a `given` line or stands in a limit. A comment says why, in one line.
-- **Larger reserves** are three things, all on the Margin Sheet: corrections at 1.5 times (13.5), engine cutoffs that keep 2% of the propellant, and limits 10% inside those of the Bench (first figures). A copy that the player has changed carries what the player gave it.
-- **They are certified like any other.** They come without evidence, so the first flight of each is a first, also the acceptance firing.
+- **What a machine can see that they keep to:** every wait has an end and every text an ending, except standing orders. At most four gates that a player answers. A table only for a climb.
+- **What a reader has to see:** every number that a player might want to change is a `given` line or stands in a limit, and it stands there once. Two numbers that are equal and mean something else stay two. A comment says why, in one line.
+- **Larger reserves** are three things, all on the Margin Sheet: corrections at 1.5 times (13.5), engine cutoffs that keep 2% of the propellant, and a plan whose worst case keeps 10% of each limit of the sheet (first figures). The one exception is the power of the Long Shot at the late edge of its crossing years, which the player sees before they choose a window. The `limit` lines of a text are for trouble and stay as they are printed. A copy that the player has changed carries what the player gave it.
+- **They are certified like any other.** They come without evidence, so the first flight of each is a first.
 - **They can be finished without the code view.** For each, everything that its Scenario or its rung asks is a field, a limit, a solution of the planner or a gate.
 
 ## 13.7 The test of the sentences with people
@@ -121,7 +120,7 @@ Experiment X-12 asks whether somebody who has never coded can read and change a 
 | | **C2.** "This text has flown well and may fly without anybody. May it still, after your change?" | Yes, because it is stricter. The line under the sentence says so |
 | Flyby | **D.** "It burns twice. What is the difference?" | One is a push of a fixed size at a fixed time. The other is as large as it has to be to hit the point, up to a limit |
 | | **E.** "What happens if the second one would need 40 meters a second?" | The engine isn't lit, and an alert comes |
-| Orders | **F.** "Nobody has talked to it for a hundred days. What does it do?" | It turns to Earth, changes to its other radio and raises an alert |
+| Orders | **F.** "Nobody has talked to it for a hundred days. What does it do?" | It turns to Earth, raises an alert and changes to its other radio |
 | | **G.** "At the very end you want to hear the plasma-wave receiver and not the ion telescope. Change that." | Under the third distance only the wave receiver is left on. One word in line 18 does it. The lines about the power are asked about, and don't count |
 
 - **The mark is that of X-12:** four of the five do A, B and C without help. If not, the sentence view is changed before it is built, and tried again with five others.
@@ -141,19 +140,21 @@ They continue [10.3](10-the-loop-and-the-checks.md#103-checks).
 | PAC-42 | The five flights of the table in 11.2, flown with the supplied vehicle and every row of "Who flies" at "Procedure" but the one that the table names | Each text has the verdict of the table. The points of ascent and entry hold only what their own part reached | 11.2, 11.3 | Headless mission |
 | PAC-43 | Drafts of the first flight, flown three times without wind: with pitch by hand in the climb, with a hand in the entry, and with the Copilot from the liftoff on | Which texts become drafts, which are copied and which are certified: as in 11.4, three of three. The flight with the drafts in their places does without the player what the player did: every worst value of the part by hand is inside its bad edge | 11.4 | Headless mission |
 | PAC-44 | One entry of the Manifest through its life: made, a day outside the Envelope and then one inside, a finding that takes the worst case past a limit, a firing that clears it again, taken back, handed over again, a new version of the text, a new block | Its word and its line after each step are those of 11.5, 11.6 and 11.8. It starts by itself exactly when the word is "delegated" and the day allows | 11.5 to 11.8 | Headless mission |
-| PAC-45 | Waivers: one condition outside, three outside, a new block. Each signed, refused, and left without an answer | The panel has the rows of 11.7 with the core's own numbers. Only the signed ones fly. The log has one row for each condition, one for the closest line, and the word "refused" where it was | 11.7 | Headless mission |
-| PAC-46 | 30 edits of a certified text, at least four for each row of the table in 11.8 but the first | The line under the changed sentence is that of the table, before the draft is saved. After saving, the core agrees: 30 of 30 | 11.8 | Component test |
-| PAC-47 | An unattended flight: planned, with a gate that doesn't hold, with a `gate hold`, looked at for a minute, taken over and left again without touching anything | The gates go or run their `else` by 11.9, and only the `gate hold` stops the clock on a healthy flight. While looked at, no control answers and no hash changes. The flight that was only taken over is certified | 11.9 | Headless mission |
+| PAC-45 | Waivers: one condition outside, three outside, a new block. Each signed, refused, and left without an answer. One signed for a planned wind, with a day at that value and one past it | The panel has the rows of 11.7 with the core's own numbers. Only the signed ones fly. On the day at the signed value the flight goes. On the one past it the go gate reads no go and runs its `else`, and the entry waits. The log has one row for each condition, one for the closest line, and the word "refused" where it was | 11.6, 11.7 | Headless mission |
+| PAC-46 | 30 edits of a certified text, at least four for each row of the table in 11.8 but the first. Among them the number behind a `not`, one in an `or`, a throttle that a gate compares with, a value on both sides, two limits at once, both stricter and one of them looser | The line under the changed sentence is that of 11.8, before the draft is saved. After saving, the core agrees: 30 of 30 | 11.8 | Component test |
+| PAC-47 | An unattended flight: planned, with a gate that doesn't hold, with a `gate hold`, looked at for a minute, taken over and left again without touching anything, once before the go and once after it | The gates go or run their `else` by 11.9, and only the `gate hold` stops the clock on a healthy flight. A go that was given stands: the flight that was taken over before it leaves by itself. While looked at, no control answers and no hash changes. The flights that were only taken over are certified | 11.9, 11.10 | Headless mission |
 | PAC-48 | The Console of one vehicle at a round trip of 0.2, 0.4, 2.6, 4, 100, 140 and 5,000 s, and one order on its way at each | It has what the row of 12.2 says, and says what it hasn't. The order shows as sent, as arrived after half the round trip, and as seen after the whole, each to 0.1 s | 12.2 | Component test |
-| PAC-49 | A vehicle passed between two Consoles: in both orders, with both ordering in the same second, and with the old one out of reach | At every moment exactly one of them is obeyed. The other can take it alone after 10 round trips and at least 10 min, and not before | 12.3 | Component test |
-| PAC-50 | New orders sent to a running text: one that changes a line that has already acted by their arrival, one that changes a later line, one that doesn't compile aboard | The panel names the line in the first case. The texts change places at one grid time. In the third case the old one goes on, and the next report says so | 12.5 | Headless mission |
-| PAC-51 | Every cell of the table in 12.7 that isn't "–", raised once with the empty Watch Bill and once with one that has a `quiet` for every name. Run Ahead is on in half of the cases | The clock does what the cell says. With the second Watch Bill it goes on, but for `impact`, `storm` and `failure` with a crew aboard | 12.7 | Component test |
+| PAC-49 | A vehicle passed between two Consoles: in both orders, with both ordering in the same second, with the old one out of reach, and with an old one that has the link and orders nothing. Once more with its own crew aboard, who order from the seat meanwhile | At every moment exactly one of the two is obeyed, and the seat always. The other can take it alone after 10 round trips and at least 10 min without a signal, not before, and never from the one that is only silent | 12.3 | Component test |
+| PAC-50 | New orders to a running text with a wait, a `repeat`, a `var`, a `let`, a `when` that has fired and a burn: one that changes a line before the place where it stands, one behind it, one that takes that line out. Each arrives once while the vehicle is short of the predicted place and once while it is past it. And one that doesn't compile aboard | No order acts twice and none is missing, six of six. The texts change places at one grid time, after a burn that is lit. The panel had named each change that does nothing. The one that doesn't compile changes nothing, and the next report says so | 12.5 | Headless mission |
+| PAC-51 | Every cell of the table in 12.7 that isn't "–", but for `storm`, `to_sign` and `new_world`, raised once with the empty Watch Bill and once with one that has a `quiet` for every name. Run Ahead is on in half of the cases | The clock does what the cell says. With the second Watch Bill it goes on, but for `impact` and `failure` with a crew aboard | 12.7 | Component test |
 | PAC-52 | The page of the Watch Bill, by keyboard alone: every row turned off and on, one line of its own made, changed and taken away, a vehicle renamed that a line names | The text after each step is the one that 12.8 gives, and it compiles. The three locked rows can't be moved | 12.8 | Component test |
-| PAC-53 | The decisions of the Long Shot in 12.6, all but the one at Jupiter, each made otherwise than the default in one recorded campaign in which the code view stays closed | Nine of nine can be made and reach the vehicle, the Manifest or the Record. The clock has stopped for each by what the last column names, and before the text acted where it names an alert | 12.6, GDD 11.2 | Headless mission |
+| PAC-53 | The decisions of the Long Shot in 12.6, all but the one at Jupiter, each made otherwise than the default in one recorded campaign in which the code view stays closed. The ground is kept silent for 100 days once | Nine of nine can be made and reach the vehicle, the Manifest or the Record. The clock has stopped for each whose last column names a stop, and for the distances and the power before the text acted | 12.6, GDD 11.2 | Headless mission |
 | PAC-54 | What the planner writes: each row of 13.3 done to the Moon flyby, and to a text with a burn inside a `repeat` | Only the lines that the row names have changed, and the text compiles. In the second text no burn can be dragged, and one line says why | 13.3 | Component test |
-| PAC-55 | The frame that comes by itself on 10 paths that the test brings along: an ascent, an orbit, an entry, a free return, an orbit of the Moon, a transfer to Jupiter, the pass of Jupiter seen from close by, a meeting at 600 and at 400 km, a landing on the Moon | The row of 13.4 for each. A frame that the player chose stays through all 10 | 13.4 | Component test |
+| PAC-55 | The frame that comes by itself on 10 paths that the test brings along, by 13.4: an ascent, an entry and a landing on the Moon; an orbit at 185 km, an orbit of the Moon, the pass of Jupiter seen from close by and a meeting at 600 km; a free return; a transfer to Jupiter; a meeting at 400 km | In this order: three fixed to the turning body, four around the body, one turning with the two, one around the Sun, one beside the target. A frame that the player chose stays through all 10 | 13.4 | Component test |
 | PAC-56 | Corrections on 1,000 drawn flights of the Moon flyby with the allowances that the planner gives, before the 1.5 | At least 980 need no more than the allowance at every point, and no choice with fewer points, or with as many and a smaller sum, meets the miss that is allowed | 13.5, PRE-M6 | Headless mission |
-| PAC-57 | Every supplied Procedure of 13.6 against its vehicle | It compiles without a message and keeps to the rules that a machine can see. Those marked "alone" hold no `gate hold` | 13.6 | Component test |
+| PAC-57 | Every supplied Procedure of 13.6 against its vehicle | It compiles without a message and keeps to what 13.6 says a machine can see. Those marked "yes" under "Alone" hold no `gate hold` | 13.6 | Component test |
+| PAC-58 | `storm`, `to_sign` and `new_world` of 12.7, by the method of PAC-51 | As in PAC-51. `storm` goes on ringing with a crew aboard, whatever the Watch Bill says | 12.7 | Component test |
+| PAC-59 | The reference probe with a dead second radio set and its supplied orders, at 100 AU. The ground is silent for 100 days, and then speaks at each pass | It hears the Earth within 95 days after that. The sender was never off, and the alert came before the first change of the set | 12.6 | Headless mission |
 
 **Who has to make them pass:**
 
@@ -164,10 +165,12 @@ They continue [10.3](10-the-loop-and-the-checks.md#103-checks).
 | `handover/game` | PAC-42, 43, 44, 46, 47 |
 | `orbit/procedures` | PAC-50 |
 | `orbit/planner` | PAC-55 |
-| `orbit/game` | PAC-48, 49, 51 |
-| `release/procedures` | PAC-45, 52 |
-| `release/long-shot` | PAC-54, 56 |
-| `release/campaign` | PAC-53 |
+| `orbit/long-shot-proof` | PAC-59 |
+| `orbit/game` | PAC-49, 51 |
+| `release/procedures` | PAC-52 |
+| `release/manifest` | PAC-45 |
+| `release/long-shot` | PAC-48, 54, 56 |
+| `release/campaign` | PAC-53, 58 |
 | `release/library` | PAC-57 |
 
 What a machine can't measure is on the feel list: whether the first hand-over feels earned, whether the player lets go of the second flight without fear and without boredom, and whether Run Ahead ever stops for something that nobody wanted to know.
@@ -177,7 +180,7 @@ What a machine can't measure is on the feel list: whether the first hand-over fe
 | Question | Certification and waivers | Consoles far away | Watch Bill | Planner |
 |---|---|---|---|---|
 | 1. Which noun? | Record and Procedure | Console, of an Article or a Site | Procedure | Procedure |
-| 2. Prediction, Commit, finding out, hand-over | The hand-over. A waiver is a Commit | Finding out, late | The hand-over: what the program asks back | Prediction |
+| 2. Prediction, Commit, finding out, hand-over | The hand-over, which is a Commit. So is a waiver | Finding out, late | The hand-over: what the program asks back | Prediction |
 | 3. Which place? | The Manifest and the Bench | The Console, the Seat | The Manifest | The far end of the Pull-Back |
 | 4. Headless, and against what? | Yes, against PRE-M9 and made flights | Yes, against the light time | Yes, against a list | Yes, against ORB-M11 |
 | 5. Help: work or outcome? | Not Help | Not Help: delay is a Law | Not Help | Solutions are Help: work, and no outcome |
@@ -193,16 +196,23 @@ What a machine can't measure is on the feel list: whether the first hand-over fe
 - An override and a hand count against the run that they happen in, and not against the whole flight (11.2). Section 11 judges each run on its own part, but says "a flight" in both of these places, and so does PRC-07.
 - A certification also holds the Site that the flight comes down at (11.3).
 - The go gate goes by itself also on a first for which the player chose "Let it run" at the starting Commit (11.10). Section 7 has that only for delegated and waived flights.
-- The text that is sent as new orders leaves out what has run (12.5), and the texts change places after a burn that is under way.
+- New orders are the whole text with a table of the lines that go on (12.5), and the texts change places after a burn that is lit.
 - When no engine lights because an aim needs too much, the run reports the push that it needs (13.5).
 - The flyby in its section 4 gets an ending and the hold point before its correction.
 - The names of the stops for `quiet` (12.7), the short name of a vehicle as the first word of an address in the Watch Bill (12.8), and a Watch Bill without a line.
-- The orders of the Long Shot in its section 4 were a sketch from before the probe had parts. The whole text is in 12.6, with the names of BEN. PRC-10 asks for a transmitter that goes "low" and for `earth_point`. With this text it is "with one instrument on, and the dish held to the Earth until the link returns".
+- The orders of the Long Shot in its section 4 were a sketch from before the probe had parts. The whole text is in 12.6, with the names of BEN. PRC-10 asks for a transmitter that goes "low" and for `earth_point`. With this text it is "with one instrument on, the dish held to the Earth, and the radio set changed every 90 days until the link returns".
 
 **The Bench**
 
 - **`radio.silent_for`,** how long the vehicle has heard nothing, which the text of 12.6 waits for. It and `radio.signal` are always on the Console (12.4).
 - **The steps of the data rate** are written `step_1` to `step_8`, because a name in the language has no hyphen (technical design 05, section 5).
+- **`power.used`** is what has to be made for all that is switched on, with the tenth that is lost on the way. Read without it, the line about 3 W comes after the sender has failed.
+
+**The simulation.** The daily test of WLD-M9 has to warn on the low-energy ion telescope too. By the supplied orders the plasma probe and the magnetometer are off from 40 AU on and the cosmic-ray telescope from 82, and the termination shock lies between 80 and 98. Two of the ten decisions wait for that warning.
+
+**The game design.** GDD 5.11 says that reality was no worse than the bad edge. We ask what was read (11.2), as the Record does. Otherwise the page would tell the player what no instrument showed.
+
+**The campaign.** The acceptance firing is no text of its own but `base.static-fire` with 5 s in the plan (11.5). CAM 2.10 counts it among three more that should ship, so two are left.
 
 **The document on Sites, logistics and the Manifest,** when it is written: how an entry is made and moved, its window, and what an entry that was handed over does when its unit is late. This document has only the word on it and the answers (11.5 to 11.7).
 
@@ -211,15 +221,15 @@ What a machine can't measure is on the feel list: whether the first hand-over fe
 - The five questions and their order (11.2), and that an unread quantity is no reason against.
 - Standing orders are judged after one turn, or 30 days (11.2).
 - Two Sites are never one (11.3).
-- Handing over is no Commit (11.5).
 - The program waits for the weather before it asks for a waiver (11.6).
-- A waiver is for one flight (11.7).
+- A waiver is for one flight, and reaches as far as the values that it shows (11.7).
+- A first without a crew is watched and not flown, if the player goes on with every default (11.10).
 - A new version never slips into a flight that has been handed over (11.8).
 - What a Console puts away with distance, and that the core doesn't know of it (12.2).
 - New orders are guarded, and no Commit (12.5).
 - Which instrument the Long Shot's supplied orders keep to the end (12.6).
 - The supplied Watch Bill is empty (12.8).
-- What is done isn't sent again (12.5).
+- New orders are sent whole, and a line that has run isn't run again (12.5).
 - One to three correction points, chosen by the smallest sum, and 1.5 times for the supplied texts (13.5).
 - Which three texts the test with people has, and what counts as an answer (13.7).
 - Every number marked as a first figure.

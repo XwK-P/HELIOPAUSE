@@ -125,7 +125,50 @@ check(addresses <= set(channels) | NEW, f"every channel of the standing orders i
 check(all(s[3][1] in channels[s[2]][1] for s in every if s[0] == "set"), "every state that they set is one that the channel has")
 check(not any(s[0] in ("burn", "gate") for s in every) and not any(s[0] == "set" and s[2] == "radio.sender" and s[3][1] == "off" for s in every),
       "no burn, no gate, and the sender is never switched off")
-check([sorted(n for n in used(s, set()) if "." in n) for s in every if s[0] == "until"] == [["radio.silent_for"]], "the only thing that they wait for without an end is a word from Earth")
+check([sorted(n for n in used(s, set()) if "." in n) for s in every if s[0] == "until"] == [["radio.silent_for"]], "the only thing that they wait for is a word from Earth")
+
+
+def listen(silent, dead):
+    """The day on which the probe hears the Earth again. The ground says nothing for so many days, and these radio sets are dead."""
+    day, heard, on = 0, 0, "first"
+    body = next(s for s in orders.body if s[0] == "whenever")
+    longest = float(orders.givens["longest_silence"][1][1].split()[0])
+
+    def ears():
+        nonlocal heard
+        if day >= silent and on not in dead:
+            heard = day
+
+    def value(e):
+        return {"radio.silent_for": day - heard, "longest_silence": longest}.get(e[1]) if e[0] == "name" else float(e[1].split()[0])
+
+    def run(block):
+        nonlocal day, on
+        for s in block:
+            if s[0] == "set" and s[2] == "radio.set":
+                on = s[3][1]
+            elif s[0] == "repeat":
+                for _ in range(int(s[2][1])):
+                    run(s[-1])
+            elif s[0] == "if":
+                run(s[3] if (on == s[2][2][1] if s[2][0] == "is" else value(s[2][1]) > value(s[2][2])) else s[4])
+            elif s[0] in ("wait", "until"):
+                end = day + (1 if s[0] == "wait" else longest)
+                while day < end:
+                    day += 1
+                    ears()
+                    if s[0] == "until" and day - heard < 1:
+                        break
+    while day - heard <= longest:
+        day += 1
+        ears()
+    run(body[-1])
+    return heard, on
+
+
+for silent, dead, words in ((100, (), "the ground is silent for 100 days"), (100, ("second",), "the same with a dead second set"), (0, ("first",), "the first set breaks"), (400, ("second",), "400 silent days and a dead second set")):
+    day, on = listen(silent, dead)
+    check(day <= max(silent, 90) + 95, f"{words}: it hears the Earth on day {day}, on the {on} set")
 
 PLAIN = {"power.made": "the power made", "power.used": "the power used", "radio.silent_for": "the time without a word from Earth", "nav.sun_distance": "the distance from the Sun", "radio.set": "the radio set",
          "past_moon.solved": "the way past the moon is solved", "engine[1]": "engine 1", "engine[2]": "engine 2",
@@ -166,6 +209,8 @@ def sentence(s):
             return f"Change to the {s[3][1]} radio."
     if k in ("when", "whenever"):
         return say[f"`{k} B:`"].replace("{B}", words(s[2]))
+    if k == "repeat" and s[2][0] == "times":
+        return say["`repeat N times:`"].replace("{N}", str(s[2][1]))
     if k == "repeat":
         return say["`repeat every T:`"].replace("{T}", words(s[2][1]))
     if k == "alert":

@@ -2273,6 +2273,7 @@ if_fails = "Change the reference probe, its window or the Era I parts, with the 
 what = "A probe made of parts that release 1 has, with a plain probe bus and standing orders, flies headless to the heliopause and still has power and a link at the crossing. The game design wants this before orbit and return is judged."
 needs = ["ground/probe", "orbit/wiring", "orbit/procedures", "orbit/launcher"]
 owns = ["conformance/headless-long-shot", "conformance/register/headless-long-shot", "packs/base/reference/long-shot"]
+checks = ["PAC-59"]
 covers = ["long-shot"]
 
 [[package]]
@@ -2400,7 +2401,7 @@ needs = [
 owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["RUN-25", "SAV-05", "BEN-36", "BEN-39", "BEN-45", "BEN-46", "REC-36", "REC-41", "PAC-48", "PAC-49", "PAC-51"]
+checks = ["RUN-25", "SAV-05", "BEN-36", "BEN-39", "BEN-45", "BEN-46", "REC-36", "REC-41", "PAC-49", "PAC-51"]
 
 [[package]]
 id = "orbit/speed"
@@ -2681,10 +2682,10 @@ title = "Grow the Manifest"
 lane = "interface"
 who = "builder"
 size = "L"
-what = "Many flights at once, stores, queues, alerts by exception, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's."
-needs = ["release/agency", "orbit/first-hours", "release/tests"]
+what = "Many flights at once, stores, queues, alerts by exception, the panel of a waiver, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's."
+needs = ["release/agency", "orbit/first-hours", "release/procedures", "release/tests"]
 owns = ["crates/helio-ui-manifest", "crates/helio-ui"]
-checks = ["IFC-22", "IFC-26"]
+checks = ["IFC-22", "IFC-26", "PAC-45"]
 covers = ["place-manifest", "run-ahead"]
 
 [[package]]
@@ -2831,7 +2832,7 @@ owns = [
   "crates/helio-procedure", "crates/helio-procedure-draft", "crates/helio-ui-procedure",
   "crates/helio-content-load",
 ]
-checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-56", "PAC-45", "PAC-52"]
+checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-56", "PAC-52"]
 extends = ["GNC-M18"]
 covers = ["waivers", "sharing", "sentences"]
 
@@ -2847,7 +2848,7 @@ owns = [
   "packs/base/reference/long-shot", "packs/base/procedures/long-shot", "packs/base/procedures/lunar-flyby",
   "crates/helio-ui-map", "crates/helio-ui-console",
 ]
-checks = ["IFC-04", "IFC-25", "PAC-54", "PAC-56"]
+checks = ["IFC-04", "IFC-25", "PAC-48", "PAC-54", "PAC-56"]
 covers = ["long-shot", "proc-flyby", "planner"]
 
 [[package]]
@@ -2856,9 +2857,11 @@ title = "Ship vehicles, Scenarios and Free Flight"
 lane = "content"
 who = "builder"
 size = "L"
-what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless."
+what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, the Procedures of a radar session and of a satellite's disposal, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless."
 needs = ["release/crew-families", "release/procedures", "release/long-shot", "release/sites", "release/tests"]
-owns = ["packs/base/reference/library", "packs/base/reference/scenarios", "crates/helio-ui-start"]
+owns = [
+  "packs/base/reference/library", "packs/base/reference/scenarios", "packs/base/procedures/library", "crates/helio-ui-start",
+]
 checks = ["PAC-57"]
 covers = ["reference-vehicles", "scenarios", "free-flight", "satellite-launcher"]
 
@@ -2889,7 +2892,7 @@ owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
   "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40", "PAC-53"]
+checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40", "PAC-53", "PAC-58"]
 covers = ["campaign-start", "rules", "guided-steps", "wording", "hints", "checkrides"]
 
 [[package]]

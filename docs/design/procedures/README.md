@@ -28,7 +28,7 @@ A text that has once done what was predicted is certified, and may do it again w
 | [10 The loop and the checks](10-the-loop-and-the-checks.md) | The positions with their call signs, what is said in a flight, the checks PAC-25 to 39, needs and open points | The sound, the core, test authors |
 | [11 Handing it over](11-handing-it-over.md) | The rule that certifies, the Envelope in words, the first hand-over, waivers and firsts, what a change costs, a flight without the player | Everyone at the Handover, and the authors of the Record and the Manifest |
 | [12 Far from the desk](12-far-from-the-desk.md) | Where Consoles stand, what a delay leaves them, new orders, the Long Shot's standing orders, what stops the clock, the Watch Bill, Run Ahead | Orbit and return, release 1 |
-| [13 Plans and the list](13-plans-and-the-list.md) | The planner's questions, solutions and frames, corrections and their allowances, the supplied Procedures of release 1, the test of the sentences with people, the checks PAC-40 to 57, needs and open points | The planner, `handover/sentence-test`, test authors |
+| [13 Plans and the list](13-plans-and-the-list.md) | The planner's questions, solutions and frames, corrections and their allowances, the supplied Procedures of release 1, the test of the sentences with people, the checks PAC-40 to 59, needs and open points | The planner, `handover/sentence-test`, test authors |
 
 Cite as "PAC 3.4", which is section 3.4 of document 03. Section numbers are stable. New material gets a new number.
 

@@ -17,7 +17,7 @@ A Console is always somewhere, and the delay runs from there (GDD 5.13).
 - **A Site gets its Console the same way:** each machine that stands there is a part with a bank, in the order in which they were built. A machine that runs a Procedure `for site` has the steps panel of 4.1.
 - **Another Console is another place.** Going to it is a Pull-Back of a few seconds (GDD 5.12), away from Earth it means taking the Seat there, and the player acts through the named person who sits at it. The Record keeps the name.
 - **The second panel in a cockpit** lies on the glass, as an instrument does that is held up (9.1), and is laid out for that window. The annunciators of the own vehicle stay above it in their rows, and its warnings sound as always. One action puts it away. "Who flies" is kept for each vehicle by itself: with a hand on the lander the crew's own ship is flown by its text or the Copilot, but not by the Copilot of both. It works at one Console at a time.
-- **Release 1 builds** the desk on Earth and the cockpit. The second panel comes with the first lander that a crew commands, in release 2. The core needs nothing new for it: it takes orders from any Console that has the vehicle (12.3).
+- **Release 1 builds** the desk on Earth and the cockpit. The second panel comes with the first lander that a crew commands, in release 2. What the core needs for it is in 12.3: which Console each vehicle answers to.
 
 ## 12.2 What the delay leaves
 
@@ -32,17 +32,17 @@ A Console is always somewhere, and the delay runs from there (GDD 5.13).
 - **What falls away is folded,** as in step 8 of 5.6, and its readings stay. The Console changes from one row to another only when nobody holds a control, and says so on the strip of the delay a minute before.
 - **The core knows none of this.** An order takes effect when it arrives, whenever that is (technical design 05, section 7). These rows are the Console's, so that nobody is offered what can't work.
 
-**An order on its way.** A control stands where the player has put it. A thin mark stands where the vehicle last said that it is. Between the two the face says "sent", then "should have arrived", and when the report shows it, the mark joins the control. If the report shows something else, the mark stays, and the face says "not taken". Without a link an order can't be sent, and the control says why and until when: "Behind the Moon until 14:32". New orders and an answer at a hold point can be left to wait for it: "Send when it is heard again".
+**An order on its way.** A control stands where the player has put it. A thin mark stands where the vehicle last said that it is. Between the two the face says "sent", then "should have arrived", and when the report shows it, the mark joins the control. If the report shows something else, the mark stays, and the face says "not taken". Without a link an order can't be sent, and the control says why and until when: "Behind the Moon until 14:32". New orders and an answer at a hold point can be left to wait for it: "Send when it is heard again". The core holds them and sends them when the link opens, also if the clock doesn't stop for it (`contact`, 12.7).
 
 **Readings** are the last ones received, each with its age (9.2). A reading that comes from memory after a gap is drawn on the strip where it belongs, and the gap closes.
 
 ## 12.3 Passing a vehicle on
 
-A vehicle answers to one Console at a time (CAM 3.4).
+A vehicle obeys its own seat, if somebody sits in it, and one other Console at a time (CAM 3.4). The two weigh the same, and the later order counts (9.2). Passing is about that other Console.
 
 - **It is passed at a hold point,** a `gate hold` or any moment when its text only waits. On the Console that has it: "Pass to {place}". On the other: "Take over from {place}". Both have to say it, and the order of the two doesn't matter.
 - **It changes when the word arrives** at the vehicle. Until then the old Console has it. Between the two the text goes on.
-- **If the vehicle has heard nothing from its Console** for ten times the round trip between the two, and at least 10 min (first figures), it accepts another that asks alone. The vehicle decides that, so it never has two. A crew isn't kept from its lander by a silent Earth.
+- **If no signal of its Console reaches the vehicle** for ten times the round trip between these two, and at least 10 min (first figures), it accepts another that asks alone. A signal is enough, with or without an order in it, so a Console that has nothing to say keeps its vehicle. The vehicle decides that, so it never has two. A crew isn't kept from its lander by a silent Earth.
 - **On record** is who had it until when, and who from then on.
 
 ## 12.4 A vehicle without a crew
@@ -61,13 +61,18 @@ A running text can't be edited. What can be done is to send another version in i
 
 1. **"Change its orders"** on the Console opens the running text as a draft: its plan as fields, its limits as rows, its sentences.
 2. **The draft can be rehearsed** from the estimate of the vehicle's state at the time when the orders would arrive.
-3. **One panel shows what will be sent:** the lines that change, old beside new, when it arrives, and what the vehicle will have done by then. If the running text would have passed one of the changed lines by then, the panel names the line: "It will have begun correction 1 before this arrives."
+3. **One panel shows what will be sent:** the lines that change, old beside new, when it arrives, and what the vehicle will probably have done by then. A change to a line that will have run does nothing, and the panel says so: "Correction 1 will have begun before this arrives. Your change to it does nothing."
 4. **"Send"** is guarded, because nothing brings it back. It is no Commit: it starts nothing.
-5. **On arrival** the two texts change places at one moment. The new one begins at its first statement and takes over the vehicle's controls as they stand. If a burn is under way then, they change after it. If the vehicle's computer finds an error in it, it keeps the old one and says so in its next report.
+5. **On arrival** the two texts change places at one moment, and the vehicle goes on from where it really is. If a burn is lit then, they change after it. If the vehicle's computer finds an error in the new one, it keeps the old one. The next report says what came of it, line by line where it isn't what the panel said.
 
-- **A new version is a changed text** (11.8). A vehicle that had been handed over is the player's own from the "Send" on, and flies on like a first that is left to run. If the new version ends well, it is certified by that.
-- **What is done isn't sent again.** From a text with steps the game leaves out every step, and of the present step every statement, that will have run by the arrival. Values, limits, aims, the ending, and all `when` and `whenever` lines stay. The panel shows what is left. So a new aim point for a probe under way doesn't order its departure a second time. The whole text stays with the player as a draft, uncertified until somebody flies it from the start.
-- **Standing orders have no steps** and are sent whole. The supplied ones therefore look at how things stand, and not at how often something has happened.
+**What goes on and what begins anew.** The whole new text is sent, with a table of which of its lines goes on with which line of the old one. Nothing is cut out, so it doesn't matter whether the vehicle is ahead of the prediction or behind it.
+
+- **A line goes on** if it says the same in both texts, with the same values of the plan, in blocks that go on too. It keeps its state: a wait its end, a `repeat` its turns, a `var` and a `let` their values. A `when` that has fired stays fired.
+- **Any other line begins anew.**
+- **The place** is the line at which the old text stood. If that one was changed or taken out, it is the first line behind those that had been finished in its block.
+- So a new aim point for a probe under way doesn't order its departure a second time, and no correction is left out.
+- **A new version is a changed text** (11.8). A vehicle that had been handed over is the player's own from the "Send" on, and flies on like a first that is left to run. If the new version ends well, this flight certifies it only if every line that had run before goes on in it. Otherwise it stays uncertified until somebody flies it from the start.
+- **Standing orders go by the same rule.** The supplied ones also look at how things stand, and not at how often something has happened. So a line that begins anew does no harm there.
 
 ## 12.6 Standing orders, and the Long Shot's
 
@@ -115,15 +120,16 @@ when power.made < power.used + power_reserve:
   set waves.on to off
   set glow.on to off
   set cosmic_rays.on to off
-  wait 30 d
-  if power.made < power.used + power_reserve: set ions.on to off
 # If nobody speaks to it, its radio may be broken. There is a second one.
 whenever radio.silent_for > longest_silence:
   set bus.aim to earth
-  if radio.set is first: set radio.set to second
-  else: set radio.set to first
-  alert flight "Nothing heard from Earth, the other radio is on"
-  wait until radio.silent_for < 1 d, forever
+  alert flight "Nothing heard from Earth, so the other radio comes next"
+  wait 1 d
+  repeat 400 times:
+    if radio.silent_for > 1 d:
+      if radio.set is first: set radio.set to second
+      else: set radio.set to first
+      wait until radio.silent_for < 1 d, at most longest_silence else continue
 # Earth drifts out of the beam of the dish.
 repeat every turn_interval:
   set bus.aim to earth
@@ -155,9 +161,9 @@ As sentences (the script prints the whole):
 
 - **The three distances** come from what an antenna of 64 m hears at each step (BEN 7.10: 43, 61 and 86 AU), less a twentieth. When the player builds another antenna, the planner offers the new ones.
 - **At 4 bits a second one instrument can speak,** and the supplied orders keep the low-energy ion telescope. It says something all the way, and at the boundary it is the clearest. But near the end two or three thin regions look to it as if the probe were outside. Only the density of the gas tells them from the real thing, and only the plasma-wave receiver hears that. It is silent for decades, so these orders have switched it off long before. Its page on the Bench says what it is for.
-- **So whoever leaves the text as it is** gets a crossing read on one instrument, and perhaps in the wrong year (CAM 2.9). Whoever changes one word in line 18 keeps the other one. The lines about the power, 28 to 36, keep the ions too and want the same change. With one generator they act some seventy years after the launch.
-- **No line of it can harm the probe.** It fires no engine and never switches the sender off. While it waits for a word from Earth it points there and goes on sending.
-- **It looks at how things stand.** Sent to a probe that is 70 AU out, the lines for the first two distances act at once, one after the other and with their alerts, and those for the third wait.
+- **So whoever leaves the text as it is** gets a crossing read on one instrument, and perhaps in the wrong year (CAM 2.9). Whoever changes one word in line 18 keeps the other one. The lines about the power, 28 to 33, keep the ions too and want the same change. With one generator they act some seventy years after the launch. What comes after them the power unit does by itself (BEN 9.1): some years later it switches off the last instrument, and the sender only after that.
+- **No line of it can harm the probe.** It fires no engine and never switches the sender off. While it waits for a word from Earth it points there, goes on sending, and tries one radio after the other. So a dead second set, or a ground that was only silent for a while, costs it three months and not its life.
+- **It looks at how things stand.** Put aboard a probe that is already 70 AU out, the lines for the first two distances act at once, one after the other and with their alerts, and those for the third wait.
 
 **The ten decisions of the Long Shot** (CAM 2.9). Each can be made without the code view, and each has a default that a player accepts by going on. The last column says what brings it before them.
 
@@ -169,7 +175,7 @@ As sentences (the script prints the whole):
 | Turning the dish | The field "Turn interval" | Every 30 days | Nothing |
 | The data rate | The three fields "First distance" to "Third distance" | At 40, 58 and 82 AU | Its own alert, a year before each |
 | The antenna that can hear it | The Manifest (interface direction, 4.4) | Nothing. Nobody builds it by itself | The stop `out_of_reach`, 5 years before (12.7) |
-| Spares | The field "Longest silence", or the other radio set as new orders | The other set after 90 silent days. The brain changes over by itself (BEN 9.3) | Its own alert, or the stop `silence` |
+| Spares | The field "Longest silence", or the other radio set as new orders | The other set after 90 silent days, and again every 90 days until something is heard. The brain changes over by itself (BEN 9.3) | Its own alert, or the stop `silence` |
 | Which instruments stay on | The sentences "Switch off …" under the power | When 3 W are left over, all go off but the ions | Its own alert, at 6 W, a few years before |
 | Which ones get the few bits | The same sentences, under the three distances | In the end the ions alone | The same alerts as for the data rate, and the warning at the termination shock |
 | The crossing year once more, and "Is this it?" | The Call "Crosses the edge", offered again with each warning (REC 2.1, 2.2) | It stands at the date that the estimate has then | The warning at the termination shock, and the one at each edge |
@@ -198,11 +204,11 @@ Each has a name for the Watch Bill. "Stops" means that the clock goes back to 1x
 | `reserve` | Something used up falls below what the plan holds back | stops | stops | stops | yes |
 | `new_world` | A world isn't as the agency believed | stops | stops | stops | yes |
 | `hold_point` | A `gate hold` has opened | stops | stops | stops | yes, and it then ends by its `else` |
-| `gate` | Any other gate has opened | stops | no, it goes by itself | no, it goes by itself | yes |
+| `gate` | Any other gate has opened | stops | only the go gate of a first that waits for the player (11.10) | the same | yes |
 | `ended` | A flight or test has ended without a loss | no | if it was a first | if it was a first | yes |
 | `entry` | An entry into an atmosphere, 15 min ahead | stops | no | no | yes |
 | `maneuver`, `closest_approach`, `sphere_change` | Planned events | stops | no | no | yes |
-| `contact` | The link opens for an order that waits for it (12.2) | stops | stops | stops | yes |
+| `contact` | The link has opened, and an order that waited for it has left (12.2) | stops | stops | stops | yes |
 | `silence` | The ground has heard nothing for three times the longest gap that the plan has, and at least a day (first figures) | stops | stops | stops | yes |
 | `out_of_reach` | In 5 years no station of the agency will hear it any more | stops | stops | stops | yes |
 | `to_sign`, `held`, `first_ready` | A waiver, a held entry, a first that is ready | – | stops | stops | yes |
