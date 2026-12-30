@@ -37,7 +37,7 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | The calculation behind the Bench | `stand/design` | `helio_design::{settle, design, nearest, movers, differ, drawings, bill}` | A `Draft`, a `Firing`, a `Known` | `Values`; figures with bands, the Margin Sheet, hours; or every `Reason` why nothing closes. `bill` takes the hours of `design`, adds the Site's own and gives days |
 | The walk back to the cause | `stand/why` | `helio_belief_why::{walk, fly_again, time_to_act}` | A `Log` of events that the test has written, and its own `Again`, which says what flying again would show | A `Trace` for each outcome |
 | Which event may lead to which | finished | `helio_record::{may_cause, refused, Kind, LinkKind}` | Two types | Whether the table of the Record has the link |
-| What part each cause had | finished | `helio_record::shares` | How many inputs a comparison has, and the logarithm of load over limit for each choice of those that were as they were | The shares that the World writes into the links |
+| What part each cause had | finished | `helio_record::shares` | How many inputs a comparison has, and load over limit for each choice of those that were as they were | The shares that the World writes into the links |
 | The Site's calendar | `stand/calendar` | `helio_world_agency::{Calendar, toll}` | Orders with hours, times, amounts; the failures of a test and the units that stood there | When each job begins and ends, what a store holds; which units are lost, which job that adds and which falls away |
 
 ### 2.3 Running, saving and commanding
@@ -112,7 +112,7 @@ A control that none of these patterns covers gets an id in the same manner, and 
 
 **A recording** (`helio_driver::campaign::Recording`) is a campaign as its commands. `Campaign::replay` does it again, and the hashes are equal in the same version of the core. The campaign file keeps the same commands ([04](04-saves-and-replay.md)).
 
-**What nobody saw may not show.** `Campaign::with_log` is a copy of a campaign whose pages are made from another log. A test writes one in which another possible cause stands in the place of the hidden one, and compares what `given` says with each (REC-07). What the driver has worked out from its own log, such as a trace, doesn't come along.
+**What nobody saw may not show.** `Campaign::with_log` is a copy of a campaign in which another log is what has happened. The World of the copy takes the causes that it keeps from this log too (`Planted::Rows`), and nothing that was worked out from the old one comes along, such as a trace or the last picture. A test writes a log in which another possible cause stands in the place of the hidden one, and compares what `given` says with each (REC-07). For the moments at which a page comes, it does so step by step.
 
 **Examples to build and test against** are two crates that hold no simulation. Their curves are drawn by hand: the shapes are right, the numbers are round, and nobody may measure anything against them.
 
@@ -146,9 +146,9 @@ A name that isn't in the table is refused with `UnknownName`, one that is missin
 - **PRP-M6 with a `coolant_share` below 1** begins its traces where the wall has settled under full flow, and that share holds from the first moment. Without one they begin cold, at `coolant_inlet_temp`.
 - **PRP-M7 lets the shaft pass the speed at which it bursts,** as the table on flame-out in [PRP-M7](../simulation/02-propulsion.md#prp-m7-start-throttle-and-shutdown) does. Only the Bench, and a run with breaking switched off, hold it there.
 - **PRP-M8 takes `gas_pressure` and `liquid_depth` for both tanks at once,** each liquid with its own density. The depth counts from the outlet up, and the pump lies `line_length` below the outlet. `liquid_temp`, `liquid_mass`, `burn_time`, `pull_through_depth` and `gas_share` are the oxygen's, and the fuel keeps the temperature at which the engine is rated. Its `oxygen_inlet` and `fuel_inlet` are those at rated flow, and `settled_pressure_share` is where a starved engine comes to rest.
-- **PRP-M17, `tank`,** starts with all its gas at the temperature of the liquid: vapor at its saturation pressure, and as much pressurant as brings it to `gas_setting`. `gas_temp` is that of the pressurant that comes in. `adiabatic` means that no heat passes between gas and liquid. `boil_off` is a flow in kg/s.
+- **PRP-M17, `tank`,** starts with all its gas at the temperature of the liquid: vapor at its saturation pressure, but no more than `gas_setting`, and pressurant for the rest up to that. `gas_temp` is that of the pressurant that comes in. `adiabatic` means that no heat passes between gas and liquid. `boil_off` is a flow in kg/s.
 - **STR-M13 with a tank** loads it from zero to `gas_pressure` (left out: `relief_pressure`) and the weight of a full tank, less one atmosphere, as the tank's sheet does.
-- **A draw of a tank** with a `count` is that many new designs with one unit each. So the `_spread` of `true_mass`, `strength_factor` or `true_cycles_to_failure` holds the offset of the design and that of the unit together.
+- **A draw of a tank** with a `count` is that many new designs with one unit each. So the `_spread` of `true_mass` or `strength_factor` holds the offset of the design and that of the unit together. That of `true_cycles_to_failure` is the unit's alone, because a design has none there.
 - **More names than the Bench offers today.** `propellants`: `lox-rp1`, `lox-lh2`, `lox-lch4`, `nto-mmh`, `nto-udmh`, `nto-a50`. `cycle`: `pressure-fed`, `gas-generator`, `electric-pump`, `expander`, `oxygen-rich-staged`, `fuel-rich-staged`, `full-flow`.
 
 ### `sim-propulsion`

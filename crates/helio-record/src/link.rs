@@ -39,9 +39,9 @@ helio_math::state! {
     pub struct Link {
         saved pub parent: EventId,
         saved pub kind: LinkKind,
-        /// What part of the change came from there, as [`shares`](crate::shares) gives it, or an equal part where the comparison is
-        /// only yes or no. 0 for a cause at its reference, and less for one that worked against it. Nothing where nothing was
-        /// compared, such as for what an observation observes.
+        /// What part of the change came from there, as [`shares`](crate::shares) gives it: 0 for a cause at its reference, and less for
+        /// one that worked against it. Where the comparison is only yes or no, each cause has an equal part. Nothing where nothing was
+        /// compared, such as for what an observation observes. The walk follows such a link as if it had the whole.
         saved pub share: Option<f64>,
         /// The parent is the latest of several, "earlier use".
         saved pub stands_for_several: bool,

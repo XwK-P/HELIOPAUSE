@@ -14,7 +14,7 @@ use helio_ephemeris::Ephemeris;
 use helio_frames::{BodyId, FrameId, State};
 use helio_math::digest::Digest;
 use helio_math::state::Hashed;
-use helio_record::{ChannelId, Mechanism, ObjectId, Rules, Value};
+use helio_record::{ChannelId, Event, Mechanism, ObjectId, Rules, Value};
 use helio_time::SimTime;
 use sim_orbit::{Bulk, Coast, Flight};
 
@@ -167,6 +167,9 @@ pub enum Planted {
         object: ObjectId,
         at: SimTime,
     },
+    /// These rows are what has happened, by their ids. The causes that the World keeps are taken from them anew: what it names, and
+    /// what led to that (docs/tech/04, section 2). Its open tests and Inquiries go on naming the same ids.
+    Rows(Vec<Event>),
 }
 
 #[cfg(test)]
