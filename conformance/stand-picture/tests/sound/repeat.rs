@@ -84,8 +84,8 @@ fn differ_on_the_way(way: impl Fn(&[Frame], Range, usize) -> Sound) -> f64 {
 fn sent(frames: &[Frame], range: Range, bunch: usize) -> Sound {
     let (mut sender, mut receiver) = scene_link();
     sender.range = range;
-    let ((go, turn), (done, sent)) = (channel(), channel());
     std::thread::scope(|threads| {
+        let ((go, turn), (done, sent)) = (channel(), channel());
         threads.spawn(move || {
             for bunch in frames.chunks(bunch) {
                 turn.recv().expect("somebody waits for the pictures");

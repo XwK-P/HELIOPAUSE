@@ -23,7 +23,7 @@ fn ends_in(path: &Path, endings: &[&str]) -> bool {
 }
 
 /// Ways for a program to take in a file, while it is built or while it runs.
-const TAKES_IN: [&str; 7] = ["include_bytes!", "include_str!", "include!", "std::fs", "File::", "OpenOptions", "OUT_DIR"];
+const TAKES_IN: [&str; 7] = ["include_bytes!", "include_str!", "include!", "fs::", "File::", "OpenOptions", "OUT_DIR"];
 
 #[test]
 fn the_synthesizer_has_no_recording() {

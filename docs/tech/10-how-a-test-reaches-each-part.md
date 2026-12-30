@@ -68,7 +68,7 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | The sound | `stand/sound` | `helio_audio::Synth` | A `Seen` for each picture, a listener | Samples, or pressure in pascals |
 | One sitting with the whole game, without a window | `stand/game` | `helio_session::sitting::Sitting` | What the hand does, and real seconds | Everything drawn, the picture's input, the campaign, the log of the sitting |
 
-**How the sound learns the speed of the clock.** Nothing tells it. The speed is how far `Seen.time` moves from one picture to the next, over the seconds between the two, which are the `dt_until_next` of the first. Until the second picture the speed isn't known, and the sound takes it as normal. Each kind of speed has its own rule ([audio direction](../direction/20-audio.md), section 8):
+**How the sound learns the speed of the clock.** Nothing tells it. The speed is how far `Seen.time` moves from one picture to the next, over the seconds between the two, which are the `dt_until_next` of the first. So `Seen.time` is the very moment that the picture shows, and not that of the core's last step: several pictures of one step would read as a pause. Until the second picture the speed isn't known, and the sound takes it as normal. Each kind of speed has its own rule ([audio direction](../direction/20-audio.md), section 8):
 
 - **Slower or up to ten times faster than normal:** events come slower or faster, and nothing changes its pitch.
 - **Above ten times:** only the ambience remains. A jump ahead, as when a flight is opened again, reads like this for one picture, and that is right.
