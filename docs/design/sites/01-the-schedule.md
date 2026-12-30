@@ -26,8 +26,8 @@ So there are up to three rows for two lines, because the engine moves from one S
 | Field | What it holds | Default | Changed by the player |
 |---|---|---|---|
 | `id` | A number that counts up and is never used twice | the next | never |
-| `kind` | `build`, `firing`, `flight`, or `job` for what the player orders for one unit: `fit_sensor`, `teardown`, `overhaul`, `refit` (BEN 10.3, 10.4) | | never |
-| `site`, `work` | The Site, and there the pad or the stand | the one from which it was ordered | for a firing or a flight that hasn't begun, to another that bears it |
+| `kind` | `build`, `firing`, `flight`, or `job` for what the player orders for one unit: `fit_sensor`, `teardown`, `overhaul`, `refit` (BEN 10.3, 10.4). From the campaign on also `study` (7.4) and `site` (8.10) | | never |
+| `site`, `work` | The Site, and there the pad or the stand. From the campaign on also "any" that bears it (5.4) | the one from which it was ordered | for a firing or a flight that hasn't begun, to another that bears it |
 | `text` | The Procedure with its version, and the values of its plan | the text last used for this block | the values, and the version with "Use the new one" (PAC 11.8) |
 | `units` | Either named units, one for each test, or "each new unit of this block" | named, by the order | yes |
 | `block` | The block of the article or the vehicle | that of the units | only with the units. The questions of PAC 11.6 are then asked again |
@@ -211,7 +211,7 @@ A date moves only because one of the seven things of 1.7 wasn't so. Nothing else
 | `player` | 4, 5 | "{test} waited for you" |
 | `order` | 7 | "you put {entry} ahead of it", "you started {entry}", "you struck {entry}", "you changed its window" |
 | `design` | 1 | "{entry} takes {n} hours more", after another version, another plan or a new sensor |
-| `crew` | 1 | "the {Site} has more people", "the {Site} has fewer people" (second half of this document) |
+| `crew` | 1 | Everybody works faster or slower, because the agency has more or fewer people or shares them with a new Site. The words are in 5.3 |
 | `question` | 3 | "{entry} is held" |
 
 - **How the cause is found.** The core plays the forecast before and after the thing that happened. What differs by an hour or more is moved by it. So no cause is ever guessed.

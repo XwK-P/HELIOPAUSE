@@ -2028,11 +2028,12 @@ who = "technical director"
 size = "M"
 early = "allowed"
 what = "Interfaces for orbital flight, coasting fleets, the planner, workforce, Commitments and Studies. Creates the empty crates."
-needs = ["handover/game", "ask/orbit-budget"]
+needs = ["handover/game", "ask/orbit-budget", "ground/doc-sites"]
 owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
+checks = ["SIT-14"]
 
 [[package]]
 id = "orbit/tests"
@@ -2330,11 +2331,11 @@ title = "Give the agency a workforce"
 lane = "core"
 who = "builder"
 size = "M"
-what = "The first workforce, first Commitments and first Studies, enough for the opening hours."
+what = "The workforce, how it grows and shrinks, Pace, the first promises and the first Study, enough for the opening hours."
 needs = ["judge/handover", "ground/doc-sites", "ground/campaign", "orbit/tests", "orbit/interfaces"]
 owns = ["crates/helio-world-agency", "packs/base/campaign"]
 covers = ["studies"]
-checks = ["REC-45"]
+checks = ["REC-45", "SIT-16", "SIT-17", "SIT-18"]
 
 [[package]]
 id = "orbit/first-hours"
@@ -2352,7 +2353,7 @@ owns = [
   "crates/helio-ui-help", "crates/helio-ui-manifest", "crates/helio-ui-start", "packs/base/text",
   "packs/base/procedures/sounding-rocket",
 ]
-checks = ["IFC-11", "TCH-19", "TCH-20", "TCH-21"]
+checks = ["IFC-11", "TCH-19", "TCH-20", "TCH-21", "SIT-15"]
 covers = ["campaign-start", "proc-sounding", "guided-steps"]
 
 [[package]]
@@ -2683,11 +2684,24 @@ id = "release/agency"
 title = "Run the agency"
 lane = "core"
 who = "builder"
-size = "L"
-what = "Commitments and what they earn, stores and throughput, Studies and their prerequisites, and the antenna of 64 to 70 m that can hear the crossing."
+size = "M"
+what = "Every kind of promise and what a kept one earns, and all Studies with their prerequisites."
 needs = ["release/interfaces", "orbit/workforce", "ground/doc-sites", "release/tests"]
 owns = ["crates/helio-world-agency", "packs/base/campaign"]
-covers = ["workforce", "commitments", "studies", "antenna"]
+checks = ["SIT-21", "SIT-26"]
+covers = ["workforce", "commitments", "studies"]
+
+[[package]]
+id = "release/founding"
+title = "Found and grow Sites"
+lane = "core"
+who = "builder"
+size = "M"
+what = "Founding, changing and closing Sites, stores and throughput, several pads for one entry, and the antenna of 64 to 70 m that can hear the crossing. Tunes the calendar of the era at three paces."
+needs = ["release/agency", "release/sites", "release/tests"]
+owns = ["crates/helio-world-agency", "packs/base/campaign"]
+checks = ["SIT-22", "SIT-23", "SIT-25"]
+covers = ["workforce", "antenna"]
 
 [[package]]
 id = "release/manifest"
@@ -2696,7 +2710,7 @@ lane = "interface"
 who = "builder"
 size = "L"
 what = "Many flights at once, stores, queues, alerts by exception, the panel of a waiver, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's."
-needs = ["release/agency", "orbit/first-hours", "release/procedures", "release/tests"]
+needs = ["release/founding", "orbit/first-hours", "release/procedures", "release/tests"]
 owns = ["crates/helio-ui-manifest", "crates/helio-ui"]
 checks = ["IFC-22", "IFC-26", "PAC-45"]
 covers = ["place-manifest", "run-ahead"]
@@ -2792,8 +2806,9 @@ lane = "content"
 who = "builder"
 size = "L"
 what = "The assembly building, recovery ship, range stations, and the three launch sites Cape Canaveral, Kourou and Kodiak, each with the site file that docs/design/campaign/06 asks for (A7)."
-needs = ["release/interfaces", "ground/campaign", "seat/earth-data", "orbit/earth", "release/tests"]
+needs = ["release/interfaces", "ground/campaign", "ground/doc-sites", "seat/earth-data", "orbit/earth", "release/tests"]
 owns = ["packs/base/sites", "packs/base/bodies/earth"]
+checks = ["SIT-24"]
 covers = ["site-assembly", "site-recovery", "site-tracking", "launch-sites"]
 
 [[package]]
@@ -2906,7 +2921,7 @@ owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
   "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40", "PAC-53", "PAC-58"]
+checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40", "PAC-53", "PAC-58", "SIT-19", "SIT-20"]
 covers = ["campaign-start", "rules", "guided-steps", "wording", "hints", "checkrides"]
 
 [[package]]

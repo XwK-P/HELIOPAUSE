@@ -14,8 +14,8 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | [The Handover](#the-handover) | 11 | 4.3 | 38% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
-| [Release 1](#release-1) | 36 | 20.8 | 18% |
-| All | 182 | 84.3 | 20% |
+| [Release 1](#release-1) | 37 | 20.9 | 18% |
+| All | 183 | 84.4 | 20% |
 
 ## Asks for Puyang
 
@@ -1158,8 +1158,9 @@ The tables that document 13, section 6, lists for orbit and return. The record o
 Interfaces for orbital flight, coasting fleets, the planner, workforce, Commitments and Studies. Creates the empty crates.
 
 - technical director, core, size M, may start before [judge/handover](#judgehandover) if Puyang allows working ahead
-- Starts after: [handover/game](#handovergame), [ask/orbit-budget](#askorbit-budget)
+- Starts after: [handover/game](#handovergame), [ask/orbit-budget](#askorbit-budget), [ground/doc-sites](#grounddoc-sites)
 - Owns: `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`
+- Must turn to passing: SIT-14
 
 <a id="orbitearth"></a>**Ship all of Earth** (`orbit/earth`)
 
@@ -1295,12 +1296,12 @@ Hull sections with fins, guidance, recovery and instruments that the player shap
 
 <a id="orbitworkforce"></a>**Give the agency a workforce** (`orbit/workforce`)
 
-The first workforce, first Commitments and first Studies, enough for the opening hours.
+The workforce, how it grows and shrinks, Pace, the first promises and the first Study, enough for the opening hours.
 
 - builder, core, size M
 - Starts after: [judge/handover](#judgehandover), [ground/doc-sites](#grounddoc-sites), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests), [orbit/interfaces](#orbitinterfaces)
 - Owns: `crates/helio-world-agency`, `packs/base/campaign`
-- Must turn to passing: REC-45
+- Must turn to passing: REC-45, SIT-16 to 18
 - Delivers: Studies
 
 <a id="orbitfar-space"></a>**Model the far edge and Jupiter's belts** (`orbit/far-space`)
@@ -1415,7 +1416,7 @@ A new campaign from the first firing to the first hand-over, a start screen that
 - builder, interface, size L
 - Starts after: [orbit/workforce](#orbitworkforce), [orbit/planner](#orbitplanner), [orbit/families](#orbitfamilies), [orbit/launcher](#orbitlauncher), [orbit/procedures](#orbitprocedures), [ground/doc-walls](#grounddoc-walls), [ground/campaign](#groundcampaign), [orbit/tests](#orbittests)
 - Owns: `crates/helio-ui-record`, `crates/helio-ui-help`, `crates/helio-ui-manifest`, `crates/helio-ui-start`, `packs/base/text`, `packs/base/procedures/sounding-rocket`
-- Must turn to passing: IFC-11, TCH-19 to 21
+- Must turn to passing: IFC-11, TCH-19 to 21, SIT-15
 - Delivers: A campaign from 1 January 1951, Procedure: sounding rocket, Help: guided steps
 
 <a id="orbitgame"></a>**Put orbit and return together** (`orbit/game`)
@@ -1479,9 +1480,9 @@ Packages in one row can run at the same time. A row can start before the row abo
 | 1 | [release/inputs](#releaseinputs), [release/interfaces](#releaseinterfaces) |
 | 2 | [release/tests](#releasetests), [release/physics-tests](#releasephysics-tests) |
 | 3 | [release/paths](#releasepaths), [release/weather](#releaseweather), [release/storms](#releasestorms), [release/hardware](#releasehardware), [release/hazards](#releasehazards), [release/worlds](#releaseworlds), [release/agency](#releaseagency), [release/families](#releasefamilies), [release/worlds-close](#releaseworlds-close), [release/sites](#releasesites), [release/voices](#releasevoices), [release/procedures](#releaseprocedures), [release/saves](#releasesaves) |
-| 4 | [release/radiation](#releaseradiation), [release/manifest](#releasemanifest), [release/record](#releaserecord), [release/crew-families](#releasecrew-families), [release/more-sites](#releasemore-sites) |
-| 5 | [release/wiring](#releasewiring), [release/crew](#releasecrew), [release/solid-motors](#releasesolid-motors), [release/satellites](#releasesatellites), [release/access](#releaseaccess) |
-| 6 | [release/long-shot](#releaselong-shot) |
+| 4 | [release/radiation](#releaseradiation), [release/founding](#releasefounding), [release/record](#releaserecord), [release/crew-families](#releasecrew-families), [release/more-sites](#releasemore-sites) |
+| 5 | [release/wiring](#releasewiring), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/solid-motors](#releasesolid-motors), [release/satellites](#releasesatellites) |
+| 6 | [release/long-shot](#releaselong-shot), [release/access](#releaseaccess) |
 | 7 | [release/library](#releaselibrary), [release/way-home](#releaseway-home) |
 | 8 | [release/campaign](#releasecampaign) |
 | 9 | [release/headless](#releaseheadless) |
@@ -1585,12 +1586,13 @@ What the agency believes about each body in 1951, and how probe data narrows it.
 
 <a id="releaseagency"></a>**Run the agency** (`release/agency`)
 
-Commitments and what they earn, stores and throughput, Studies and their prerequisites, and the antenna of 64 to 70 m that can hear the crossing.
+Every kind of promise and what a kept one earns, and all Studies with their prerequisites.
 
-- builder, core, size L
+- builder, core, size M
 - Starts after: [release/interfaces](#releaseinterfaces), [orbit/workforce](#orbitworkforce), [ground/doc-sites](#grounddoc-sites), [release/tests](#releasetests)
 - Owns: `crates/helio-world-agency`, `packs/base/campaign`
-- Delivers: Workforce, Commitments, Studies, A 64 to 70 m antenna that can hear the crossing
+- Must turn to passing: SIT-21, SIT-26
+- Delivers: Workforce, Commitments, Studies
 
 <a id="releasefamilies"></a>**Finish the probe families** (`release/families`)
 
@@ -1617,8 +1619,9 @@ Close detail for both, every other listed body from afar, and a crewed vehicle s
 The assembly building, recovery ship, range stations, and the three launch sites Cape Canaveral, Kourou and Kodiak, each with the site file that docs/design/campaign/06 asks for (A7).
 
 - builder, content, size L
-- Starts after: [release/interfaces](#releaseinterfaces), [ground/campaign](#groundcampaign), [seat/earth-data](#seatearth-data), [orbit/earth](#orbitearth), [release/tests](#releasetests)
+- Starts after: [release/interfaces](#releaseinterfaces), [ground/campaign](#groundcampaign), [ground/doc-sites](#grounddoc-sites), [seat/earth-data](#seatearth-data), [orbit/earth](#orbitearth), [release/tests](#releasetests)
 - Owns: `packs/base/sites`, `packs/base/bodies/earth`
+- Must turn to passing: SIT-24
 - Delivers: Site: assembly building, Site: recovery ship, Site: range and tracking stations, Several launch sites
 
 <a id="releasevoices"></a>**Give the radio a voice** (`release/voices`)
@@ -1662,15 +1665,15 @@ Belts, planetary fields, cosmic rays and effects on hardware, and the models of 
 - Makes bigger: SWX-M1, SWX-M4, SWX-M10, SWX-M11, SWX-M14
 - Delivers: Space weather
 
-<a id="releasemanifest"></a>**Grow the Manifest** (`release/manifest`)
+<a id="releasefounding"></a>**Found and grow Sites** (`release/founding`)
 
-Many flights at once, stores, queues, alerts by exception, the panel of a waiver, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's.
+Founding, changing and closing Sites, stores and throughput, several pads for one entry, and the antenna of 64 to 70 m that can hear the crossing. Tunes the calendar of the era at three paces.
 
-- builder, interface, size L
-- Starts after: [release/agency](#releaseagency), [orbit/first-hours](#orbitfirst-hours), [release/procedures](#releaseprocedures), [release/tests](#releasetests)
-- Owns: `crates/helio-ui-manifest`, `crates/helio-ui`
-- Must turn to passing: IFC-22, IFC-26, PAC-45
-- Delivers: The Manifest, Run Ahead, through decades to the crossing
+- builder, core, size M
+- Starts after: [release/agency](#releaseagency), [release/sites](#releasesites), [release/tests](#releasetests)
+- Owns: `crates/helio-world-agency`, `packs/base/campaign`
+- Must turn to passing: SIT-22, SIT-23, SIT-25
+- Delivers: Workforce, A 64 to 70 m antenna that can hear the crossing
 
 <a id="releaserecord"></a>**Build the whole Record** (`release/record`)
 
@@ -1709,6 +1712,16 @@ Every new model of release 1 called in the right order, in the game and in the h
 - Starts after: [release/paths](#releasepaths), [release/weather](#releaseweather), [release/radiation](#releaseradiation), [release/hardware](#releasehardware), [release/hazards](#releasehazards), [release/agency](#releaseagency), [release/tests](#releasetests)
 - Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
 
+<a id="releasemanifest"></a>**Grow the Manifest** (`release/manifest`)
+
+Many flights at once, stores, queues, alerts by exception, the panel of a waiver, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's.
+
+- builder, interface, size L
+- Starts after: [release/founding](#releasefounding), [orbit/first-hours](#orbitfirst-hours), [release/procedures](#releaseprocedures), [release/tests](#releasetests)
+- Owns: `crates/helio-ui-manifest`, `crates/helio-ui`
+- Must turn to passing: IFC-22, IFC-26, PAC-45
+- Delivers: The Manifest, Run Ahead, through decades to the crossing
+
 <a id="releasecrew"></a>**Build crew careers** (`release/crew`)
 
 Joining, with the mark a person keeps for life, qualifications, dose budgets, loss, and grounding by an Inquiry. Works out the best return still open for every crewed flight.
@@ -1737,16 +1750,6 @@ Navigation and relay satellites as things the player designs and keeps running.
 - Owns: `packs/base/reference/satellites`, `packs/base/procedures/satellites`
 - Delivers: Navigation and relay satellites
 
-<a id="releaseaccess"></a>**Make it playable for everyone** (`release/access`)
-
-Text sizes, contrast, captions, reduced flash and motion, one-handed input, and every control by keyboard or gamepad.
-
-- builder, interface, size M
-- Starts after: [release/manifest](#releasemanifest), [release/record](#releaserecord), [release/procedures](#releaseprocedures), [release/tests](#releasetests)
-- Owns: `crates/helio-ui-input`, `crates/helio-ui-settings`, `crates/helio-render-effects`, `crates/helio-ui`
-- Must turn to passing: REN-26, IFC-10
-- Delivers: The accessibility floor
-
 <a id="releaselong-shot"></a>**Fly the Long Shot** (`release/long-shot`)
 
 The reference probe, its Jupiter window, its standing orders and the reading of the crossing, plannable without the code view, with a list of windows that shows what each one costs and gains. Also the lunar flyby.
@@ -1756,6 +1759,16 @@ The reference probe, its Jupiter window, its standing orders and the reading of 
 - Owns: `packs/base/reference/long-shot`, `packs/base/procedures/long-shot`, `packs/base/procedures/lunar-flyby`, `crates/helio-ui-map`, `crates/helio-ui-console`
 - Must turn to passing: IFC-04, IFC-25, PAC-48, PAC-54, PAC-56, PAC-59
 - Delivers: Procedure: the Long Shot and its standing orders, Procedure: uncrewed lunar flyby, Trajectory planning, interplanetary included
+
+<a id="releaseaccess"></a>**Make it playable for everyone** (`release/access`)
+
+Text sizes, contrast, captions, reduced flash and motion, one-handed input, and every control by keyboard or gamepad.
+
+- builder, interface, size M
+- Starts after: [release/manifest](#releasemanifest), [release/record](#releaserecord), [release/procedures](#releaseprocedures), [release/tests](#releasetests)
+- Owns: `crates/helio-ui-input`, `crates/helio-ui-settings`, `crates/helio-render-effects`, `crates/helio-ui`
+- Must turn to passing: REN-26, IFC-10
+- Delivers: The accessibility floor
 
 <a id="releaselibrary"></a>**Ship vehicles, Scenarios and Free Flight** (`release/library`)
 
@@ -1784,7 +1797,7 @@ Two rows in the planner and on every Commit Gate: the best return still open for
 - builder, integration, size L
 - Starts after: [release/agency](#releaseagency), [release/manifest](#releasemanifest), [release/crew](#releasecrew), [release/way-home](#releaseway-home), [release/record](#releaserecord), [release/library](#releaselibrary), [ground/campaign](#groundcampaign), [release/wiring](#releasewiring), [release/worlds](#releaseworlds), [release/procedures](#releaseprocedures), [release/saves](#releasesaves)
 - Owns: `packs/base/campaign`, `crates/helio-world-agency`, `crates/helio-ui-help`, `packs/base/text`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
-- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40, PAC-53, PAC-58
+- Must turn to passing: BEN-43, TCH-22, TCH-23, REC-42 to 44, REC-46, REC-47, REC-50, REC-38, REC-40, PAC-53, PAC-58, SIT-19, SIT-20
 - Delivers: A campaign from 1 January 1951, The four Rules, Help: guided steps, Help: plain, working or raw wording, Help: flight-controller hints, Checkrides
 
 <a id="releaseheadless"></a>**Play the campaign without a screen** (`release/headless`)
@@ -1864,7 +1877,7 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | Shareable files | 7.11 | [release/procedures](#releaseprocedures) |
 | Procedures as sentences and as code | 2.3 | [handover/draft](#handoverdraft), [release/procedures](#releaseprocedures) |
 | Waivers | 5.11 | [release/procedures](#releaseprocedures) |
-| Workforce | 7.4 | [stand/calendar](#standcalendar), [release/agency](#releaseagency) |
+| Workforce | 7.4 | [stand/calendar](#standcalendar), [release/agency](#releaseagency), [release/founding](#releasefounding) |
 | Commitments | 7.4 | [release/agency](#releaseagency) |
 | Studies | 6.7 | [orbit/workforce](#orbitworkforce), [release/agency](#releaseagency) |
 | Crew | 7.6 | [release/crew](#releasecrew), [release/way-home](#releaseway-home) |
@@ -1894,7 +1907,7 @@ What [game design](../design/game-design-document.md) 11.2 and 11.7 ask of relea
 | Site: assembly building | 11.2 | [release/sites](#releasesites) |
 | Site: pad | 11.2 | [seat/definitions](#seatdefinitions) |
 | Site: range and tracking stations | 11.2 | [release/sites](#releasesites) |
-| A 64 to 70 m antenna that can hear the crossing | 6.10 | [release/agency](#releaseagency) |
+| A 64 to 70 m antenna that can hear the crossing | 6.10 | [release/founding](#releasefounding) |
 | Site: recovery ship | 11.2 | [release/sites](#releasesites) |
 | Several launch sites | 9.1 | [release/sites](#releasesites), [release/more-sites](#releasemore-sites) |
 | Record: Heritage | 7 | [release/record](#releaserecord) |
