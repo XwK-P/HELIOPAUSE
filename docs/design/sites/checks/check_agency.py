@@ -141,10 +141,10 @@ def reference(p, again=1.):
             b = build(f'{name} unit {u + 1}', engine, last if u == 0 else [f'{name} fired {u}']); J(f'{name} fired {u + 1}', stand, hours * count / units, days * count / units, [b], promise='new' if u == units - 1 else None)
         return f'{name} fired {units}'
 
-    def flight(name, what, pad, after, fact=None, extra=(), promise='new', payload=None, more=(), air=1.):
+    def flight(name, what, pad, after, fact=None, extra=(), promise='new', payload=None, more=(), air=1., crew=()):
         b = [build(f'{name} built', what, after)] if what else list(after)
         if payload: b.append(build(f'{name} payload', payload, after))
-        up, up_least, down, down_least = PAD[pad]; J(f'{name} on its pad', pad, up, up_least, b + list(extra)); f = J(name, None, 0, air, [f'{name} on its pad'], fact=fact, promise=promise)
+        up, up_least, down, down_least = PAD[pad]; J(f'{name} on its pad', pad, up, up_least, b + list(extra)); f = J(name, None, 0, air, [f'{name} on its pad', *crew], fact=fact, promise=promise)
         for i, x in enumerate(more): J(f'{name}: {x}', None, 0, .001 * (i + 1), [name], fact=x)
         J(f'{name} cleared', pad, down, down_least, [name]); return f
 
@@ -173,13 +173,14 @@ def reference(p, again=1.):
     b1 = flight('Belts', 'small launcher', 'pad 2', [o3], 'belts-found', payload='satellite')
     w1 = flight('Weather 1', 'small launcher', 'pad 2', [b1, 'Study power', 'Study probe bus'], 'left-by-itself', payload='satellite', more=['cell-measured'])
     # 1958: up and back
-    site('capsule pad', [o1], close=('pad',)); me = firings('Main engine', 'stand', 'main engine', 7, 4, ['Study capsule'], 1500, 8); se = firings('Second engine', 'stand', 'second engine', 3, 2, [me], 1200, 7)
+    site('capsule pad', [o1], close=('pad',)); site('training building', ['Site capsule pad']); me = firings('Main engine', 'stand', 'main engine', 7, 4, ['Study capsule'], 1500, 8); se = firings('Second engine', 'stand', 'second engine', 3, 2, [me], 1200, 7)
     ms = J('Main stage fired', 'stand 2', 9000, 25, [build('Main stage', 'main stage', [se]), 'Site stand of 4 MN']); r1 = flight('Return 1', 'upper part', 'pad 3', [ms, 'Site capsule pad'], payload='capsule', promise=None); r2 = flight('Return 2', 'capsule launcher', 'pad 3', [mend('Return 1', 'main engine', 'stand 2', [r1])], 'back-from-orbit', payload='capsule')
     study('crew cabin', [r2]); study('generators', [w1, 'Study crew cabin']); site('deep-space station', [r1]); flight('Weather 2', 'small launcher', 'pad 2', [w1], payload='satellite', promise='known')
     # 1959 to 1960: past the Moon, and a crew
-    m1 = flight('Moon 1', 'capsule launcher', 'pad 3', [r2, 'Site deep-space station'], 'passed', payload='probe'); site('crew access', [r2]); site('training building', ['Site crew access'])
-    c1 = flight('Capsule empty', 'capsule launcher', 'pad 3', [r2, 'Study crew cabin'], payload='crew capsule'); hop = flight('Hop', 'guided', 'pad 3', ['Study crew cabin', 'Site crew access', 'Site training building'], 'person-above-100-km', payload='crew capsule')
-    cap = flight('CAPSTONE', 'capsule launcher', 'pad 3', [c1, 'Site crew access', 'Site training building'], 'first-crewed-orbit', payload='crew capsule')
+    m1 = flight('Moon 1', 'capsule launcher', 'pad 3', [r2, 'Site deep-space station'], 'passed', payload='probe'); site('crew access', [r2])
+    J('Pilots', 'trainers', 48 * 180, 180, ['Site training building', 'Study capsule']); J('Training for the hop', 'trainers', 48 * 30, 30, ['Pilots', 'Study crew cabin']); J('Training for the orbit', 'trainers', 48 * 60, 60, ['Pilots', 'Study crew cabin'])      # 8.8
+    c1 = flight('Capsule empty', 'capsule launcher', 'pad 3', [r2, 'Study crew cabin'], payload='crew capsule'); hop = flight('Hop', 'guided', 'pad 3', ['Study crew cabin', 'Site crew access'], 'person-above-100-km', payload='crew capsule', crew=['Training for the hop'])
+    cap = flight('CAPSTONE', 'capsule launcher', 'pad 3', [c1, 'Site crew access'], 'first-crewed-orbit', payload='crew capsule', crew=['Training for the orbit'])
     # 1961 to 1964
     J('Echo', 'deep space', 400, 10, ['Site transmitter'], fact='echo', promise='new'); flight('Observatory', 'small launcher', 'pad 2', [cap], payload='satellite'); flight('Weather 3', 'small launcher', 'pad 2', ['Observatory'], payload='satellite', promise='known')
     ls = [build('Long Shot probe', 'probe', [cap, 'Study generators']), build('Long Shot stages', 'upper stages', [cap]), build('Long Shot launcher', 'capsule launcher', [cap])]

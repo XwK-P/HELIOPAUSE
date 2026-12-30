@@ -21,15 +21,15 @@ Pace is a Rule, chosen when a campaign starts (GDD 8.1). It has three settings, 
 
 | Setting | The agency | First orbit | Capstone | Long Shot ready | People at the end |
 |---|---|---|---|---|---|
-| Generous | keeps all | April 1954 | June 1957 | November 1957 | 1,185 |
-| Generous | is new to this: half more work, misses every fourth | August 1954 | September 1957 | March 1958 | 945 |
-| Generous | publishes nothing | August 1954 | April 1958 | March 1959 | 500 |
+| Generous | keeps all | April 1954 | April 1957 | September 1957 | 1,185 |
+| Generous | is new to this: half more work, misses every fourth | August 1954 | July 1957 | December 1957 | 1,055 |
+| Generous | publishes nothing | August 1954 | May 1958 | April 1959 | 500 |
 | Standard | keeps all | April 1956 | September 1960 | August 1961 | 474 |
 | Lean | keeps all | October 1956 | September 1961 | September 1962 | 427 |
-| Lean | misses every fourth | October 1956 | September 1962 | December 1963 | 341 |
-| Lean | publishes nothing | April 1958 | April 1967 | September 1969 | 180 |
+| Lean | misses every fourth | October 1956 | October 1962 | January 1964 | 341 |
+| Lean | publishes nothing | April 1958 | May 1967 | September 1969 | 180 |
 
-- **Generous:** a careful player who is new to this has the capstone in September 1957, before the window of December 1957, as CAM 1.6 wants. That is why the number is so high. The shortest times hold most of what 500 people do, so twice the people aren't twice as fast.
+- **Generous:** a careful player who is new to this has the capstone in July 1957, before the window of December 1957, as CAM 1.6 wants. That is why the number is so high. The shortest times hold most of what 500 people do, so twice the people aren't twice as fast.
 - **Lean:** the capstone comes before the good windows of 1964 to 1969 close, and the Long Shot is ready for the last of them, that of December 1969. That holds also for whoever publishes nothing, because CAM 1.7 wants that nobody has to. So the setting can't be much leaner than this: with 170 people that agency would come ten months too late.
 - **Who misses nearly every promise** comes too late for those windows at any pace but the generous one, and sends the Long Shot from 1976 on, when the next good ones open (SIM `missions/escape-probe.md`, section 6).
 
@@ -167,7 +167,7 @@ IFC-26 checks the two dates of the big antenna and the probe on one row. REC-45 
 **The campaign**
 
 - **CAM 1.3, the list of Studies:** eight of the nine ask for a single fact, so the rule "lack exactly one fact" shows nearly all of them on the first day. 7.3 counts a Study as a fact where nobody gets the fact without it. If that is right, one sentence in CAM 1.3 should say so.
-- **CAM 2.7, two rows of its table:** the assembly building also grows by a training building, from rung 13 on (8.8). And the ship grows by a second ship and not by a search range (8.7).
+- **CAM 2.7, two rows of its table:** the assembly building also grows by a training building, from rung 10 on (8.8). And the ship grows by a second ship and not by a search range (8.7).
 - **CAM 2.7, "what the Record holds":** no Site of Era I asks for a fact here. Hours alone hold them back (8.1).
 
 **Articles and the Bench**

@@ -124,8 +124,9 @@ What the reference agency founds, when and why. Which Sites there are and why th
 | 7 | Second downrange station | 9 m | A satellite is over one station for six minutes |
 | 10 | Second stand, for a whole stage | 4,000 kN | Five engines on one frame |
 | 10 | The first pad, built anew and larger | 300 t, 45 m | The capsule launcher weighs 265.7 t (BEN 7.11) |
+| 10 | Training building | – | Pilots can join, and becoming one takes half a year |
 | 11 | Deep-space station | 26 m | The Moon is a thousand times as far as a satellite |
-| 13, 14 | Access for a crew on that pad, from which the hop leaves too, and the training building | – | Somebody is to climb in |
+| 13, 14 | Access for a crew on that pad, from which the hop leaves too | – | Somebody is to climb in |
 | 15 | Transmitter | 10 kW | Where the planets are, in kilometers |
 | 16 | The deep-space station, built anew and larger, then its receiver and its loop | 64 m, 20 K, 0.2 Hz | The Long Shot will pass out of reach |
 
@@ -146,9 +147,9 @@ Our script plays the ladder of CAM 2.4 on the people of document 5, with the fli
 | **First orbit** | **1956** | April 1956 | 316 |
 | The belts | 1956 | September 1956 | 322 |
 | First delegated launch to orbit | 1957 | June 1957 | 344 |
-| **First return from orbit** | **1958** | September 1958 | 366 |
+| **First return from orbit** | **1958** | September 1958 | 368 |
 | First flight past the Moon | 1959 | July 1959 | 392 |
-| The crew capsule flies empty | 1959 | January 1960 | 398 |
+| The crew capsule flies empty | 1959 | February 1960 | 398 |
 | First person above the air | 1960 | April 1960 | 418 |
 | **Capstone** | **1960** | September 1960 | 438 |
 | First planetary echo | 1961 | December 1960 | 466 |
@@ -158,7 +159,7 @@ Our script plays the ladder of CAM 2.4 on the people of document 5, with the fli
 
 - **It is a program and never hesitates.** It books each work in the minute in which it can. A person loses weeks here and there, so the script should come out early rather than late.
 - **Four rungs lie outside their year,** by three months at most: the staged and the guided flight, the empty capsule and the echo. The three that CAM 1.6 names lie inside.
-- **1 January:** 1951: 200 people, 1953: 274, 1955: 280, 1957: 322, 1959: 368, 1961: 466. Between 1953 and 1955 hardly anything can be promised, because everything is being built. Those are the years in which a player founds and studies.
+- **1 January:** 1951: 200 people, 1953: 274, 1955: 280, 1957: 322, 1959: 370, 1961: 466. Between 1953 and 1955 hardly anything can be promised, because everything is being built. Those are the years in which a player founds and studies.
 - **It leaves out** weather, held gates and the player's own detours, and it lumps the jobs of a pad into one before the flight and one behind it. `check_schedule.py` plays those rules exactly, for weeks and not for years.
 
 ## 8.6 Tracking stations
@@ -183,7 +184,7 @@ These are agreed with the author of the document on the crew, which owns what th
 - **The training building** belongs to the assembly building and is fitted to it (8.3), so the list of Sites in GDD 11.2 stays as it is. It has one place, the work `simulator`, and brings the crew `trainers` with 6 people. If none is there or under way when the player asks for the first pilots, that Commit books it too, with its hours in the panel, and their training waits for it. Its job `train` takes 48 h, one day, for each day of training: 180 days to become a pilot, 30 for a hop, 60 for an orbit.
 - **An inquiry into a death** is the job `inquiry` of 4,480 h, at least 56 days, by a crew `board` of 10 people that exists only while one is open. All others have a little less in those weeks, by 5.1.
 
-When the reference agency has the building, in June 1959, it has 372 people, of whom 6.1 are trainers, and a day of training takes a day. With 200 people and the same Sites it takes 1.8 days.
+When the reference agency has the building, in September 1957, it has 346 people, of whom 6.0 are trainers, and a day of training takes a day. With 200 people and the same Sites it takes 1.7 days. Its pilots have their half year behind them when the Study of the cabin ends in June 1959, and train for the hop and for the orbit in the three months after it, while the first capsule with a cabin is being built.
 
 ## 8.9 The file of a launch site
 

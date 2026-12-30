@@ -97,15 +97,15 @@ The same work, done by agencies that differ only in their promises (our script, 
 | The agency | First orbit | Capstone | Long Shot ready | People at the end |
 |---|---|---|---|---|
 | keeps all | April 1956 | September 1960 | August 1961 | 474 |
-| misses every fourth | July 1956 | August 1961 | September 1962 | 378 |
-| misses every second | October 1956 | March 1963 | January 1965 | 222 |
-| publishes nothing | July 1957 | September 1965 | November 1967 | 200 |
-| misses all until 1960, then keeps all | January 1960 | February 1968 | July 1969 | 318 |
-| misses all | January 1960 | September 1971 | September 1974 | 140 |
+| misses every fourth | July 1956 | August 1961 | October 1962 | 378 |
+| misses every second | October 1956 | October 1963 | January 1966 | 186 |
+| publishes nothing | July 1957 | October 1965 | November 1967 | 200 |
+| misses all until 1960, then keeps all | January 1960 | March 1968 | July 1969 | 318 |
+| misses all | January 1960 | October 1971 | October 1974 | 140 |
 
 - **Nobody is lost.** The worst of them has its capstone eleven years after the first and still has the whole of Era II before it.
 - **Whoever publishes nothing** can still send the Long Shot through the last good window, that of December 1969 (SIM `missions/escape-probe.md`, section 6), and has kept every person of the first day. That holds at the lean pace too (9.1).
-- **Half kept is worth more than nothing said,** because a goal that was missed can be promised again and kept.
+- **Who keeps every second one** gets there two years before whoever says nothing, but ends with fewer people. In the script it is the late, dear ones that it misses, and it never promises them again. A player can.
 
 ## 6.6 The panel
 

@@ -21,8 +21,8 @@ How long each Study takes, who does it, and how the Manifest offers one. What a 
 | Capsule and heat shield | 80,000 | 270 days | 500 days | March 1953 to May 1954 |
 | Probe bus | 24,000 | 90 days | 150 days | April to October 1956 |
 | Power | 24,000 | 90 days | 150 days | October 1956 to March 1957 |
-| Crew cabin | 40,000 | 180 days | 250 days | September 1958 to May 1959 |
-| Radioisotope generators | 100,000 | 300 days | 625 days | May 1959 to December 1960 |
+| Crew cabin | 40,000 | 180 days | 250 days | September 1958 to June 1959 |
+| Radioisotope generators | 100,000 | 300 days | 625 days | June 1959 to December 1960 |
 
 - **The first is short on purpose.** CAM 2.5 wants it ready at the end of the player's first hour, and TCH 7.3 "days later" in the campaign.
 - **The others are chosen so that the calendar of CAM 1.6 comes out** (8.5). No outside figure says what a Study of this kind costs, because no real one was cut out so.
