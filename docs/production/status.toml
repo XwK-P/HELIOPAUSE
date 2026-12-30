@@ -47,10 +47,11 @@ done = [
   # (132), and a few things that a family file can't hold as written
   "ground/doc-cockpit",  # merged 2026-12-29 (pull request 118). A small change follows ground/doc-families, whose names and
   # figures its four texts then use. The rest of the Procedures document is ground/doc-certification
-  "ground/windows-kit",  # merged 2026-12-29 (pull request 106). Built again on 2026-12-30 from b796eb0, and Puyang has the page with
-  # the steps and that day's price
+  "ground/windows-kit",  # merged 2026-12-29 (pull request 106). Puyang had the steps and the price on 2026-12-30 and chose "No PC
+  # for now", so the Stand starts without the test on Windows. It is seat/windows-benchmark now
   "ground/plume-cost",  # merged 2026-12-30 (pull requests 138, 175, 178 and 179). Fire and steam take 5.7 ms at Recommended and 2.9
-  # at Minimum on the Mac mini, where 6.0 and 3.5 were the goals. Puyang still compares the new look with the clip
+  # at Minimum on the Mac mini, where 6.0 and 3.5 were the goals. Puyang compared the new look
+  # with the clip and chose "Keep the faster version" the same day
   "ground/engine-review",  # merged 2026-12-29 (pull request 102). The crates that draw follow as ground/drawing-review
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
@@ -75,6 +76,11 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
+id = "stand/interfaces"  # in the technical director's thread, after a small change to docs/tech about the test on Windows
+branch = "claude/project-thread-n3r33g"
+since = 2026-12-30
+
+[[running]]
 id = "ground/finer-smoke"  # in the night engine's thread
 branch = "claude/finer-smoke-17986325475113"
 since = 2026-12-30
@@ -82,6 +88,16 @@ since = 2026-12-30
 # The benchmark learns to time the new setting.
 [[loan]]
 path = "crates/helio-game"
+to = "ground/finer-smoke"
+since = 2026-12-30
+
+[[loan]]
+path = "crates/helio-ui"
+to = "ground/finer-smoke"
+since = 2026-12-30
+
+[[loan]]
+path = "bench/scene"
 to = "ground/finer-smoke"
 since = 2026-12-30
 

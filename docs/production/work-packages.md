@@ -8,9 +8,9 @@ Which size a package has is a guess. What each size takes was measured on the fi
 
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
-| [Groundwork](#groundwork) | 38 | 12.25 | 16% |
+| [Groundwork](#groundwork) | 37 | 12.1 | 16% |
 | [The Stand](#the-stand) | 27 | 12.35 | 21% |
-| [The Seat](#the-seat) | 36 | 16.7 | 22% |
+| [The Seat](#the-seat) | 37 | 16.85 | 22% |
 | [The Handover](#the-handover) | 11 | 4.6 | 36% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.05 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
@@ -21,18 +21,17 @@ Which size a package has is a guess. What each size takes was measured on the fi
 
 | Id | What | Starts after | Waits for it | Days, a guess |
 |---|---|---|---|---|
-| <a id="askbudget"></a>`ask/budget` | **Approve the first budget.** One amount up to the day the Stand is judged, and the limit for AI use. | Now | [ask/windows-day](#askwindows-day), [ground/same-bits](#groundsame-bits), [ground/windows-kit](#groundwindows-kit), [stand/interfaces](#standinterfaces) | 2 |
+| <a id="askbudget"></a>`ask/budget` | **Approve the first budget.** One amount up to the day the Stand is judged, and the limit for AI use. | Now | [ground/same-bits](#groundsame-bits), [ground/windows-kit](#groundwindows-kit), [stand/interfaces](#standinterfaces) | 2 |
 | <a id="askmerging"></a>`ask/merging` | **Say who may merge.** Once the checks run, the merge job of docs/tech/07 merges what passes. Until then every pull request waits for you, unless you let someone else merge what a second reader has passed. | Now | [stand/interfaces](#standinterfaces) | 2 |
 | <a id="askmain-rule"></a>`ask/main-rule` | **Let only tested changes into main.** Import a small file with a rule on GitHub, first for a practice branch and then for the main branch. About a minute each time. From then on nothing gets into the game's code but what the merge job has tested. Only the owner of the repository can add the rule. | [ground/merge-job](#groundmerge-job) | [stand/interfaces](#standinterfaces) | 2 |
 | <a id="asklicenses"></a>`ask/licenses` | **Choose the open source licenses.** One license for the code and one for the content. Without one, people can read the game but have no right to use or change it. | Now | [stand/nightly](#standnightly) | 2 |
 | <a id="askmac"></a>`ask/mac` | **Connect the Mac mini.** Run a test build on the Mac mini, or connect it so that a thread can build and measure there. Our threads have no graphics card, so the night engine can only be recorded and judged on it. | Now | [ask/mac-screen](#askmac-screen), [ground/benchmark](#groundbenchmark) | 2 |
 | <a id="askmac-screen"></a>`ask/mac-screen` | **Unlock the Mac mini's screen.** About 15 minutes with the screen unlocked. A locked Mac draws no window, so the night engine's clip can't be recorded there and its speed can't be measured. We need it a few times until the night engine is judged, so a Mac that doesn't lock by itself during these weeks would save asking again. | [ask/mac](#askmac) | [judge/night-engine](#judgenight-engine) | 1 |
-| <a id="askwindows-day"></a>`ask/windows-day` | **Rent a Windows gaming PC for a day.** One day on a PC with a graphics card like an RTX 4060, rented online, to run the benchmark once (X-14). ground/windows-kit brings the steps and the price first, and ground/plume-cost makes the scene fast enough that one day is likely to do. | [ask/budget](#askbudget), [ground/windows-kit](#groundwindows-kit), [ground/plume-cost](#groundplume-cost) | [ground/windows-benchmark](#groundwindows-benchmark) | 3 |
 | <a id="askplayers"></a>`ask/players` | **Find players for the Stand.** Eight people who have never seen the game, plus four on call, booked before the Stand is ready. | Now | [judge/stand](#judgestand) | 14 |
 | <a id="askapple"></a>`ask/apple` | **Join Apple's developer program.** $99 a year, so that players with a Mac can open the game. | Now | [ask/mac-certificate](#askmac-certificate) | 2 |
 | <a id="askmac-certificate"></a>`ask/mac-certificate` | **Create the Mac certificate.** About 15 minutes on the Mac mini, with exact steps. Only the holder of the developer account can do it. The key and the password for Apple's check go into that Mac's own keychain, and through no thread, no file and not the repository. A signed app shows the name of the account to everybody who looks, so Puyang says first whether that is all right. | [ask/apple](#askapple) | [ground/mac-signing](#groundmac-signing) | 2 |
 | <a id="askseat-budget"></a>`ask/seat-budget` | **Approve the budget for the Seat.** A new limit before the Seat: the Windows PC, a rented graphics machine, and a testing service if we use one. The other test machines are free. | [judge/night-engine](#judgenight-engine) | [ask/windows](#askwindows), [seat/interfaces](#seatinterfaces) | 2 |
-| <a id="askwindows"></a>`ask/windows` | **Get a Windows gaming PC.** Bought, or rented by the day. | [ask/seat-budget](#askseat-budget) | [seat/graphics-lane](#seatgraphics-lane) | 7 |
+| <a id="askwindows"></a>`ask/windows` | **Get a Windows gaming PC.** Bought, or rented by the day, with a graphics card like an RTX 4060. On 30 December 2026 Puyang said no to renting one before the Stand. An RTX 4060 is what X-14 is meant for, and the PC also serves the checks of the Seat. | [ask/seat-budget](#askseat-budget) | [seat/windows-benchmark](#seatwindows-benchmark), [seat/graphics-lane](#seatgraphics-lane) | 7 |
 | <a id="askplayers-seat"></a>`ask/players-seat` | **Find players for the Seat.** Eight more people who have never played, plus four on call. | [stand/interfaces](#standinterfaces) | [judge/seat](#judgeseat) | 14 |
 | <a id="asknon-coders"></a>`ask/non-coders` | **Find five people who never coded.** For one short test of editing a Procedure as sentences (X-12). | Now | [handover/sentence-test](#handoversentence-test) | 14 |
 | <a id="askplayers-orbit"></a>`ask/players-orbit` | **Find players for orbit.** Eight new people for the first two hours of a campaign, plus four on call. | [judge/seat](#judgeseat) | [judge/orbit](#judgeorbit) | 14 |
@@ -50,8 +49,8 @@ Which size a package has is a guess. What each size takes was measured on the fi
 
 | Id | What | Starts after | Opens | Days, a guess |
 |---|---|---|---|---|
-| <a id="judgenight-engine"></a>`judge/night-engine` | **Judge the night engine firing.** Puyang watches the scene and the clip beside three photographs. Pass: "I would put this in the trailer" (X-01). Puyang may look earlier. A yes then counts once the tests pass too, unless a repair has visibly changed the scene. | [ground/night-engine-tests](#groundnight-engine-tests), [ground/references](#groundreferences), [ask/mac-screen](#askmac-screen) | [ground/windows-benchmark](#groundwindows-benchmark), [ground/mac-signing](#groundmac-signing), [stand/interfaces](#standinterfaces), [stand/engine](#standengine) and 2 more | 1 |
-| <a id="judgestand"></a>`judge/stand` | **Judge the Stand.** Puyang signs plume, sound and light against the reference sets. Eight first-time players predict, fire, diagnose and change the engine. | [stand/headless](#standheadless), [stand/nightly](#standnightly), [stand/session-kit](#standsession-kit), [ask/players](#askplayers) | [seat/shapes](#seatshapes), [seat/bands](#seatbands), [seat/simulator](#seatsimulator), [seat/saves](#seatsaves) and 7 more | 7 |
+| <a id="judgenight-engine"></a>`judge/night-engine` | **Judge the night engine firing.** Puyang watches the scene and the clip beside three photographs. Pass: "I would put this in the trailer" (X-01). Puyang may look earlier. A yes then counts once the tests pass too, unless a repair has visibly changed the scene. | [ground/night-engine-tests](#groundnight-engine-tests), [ground/references](#groundreferences), [ask/mac-screen](#askmac-screen) | [ground/mac-signing](#groundmac-signing), [stand/interfaces](#standinterfaces), [stand/engine](#standengine), [stand/picture](#standpicture) and 1 more | 1 |
+| <a id="judgestand"></a>`judge/stand` | **Judge the Stand.** Puyang signs plume, sound and light against the reference sets. Eight first-time players predict, fire, diagnose and change the engine. | [stand/headless](#standheadless), [stand/nightly](#standnightly), [stand/session-kit](#standsession-kit), [ask/players](#askplayers) | [seat/shapes](#seatshapes), [seat/bands](#seatbands), [seat/simulator](#seatsimulator), [seat/saves](#seatsaves) and 8 more | 7 |
 | <a id="judgeearth"></a>`judge/earth` | **Judge Earth from space to ground.** Puyang compares the descent with three real photographs (X-02) and tries to point at the moment a flight enters a cloud (X-13). | [seat/planet](#seatplanet), [seat/sky](#seatsky) | [seat/effects](#seateffects), [seat/pull-back](#seatpull-back), [seat/graphics-lane](#seatgraphics-lane) | 1 |
 | <a id="judgeseat"></a>`judge/seat` | **Judge the Seat.** Puyang launches ten times and says whether the guarded switch still has weight. Eight new players fly with Help on. | [seat/headless](#seatheadless), [ask/players-seat](#askplayers-seat) | [handover/interfaces](#handoverinterfaces) | 10 |
 | <a id="judgehandover"></a>`judge/handover` | **Judge the Handover.** Puyang hands a flight over. At least eight players do the same. They may be the players of the Seat, starting from a prepared state. | [handover/headless](#handoverheadless) | [orbit/belief](#orbitbelief), [orbit/planner](#orbitplanner), [orbit/procedures](#orbitprocedures), [orbit/families](#orbitfamilies) and 7 more | 7 |
@@ -73,7 +72,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 | 4 | [ground/probe](#groundprobe), [ground/console-panel](#groundconsole-panel), [ground/night-engine-tests](#groundnight-engine-tests), [ground/doc-walls](#grounddoc-walls), [ground/doc-certification](#grounddoc-certification) |
 | 5 | [ground/planted-errors](#groundplanted-errors), [ground/same-bits](#groundsame-bits), [ground/engine-review](#groundengine-review), [ground/benchmark](#groundbenchmark), [ground/mac-signing](#groundmac-signing) |
 | 6 | [ground/way-of-working](#groundway-of-working), [ground/plume-cost](#groundplume-cost), [ground/windows-kit](#groundwindows-kit) |
-| 7 | [ground/finer-smoke](#groundfiner-smoke), [ground/windows-benchmark](#groundwindows-benchmark) |
+| 7 | [ground/finer-smoke](#groundfiner-smoke) |
 | 8 | [ground/drawing-review](#grounddrawing-review) |
 
 <a id="groundsimulation-docs"></a>**Specify the spaceflight simulation model** (`ground/simulation-docs`)
@@ -380,15 +379,6 @@ Puyang asked on 29 December for more realistic smoke on stronger computers. A se
 - Starts after: [ground/plume-cost](#groundplume-cost)
 - Owns: `crates/helio-render`, `crates/helio-render-plume`
 
-<a id="groundwindows-benchmark"></a>**Measure the scene on Windows** (`ground/windows-benchmark`)
-
-The same benchmark on the rented PC, at Recommended settings and 1440p. Passes at 40 frames a second or better, with no drawing step over twice its row in docs/tech/03 (X-14).
-
-- builder, tests, size S
-- Starts after: [ground/windows-kit](#groundwindows-kit), [ground/plume-cost](#groundplume-cost), [judge/night-engine](#judgenight-engine), [ask/windows-day](#askwindows-day)
-- Owns: `bench/scene`
-- If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14).
-
 <a id="grounddrawing-review"></a>**Review the code that draws** (`ground/drawing-review`)
 
 The second half of the review of the night engine's code. It waits until fire and steam are drawn faster and the finer smoke is in, because until then this code changes. Also reads what the first half left out: the benchmark's report, the builders of single parts and the layout of the interface.
@@ -425,7 +415,7 @@ Fetch or compute the tables that document 13, section 6, lists for the Stand: pr
 Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label "alters results", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket.
 
 - technical director, core, size M
-- Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/windows-benchmark](#groundwindows-benchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ask/main-rule](#askmain-rule), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-teaching](#grounddoc-teaching), [ground/validation-plan](#groundvalidation-plan)
+- Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ask/main-rule](#askmain-rule), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-teaching](#grounddoc-teaching), [ground/validation-plan](#groundvalidation-plan)
 - Owns: `.github`, `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-terrain`, `crates/helio-tiles`, `crates/helio-content-tiles`, `crates/helio-render-planet`, `crates/helio-render-sky`, `docs/tech/03-rendering-and-planets.md`
 - Must turn to passing: TST-04, RUN-15, REN-02, REC-01, REC-02, PAC-01, TCH-01
 
@@ -447,7 +437,7 @@ Static-test figures of real engines, and the validation cases of the Stand's mod
 
 <a id="standsession-kit"></a>**Prepare the player sessions** (`stand/session-kit`)
 
-Script, consent text, questions and scoring sheet, and the recording that shows what a player did without anyone sitting beside them.
+Script, consent text, questions and scoring sheet, and the recording that shows what a player did without anyone sitting beside them. Players on Windows who agree also start the game's own benchmark once after the session, with one double click. These are our first numbers from real Windows PCs, because Puyang decided on 30 December 2026 not to rent one yet.
 
 - producer, tests, size S
 - Starts after: [ground/doc-teaching](#grounddoc-teaching), [stand/interfaces](#standinterfaces)
@@ -576,7 +566,7 @@ Every physics crate of the Stand called in the right order by the scheduler, and
 
 <a id="standpicture"></a>**Draw the Stand near final quality** (`stand/picture`)
 
-Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished. Smoke and steam keep the setting for strong graphics cards.
+Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished: at most 8 ms of each picture at Recommended, 1440p and a steady 60 a second, where it was 7.7 on 30 December 2026. That is the technical director's stand-in for X-14 until we have a Windows PC, and whatever misses it is made cheaper before more is built on it. Smoke and steam keep the setting for strong graphics cards.
 
 - builder, picture, size L
 - Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [judge/night-engine](#judgenight-engine), [ground/drawing-review](#grounddrawing-review), [stand/tests](#standtests)
@@ -638,7 +628,7 @@ Four pages of the Record: a test with its Call and its Why trace, Inquiries, uni
 
 <a id="standgame"></a>**Put the Stand together** (`stand/game`)
 
-The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call.
+The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call. The whole picture, Consoles and interface included, takes at most 13 ms on the Mac mini at Recommended, 1440p and a steady 60 a second, the other half of the stand-in for X-14.
 
 - builder, integration, size L
 - Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/tests](#standtests)
@@ -669,7 +659,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 
 | Step | Packages |
 |---|---|
-| 1 | [seat/inputs](#seatinputs), [seat/earth-tests](#seatearth-tests), [seat/interfaces](#seatinterfaces), [seat/earth-data](#seatearth-data) |
+| 1 | [seat/inputs](#seatinputs), [seat/earth-tests](#seatearth-tests), [seat/interfaces](#seatinterfaces), [seat/earth-data](#seatearth-data), [seat/windows-benchmark](#seatwindows-benchmark) |
 | 2 | [seat/tests](#seattests), [seat/physics-tests](#seatphysics-tests), [seat/planet](#seatplanet), [seat/sky](#seatsky) |
 | 3 | [seat/paths](#seatpaths), [seat/motors](#seatmotors), [seat/vehicle](#seatvehicle), [seat/air](#seatair), [seat/entry](#seatentry), [seat/control](#seatcontrol), [seat/heat-and-power](#seatheat-and-power), [seat/person](#seatperson), [seat/contact](#seatcontact), [seat/failures](#seatfailures), [seat/runtime](#seatruntime), [seat/definitions](#seatdefinitions), [seat/pull-back](#seatpull-back), [seat/graphics-lane](#seatgraphics-lane) |
 | 4 | [seat/shapes](#seatshapes), [seat/wiring](#seatwiring), [seat/sound](#seatsound) |
@@ -713,6 +703,15 @@ Pack a million height tiles to learn how big Earth is (X-09), then coarse global
 - Owns: `crates/helio-terrain`, `packs/base/bodies/earth`, `packs/base/sky`
 - Must turn to passing: REN-06, CON-18
 - If it misses its pass mark: Coarser height steps, or coarser land away from Sites (X-09).
+
+<a id="seatwindows-benchmark"></a>**Measure the scene on Windows** (`seat/windows-benchmark`)
+
+The night engine's own benchmark on the Windows PC, at Recommended settings and 1440p. Passes at 40 frames a second or better, with no drawing step over twice its row in docs/tech/03 (X-14). Starts from what the Stand's players measured on their own Windows PCs. It comes first in the Seat, because it was meant to come before the Stand, and Puyang decided against renting a PC then.
+
+- builder, tests, size S
+- Starts after: [ground/windows-kit](#groundwindows-kit), [judge/stand](#judgestand), [ask/windows](#askwindows)
+- Owns: `bench/scene`
+- If it misses its pass mark: Cut the cost of the slowest drawing step or replace it, before more is built on it (X-14).
 
 <a id="seattests"></a>**Write the Seat tests** (`seat/tests`)
 
@@ -876,7 +875,7 @@ From a switch to the curve of the Earth, with trajectories drawn on it.
 A nightly run on a rented graphics machine and regular runs on the Windows PC. Prices an organization against a rented machine first. A rented machine fetches merged code by itself and is never registered with GitHub, because strangers can send code there.
 
 - technical director, integration, size S
-- Starts after: [judge/stand](#judgestand), [ask/windows](#askwindows), [judge/earth](#judgeearth)
+- Starts after: [judge/stand](#judgestand), [ask/windows](#askwindows), [seat/windows-benchmark](#seatwindows-benchmark), [judge/earth](#judgeearth)
 - Owns: `.github`, `bench/machines`
 - Must turn to passing: REN-09, REN-22
 
