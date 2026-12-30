@@ -231,6 +231,39 @@ venue    = "component test"
 state    = "target"
 
 [[check]]
+id       = "BEN-04"
+quantity = "family files: fields whose change doesn't reach the game"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, 7.1"
+venue    = "component test"
+state    = "target"
+note     = "The document says 0 differences between file and table. Many fields have in the table what a file means by leaving them out, so this shows that they are read."
+
+[[check]]
+id       = "BEN-04"
+quantity = "family files: fields that the game holds otherwise than the file"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, 7.1"
+venue    = "component test"
+state    = "target"
+note     = "The document says 0 differences. No table prints these fields to the letter, so the file itself is the measure."
+
+[[check]]
+id       = "BEN-04"
+quantity = "family files: lists in another order than the file's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, 7.1"
+venue    = "component test"
+state    = "target"
+note     = "The document says that channels without a row follow in the order of the file, and the interface says it of every list, so none may stand otherwise."
+
+[[check]]
 id       = "TCH-02"
 quantity = "steps and terms that aren't those of 2.4 and 2.6, to the letter and in their order"
 expected = 0
@@ -285,7 +318,7 @@ note     = "The document says no word of them, so none may be found."
 
 [[check]]
 id       = "REC-14"
-quantity = "sentences of a Call that differ by more than figures"
+quantity = "sentences of a Call that aren't the printed one with other figures"
 expected = 0
 within   = 0
 unit     = ""
@@ -315,6 +348,17 @@ source   = "docs/design/record/07, REC-14"
 venue    = "component test"
 state    = "target"
 note     = "The document says none of a second list, so none may have one."
+
+[[check]]
+id       = "REC-14"
+quantity = "sentences of the supplied Procedures with a word of chance or of merit"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/record/07, REC-14"
+venue    = "component test"
+state    = "target"
+note     = "The document says in no text a word of the first list, so none may have one. stand/procedures writes these texts, so this row turns with that package and not with stand/content."
 
 [[check]]
 id       = "PAC-24"

@@ -81,9 +81,9 @@ fn the_stand_offers_what_its_table_says() {
 }
 
 /// The two loads have a range in the file and no default, because that is the capacity of the tank that stands there.
-fn load(span: &str) -> Control {
-    if !span.starts_with("0 to 5,000,000 kg in steps of 1 kg") {
-        panic!("5.3 has another range for the loads, and this test doesn't read it");
+fn load(span: &str, starts: &str) -> Control {
+    if !span.starts_with("0 to 5,000,000 kg in steps of 1 kg") || starts != "that `capacity`, rounded down to a whole step" {
+        panic!("5.3 has another range or default for the loads, and this test doesn't read it");
     }
     Control::Setting([End::At(Measure::read("0 kg")), End::At(Measure::read("5000000 kg")), End::Nowhere], Measure::read("1 kg"))
 }
@@ -96,7 +96,8 @@ fn the_stand_has_the_channels_of_its_tables() {
     let [shown, kind, span, starts, always] = ["Shown as", "Type", "States or range", "Starts at", "Always"].map(|head| table.column(head));
     let mut found = Found::about("the stand's controls");
     for (id, cells) in table_of_controls(&table) {
-        let should = if id.ends_with("_load") { load(&cells[span]) } else { family::control_of(&cells[kind], &cells[span], "", &cells[starts]) };
+        let should =
+            if id.ends_with("_load") { load(&cells[span], &cells[starts]) } else { family::control_of(&cells[kind], &cells[span], "", &cells[starts]) };
         family::control(&mut found, stand.channel(&id), &id, &should, cells[always] == "yes");
         family::shown_as(&mut found, content, "channel", stand, &id, &cells[shown]);
         family::regimes(&mut found, stand, &id, &["live", "coast", "campaign"]);
@@ -153,6 +154,17 @@ fn entries<'a>(table: &'a toml::Table, name: &str) -> impl Iterator<Item = (&'a 
     table.get(name).and_then(toml::Value::as_table).into_iter().flat_map(|entries| entries.iter())
 }
 
+/// Notes each field of the printed block that the file writes otherwise. A number may stand in another unit of its kind.
+fn printed(found: &mut Found, field: &str, is: Option<&toml::Value>, should: &toml::Value) {
+    if let Some(table) = should.as_table() {
+        table.iter().for_each(|(key, should)| printed(found, &format!("{field}.{key}"), is.and_then(|is| is.get(key)), should));
+        return;
+    }
+    let measure = |value: &toml::Value| value.as_str().and_then(Measure::in_a_file);
+    let same = is == Some(should) || (measure(should).is_some() && is.and_then(measure) == measure(should));
+    found.holds(same, || format!("{field} is {is:?} in the file and should be {should}"));
+}
+
 /// Whether a Site holds what the block in the document says. What the block doesn't have is only allowed where the text says so.
 fn site(found: &mut Found, site: &Site, block: &toml::Table) {
     found.same("the id", &site.id.as_str(), &block["id"].as_str().expect("the block has an id"));
@@ -179,6 +191,10 @@ fn site(found: &mut Found, site: &Site, block: &toml::Table) {
     }
 }
 
+fn read(path: &str) -> toml::Table {
+    file(path).parse().unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
 /// The block of 5.3 for a Site.
 fn block(id: &str) -> toml::Table {
     let read = chapter().blocks("toml").into_iter().map(|block| block.parse::<toml::Table>().expect("the blocks of 5.3 are TOML"));
@@ -192,7 +208,7 @@ fn the_sites_are_those_of_the_document() {
     let of = |id: &str| content.sites.get(id).unwrap_or_else(|| panic!("the pack has no Site {id}"));
     let (is, should) = (of("base.stand"), block("base.stand"));
     let mut found = Found::about("the Site of the stand");
-    file("sites/stand/stand.site.toml");
+    printed(&mut found, "stand.site.toml", Some(&toml::Value::Table(read("sites/stand/stand.site.toml"))), &toml::Value::Table(should.clone()));
     site(&mut found, is, &should);
     let wanted = &should["works"]["stand"];
     match &is.works[..] {
@@ -207,8 +223,13 @@ fn the_sites_are_those_of_the_document() {
     report("BEN-04", "Site of the stand: differences from the file printed in 5.3", found.count());
 
     let mut found = Found::about("the assembly building");
-    file("sites/stand/assembly-building.site.toml");
     let (is, should) = (of("base.assembly-building"), block("base.assembly-building"));
+    printed(
+        &mut found,
+        "assembly-building.site.toml",
+        Some(&toml::Value::Table(read("sites/stand/assembly-building.site.toml"))),
+        &toml::Value::Table(should.clone()),
+    );
     site(&mut found, is, &should);
     let jobs: BTreeSet<&str> = is.jobs.iter().map(|job| job.name.as_str()).collect();
     found.same("its jobs", &jobs, &entries(&should, "jobs").map(|(name, _)| name.as_str()).collect());

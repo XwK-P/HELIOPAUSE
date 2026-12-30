@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use conformance_stand::doc::{Page, Table, code, name};
 use conformance_stand::found::Found;
 use conformance_stand::measure::{Measure, range, same};
-use helio_content::{Channel, ChannelKind, Content, Family, Offered, Range, Sensors};
-use helio_units::{Address, Expression, Step};
+use helio_content::{Channel, ChannelKind, Content, Family, Instrument, Offered, Range, Sensors};
+use helio_units::{Address, Dimension, Expression, Step};
 
 /// What a cell under "Touches" or "Subsystem" says.
 fn touched(cell: &str) -> Vec<String> {
@@ -60,18 +60,16 @@ pub fn number(found: &mut Found, offers: Option<&Offered>, id: &str, [span, by, 
     found.same(&format!("the default of {id}, in steps"), starts, &wanted);
 }
 
-/// The value of an expression, if it names nothing but these.
-fn value(expression: &Expression, names: &[(&str, f64)]) -> Option<f64> {
-    let of = |address: &Address| match &address.0[..] {
-        [segment] if segment.index.is_none() => names.iter().find(|(name, _)| *name == segment.name).map(|(_, value)| *value),
-        _ => None,
-    };
-    expression.value(&of).ok()
+/// Whether an address is this one name.
+fn is_named(address: &Address, name: &str) -> bool {
+    matches!(&address.0[..], [segment] if segment.index.is_none() && segment.name == name)
 }
 
-/// Whether an expression gives what it should for every one of these values of the thing that it may name.
-pub fn gives(expression: &Expression, of: &str, pairs: &[(f64, f64)]) -> bool {
-    pairs.iter().all(|(given, wanted)| value(expression, &[(of, *given)]).is_some_and(|is| same(is, *wanted)))
+/// Whether an expression gives what it should for every one of these values of the thing that it may name, and in the right kind of
+/// quantity. The thing that it names is of the same kind.
+pub fn gives(expression: &Expression, dimension: Dimension, of: &str, pairs: &[(f64, f64)]) -> bool {
+    let right = |(given, wanted): &(f64, f64)| expression.value(&|address| is_named(address, of).then_some(*given)).is_ok_and(|is| same(is, *wanted));
+    expression.dimension(&|address| is_named(address, of).then_some(dimension)) == Ok(dimension) && pairs.iter().all(right)
 }
 
 /// A constant such as `900 K`, or a share of one figure such as ``1.25 × `chamber_pressure` ``. `1.25 × figure` is of the figure
@@ -87,6 +85,17 @@ fn full_scale(cell: &str, channel: &str) -> (String, Vec<(f64, f64)>) {
     }
 }
 
+/// The kind of quantity that a kind of instrument measures.
+fn measured(instrument: Instrument) -> Dimension {
+    let name = instrument.dimension();
+    Dimension::NAMED.iter().find(|(id, _)| *id == name).unwrap_or_else(|| panic!("{} measures {name:?}, and that is no kind of quantity", instrument.id())).1
+}
+
+/// Every pressure is shown in bar but that of the air (docs/tech/06, section 7.1).
+fn shown_in(id: &str, instrument: Instrument) -> &'static str {
+    if id == "outside_pressure" { "kPa" } else { instrument.shown_in() }
+}
+
 /// A row of a table of readings.
 pub struct Reading {
     pub kind: String,
@@ -98,17 +107,17 @@ pub struct Reading {
 
 pub fn reading(found: &mut Found, channel: Option<&Channel>, id: &str, row: &Reading) {
     let Some(channel) = channel else { return found.note(format!("the reading {id} is missing")) };
-    let ChannelKind::Measured { instrument, full_scale: scale, sensors, needs_power, shown_in } = &channel.kind else {
+    let ChannelKind::Measured { instrument, full_scale: scale, sensors, needs_power, shown_in: unit } = &channel.kind else {
         return found.note(format!("{id} should be a reading and is {:?}", channel.kind));
     };
     found.same(&format!("the type of {id}"), &format!("measure.{}", instrument.id()), &row.kind);
     found.same(&format!("the sensors of {id}"), sensors, &Some(row.sensors));
     found.same(&format!("whether {id} needs power"), needs_power, &row.needs_power);
     let (of, pairs) = full_scale(&row.full_scale, id);
-    let right = scale.as_ref().is_some_and(|scale| gives(scale, &of, &pairs));
+    let right = scale.as_ref().is_some_and(|scale| gives(scale, measured(*instrument), &of, &pairs));
     found.holds(right, || format!("the full scale of {id} is {scale:?} and should be {}", row.full_scale));
-    let unit = shown_in.as_deref().unwrap_or(instrument.shown_in());
-    found.same(&format!("the unit in which {id} is shown"), &unit, &instrument.shown_in());
+    let unit = unit.as_deref().unwrap_or(instrument.shown_in());
+    found.same(&format!("the unit in which {id} is shown"), &unit, &shown_in(id, *instrument));
     always(found, channel, id, row.critical);
 }
 
@@ -121,14 +130,14 @@ fn always(found: &mut Found, channel: &Channel, id: &str, critical: bool) {
 /// Where a setting ends or starts: a number, or something worked out from the relief pressure as the pairs say.
 pub enum End {
     At(Measure),
-    Of(&'static str, Vec<(f64, f64)>),
+    Of(&'static str, Dimension, Vec<(f64, f64)>),
     Nowhere,
 }
 
 fn end(found: &mut Found, what: &str, is: Option<&Expression>, should: &End) {
     let right = match (is, should) {
-        (Some(is), End::At(measure)) => gives(is, "", &[(0.0, measure.number())]),
-        (Some(is), End::Of(name, pairs)) => gives(is, name, pairs),
+        (Some(is), End::At(measure)) => gives(is, measure.dimension, "", &[(0.0, measure.number())]),
+        (Some(is), End::Of(name, dimension, pairs)) => gives(is, *dimension, name, pairs),
         (None, End::Nowhere) => true,
         _ => false,
     };

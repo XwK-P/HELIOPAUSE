@@ -6,6 +6,7 @@ use conformance_stand::found::Found;
 use conformance_stand::measure::{Measure, same};
 use conformance_stand::pack::base;
 use helio_content::{Content, Family, Sensors};
+use helio_units::Dimension;
 
 use crate::family::{self, Control, End, Reading};
 
@@ -71,13 +72,15 @@ fn without_remark(cell: &str) -> &str {
     cell.trim_end_matches(", always on the Console").trim_end_matches(", shown in millionths")
 }
 
-/// Values and channels that are in no table, and tables of work that the document doesn't have.
+/// Values and channels that are in no table, and tables of work that the document doesn't have. Two more tables of work go into the files
+/// later, with the jobs that they are for (docs/design/articles/07, 7.1).
 fn extras(found: &mut Found, family: &Family, values: &[String], channels: &[String], work: &[&str]) {
     let are: Vec<String> = family.parameters.iter().map(|parameter| parameter.name.clone()).collect();
     found.same_names("values", &are, values);
     let are: Vec<String> = family.channels.iter().map(|channel| channel.name.clone()).collect();
     found.same_names("channels", &are, channels);
-    let are: Vec<String> = family.work.iter().map(|table| table.name.clone()).collect();
+    let later = |name: &str| ["teardown", "overhaul"].contains(&name);
+    let are: Vec<String> = family.work.iter().map(|table| table.name.clone()).filter(|name| !later(name)).collect();
     found.same_names("tables of work", &are, &work.iter().map(|name| (*name).to_owned()).collect::<Vec<_>>());
 }
 
@@ -223,11 +226,14 @@ fn the_tank_offers_what_its_tables_say() {
     report("BEN-04", "tank: values, channels and tables of work that only the file or only the document has", found.count());
 }
 
+/// Its range, step and default as 4.7 writes them.
+const REGULATOR: [&str; 3] = ["1.05 bar to the relief pressure", "0.05 bar", "relief pressure less 0.5 bar, and at least 1.05 bar"];
+
 /// The tank's regulator goes up to the relief pressure and starts half a bar under it, and at 1.05 bar at least.
 fn regulator() -> Control {
     let bar = |low: f64, high: f64| (low * 1e5, high * 1e5);
-    let up_to = End::Of("relief_pressure", vec![bar(1.5, 1.5), bar(2.9, 2.9), bar(30.0, 30.0)]);
-    let starts = End::Of("relief_pressure", vec![bar(1.5, 1.05), bar(1.6, 1.10), bar(2.7, 2.2), bar(2.9, 2.4), bar(30.0, 29.5)]);
+    let up_to = End::Of("relief_pressure", Dimension::PRESSURE, vec![bar(1.5, 1.5), bar(2.9, 2.9), bar(30.0, 30.0)]);
+    let starts = End::Of("relief_pressure", Dimension::PRESSURE, vec![bar(1.5, 1.05), bar(1.6, 1.10), bar(2.7, 2.2), bar(2.9, 2.4), bar(30.0, 29.5)]);
     Control::Setting([End::At(Measure::read("1.05 bar")), up_to, starts], Measure::read("0.05 bar"))
 }
 
@@ -242,8 +248,8 @@ fn the_tank_has_the_channels_of_its_tables() {
     for row in &table.rows {
         let id = name(&row[0]);
         let should = if id == "gas_setting" { regulator() } else { family::control_of(&row[kind], &row[span], &row[by], &row[default]) };
-        if id == "gas_setting" && [&row[span], &row[by]] != ["1.05 bar to the relief pressure", "0.05 bar"] {
-            panic!("4.7 has another range for the regulator, and this test doesn't read it");
+        if id == "gas_setting" && [&row[span], &row[by], &row[default]] != REGULATOR {
+            panic!("4.7 has another range or default for the regulator, and this test doesn't read it");
         }
         family::control(&mut found, tank.channel(&id), &id, &should, row[always] == "yes");
         family::shown_as(&mut found, content, "channel", tank, &id, &row[shown]);

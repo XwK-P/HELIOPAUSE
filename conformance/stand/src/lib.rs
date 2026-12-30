@@ -3,6 +3,7 @@
 //! A test takes what it expects from the documents themselves, so a cell that changes there reaches the test without a change
 //! here. The game's own code is only asked, never used to work out what it should have answered.
 
+pub mod anew;
 pub mod doc;
 pub mod found;
 pub mod measure;

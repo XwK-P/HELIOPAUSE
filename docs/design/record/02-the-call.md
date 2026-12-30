@@ -63,7 +63,7 @@ Later stages add the burnout and an arrival. Each names its measure in one sente
 
 On the strip the outcome is marked beside the Call. Below stand three figures and nothing else: what was called, what it was, and the gap. On the page of the test the plan's own value and its band at the gate stand below them in smaller type, for a player who wants to see who was closer.
 
-The game has no words for a good Call or a bad one. It says "Called 16.0 bar. Ran at 15.8 bar. Gap −0.2 bar." in every case, with no color, sound or mark that depends on the size of the gap. The flight controller doesn't mention it.
+The game has no words for a good Call or a bad one. It says "Called 16.0 bar. Ran at 15.8 bar. Gap −0.2 bar." in every case, with no color, sound or mark that depends on the size of the gap. A pressure and a time have one decimal in all three places, whatever other places give them. The flight controller doesn't mention it.
 
 ## 2.5 What is done with it
 

@@ -39,6 +39,11 @@ impl Exact {
         Exact { digits: self.digits * other.digits, tens: self.tens + other.tens }.shortest()
     }
 
+    /// The other number over this one, if this is a power of ten.
+    fn under(self, other: Exact) -> Option<Exact> {
+        (self.digits == 1).then(|| Exact { digits: other.digits, tens: other.tens - self.tens })
+    }
+
     /// How many whole steps of this size it is. Nothing if it is none.
     pub fn over(self, step: Exact) -> Option<i64> {
         let shift = self.tens - step.tens;
@@ -59,53 +64,92 @@ pub struct Measure {
     pub dimension: Dimension,
 }
 
-/// The units that the tables and files of the Stand use, by the grammar of docs/tech/05, section 5.
-const UNITS: &[(&str, Exact, Dimension)] = &[
-    ("", Exact::new(1, 0), Dimension::NUMBER),
-    ("%", Exact::new(1, -2), Dimension::NUMBER),
-    ("m", Exact::new(1, 0), Dimension::LENGTH),
-    ("cm", Exact::new(1, -2), Dimension::LENGTH),
-    ("mm", Exact::new(1, -3), Dimension::LENGTH),
-    ("km", Exact::new(1, 3), Dimension::LENGTH),
+/// The units that have no prefix in the grammar of docs/tech/05, section 5. Degrees and years are no whole multiple of the SI unit, and no
+/// table that is read here has them.
+const WHOLE: &[(&str, Exact, Dimension)] = &[
     ("kg", Exact::new(1, 0), Dimension::MASS),
-    ("t", Exact::new(1, 3), Dimension::MASS),
-    ("s", Exact::new(1, 0), Dimension::TIME),
     ("min", Exact::new(6, 1), Dimension::TIME),
     ("h", Exact::new(36, 2), Dimension::TIME),
     ("d", Exact::new(864, 2), Dimension::TIME),
-    ("K", Exact::new(1, 0), Dimension::TEMPERATURE),
-    ("Pa", Exact::new(1, 0), Dimension::PRESSURE),
-    ("kPa", Exact::new(1, 3), Dimension::PRESSURE),
-    ("MPa", Exact::new(1, 6), Dimension::PRESSURE),
+    ("t", Exact::new(1, 3), Dimension::MASS),
     ("bar", Exact::new(1, 5), Dimension::PRESSURE),
-    ("N", Exact::new(1, 0), Dimension::FORCE),
-    ("kN", Exact::new(1, 3), Dimension::FORCE),
-    ("MN", Exact::new(1, 6), Dimension::FORCE),
-    ("W", Exact::new(1, 0), Dimension::POWER),
-    ("kW", Exact::new(1, 3), Dimension::POWER),
-    ("MW", Exact::new(1, 6), Dimension::POWER),
-    ("m/s", Exact::new(1, 0), Dimension::SPEED),
-    ("kg/s", Exact::new(1, 0), Dimension::FLOW),
     ("g0", Exact::new(980_665, -5), Dimension::ACCELERATION),
-    // As the documents write it. A file has `g0`.
-    ("g", Exact::new(980_665, -5), Dimension::ACCELERATION),
+    ("Wh", Exact::new(36, 2), Dimension::ENERGY),
+    ("%", Exact::new(1, -2), Dimension::NUMBER),
 ];
+/// Those that take a prefix.
+const BASE: &[(&str, Exact, Dimension)] = &[
+    ("m", Exact::new(1, 0), Dimension::LENGTH),
+    ("g", Exact::new(1, -3), Dimension::MASS),
+    ("s", Exact::new(1, 0), Dimension::TIME),
+    ("A", Exact::new(1, 0), Dimension::CURRENT),
+    ("K", Exact::new(1, 0), Dimension::TEMPERATURE),
+    ("rad", Exact::new(1, 0), Dimension::ANGLE),
+    ("N", Exact::new(1, 0), Dimension::FORCE),
+    ("Pa", Exact::new(1, 0), Dimension::PRESSURE),
+    ("J", Exact::new(1, 0), Dimension::ENERGY),
+    ("W", Exact::new(1, 0), Dimension::POWER),
+    ("Hz", Exact::new(1, 0), Dimension::FREQUENCY),
+    ("V", Exact::new(1, 0), Dimension::VOLTAGE),
+    ("L", Exact::new(1, -3), Dimension::VOLUME),
+];
+const PREFIXES: &[(&str, i32)] = &[("", 0), ("n", -9), ("u", -6), ("µ", -6), ("m", -3), ("c", -2), ("k", 3), ("M", 6), ("G", 9)];
+
+/// One symbol, the longest that fits first, so `min` is a minute.
+fn symbol(text: &str) -> Option<(Exact, Dimension)> {
+    let of = |units: &[(&str, Exact, Dimension)], name: &str| units.iter().find(|(unit, ..)| *unit == name).map(|(_, scale, dimension)| (*scale, *dimension));
+    let prefixed = |(prefix, tens): &(&str, i32)| {
+        text.strip_prefix(prefix).and_then(|rest| of(BASE, rest)).map(|(scale, dimension)| (scale.times(Exact::new(1, *tens)), dimension))
+    };
+    of(WHOLE, text).or_else(|| PREFIXES.iter().find_map(prefixed))
+}
+
+/// A unit by the grammar of files: symbols with whole powers, joined by `*` and `/`. Nothing if it is none, or if it divides by something
+/// that isn't a power of ten, such as a minute.
+fn unit(text: &str) -> Option<(Exact, Dimension)> {
+    let mut whole = (Exact::new(1, 0), Dimension::NUMBER);
+    if text.is_empty() {
+        return Some(whole);
+    }
+    let mut over = false;
+    for part in text.split_inclusive(['*', '/']) {
+        let (name, power) = part.trim_end_matches(['*', '/']).split_once('^').unwrap_or((part.trim_end_matches(['*', '/']), "1"));
+        let (scale, dimension) = symbol(name)?;
+        let power: i32 = power.parse().ok()?;
+        let power = if over { -power } else { power };
+        for _ in 0..power.unsigned_abs() {
+            whole = if power.is_negative() { (scale.under(whole.0)?, whole.1.over(dimension)) } else { (whole.0.times(scale), whole.1.times(dimension)) }; // not a limit: how to write a quotient
+        }
+        over = part.ends_with('/');
+    }
+    Some(whole)
+}
+
+/// As the documents write it. A file has `g0`, and there `g` is a gram.
+fn in_a_document(text: &str) -> Option<(Exact, Dimension)> {
+    unit(if text == "g" { "g0" } else { text })
+}
 
 impl Measure {
-    /// From a number and a unit, which may be nothing.
-    pub fn of(number: &str, unit: &str) -> Option<Measure> {
-        let (_, scale, dimension) = UNITS.iter().find(|(name, ..)| *name == unit)?;
-        Some(Measure { si: Exact::read(number)?.times(*scale), dimension: *dimension })
+    fn of(number: &str, unit: Option<(Exact, Dimension)>) -> Option<Measure> {
+        let (scale, dimension) = unit?;
+        Some(Measure { si: Exact::read(number)?.times(scale), dimension })
     }
 
-    /// `0.1 mm`, or `0.01`, or `5,000,000 kg` at the start of a longer text.
+    /// `0.1 mm`, or `0.01`, or `5,000,000 kg` at the start of a longer text of a document.
     pub fn read(text: &str) -> Measure {
         let (number, unit) = parts(text);
-        Measure::of(number, unit).unwrap_or_else(|| panic!("this isn't a number with a unit: \"{text}\""))
+        Measure::of(number, in_a_document(unit)).unwrap_or_else(|| panic!("this isn't a number with a unit: \"{text}\""))
+    }
+
+    /// The whole text of a field in a file, such as `"-80.58 kg"`.
+    pub fn in_a_file(text: &str) -> Option<Measure> {
+        let (number, name) = text.split_once(' ').unwrap_or((text, ""));
+        Measure::of(number, unit(name))
     }
 
     pub fn written(written: &Written) -> Option<Measure> {
-        Measure::of(&written.number, written.unit.as_deref().unwrap_or(""))
+        Measure::of(&written.number, unit(written.unit.as_deref().unwrap_or("")))
     }
 
     pub fn number(self) -> f64 {
@@ -113,12 +157,15 @@ impl Measure {
     }
 }
 
-/// The number at the start of a text and its unit. What follows a plain number is none, as in "0.40 to 1.07 of the rated chamber
-/// pressure".
+/// The number at the start of a text and its unit. Behind a plain number a few words may go on, as in "0.40 to 1.07 of the rated chamber
+/// pressure". Any other word has to be a unit, or a new one would be taken for none.
 fn parts(text: &str) -> (&str, &str) {
     let mut words = text.split_whitespace().map(|word| word.trim_end_matches(','));
-    let (number, unit) = (words.next().unwrap_or(""), words.next().unwrap_or(""));
-    (number, if UNITS.iter().any(|(name, ..)| *name == unit) { unit } else { "" })
+    let (number, name) = (words.next().unwrap_or(""), words.next().unwrap_or(""));
+    if ["of", "at", "and", "in"].contains(&name) {
+        return (number, "");
+    }
+    (number, name)
 }
 
 /// Two ends of a range, such as `3 to 400 bar`. The unit stands behind the second, and may stand behind the first too.

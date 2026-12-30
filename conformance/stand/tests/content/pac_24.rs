@@ -2,9 +2,13 @@
 
 use conformance_register::report;
 use conformance_stand::found::Found;
-use conformance_stand::pack::{base, file, listed};
+use conformance_stand::pack::{Copy, base, file, listed};
 use helio_content::Problem;
 use toml::{Table, Value};
+
+const ENGINE: &str = "families/engine/liquid-engine.family.toml";
+const TANK: &str = "families/tank/tank.family.toml";
+const STAND: &str = "sites/stand/test-stand.work.toml";
 
 /// The rows of a shipped file, and the file without them.
 struct Shipped {
@@ -32,8 +36,14 @@ impl Shipped {
         (format!("{rest}[console]\nrows = [\n{}]\n", rows.iter().map(row).collect::<String>()), first as u32)
     }
 
+    /// The file of the stand isn't a family's, so it is read with its whole pack.
     fn load(&self, text: &str) -> Result<(), Vec<Problem>> {
-        helio_content_load::family(text, self.path, base()).map(|_| ())
+        if self.path.contains(".family.") {
+            return helio_content_load::family(text, self.path, base()).map(|_| ());
+        }
+        let copy = Copy::new();
+        copy.write(self.path, text);
+        copy.load().map(|_| ())
     }
 
     /// Notes it unless the file with these rows is refused, with the line of one of the rows at fault and the name of the channel.
@@ -44,10 +54,9 @@ impl Shipped {
             Ok(()) => found.note(format!("{of} loads")),
             Err(problems) => {
                 let lines: Vec<u32> = at.iter().map(|row| first + *row as u32).collect();
-                let names = |p: &&Problem| p.file == self.path && lines.contains(&p.line) && p.field.starts_with("console.rows") && quotes(&p.why, channel);
-                found.holds(problems.iter().any(|p| names(&&p)), || {
-                    format!("{of}: no problem names the row on line {lines:?} and the channel:\n{}", listed(&problems))
-                });
+                let names =
+                    |p: &Problem| p.file.ends_with(self.path) && lines.contains(&p.line) && p.field.starts_with("console.rows") && quotes(&p.why, channel);
+                found.holds(problems.iter().any(names), || format!("{of}: no problem names the row on line {lines:?} and the channel:\n{}", listed(&problems)));
             }
         }
     }
@@ -62,7 +71,9 @@ fn quotes(why: &str, channel: &str) -> bool {
 fn rows_name_channels_of_the_file_once() {
     let mut found = Found::about("rows on the Console");
     let mut unknown = Found::about("rows on the Console");
-    for path in ["families/engine/liquid-engine.family.toml", "families/tank/tank.family.toml"] {
+    // Beside a name that is nowhere: a value of a family, a channel with its address, and a channel of another file.
+    let wrong = ["no_such_channel", "throat_diameter", "engine.start"];
+    for (path, of_another) in [(ENGINE, "gas_setting"), (TANK, "throttle"), (STAND, "chamber_pc")] {
         let shipped = shipped(path);
         // Without this, a loader that refuses everything would pass.
         let (whole, _) = shipped.with(&shipped.rows);
@@ -70,8 +81,9 @@ fn rows_name_channels_of_the_file_once() {
             panic!("{path} written anew with its own rows doesn't load:\n{}", listed(&problems));
         }
         for row in 0..shipped.rows.len() {
-            for (at, name) in [(0, "no_such_channel"), (shipped.rows[row].len(), "throat_diameter"), (shipped.rows[row].len(), "engine.start")] {
+            for (index, name) in wrong.into_iter().chain([of_another]).enumerate() {
                 let mut rows = shipped.rows.clone();
+                let at = if index == 0 { 0 } else { rows[row].len() };
                 rows[row].insert(at, name.into());
                 shipped.refused(&mut unknown, &rows, &[row], name.rsplit('.').next().unwrap_or(name));
             }

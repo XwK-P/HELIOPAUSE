@@ -2,7 +2,7 @@
 
 use conformance_stand::doc::Page;
 use conformance_stand::measure::{Exact, Measure, range};
-use conformance_stand::words::has;
+use conformance_stand::words::{chance, has, judgment, listed};
 
 fn must(so: bool, what: &str) {
     if !so {
@@ -34,6 +34,29 @@ fn finds_words_and_not_parts_of_words() {
     must(has("It scores you.", "score") && has("Two PROBABILITIES.", "probability") && has("ranked", "rank"), "forms of a word count");
     must(!has("A crank, and a rated lives.", "rank") && !has("Give back {rank}.", "rank") && !has("rated", "rating"), "parts of a word don't");
     must(has("Well done!", "well done") && !has("the run moves it", "move it"), "several words count as they stand");
+    must(has("Two success rates.", "success rate"), "and with an s");
+}
+
+#[test]
+fn reads_the_lists_of_words() {
+    must(chance().len() == 9 && chance()[0] == "chance" && chance()[8] == "success rate", "the first list of REC-14 has nine words");
+    must(judgment() == ["correct", "wrong", "mistake", "well done", "blame", "fault of"], "the second has six");
+    let page = Page::read("docs/design/teaching/03-what-counts.md").section("## 3.1 ");
+    let values = listed(&page, "These words appear in none: ", true);
+    must(values.len() == 7 && values[3] == "70 s" && values[6] == "holes", "rule 2 begins with seven");
+}
+
+#[test]
+fn reads_units_by_the_grammar() {
+    let same = |a: &str, b: &str| must(Measure::in_a_file(a).is_some() && Measure::in_a_file(a) == Measure::in_a_file(b), &format!("{a} is {b}"));
+    same("0.5 m/s", "50 cm/s");
+    same("0.1 kg/s", "100 g/s");
+    same("0.01 s", "10 ms");
+    same("2 kN", "2000 kg*m/s^2");
+    same("1.05 bar", "105 kPa");
+    must(Measure::in_a_file("900 m") != Measure::in_a_file("900 K") && Measure::in_a_file("1 min") != Measure::in_a_file("1 m"), "units differ");
+    must(Measure::in_a_file("3 furlong").is_none() && Measure::in_a_file("3 kkg").is_none(), "no such unit");
+    must(Measure::read("100 g").si == Measure::read("980.665 m/s^2").si, "in a document g is that of gravity");
 }
 
 #[test]
