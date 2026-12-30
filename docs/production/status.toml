@@ -72,14 +72,28 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "ground/plume-cost"  # in the night engine's thread. Its first half was merged on 2026-12-30 (pull request 138)
+id = "ground/plume-cost"  # in the night engine's thread. Merged so far on 2026-12-30 (pull requests 138 and 175): fire and steam take
+# 5.7 ms at Recommended and 2.9 at Minimum on the Mac mini, inside both goals. The new reference pictures, the benchmark's
+# second column and a fresh build for Windows follow
 branch = "claude/plume-cost-17985682268975"
 since = 2026-12-29
 
+# The reference pictures of the night engine as it is drawn now.
 [[loan]]
-path = ".github"
-to = "ground/merge-job"
-since = 2026-12-29
+path = "goldens"
+to = "ground/plume-cost"
+since = 2026-12-30
+
+# Before the day with the PC the benchmark also prints what a picture costs with the work it has at a steady 60 a second.
+[[loan]]
+path = "crates/helio-game"
+to = "ground/plume-cost"
+since = 2026-12-30
+
+[[loan]]
+path = "crates/helio-ui"
+to = "ground/plume-cost"
+since = 2026-12-30
 
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
 [[cost]]
