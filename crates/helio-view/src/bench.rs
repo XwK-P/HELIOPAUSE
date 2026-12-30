@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 use helio_record::{Band, BandHash, Condition, DefinitionHash, Estimate, Name, ObjectId, Phrase, TestId, Unit, Value, Work};
 use helio_time::{SimDuration, SimTime};
 
-use crate::console::{Line, LineId};
+use crate::console::{ClosesLine, Line, LineId};
 use crate::{CallPanel, JobView};
 
 /// What the runs of a plan give. A Commit names it by its hash, and a test is judged against it.
@@ -308,6 +308,8 @@ pub struct BenchView {
     pub moves: Option<Moves>,
     /// For each subsystem what is proven of it: "Kept from block 1: 7 firings by 7 units".
     pub heritage: Vec<(String, Phrase)>,
+    /// Beside the Commit that builds.
+    pub closes: Vec<ClosesLine>,
     /// Why it can't be built. Nothing if it can.
     pub no_build: Option<Phrase>,
 }

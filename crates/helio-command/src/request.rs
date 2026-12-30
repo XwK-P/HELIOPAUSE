@@ -1,14 +1,15 @@
 //! What an interface can ask of the program that runs the core, `helio-driver`. A screen returns these and can do nothing else.
 //!
-//! Only `Send` goes to the core and into the log of commands. The World doesn't know how fast its clock runs, which page is open,
-//! or what the player is drawing.
+//! Only `Send` and `Commit` go to the core and into the log of commands. The World doesn't know how fast its clock runs, which page
+//! is open, or what the player is drawing.
 
 use alloc::string::String;
+use alloc::vec::Vec;
 
-use helio_record::{ChannelId, DefinitionHash, EventId, ObjectId, Place, Quantity, Value};
+use helio_record::{BandHash, ChannelId, DefinitionHash, EventId, InquiryId, ObjectId, Place, Quantity, Value};
 use helio_shape::console::Change;
 
-use crate::Command;
+use crate::{CallMade, Command, GateId, Level};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Request {
@@ -16,6 +17,10 @@ pub enum Request {
     /// step after it, and every other command is dropped (docs/design/procedures/04, section 4.2). Only after a loss, when the clock
     /// waits for the choice, `Keep` goes through at once and lets it go on (docs/design/record/01, section 1.2).
     Send(Command),
+    /// A Commit, by what the screen showed of it. The driver adds the rest from the last picture that it gave: the stand, the article
+    /// with its units, the text, the plan, and the finding of each Inquiry. If the prediction or the design has another hash by now,
+    /// nothing is sent. So a Commit never carries what the player hasn't seen. While the clock stands, the same holds as for `Send`.
+    Commit(Asked),
     /// How many seconds of the campaign go by in one of the player's. 0 is a pause.
     Rate(f64),
     /// To let the clock run as fast as it can until something happens, or no longer.
@@ -33,6 +38,35 @@ pub enum Request {
     Load(String),
     /// Takes back the answer that was given at a gate while the clock stands. It acts only once the clock runs.
     TakeBack,
+}
+
+/// What a screen knows of a Commit. Whoever has the whole of it, such as a script, may `Send` a [`crate::Commit`] instead.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Asked {
+    pub what: Ask,
+    /// The Inquiries whose line was set beside the Commit, or the one whose page it is.
+    pub closes: Vec<InquiryId>,
+}
+
+/// The kinds of a Commit, as [`crate::CommitKind`] has them.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Ask {
+    /// "Start the count", for what the panel shows.
+    Count { prediction: BandHash, call: Option<CallMade> },
+    /// The go at an open gate.
+    Go {
+        gate: GateId,
+        /// The control showed "Go past the limit".
+        past: bool,
+        prediction: BandHash,
+        call: Option<CallMade>,
+    },
+    /// Units of the design that is open on the Bench.
+    Build { design: DefinitionHash, level: Level, count: u32 },
+    /// A finished unit gets the sensors of the design that is open on the Bench.
+    FitSensors { unit: ObjectId, design: DefinitionHash },
+    /// "The cause is understood and accepted."
+    Sign,
 }
 
 /// A value of a draft, by its part and its name. A part that is alone has the empty name, and so has the whole of an assembly.

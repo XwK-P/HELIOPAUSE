@@ -241,6 +241,7 @@ fn view(long: bool) -> BenchView {
         nearest: None,
         moves: None,
         heritage: vec![("pumps".into(), Phrase::new("heritage.proven").with("firings", Said::Count(1)).with("units", Said::Count(1)))],
+        closes: Vec::new(),
         no_build: None,
     }
 }
