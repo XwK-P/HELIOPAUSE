@@ -6,10 +6,11 @@ Builders may not change anything here. If a test is unclear or wrong, say so to 
 
 | File in `tests/design` | Check | What it asks |
 |---|---|---|
-| `figures.rs` | BEN-01 | Ten engines have the figures of the table in [03, section 3.12](../../docs/design/articles/03-liquid-engine.md) |
+| `figures.rs` | BEN-01 | Twelve engines have the figures of the table in [03, section 3.12](../../docs/design/articles/03-liquid-engine.md) |
 | `changes.rs` | BEN-02 | One change at a time has the figures of its row, for engines ([03, section 3.4](../../docs/design/articles/03-liquid-engine.md)) and tanks ([04, sections 4.4 and 4.5](../../docs/design/articles/04-tank.md)) |
 | `prices.rs` | BEN-03 | No value moves without something getting worse |
-| `sheet.rs` | BEN-05, BEN-24 | The Margin Sheet of the supplied article, and which lines five plans break ([05, sections 5.5 and 5.6](../../docs/design/articles/05-a-firing.md)) |
+| `sheet.rs` | BEN-05 | The Margin Sheet of the supplied article ([05, section 5.5](../../docs/design/articles/05-a-firing.md)) |
+| `plans.rs` | BEN-24 | What the sheet says of other plans, designs, units and stands: 24 cases of [05, sections 5.5 and 5.6](../../docs/design/articles/05-a-firing.md), the igniter's delays, and ten engines whose sheet follows from their figures |
 | `heritage.rs` | BEN-06 | A change touches the subsystems that the documents name, and no others |
 | `closes.rs` | BEN-07 | A design that can't be made says why, and offers the nearest value that closes |
 | `typed.rs` | BEN-09 | A typed result is solved, and stays held |
@@ -35,13 +36,15 @@ Every test prints what it measured before it reports, so `--nocapture` shows whi
 
 **A part alone** has the empty name `""`. In the article the names are `engine`, `oxygen` and `alcohol`. A tank alone has neither `burn_time` nor `inlet_pressure` nor `loaded_mass`, because these need an engine or a plan.
 
+**Sensors.** A part that names some of its sensors, or none, has the counts of its family for the others. `gas_gauge` is among them, but it counts as no sensor in masses, hours and power ([04, section 4.8](../../docs/design/articles/04-tank.md)).
+
 **Figures** come in SI units, under the ids of the documents, each once and with no others beside them. `helio_record::Unit` has no square and no cubic meter yet. So the unit of `chamber_area`, `nozzle_area`, `surface_area` and `volume` isn't looked at.
 
 **Hours.** `Hours.hours` and `Work.hours` count in hours. The jobs in the files of a Site count in seconds.
 
 **Temperatures** are compared by how far they are above 293 K, because 1% of an absolute temperature would hide a large error.
 
-**A typed throat or area ratio** is found to the nearest step. Where several results are held, exit and chamber length go along while the throat is sought for the thrust ([03, section 3.6](../../docs/design/articles/03-liquid-engine.md)). One after the other in turns, without that, never ends for some engines that these tests draw.
+**A typed throat or area ratio** is found to the nearest step. Where several results are held, exit and chamber length go along while the throat is sought for the thrust ([03, section 3.6](../../docs/design/articles/03-liquid-engine.md)). One after the other in turns, without that, never ends for some engines that these tests draw. The thrust of an engine on the way can be less than nothing, so don't take its logarithm.
 
 **A wall on `auto`** counts at its default while results are solved. It is sized once they stand, to the thinnest step that holds. If a finished design is turned into held results, the same design has to come back.
 
@@ -49,7 +52,11 @@ Every test prints what it measured before it reports, so `--nocapture` shows whi
 
 **Reasons.** The tests look for the id. A draft may have more than one reason, and the one that the document names has to be among them. `settle` refuses for `no-wall-holds`, `no-skin-holds` and `out-of-range`. Everything else that keeps a design from closing is up to `design`, which then gives no parts.
 
-**`nearest`** offers a number that closes, and one step nearer to the typed one doesn't. It offers nothing for a name, for a typed result, or when the design doesn't close with the value from before either.
+**`nearest`** offers a number that closes, and one step nearer to the typed one doesn't. The document starts from the last value of this number that closed. The door has no argument for it, so the tests expect a search from the default. It offers nothing for a name, for a typed result, or when the design doesn't close with the value from before either.
+
+**A firing.** What it gives counts, and not what the supplied one has: each value of the plan, the stand's own limits, what a store still holds, and what each unit has used. A unit that isn't named is new and has to be mounted. A line that is past its limit from before the start, such as a skin under too much pressure, has a `crossed` below zero.
+
+**The parts of a draft** can stand in any order, and a tank with a held burn time may come before its engine. The design has them in the draft's order.
 
 **The bill** is asked twice. `base.stand` has the jobs of a firing. `base.assembly-building` has `build` and the drawings, and the cost of the first unit of a block is the sum of both. `Bill.jobs` is in the order of the table. Jobs still waiting move the dates and stay out of the hours.
 
