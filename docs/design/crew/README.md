@@ -4,10 +4,10 @@ The named people of the agency: how they join, what they have to learn before th
 
 Status: 30 December 2026. Documents 1 to 5 and 7 cover release 1. Document 6 is one page on releases 2 to 5.
 
-**Two things in it are proposals and wait for Puyang** (7.8). Until each is answered the approved game design holds, and nothing here settles it:
+**The two things that waited for the executive producer are answered,** both on 30 December 2026:
 
-1. **Whether release 1 draws a figure in a suit** (7.3). This folder is written for the answer "no", and so for a cabin of one seat. The rules are written for several seats all the same, so a yes changes only 7.3 and the range of `crew` in BEN 9.4.
-2. **Three places where the words at a death go past the letter of GDD 7.6 and 9.4:** the cut to the ground Console (5.3), "died" in the place of "lost" (5.1), and the list of what would have changed the outcome (5.6). Each is marked where it stands.
+1. **Release 1 draws no figure in a suit,** and so a cabin of release 1 has one seat (7.3). The rules of this folder are written for several seats all the same, so release 2 needs no change here.
+2. **The three places where the words at a death go past the letter of GDD 7.6 and 9.4 are approved:** the cut to the ground Console (5.3), "died" in the place of "lost" (5.1), and the list of what would have changed the outcome (5.6). The game design document is asked to say the same (7.6), and until it does its own words win.
 
 ## In one paragraph
 
