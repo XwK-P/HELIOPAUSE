@@ -156,7 +156,7 @@ fn divergence(gpu: &Gpu, steam: &Steam) -> [f64; 2] {
 #[test]
 fn every_rate_of_pictures_makes_the_same_cloud() {
     let Some(gpu) = gpu() else { return };
-    // Half a step past 1 s, so that no rounding decides whether the last step is in.
+    // From 60 up, half a step past 1 s, so that no rounding decides whether the last step is in.
     let flow = |rate: usize| {
         let mut steam = steam(&gpu, SMALL);
         for _ in 0..rate + rate / 60 {
@@ -190,7 +190,7 @@ fn one_solver_cycle_removes_most_of_the_divergence() {
     }
     let factor = (sums[0] / sums[1]).sqrt();
     println!("over all of them by {factor:.1}");
-    assert!(factor > 8.0, "only by a factor of {factor}");
+    assert!(factor > 15.0, "only by a factor of {factor}");
 }
 
 /// The group every pass shares, with a frame that holds no light at all.

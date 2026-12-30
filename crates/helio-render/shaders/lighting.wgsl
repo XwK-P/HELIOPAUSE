@@ -113,6 +113,45 @@ fn wet_reflection(p: vec3f, v: vec3f, n: vec3f, rough: f32, noise: vec4f) -> vec
 
 const LEAST: f32 = 0.001;    // share of the fire's light that is let through steam: with less, nothing is worked out
 
+// The light of the fire and the lamps on the surface `s` at `p`, which faces along `n` and is seen from direction `v`.
+fn lit(s: Shaded, p: vec3f, n: vec3f, v: vec3f, noise: vec4f) -> Arrived {
+    var sum = Arrived();
+    let start = p + n * 0.02;
+    let shadows = steam_shadows(p);
+
+    // The parts of the fire are a few meters apart, over which clear air takes less than a thousandth.
+    let clear = through_air(distance(p, frame.fire_middle.xyz));
+    for (var i = 0u; i < frame.emitter_count; i++) {
+        let e = frame.emitters[i];
+        let to = e.position - p;
+        let square = dot(to, to);
+        let l = to * inverseSqrt(square);
+        let nl = dot(n, l);
+        let r2 = max(square, e.radius * e.radius);
+        let near = inverseSqrt(r2);
+        let dim = shadows[fire_part(i)];
+        if dim < LEAST || (nl <= 0.0 && !s.wire) { continue; }
+        let spin = fract(noise.xyz + f32(i) * vec3f(0.618, 0.755, 0.570)) * 2.0 - 1.0;
+        let vis = surface_visibility(i, start, n, l, nl, spin);
+        if vis <= 0.0 { continue; }
+        let light = e.intensity * (vis * dim * clear * near * near);
+        arrive(&sum, s, light, nl, dot(v, l), clamp(e.radius * near * 0.5, 0.0, 0.5));
+    }
+    for (var i = 0u; i < frame.lamp_count; i++) {
+        let to = frame.lamps[i].position - p;
+        let square = dot(to, to);
+        let near = inverseSqrt(square);
+        let l = to * near;
+        let nl = dot(n, l);
+        let beam = frame.lamps[i].intensity * lamp_share(i, l);
+        if all(beam <= vec3f(0.0)) || (nl <= 0.0 && !s.wire) { continue; }
+        let vis = lamp_visibility(i, start, noise.xy * 2.0 - 1.0);
+        let light = beam * (vis * through_air(square * near) * near * near);
+        arrive(&sum, s, light, nl, dot(v, l), 0.01);
+    }
+    return sum;
+}
+
 @fragment
 fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     let pixel = vec2u(in.position.xy);
@@ -133,40 +172,7 @@ fn lighting_fs(in: Fullscreen) -> @location(0) vec4f {
     let nv = dot(n, v);
     let s = shaded(albedo * (1.0 - metallic), mix(vec3f(0.04), albedo, metallic), rough * rough, nv, wire);
     let noise = pixel_noise(pixel);
-    let start = p + n * 0.02;
-    let shadows = steam_shadows(p);
-
-    // The parts of the fire are a few meters apart, over which clear air takes less than a thousandth.
-    let clear = through_air(distance(p, frame.fire_middle.xyz));
-    var sum = Arrived();
-    for (var i = 0u; i < frame.emitter_count; i++) {
-        let e = frame.emitters[i];
-        let to = e.position - p;
-        let square = dot(to, to);
-        let l = to * inverseSqrt(square);
-        let nl = dot(n, l);
-        let r2 = max(square, e.radius * e.radius);
-        let near = inverseSqrt(r2);
-        let dim = shadows[fire_part(i)];
-        if dim < LEAST || nl <= 0.0 && !wire { continue; }
-        let spin = fract(noise.xyz + f32(i) * vec3f(0.618, 0.755, 0.570)) * 2.0 - 1.0;
-        let vis = surface_visibility(i, start, n, l, nl, spin);
-        if vis <= 0.0 { continue; }
-        let light = e.intensity * (vis * dim * clear * near * near);
-        arrive(&sum, s, light, nl, dot(v, l), clamp(e.radius * near * 0.5, 0.0, 0.5));
-    }
-    for (var i = 0u; i < frame.lamp_count; i++) {
-        let to = frame.lamps[i].position - p;
-        let square = dot(to, to);
-        let near = inverseSqrt(square);
-        let l = to * near;
-        let nl = dot(n, l);
-        let beam = lamp_share(i, l);
-        if beam <= 0.0 || nl <= 0.0 && !wire { continue; }
-        let vis = lamp_visibility(i, start, noise.xy * 2.0 - 1.0);
-        let light = frame.lamps[i].intensity * (beam * vis * through_air(square * near) * near * near);
-        arrive(&sum, s, light, nl, dot(v, l), 0.01);
-    }
+    let sum = lit(s, p, n, v, noise);
     var light = left(sum, s) + s.diffuse / PI * from_lit_air(p, n);
     var mirror_light = vec3f(0.0);
     if wet > 0.0 && frame.mirror < 0.5 && n.y > 0.8 {

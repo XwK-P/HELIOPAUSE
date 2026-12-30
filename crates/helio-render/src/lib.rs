@@ -52,7 +52,7 @@ const LEAST_REST: f32 = 1.0 / 60.0;
 const ALL_RAYS: f32 = 1.0;
 
 /// The reflection on wet ground and the light inside the steam are worked out anew once they are older than this, s: in
-/// every picture at 60 a second, and in every other or third one where pictures come faster. Tuned by judgment.
+/// every picture at 60 a second, and in fewer of them the faster they come. Tuned by judgment.
 const STAYS_FRESH: f32 = 1.0 / 70.0;
 
 /// Alcohol burning in the open that makes the leftover flame as large as it gets, kg/s.
@@ -350,13 +350,14 @@ impl Renderer {
         f.index += 1;
         f.jitter = halton(f.index % 16) * 2.0 / size;
         // After a cut nothing of the pictures before is of any use.
-        let every_ray = self.passes.steam.quality.every_ray || self.burning.1 < ALL_RAYS || f.prev_exposure <= 0.0;
+        let new = self.burning.1 < ALL_RAYS || f.prev_exposure <= 0.0;
+        let every_ray = self.passes.steam.quality.every_ray || new;
         f.every_ray = u32::from(every_ray);
         f.ray_corner = ray_corner(f.index, every_ray);
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
         f.view_proj = projection(camera.fov, aspect, f.jitter) * view;
-        let anew = keep(f, [&mut self.reflection, &mut self.steam_light], every_ray);
+        let anew = keep(f, [&mut self.reflection, &mut self.steam_light], new);
         f.inv_view_proj = inverse(f.view_proj);
         f.camera = eye;
         f.size = size;
@@ -388,7 +389,7 @@ struct Anew {
 fn keep(f: &mut FrameUniform, [reflection, steam_light]: [&mut Kept; 2], all: bool) -> Anew {
     let now = Kept { time: f.time, exposure: f.exposure, light: all_light(f) };
     // While time stands still, the camera may still move.
-    let old = |kept: &Kept, most: f32| all || now.time <= kept.time || now.time - kept.time > most;
+    let old = |kept: &Kept, most: f32| all || f.dt <= 0.0 || now.time <= kept.time || now.time - kept.time > most;
     let mut anew = Anew { reflection: old(reflection, STAYS_FRESH), steam_light: old(steam_light, STAYS_FRESH) };
     // Where pictures come fast, the two take turns.
     if anew.reflection && f.dt < STAYS_FRESH && !old(steam_light, 2.0 * STAYS_FRESH) {
@@ -493,5 +494,71 @@ impl Shared {
         let layout = gpu.layout("frame", ShaderStages::VERTEX_FRAGMENT | ShaderStages::COMPUTE, &binds);
         let group = gpu.bind("frame", &layout, &binds);
         (layout, group)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bytemuck::Zeroable;
+
+    /// What each of `count` pictures works out anew, `dt` seconds apart, for a fire that is no longer new.
+    fn pictures(f: &mut FrameUniform, [reflection, steam_light]: &mut [Kept; 2], dt: f32, count: usize) -> Vec<Anew> {
+        let one = |_| {
+            f.dt = dt;
+            f.time += dt;
+            keep(f, [reflection, steam_light], false)
+        };
+        (0..count).map(one).collect()
+    }
+
+    fn start() -> (FrameUniform, [Kept; 2]) {
+        (FrameUniform::zeroed(), [Kept::default(); 2])
+    }
+
+    #[test]
+    fn at_60_pictures_a_second_each_works_out_all() {
+        let (mut f, mut kept) = start();
+        let all = pictures(&mut f, &mut kept, 1.0 / 60.0, 60);
+        assert!(all.iter().all(|anew| anew.reflection && anew.steam_light), "{all:?}");
+    }
+
+    #[test]
+    fn faster_pictures_take_turns_and_nothing_gets_old() {
+        for rate in [144, 240, 500] {
+            let (mut f, mut kept) = start();
+            let dt = 1.0 / rate as f32;
+            pictures(&mut f, &mut kept, dt, 8);
+            for _ in 0..rate {
+                let anew = pictures(&mut f, &mut kept, dt, 1)[0];
+                assert!(!(anew.reflection && anew.steam_light), "one of {rate} pictures a second did both");
+                let oldest = kept.iter().map(|kept| f.time - kept.time).fold(0.0, f32::max);
+                assert!(oldest < 2.0 * STAYS_FRESH, "{oldest} s old at {rate} pictures a second");
+            }
+        }
+    }
+
+    /// The camera still moves then, and the reflection with it.
+    #[test]
+    fn all_is_worked_out_anew_while_time_stands_still() {
+        let (mut f, mut kept) = start();
+        for count in 10..16 {
+            pictures(&mut f, &mut kept, 1.0 / 240.0, count);
+            let still = pictures(&mut f, &mut kept, 0.0, 3);
+            assert!(still.iter().all(|anew| anew.reflection && anew.steam_light), "{still:?}");
+        }
+    }
+
+    #[test]
+    fn what_is_kept_follows_the_exposure_and_the_light() {
+        let (mut f, mut kept) = start();
+        f.exposure = 1.0;
+        f.emitters[0].intensity = Vec3::ONE;
+        pictures(&mut f, &mut kept, 1.0 / 60.0, 2);
+        f.exposure = 0.5;
+        f.emitters[0].intensity = Vec3::splat(3.0);
+        let next = pictures(&mut f, &mut kept, 1.0 / 500.0, 1)[0];
+        assert_eq!(next, Anew { reflection: false, steam_light: false });
+        assert_eq!([f.reflected, f.steam_lit, f.steam_kindled], [0.5, 0.5, 3.0]);
     }
 }
