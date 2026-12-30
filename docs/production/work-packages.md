@@ -177,7 +177,7 @@ The part of the Procedures document that the Stand needs: one firing written out
 
 <a id="grounddoc-crew"></a>**Design the Crew** (`ground/doc-crew`)
 
-How people join, qualifications, dose budgets, careers, loss and grounding. Says what is shown at the moment someone is lost outside a vehicle, and whether release 1 shows suited figures. If it does, the plan needs a package that draws them (ART-32, ART-33).
+How people join, qualifications, dose budgets, careers, loss and grounding. Says what is shown at the moment someone is lost outside a vehicle, and whether release 1 shows figures in suits. It shows none, as Puyang decided on 30 December 2026, so a cabin has one seat until release 2 and no package draws a figure.
 
 - design, design, size S
 - Starts after: [ground/campaign](#groundcampaign)
