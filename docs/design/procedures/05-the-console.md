@@ -262,7 +262,7 @@ wording = "plain"
 ```
 
 - **It is applied to the table of 5.4,** in the order of the file, and then steps 1 to 10 run. So a change made on a large screen holds on a small one.
-- **To move an instrument** it is first taken out of its row, then put in at its `place`, counted over all channels of the row, shown or not. A place after the last means last. A `row` after the last makes a new one at the end.
+- **To move an instrument** it is first taken out of its row, then put in at its `place`, counted over all channels of the row, shown or not. A place after the last means last. A `row` after the last makes a new one at the end. Both count from 1, like the rows of 5.4.
 - **A bank of the player's own** is a `[[bank]]` whose id begins with `own.`, with a `name` and with `after`, the id of the bank that it stands behind. Without `after` it is the first. It is a group of its own for steps 5 to 7, and instruments come into it by their `bank`.
 - **The size of an instrument** is its field `size`: `line`, `face` for its own, or `large`.
 - **An entry may leave out** what it doesn't change. Of two entries for one instrument the later one counts, field by field.

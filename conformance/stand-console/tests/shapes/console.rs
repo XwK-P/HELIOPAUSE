@@ -30,13 +30,13 @@ fn the_steps_give_what_the_script_lists() {
 }
 
 /// How many things stand in another place, are missing, stand there without a reason or stand there twice.
-fn unlike(def: &ConsoleDef, wanted: impl Fn(&Spot) -> Option<Cells>, all: impl Iterator<Item = Spot>) -> usize {
+pub fn unlike(def: &ConsoleDef, wanted: impl Fn(&Spot) -> Option<Cells>, all: impl Iterator<Item = Spot>) -> usize {
     let spots: BTreeSet<Spot> = def.places.iter().map(|(spot, _)| spot.clone()).collect();
     let twice = def.places.len() - spots.len();
     twice + spots.into_iter().chain(all).collect::<BTreeSet<_>>().iter().filter(|spot| def.place(spot) != wanted(spot)).count()
 }
 
-fn unlike_the_steps(of: &ConsoleOf, rules: &ConsoleRules) -> usize {
+pub fn unlike_the_steps(of: &ConsoleOf, rules: &ConsoleRules) -> usize {
     let stands = steps::stands(of, rules);
     unlike(&layout_console(of, rules), |spot| stands.places.get(spot).copied(), stands.places.keys().cloned())
 }

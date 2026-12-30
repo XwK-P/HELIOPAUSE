@@ -1,0 +1,122 @@
+# What the player changes on the Console. How: conformance/stand-console/README.md.
+
+[[check]]
+id       = "PAC-19"
+quantity = "one change of each kind, at the eight sizes: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "Every bank folded and opened, every reading put away or brought back that may be, seven instruments moved, three lists of strips, each alone, on the article with the most sensors."
+
+[[check]]
+id       = "PAC-19"
+quantity = "60 series of up to 12 changes, at the eight sizes: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "Kinds, instruments and places by chance. No instrument is moved twice and no row loses its last one, because 5.8 doesn't say which numbers the rows have then."
+
+[[check]]
+id       = "PAC-19"
+quantity = "series of changes after which an instrument has another wording than the player chose"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The later of two choices counts."
+
+[[check]]
+id       = "PAC-19"
+quantity = "annunciators and panels that a change of the player moved"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "At the eight sizes, after each of the changes above. The panels are those of the gate, the steps, the captions and the top row."
+
+[[check]]
+id       = "PAC-19"
+quantity = "changes that the player may make and that are refused"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "All of those above."
+
+[[check]]
+id       = "PAC-19"
+quantity = "series of changes that one act doesn't undo as a whole"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "5.8: everything back as it was, in one act. No change is left."
+
+[[check]]
+id       = "PAC-19"
+quantity = "without the sensor of an instrument that was moved: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "Every reading that can have no sensor, moved to the last row of the engine, then without its sensor. At the eight sizes."
+
+[[check]]
+id       = "PAC-19"
+quantity = "changes without an instrument that the Console doesn't name, or not once"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "5.8: one line says so. The line itself is drawn by stand/console."
+
+[[check]]
+id       = "PAC-19"
+quantity = "with the sensor back: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The change is back too."
+
+[[check]]
+id       = "PAC-19"
+quantity = "changes that the player may not make and that are made all the same"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "Every control and every channel that is always there put away, every annunciator, the gate and the steps moved or put away, the strips without chamber pressure, and channels and banks that nobody has."
+
+[[check]]
+id       = "PAC-19"
+quantity = "changes that are refused with a wrong reason"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The reasons of helio_shape::console::NoChange."

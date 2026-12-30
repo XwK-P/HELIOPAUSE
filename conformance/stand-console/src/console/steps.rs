@@ -44,8 +44,17 @@ pub fn keeps_its_line(channel: &ChannelAnchor) -> bool {
     channel.fitted && (channel.critical || channel.face == Face::Guarded)
 }
 
-/// Step 1.
+/// Step 1, and what the player has put away or brought back (5.8).
 pub fn is_shown(of: &ConsoleOf, channel: &ChannelAnchor) -> bool {
+    let changed = of.changes.instruments.iter().filter(|change| change.channel == channel.address).filter_map(|change| change.away).next_back();
+    match changed {
+        Some(away) if !is_control(channel) && !keeps_its_line(channel) => channel.fitted && !away,
+        _ => is_shown_at_first(of, channel),
+    }
+}
+
+/// Step 1.
+fn is_shown_at_first(of: &ConsoleOf, channel: &ChannelAnchor) -> bool {
     let answers = || of.channels.iter().any(|other| other.answers.contains(&channel.address));
     is_control(channel) || channel.fitted && (channel.critical || channel.watched || answers())
 }
@@ -77,7 +86,7 @@ pub fn rows<'a>(of: &'a ConsoleOf, bank: &BankOf) -> Rows<'a> {
     }
     let (mut wide, mut further) = (0, vec![Vec::new()]);
     for channel in unnamed {
-        let width = if is_shown(of, channel) { size(channel)[0] } else { 0 };
+        let width = if is_shown_at_first(of, channel) { size(channel)[0] } else { 0 };
         // not a limit: 5.4 begins a new row here
         if wide + width > 26 {
             further.push(Vec::new());
@@ -86,15 +95,38 @@ pub fn rows<'a>(of: &'a ConsoleOf, bank: &BankOf) -> Rows<'a> {
         further.last_mut().expect("there is one").push(channel);
         wide += width;
     }
-    rows.extend(further);
+    // not a limit: a row begins with its first channel
+    rows.extend(further.into_iter().filter(|row| !row.is_empty()));
     rows
 }
 
+/// 5.8: the rows of every bank after what the player has moved. Rows and places count from 1.
+fn rearranged(of: &ConsoleOf) -> Vec<Rows<'_>> {
+    let mut banks: Vec<Rows> = of.banks.iter().map(|bank| rows(of, bank)).collect();
+    for change in &of.changes.instruments {
+        // not a limit: a change without its instrument does nothing
+        let Some(channel) = of.channels.iter().find(|channel| channel.address == change.channel && (channel.fitted || is_control(channel))) else { continue };
+        let (Some(bank), Some(row), Some(place)) = (&change.bank, change.row, change.place) else { continue };
+        let Some(bank) = of.banks.iter().position(|known| known.id == *bank) else { continue };
+        // not a limit: a change that moves nothing
+        banks.iter_mut().flatten().for_each(|row| row.retain(|other| other.address != channel.address));
+        let rows = &mut banks[bank];
+        // not a limit: a row after the last is a new one at the end
+        if rows.len() < row as usize {
+            rows.push(Vec::new());
+        }
+        let row = rows.len().min(row as usize) - 1; // not a limit: a row after the last is a new one at the end
+        let place = rows[row].len().min(place as usize - 1); // not a limit: a place after the last means last
+        rows[row].insert(place, channel);
+    }
+    banks
+}
+
 /// Steps 2 to 4: the faces of a bank that is open, counted from its upper left corner, and its size.
-fn open(of: &ConsoleOf, bank: &BankOf) -> (Vec<(Spot, Cells)>, [u32; 2]) {
+fn open(of: &ConsoleOf, rows: &Rows) -> (Vec<(Spot, Cells)>, [u32; 2]) {
     let (mut faces, mut wide, mut top) = (Vec::new(), 9, 1);
-    for row in rows(of, bank) {
-        let shown: Vec<&ChannelAnchor> = row.into_iter().filter(|channel| is_shown(of, channel)).collect();
+    for row in rows {
+        let shown: Vec<&ChannelAnchor> = row.iter().copied().filter(|channel| is_shown(of, channel)).collect();
         let Some(tall) = shown.iter().map(|channel| size(channel)[1]).max() else { continue }; // not a limit: a row is as high as its highest face
         let mut columns: Vec<Vec<&ChannelAnchor>> = Vec::new();
         for channel in shown {
@@ -161,7 +193,7 @@ struct Space {
     rows: u32,
 }
 
-/// The channels of a bank one after the other.
+/// The channels of a bank one after the other, as they stand before the player changes anything. The annunciators keep this order.
 fn in_order<'a>(of: &'a ConsoleOf, bank: &BankOf) -> Vec<&'a ChannelAnchor> {
     rows(of, bank).concat()
 }
@@ -186,12 +218,11 @@ fn regions(of: &ConsoleOf, [w, h]: [u32; 2], gate_limits: u32, places: &mut Plac
 }
 
 /// Step 5: the banks of each group, by their numbers.
-fn groups(of: &ConsoleOf) -> Vec<Vec<usize>> {
-    let first_moved: Vec<usize> = of
-        .banks
+fn groups(of: &ConsoleOf, rows: &[Rows]) -> Vec<Vec<usize>> {
+    let first_moved: Vec<usize> = rows
         .iter()
-        .map(|bank| {
-            let all = in_order(of, bank);
+        .map(|rows| {
+            let all = rows.concat();
             of.moved.iter().position(|moved| all.iter().any(|channel| channel.address == *moved)).unwrap_or(usize::MAX) // not a limit: what is never moved comes last
         })
         .collect();
@@ -222,7 +253,8 @@ fn highest(columns: &[Column]) -> u32 {
 }
 
 /// Steps 6 to 8: the columns, or nothing if the banks have to be one list.
-fn columns(banks: &[Bank], groups: &[Vec<usize>], space: &Space, folded: &mut BTreeSet<usize>) -> Option<Vec<Column>> {
+/// `kept_open` are those that the player opened, which are folded last and one by one (5.8).
+fn columns(banks: &[Bank], groups: &[Vec<usize>], space: &Space, folded: &mut BTreeSet<usize>, kept_open: &BTreeSet<usize>) -> Option<Vec<Column>> {
     let together = |columns: &[Column]| columns.iter().map(|(_, [width, _])| width).sum::<u32>();
     let fits = |columns: &[Column]| together(columns) <= space.wide && highest(columns) + 3 <= space.rows; // not a limit: whole cells
     loop {
@@ -237,13 +269,19 @@ fn columns(banks: &[Bank], groups: &[Vec<usize>], space: &Space, folded: &mut BT
         if fits(&columns) {
             return Some(columns);
         }
-        let still_open: Vec<&Vec<usize>> = groups.iter().filter(|group| !group.iter().all(|bank| folded.contains(bank))).collect();
+        let may_fold = |bank: &&usize| !folded.contains(*bank) && !kept_open.contains(*bank);
+        let still_open: Vec<&Vec<usize>> = groups.iter().filter(|group| group.iter().any(|bank| may_fold(&bank))).collect();
         let next = still_open
             .iter()
             .find(|group| !fits(&[column(banks, group, folded)]))
             .or_else(|| still_open.iter().find(|group| !group.iter().any(|bank| banks[*bank].guarded)))
             .or(still_open.first());
-        folded.extend(next?.iter());
+        let next: Vec<usize> = match next {
+            Some(group) => group.iter().filter(may_fold).copied().collect(),
+            // not a limit: the first bank that is still open
+            None => vec![*groups.iter().flatten().find(|bank| !folded.contains(bank))?],
+        };
+        folded.extend(next);
     }
 }
 
@@ -329,7 +367,14 @@ fn put_titles(of: &ConsoleOf, titles: Titles, places: &mut Places) {
 }
 
 fn put_strips(of: &ConsoleOf, space: &Space, under: u32, places: &mut Places) {
-    let wanted: Vec<&String> = of.strips.iter().filter(|strip| of.channels.iter().any(|channel| channel.address == **strip && channel.fitted)).collect();
+    let wanted: Vec<&String> = of
+        .changes
+        .strips
+        .as_ref()
+        .unwrap_or(&of.strips)
+        .iter()
+        .filter(|strip| of.channels.iter().any(|channel| channel.address == **strip && channel.fitted))
+        .collect();
     let rest = space.rows.saturating_sub(under);
     let strips = (rest / 3).min(wanted.len() as u32); // not a limit: as many as there is room for
     let high = rest.checked_div(strips).map_or(0, |rows| rows.min(6)); // not a limit: 5.6 has no higher strip
@@ -348,15 +393,20 @@ pub fn stands(of: &ConsoleOf, rules: &ConsoleRules) -> Stands {
 
     let mut places = Places::default();
     let space = regions(of, [count(across), count(down)], rules.gate_limits, &mut places);
-    let bank = |bank| {
-        let all = in_order(of, bank);
+    let rows = rearranged(of);
+    let bank = |rows: &Rows| {
+        let all = rows.concat();
         let lines = all.iter().filter(|channel| keeps_its_line(channel)).map(|channel| Spot::Face(channel.address.clone())).collect();
-        Bank { open: open(of, bank), lines, guarded: all.iter().any(|channel| channel.face == Face::Guarded) }
+        Bank { open: open(of, rows), lines, guarded: all.iter().any(|channel| channel.face == Face::Guarded) }
     };
-    let banks: Vec<Bank> = of.banks.iter().map(bank).collect();
-    let groups = groups(of);
-    let mut folded = BTreeSet::new();
-    let columns = columns(&banks, &groups, &space, &mut folded);
+    let banks: Vec<Bank> = rows.iter().map(bank).collect();
+    let groups = groups(of, &rows);
+    let by_hand = |folded: bool| -> BTreeSet<usize> {
+        let last = |bank: &BankOf| of.changes.folded.iter().rev().find(|(id, _)| *id == bank.id).map(|(_, folded)| *folded);
+        (0..of.banks.len()).filter(|i| last(&of.banks[*i]) == Some(folded)).collect()
+    };
+    let mut folded = by_hand(true);
+    let columns = columns(&banks, &groups, &space, &mut folded, &by_hand(false));
     let (titles, height) = match &columns {
         Some(columns) => (put_columns(&banks, columns, space.top, &folded, &mut places), highest(columns)),
         None => put_list(&banks, &groups, &space, &mut places),

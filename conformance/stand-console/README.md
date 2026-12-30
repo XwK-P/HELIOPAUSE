@@ -17,6 +17,7 @@ The first judges two checks by the register. The second runs the tests of one fi
 | `tests/shapes/prints.rs` | CON-01, on one machine. Several are compared by [`same-bits`](../same-bits) |
 | `tests/shapes/markings.rs` | ART-31, ART-34 |
 | `tests/shapes/console.rs` | PAC-17, PAC-20 |
+| `tests/shapes/changes.rs` | PAC-19, as far as `layout_console` and `change` decide it |
 | `tests/extremes` | CON-03 |
 
 What a test compares with is worked out in `src/` from the documents alone: the profiles (`contour`), walls of the same thickness (`solid`, `outline`), and the steps of the Console (`console/steps`). Those steps are checked against `data/places.txt`, which `check_procedures.py rects` prints. When the document changes, print it again.
@@ -34,6 +35,7 @@ What a test compares with is worked out in `src/` from the documents alone: the 
 - **`fill`** begins at the lowest place that holds anything or above it, ends with the full part, and has at least one height between. Every entry is exact.
 - **`stations`** may lie anywhere. A test only judges those that cut one wall between its two ends, and wants at least one.
 - **`is_real_mark`** gets the words as they stand on a part, a whole sentence too. `data/real-marks.txt` is a sample and no blocklist.
+- **What the player changes** (procedures 5.8) is kept in the order in which it was done. `Moved.row` and `Moved.place` count from 1, as in the file, and `ChannelAnchor.row` from 0. The annunciators keep the order of 5.4 without the changes.
 - **A place on the Console is only asked by its name.** The order of `places` is free. Nothing may stand there twice.
 
 **The family files** are judged through the shape that comes out of them. `base.liquid-engine` and `base.tank` need the parameters and the names of the parts of docs/design/articles/03 and 04, and the points to attach to. `data/finch.family.toml` has to be read as well.
@@ -55,5 +57,6 @@ Whoever reviews the code reads it for these.
 - **Between the ends, a wall that is up to 0.1 mm too thick or too thin.** BEN-21 measures it at both ends and where its two sides are closest.
 - **A digit that is high enough and hard to read,** because its strokes are thin or its ground has the same color. The test knows only where paint is. That digits differ is a rough measure.
 - **Words other than digits** on a part, and marks that only look like a real one.
-- **The Console:** a list that scrolls (step 10), what `change` does, the order of the faces one step closer, and the sentences for the player. PAC-19 and the tests of the Console come next.
+- **The Console:** a list that scrolls (step 10), the order of the faces one step closer, and the sentences for the player.
+- **Of the player's changes:** an instrument that is moved twice, a row that has lost its last instrument, and strips of a channel that isn't there. The document doesn't say what happens to the numbers of the rows then.
 - **What is random in a run** only shows by chance: CON-01 asks for each part four times.
