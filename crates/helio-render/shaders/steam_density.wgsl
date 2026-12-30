@@ -59,24 +59,26 @@ fn eddy_size(p: vec3f) -> f32 {
 }
 
 // Eddies wind the billows up: each place is looked up a little aside, by a vector that turns within a billow's size. It
-// belongs to the layer, and so it goes with the air.
+// belongs to the layer, and so it goes with the air. The looks keep their scale and `eddy` only weighs them, or the
+// pattern would swim where the billows grow.
 fn bent(q: vec3f, eddy: f32, blur: f32) -> vec3f {
-    let size = clamp(0.8 * eddy, 0.6, 5.0);
-    let at = q / (size * 5.0);
-    let level = log2(max(blur / (size * 5.0) * f32(textureDimensions(billows).x), 1.0));
-    let turn = vec3f(textureSampleLevel(billows, linear_repeat, at, level).x,
-        textureSampleLevel(billows, linear_repeat, at.yzx + 0.37, level).x,
-        textureSampleLevel(billows, linear_repeat, at.zxy + 0.71, level).x);
-    return (turn - MIDDLE) * size * 0.42;
+    let at = q / (2.0 * TILE);
+    let level = log2(max(blur / (2.0 * TILE) * f32(textureDimensions(billows).x), 1.0));
+    let x = textureSampleLevel(billows, linear_repeat, at, level) - MIDDLE;
+    let y = textureSampleLevel(billows, linear_repeat, at.yzx + 0.37, level) - MIDDLE;
+    let z = textureSampleLevel(billows, linear_repeat, at.zxy + 0.71, level) - MIDDLE;
+    let sizes = 0.4 * TILE * vec4f(1.0, 0.5, 0.25, 0.125);
+    let far = sizes * sqrt(sizes / min(eddy, 0.4 * TILE)) * smoothstep(vec4f(1.8 * eddy), vec4f(0.6 * eddy), sizes);
+    return BEND * vec3f(dot(x, far), dot(y, far), dot(z, far));
 }
+const BEND: f32 = 0.6;          // tuned by judgment to the test stand in the photographs of docs/direction/references
 
-// How far the billows at `place` stand out from the average, in one look at the tile where the air now there was when the
-// layer was laid down.
+// How far the billows stand out from the average at `place`, which is where the air was when the layer was laid down.
 fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
     var bend = vec3f(0.0);
     if FINEST { bend = bent(place, eddy, blur); }
     // The large billows bend less, and the finer ones on them more.
-    let q = place + 0.35 * bend;
+    let q = place + 0.3 * bend;
     let texels = f32(textureDimensions(billows).x) / TILE;
     let lump = TILE / 5.0;
     let sizes = lump * vec4f(1.0, 0.5, 0.25, 0.125);
@@ -97,9 +99,9 @@ fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
     }
     // Large billows keep a smooth face, and tear at their rims.
     var torn = 1.0;
-    if FINEST { torn = mix(1.0, 0.35, smoothstep(-0.2, 0.9, sum / sqrt(total))); }
+    if FINEST { torn = mix(1.0, 0.45, smoothstep(-0.2, 0.7, sum / sqrt(total))); }
     if blur < 0.4 {
-        let r = place + bend;
+        let r = place + 0.6 * bend;
         let turned = vec3f(r.x * 0.8 + r.z * 0.6, r.y, r.z * 0.8 - r.x * 0.6) + 3.1;
         let fine = textureSampleLevel(billows, linear_repeat, turned * FINE / TILE, log2(max(blur * FINE * texels, 1.0)));
         let small = sizes / FINE;
@@ -108,7 +110,7 @@ fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
         total += dot(b, b);
     }
     if FINEST && blur < 0.08 {
-        let r = place + 1.3 * bend;
+        let r = place + 0.9 * bend;
         let turned = vec3f(r.y, r.x * 0.6 + r.z * 0.8, r.z * 0.6 - r.x * 0.8) + 9.7;
         let folds = textureSampleLevel(billows, linear_repeat, turned * FINE * FINE / TILE, log2(max(blur * FINE * FINE * texels, 1.0)));
         let b = pow(sizes / (FINE * FINE) / eddy, vec4f(SLOPE));

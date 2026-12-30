@@ -76,7 +76,12 @@ impl SteamMarch {
         let air_layout = gpu.layout("steam air", ShaderStages::COMPUTE, &air_binds(&parts));
         let around_layout = gpu.layout("steam around", ShaderStages::FRAGMENT, &around_binds(&parts));
         SteamMarch {
-            march: gpu.compute_with(&gpu.shader("steam_march"), "march", &[frame_layout, &march_layout, &light.read_layout], &steam.quality.constants()),
+            march: gpu.compute_with(
+                &gpu.shader("steam_march"),
+                "march",
+                &[frame_layout, &march_layout, &light.read_layout],
+                &[("FINEST", f64::from(u8::from(steam.quality.finest)))],
+            ),
             share: gpu.compute(&gpu.shader("steam_air_share"), "share_air", &[frame_layout, &share_layout, &light.read_layout]),
             air: gpu.compute(&gpu.shader("steam_air_smooth"), "smooth_air", &[frame_layout, &air_layout, &light.read_layout]),
             march_layout,

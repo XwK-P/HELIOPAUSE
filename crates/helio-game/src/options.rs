@@ -24,7 +24,7 @@ heliopause [options]
                          in the environment chooses how Windows talks to the graphics card
   --reduced-motion       a camera that stays put, and a short fade in place of the take's push
   --reduced-flash        brightness on the screen rises slowly, never at once
-  --quality NAME         minimum, recommended or high; the menu offers the same. A benchmark takes its own
+  --quality NAME         minimum, recommended, high or ultra; the menu offers the same. A benchmark takes its own
   --quick                coarse steam and shadows, for checks without a graphics card
   --out FOLDER           where results go, instead of Documents/HELIOPAUSE
   --seed N               another night: its gusts, flicker and instrument noise
@@ -141,7 +141,7 @@ fn number<T: std::str::FromStr>(s: &str) -> Result<T, String> {
 }
 
 fn quality(s: &str) -> Result<usize, String> {
-    QUALITIES.iter().position(|(name, _)| name.eq_ignore_ascii_case(s)).ok_or(format!("{s} is not minimum, recommended or high"))
+    QUALITIES.iter().position(|(name, _)| name.eq_ignore_ascii_case(s)).ok_or(format!("{s} is not minimum, recommended, high or ultra"))
 }
 
 fn size(s: &str) -> Result<[u32; 2], String> {

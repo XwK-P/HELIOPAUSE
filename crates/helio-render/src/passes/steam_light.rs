@@ -5,7 +5,7 @@ use wgpu::*;
 
 use super::shadows::Shadows;
 use super::steam::{Steam, dispatch};
-use super::steam_grid::{SteamGrid, cell_count};
+use super::steam_grid::cell_count;
 use crate::frame::FrameUniform;
 use crate::gpu::{Bind, Gpu};
 use crate::profile::Work;
@@ -64,10 +64,9 @@ impl SteamLight {
         });
 
         let f = &steam.fields;
-        let axes = gpu.buffer_with("steam light axes", bytemuck::cast_slice(&SteamGrid { cells: size, ..steam.grid }.axes()), BufferUsages::STORAGE);
         let binds = [
             Bind::Uniform(&f.uniform),
-            Bind::Storage(&axes),
+            Bind::Storage(&f.axes),
             Bind::Tex(&f.flow, d3),
             Bind::Tex(&f.cover, d3),
             Bind::Depth(&shadows.maps, TextureViewDimension::D2Array),

@@ -42,7 +42,7 @@ struct March {
     steps: u32,
     lit: f32,       // how much this billow let through to the last step,
     second: f32,    // and how much the next one shaded it,
-    third: f32,     // and one farther toward the light
+    third: f32,     // and the one after that
 }
 
 fn cross_box(origin: vec3f, dir: vec3f) -> vec2f {
@@ -69,6 +69,16 @@ fn hides(q: vec3f, reach: f32, footprint: f32) -> f32 {
 const FACING: f32 = 0.25;
 const FINEST_SHADE: f32 = 0.26;    // m; from here on `billow_layer` drops its third look
 
+// How deep the shade between the billows is, and what lies in the light stands out by as much: the cloud sends the same
+// light to the camera on the whole. Tuned to the finest billows beside photographs of test stands.
+override SHADED: f32 = select(0.7, 0.92, FINEST);       // share of the light that the next billow takes at most
+override UNLIT: f32 = select(0.3, 0.1, FINEST);         // what is left of the scattered light deep between billows,
+override CREST: f32 = select(1.0, 1.3, FINEST);         // and what a crest in the light gets of it
+override LARGEST: f32 = select(0.4, 0.9, FINEST);       // how one-sided the light may get on the largest billows,
+override SMALLEST: f32 = select(0.85, 0.92, FINEST);    // and on the smallest
+override BEHIND: f32 = select(0.3, 0.4, FINEST);        // as a share, where no light comes straight
+override BRIGHT: f32 = select(1.0, 1.28, FINEST);
+
 // Light sent toward the camera by steam at `p`, per unit of extinction.
 fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> vec3f {
     let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb * frame.steam_lit;
@@ -94,19 +104,18 @@ fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Lo
         if FINEST { (*m).third = hides(p + l * 1.5 * eddy, eddy, 0.2 * eddy); }
     }
     let second = max((*m).second, 0.9 * (*m).third);
-    let shadow = lit * (1.0 - select(0.7, 0.85, FINEST) * second);
-    let relief = mix(mix(1.0, select(0.3, 0.18, FINEST), second), select(1.0, 1.1, FINEST), lit) * (1.0 - 0.35 * (*m).third * one_sided);
+    let shadow = lit * (1.0 - SHADED * second);
+    let relief = mix(mix(1.0, UNLIT, second), CREST, lit) * (1.0 - 0.5 * (*m).third * one_sided);
     let c = dot(l, dir);
     let phase = 0.3 * forward(c, 0.8 * one_sided) + 0.7 * forward(c, 0.25 * one_sided);
     let fold = mix(0.35, 1.0, smoothstep(0.0, 0.7, here.crest));
     // On the cloud's far side no light comes straight, and what has wandered through reaches every side of a billow.
     let straight = luminance(sharp) / max(luminance(sharp) + 0.3 * luminance(soft), 1e-9);
     // The light grid itself knows the shade behind the largest billows, so little is added there.
-    let most = select(mix(0.85, 0.4, large), mix(0.9, 0.75, large), FINEST);
-    let sided = min(one_sided * 1.6, most) * mix(select(0.3, 0.4, FINEST), 1.0, straight);
+    let sided = min(one_sided * 1.6, mix(SMALLEST, LARGEST, large)) * mix(BEHIND, 1.0, straight);
     // Its creases are what shapes it there, and in the shade of another billow.
     let shape = mix(mix(0.3, 1.1, smoothstep(0.2, 0.95, here.crest)), fold, straight * shadow);
-    return shape * soft * relief * mix(1.0, shadow, sided) * 1.5 + fold * sharp * phase * shadow;
+    return BRIGHT * (shape * soft * relief * mix(1.0, shadow, sided) * 1.5 + fold * sharp * phase * shadow);
 }
 
 struct Found { t: f32, look: Look }
