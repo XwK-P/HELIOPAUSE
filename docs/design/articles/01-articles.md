@@ -191,7 +191,7 @@ All work is paid in hours of labor (GDD 7.4), and the Bench shows it before the 
 | `[work.firing]` | Before every firing | 3.10 | 4.9 |
 | `[work.turnaround]` | After every firing | 3.10 | 4.9 |
 
-**From hours to days.** An entry adds its hours to the job of the same name, together with the hours of the other parts and of the Site (5.7). A job then takes its hours divided by what its crew works in a day, and not less than the shortest time the Site gives for it. Jobs on the stand follow one another. A build is one job, `build`, in the assembly building: all entries of `[work.build]` with the drawings and tools.
+**From hours to days.** An entry adds its hours to the job of the same name, together with the hours of the other parts and of the Site (5.7). A job then takes its hours divided by what its crew works in a day, and not less than the shortest time the Site gives for it. Jobs on the stand follow one another. A build is one job, `build`, in the assembly building: all entries of `[work.build]` with the drawings and tools. With a second bay the parts of a vehicle are built side by side, each in the bay that is free first (SIT 5.4). The vehicle is ready with the last of them, and that is the day the Bench shows.
 
 **The first unit of a block costs more.** It pays for new drawings and tools: 0.8 times the hours that every changed subsystem takes in the new block, compared with the nearest block that has been built. "Nearest" is the block that leaves the fewest hours to pay. On the supplied engine, holes of 2.5 mm change the chamber alone and add 1,082 hours to an engine of 5,365. A chamber pressure of 20 bar changes everything and adds 3,721 to 5,220. Assembly changes in no block, so it is never in this sum.
 

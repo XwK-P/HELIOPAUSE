@@ -938,7 +938,7 @@ Crew are named people (sections 2.3 and 9.4).
 - **Joining.** How people join the Crew, and how many, is for the Crew document (section 7.12).
 - **Dose.** Every Crew member has a lifetime dose budget. The Margin Sheet shows what a flight will spend of it before Commit, and anyone who reaches the budget is not assigned to another flight.
 - **Careers.** A flying career ends at the Console or in command of a Site. A veteran there widens no Envelope (section 7.3).
-- **Loss.** When a Crew member is lost, an Inquiry opens. The Crew and Record documents should apply four defaults. The Article blocks involved are grounded for crewed flight until the Inquiry closes. It closes when the player accepts a finding and Commits to a corrective action: a design change (a new block), a Procedure change, or a signed statement that the cause is understood and accepted. Crews already flying a grounded block continue, and the player is alerted. Uncrewed flights continue at the player's discretion.
+- **Loss.** When a Crew member dies, an Inquiry opens. The Crew and Record documents should apply four defaults. The Article blocks involved are grounded for crewed flight until the Inquiry closes. It closes when the player accepts a finding and Commits to a corrective action: a design change (a new block), a Procedure change, or a signed statement that the cause is understood and accepted. Crews already flying a grounded block continue, and the player is alerted. Uncrewed flights continue at the player's discretion.
 
 ### 7.7 Life support intent
 
@@ -1208,7 +1208,7 @@ Three samples of the voice, with placeholder names and values.
 
 Callouts, Inquiries and Chronicle entries are templated from simulation facts (section 10.1), so the voice lives in which facts a template selects and where it stops.
 
-The dryness is for hardware. When Crew are hurt or lost, the text states the facts plainly and attempts no humor.
+The dryness is for hardware. When Crew are hurt or die, the text states the facts plainly, says "died" and not "lost", and attempts no humor.
 
 ### 9.3 Where affection comes from
 
@@ -1231,7 +1231,7 @@ There are no faces, so tenderness (section 1.4) has four other sources.
 - No face is shown anywhere: not in a cockpit, not in a service record, not on a patch (section 10.1 gives the reason).
 - The art direction document must say how one suited figure is told from another without a face.
 - There are no cutscenes, performed scenes or walkable interiors (section 11.3).
-- The loss of a Crew member is reported on the loop and in the Record (section 7.6). No injury or death is shown.
+- The death of a Crew member is reported on the loop and in the Record (section 7.6). No injury or death is shown. In the frame in which the person through whom the player acts can't act any more, the picture goes to that flight's Console on the ground. Afterward the Record lists what would have changed the outcome, as after every failure.
 
 ### 9.5 Visual direction and the meaning of "AAA"
 

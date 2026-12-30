@@ -13,6 +13,7 @@ The Bench is the place where the player designs (GDD 2.5). It draws, and does no
 | **The Margin Sheet** | 1.6 | its head, and the first three lines that are past or close. The rest are counted: "and 5 more past their limits" |
 | **The Lines** | The predicted traces of the plan, each with its band: at first chamber pressure, thrust, throat wall, and both levels. Any channel of the Console can be added | yes |
 | **The bill** | Work and days: to build this unit, to the next firing, and for a firing and its turnaround, with the date on the calendar | its totals |
+| **What is booked** | Each unit, firing and flight that is booked for this design, with its name, its line and its controls (SIT 1.6). Only in a campaign, and only until the Manifest appears with the first hand-over (SIT 1.1) | the name and line of the one that comes next |
 | **What a test would teach** | 2.6 | in reach |
 | **The Commit to build** | 2.7 | in reach |
 | **To the stand, to the Simulator** | Two controls that take article, unit and plan along. The Commit that starts the count, and mounts what isn't on the stand yet, is on the Console (5.4) | yes |
@@ -82,7 +83,7 @@ A result can be **held**. It then carries a small lock in the color of the hand,
 |---|---|---|---|
 | **It closes** | Every line is within its limit, or close to it | Shows it | Yes |
 | **It is past a limit** | The center of at least one line is past its limit | Shows it all the same: the figures, the Lines as in 2.2, and one sentence for the worst line: "The alcohol runs out 39 s after the start." | **Yes,** and fired. The Commit names the lines that are past |
-| **It doesn't go on this stand** | One of the three reasons of 5.1 | Shows everything about each part, says the reason in one sentence, and shows no Lines and no bill for a firing, because there can't be one | Yes. It can't be mounted here |
+| **It doesn't go on this stand** | One of the three reasons of 5.1 | Shows everything about each part, says the reason in one sentence, and shows no Lines and no bill for a firing, because there can't be one | Yes, if a bay takes it (7.7). It can't be mounted here |
 | **No engine closes** | One of the reasons of 3.7 or 4.6 | Keeps the last design that closed on the drawing and the sheet, in dim ink, shows every reason that holds, one sentence each, and offers the nearest value that closes | No, there is nothing to build |
 
 The differences matter. "Past a limit" is the agency's expectation, and the player may think it wrong or want to see it happen. "No engine closes" is arithmetic, and nobody can weld it. An engine too large for this stand is a good engine that waits for a larger one.

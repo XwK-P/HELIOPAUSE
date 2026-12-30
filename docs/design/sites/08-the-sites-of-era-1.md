@@ -16,7 +16,7 @@ GDD 7.9 wants all of this on the Manifest, by setting parameters, and paid in wo
 | Close | Nothing | When nothing stands there any more, see below |
 | Open again | 10,000 h, at least 90 days | As for founding |
 
-- **Everything can be founded from the first day.** No Site asks for a date, as CAM 2.7 wants it, and none for a fact or a Study either. That is ours. What holds a player back is that a pad for 300 t takes 40 builders 466 days, and that nothing they could fly fills it.
+- **Everything can be founded from the first day.** No Site asks for a date, a fact or a Study (CAM 2.7). What holds a player back is that a pad for 300 t takes 40 builders 466 days, and that nothing they could fly fills it.
 - **While it is changed it stays in use,** because the new part is built beside the old. An exception would be a gap in the line that nobody planned.
 - **Sizes grow by a quarter at most** over what the place was last built with, by founding or anew (F): thrust, run time, mass, height, diameter, flows and what a ship lifts. The ground and the towers bear no more. That is why more than that costs a new one. An antenna doesn't grow by quarters at all: every larger one is a new one.
 - **What is only fitted** can be anything at any time: a receiver, a loop, a transmitter, access for a crew, storage for hydrogen, a training building.
@@ -122,7 +122,7 @@ What the reference agency founds, when and why. Which Sites there are and why th
 | 6 | Recovery ship | 5 t | The nose came down where nobody was |
 | 6 | Downrange station | 9 m | The signal ended at the horizon |
 | 7 | Second pad | 45 t, 30 m | The launcher is taller than the first pad takes |
-| 7 | Second bay | 45 m, 4 m | It is taller than the first bay too. The player who thinks ahead builds it for the next one as well |
+| 7 | Second bay | 45 m, 4 m | The building and not the pad holds the flights back (3.6). The player who thinks ahead builds the bay so large that the parts of the next launcher fit too |
 | 7 | Second downrange station | 9 m | A satellite is over one station for six minutes |
 | 10 | Second stand, for a whole stage | 4,000 kN | Five engines on one frame, 3.3 MN together (BEN 7.11) |
 | 10 | The first pad, built anew and larger | 300 t, 45 m | The capsule launcher weighs 265.7 t (BEN 7.11) |
@@ -176,7 +176,7 @@ Our script plays the ladder of CAM 2.4 on the people of document 5, with the fli
 
 - **A ship is a Site that moves.** Its place is a point at sea, set in the plan of a flight: "Where the ship waits". By itself that is the middle of the band in which the capsule comes down.
 - **It makes 15 knots, 28 km/h,** so it covers about 650 km in a day. "The ship is in place" is a row of the gate of a flight that needs it, and its forecast knows when it will be.
-- **It finds and lifts** what comes down within 650 km inside of 24 hours, if the capsule is no heavier than it lifts. Farther off it takes longer by the same speed. Two ships have an area each. In CAM 2.7 a ship grows by its search range. Here a second ship does that, and what one lifts is its value.
+- **It finds and lifts** what comes down within 650 km inside of 24 hours, if the capsule is no heavier than it lifts. Farther off it takes longer by the same speed. Two ships have an area each. So a ship grows by what it lifts, and whoever wants to cover more sea founds a second one (CAM 2.7).
 - **How long until the next pass in reach.** From an orbit 220 km up, at 32.5°, a capsule waits at most 17 hours for a path that comes within 650 km of one ship at 25° N, and 19 if the ship lies at 30° N. It is 13 with two and 9 with three, in the Atlantic, near Hawaii and in the western Pacific at 25° N (our script). The document on the crew uses these for "a way home exists": the next pass comes before air, water or power run out.
 
 ## 8.8 For the crew
@@ -271,5 +271,5 @@ values   = { noise = { least = "1000 K", start = "1000 K", greatest = "20 K", be
 
 - **What the player founds** is kept in the World as the pattern's id, the values that differ from it, the sizes that it was last built with, its place, its name, the minute it was opened and whether it is closed. Without the sizes it could grow by a quarter again and again.
 - **Founding, changing and opening again are entries** of the schedule, kind `site`, place `builders`, with the states of a `build`.
-- **Two rows more for 1.6,** from the campaign on: 30, `waiting`, "Waits for {Site}. It opens on {date}.", which stands before row 13. And 31, `held`, "Held: {Site} is closed.", which stands before row 7.
+- **Two rows more for 1.6,** from the campaign on: 30, `waiting`, "Waits for {Site}. It opens on {date}.", which stands before row 13, and for a `build` that waits for its bay before row 28. And 31, `held`, "Held: {Site} is closed.", which stands before row 7.
 - **Stores:** only nitrogen has a store in Era I (3.2). Propellants are always there, but for liquid hydrogen, which needs the storage of 8.3 at the stand or the pad. Without it the line says "This pad has no storage for liquid hydrogen." Stores that run out begin with depots and stations.

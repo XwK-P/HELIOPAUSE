@@ -65,7 +65,7 @@ The number changes when a Commitment is kept or missed and when Pace is changed,
 ## 5.4 Which work goes on side by side
 
 - **A crew does one job at a time.** Jobs overlap only between crews.
-- **A unit goes to the bay that is free first,** and to the one with the lower number if both are. It has to fit: a part goes only to a bay that is high and wide enough for it. If the player has named a bay, it waits for that one.
+- **A unit goes to the bay that is free first,** and to the one with the lower number if both are. It has to fit: a part goes only to a bay that is high and wide enough for it. If the player has named a bay, it waits for that one. If no bay that stands takes it, it waits for one that is being built (row 30, 8.10). If there is none of those either, it can't be ordered (BEN 7.7).
 - **With two bays a vehicle is built in both.** Its parts are taken in the order of 1.9, each by the bay that is free first. With one bay nothing changes.
 - **A flight names a pad, or "any pad".** With "any" each test takes the pad that bears it and on which it can stand ready first by the forecast, and the one with the lower number if two are equal. That is settled when its first job begins. Until then the test stands in the line of each pad that bears it, and each forecast settles it anew, so a pad that opens in between is used. Then it leaves the other lines, and the next test of its entry goes into them (1.4). So an entry with many tests (9.2) is spread over all pads, and several of its tests are got ready side by side.
 - **Studies come one after another,** in the order in which they were booked. So do the works of the builders. The player can move both in their lines, as in 1.11, until they have begun.

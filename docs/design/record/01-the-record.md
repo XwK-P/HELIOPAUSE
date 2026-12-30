@@ -4,7 +4,7 @@ The Record is the fourth of the four places (GDD 2.5). The player goes there to 
 
 This document says what gets into it, when, and what comes out again with a rewind. It is written for a campaign of decades. Where the Stand needs only a part, it says which.
 
-One example runs through this folder. Engine number 7 of block 1 fires for 30 s on the evening of 1 January 1951. That is firing 7, since six were made before the campaign (6.7). On 6 January the player fires it again with a plan of 70 s and the supplied load, and loses it after 59.1 s. That is firing 8.
+One example runs through this folder. Engine number 7 of block 1 fires for 30 s in the first hour of 1 January 1951. All times here are UTC, and at the stand it is still the evening before ([design of Sites, 5.7](../sites/05-people-and-work.md#57-the-first-weeks)). That is firing 7, since six were made before the campaign (6.7). On 6 January the player fires it again with a plan of 70 s and the supplied load, and loses it after 59.1 s. That is firing 8.
 
 ## 1.1 What is in it
 

@@ -119,7 +119,7 @@ Eras II to V aren't designed here. These are the things that the data and the ru
 | SIT-19 | What the Manifest gives away: the reference campaign stopped at 30 moments, each time when the predicted runs of all entries are there. Then the panel of a promise empty, then with each letter, each pair of letters and each word of the ten goals written in it, the suggestions, and the list of Studies | The ten firsts: 0 are offered that don't hold, but those that an entry's plan would bring and those whose own word of 6.1 is written in full. Of the other facts 0 names. The list of Studies is that of 7.3. Three suggestions at most, none without a date in the sky or in the forecast but the very first | CAM 1.2, 1.3, 1.7, 6.6, 7.3 | Headless mission |
 | SIT-20 | A promise and a gate: ten flights of the reference campaign, each with no promise, with one that it would keep, and with one that it would miss and whose last day comes after it, so that the number of people is the same until then | The same questions, answers, certification and run: 0 differences. The words of no gate, no scrub and no first page of a loss hold a promise | CAM 1.7, rule 5 | Headless mission |
 | SIT-21 | Studies: each of the nine in a World where it lacks nothing and in one where it lacks one thing, and the five of the second table of 7.3 where they lack two. The list on the first day. Then each begun, struck half way, gone on with, and ended, with another behind it | A line with "Begin", a line without a control, no line. Four lines on the first day. It ends when its hours are done, and none are lost: 0 differences. What it opens is open in that minute and not before, and Run Ahead stops | 7.2 to 7.4 | Component test |
-| SIT-22 | Sites: each kind of 8.3 founded with its least, its starting and its greatest values, then with a size grown by a quarter, by a quarter once more, and by more, with what is fitted changed, closed and opened again. One struck half way and gone on with, and one struck and begun with other values. Row 8 of 9.4 | Hours and least days by the formulas of 8.3 to 0.1%, and for a change by 8.1. The second quarter on top of the first counts as more, and what is fitted is never paid for twice. A value that would get worse is refused. Its crew counts from the minute it opens until the minute it is closed. What was done counts only for the same values. Each entry that named a closed Site is held with row 31: 0 differences | 8.1, 8.3, 5.5, 9.4 | Component test |
+| SIT-22 | Sites: each kind of 8.3 founded with its least, its starting and its greatest values, then with a size grown by a quarter, by a quarter once more, and by more, with what is fitted changed, closed and opened again. One struck half way and gone on with, and one struck and begun with other values. Row 8 of 9.4. With one bay that is higher and one that is wider, a part ordered that fits into neither, though each of its measures alone is inside one of them, and once more while a bay that takes it is being built | Hours and least days by the formulas of 8.3 to 0.1%, and for a change by 8.1. The second quarter on top of the first counts as more, and what is fitted is never paid for twice. A value that would get worse is refused. Its crew counts from the minute it opens until the minute it is closed. What was done counts only for the same values. Each entry that named a closed Site is held with row 31: 0 differences. The part can't be ordered at first. Then it waits for that bay, and its work begins in the minute in which the bay opens | 8.1, 8.3, 5.4, 5.5, 9.4 | Component test |
 | SIT-23 | The calendar, from the output of `check_agency.py --table`. It has the two orders of work with the hours of each job, as they are and with half more work. And for each row of 6.5 and 9.1 its pace, its order of work, which job's end keeps a promise and which misses one, and the day of each rung. The core plays the twelve rows by its own rules | Each rung on the day that this output has for it, within 1 day: the core plays whole minutes and the script none, and the longest chain has under a thousand jobs. In the first row, first orbit, first return and capstone lie in the years of CAM 1.6 | That output, CAM 1.6 | Component test |
 | SIT-24 | The file of each launch site: the made file worked out anew from the Earth as it ships. Then 100 areas drawn by seed for stages and 100 for capsules | The made file is the shipped one: 0 differences. At Cape Canaveral the open directions begin within 8 degrees of 37 and end within 8 degrees of 114. Whether an area is sea is what its 1,000 points of 8.9 say, each looked up in the map by itself: 0 others. Each position within 0.01 degree of CAM's, each temperature within 0.5 K of its source | The range's own directions (8.9), CAM 2.7 | Component test |
 | SIT-25 | Fifty flights for one decision: one delegated entry for "any pad" with 50 tests of `base.first-hop` and a `gap` of 7 days, each flight taken as 20 days long, all units built. 400 people, three pads, all days inside. There a flight takes 12.55 days until it is ready, so two are got ready at once | One hand-over and 0 other acts. Each liftoff is 7 days after the one before: 0 others. The clock stops 0 times, and the forecast is what happens. A forecast of 400 entries stops at most 20 times for each test in it (F), where a stop is a moment at which it looks who can go on | 9.2, 5.4, GDD 6.4 | Component test |
@@ -163,46 +163,20 @@ IFC-26 checks the two dates of the big antenna and the probe on one row. REC-45 
 | 5. Help: work or outcome? | Not Help. Pace is a Rule (GDD 8.1) | Not Help | Not Help |
 | 6. Feel-review time | None | One moment: "Kept" for the first time, with the people that come | None |
 
-## 9.8 What this half needs from others
+## 9.8 What this half needed from others
 
-**The campaign**
+All of it stands in their documents now:
 
-- **CAM 1.3, the list of Studies:** eight of the nine ask for a single fact, so the rule "lack exactly one fact" shows nearly all of them on the first day. 7.3 counts a Study as a fact where nobody gets the fact without it. If that is right, one sentence in CAM 1.3 should say so.
-- **CAM 2.7, two rows of its table:** the assembly building also grows by a training building, from rung 10 on (8.8). And the ship grows by a second ship and not by a search range (8.7).
-- **CAM 2.7, "what the Record holds":** no Site of Era I asks for a fact here. Hours alone hold them back (8.1).
-
-**Articles and the Bench**
-
-- **`designers` and `builders`** in `[crews]` of the assembly building (BEN 5.3), 20 and 40 people with 8 h (5.1), and its height and diameter, 20 m and 2.5 m.
-- **The evening on which the campaign opens** (BEN 5.9) is that of 31 December by the Sun at the Site. In UTC, which the game shows, it is 1 January 1951 already (5.7).
-- **The room of two bays** in what the Bench predicts for a vehicle: its parts are built side by side (5.4).
-- **A place for the line of an entry** on the Bench until the Manifest appears (1.1): under the design of its engine or vehicle, with its name, its line and its controls.
-
-**Technical design**
-
-- **The schemas** `campaign-workforce/1` (5.8), `launch-site/1` (8.9) and `campaign-founding/1` (8.10), and that `people` in a Site file is a share (5.1).
-- **What a grade is read from** (5.8), in the list of what the World holds of the Record (document 04, section 2).
-- **Several tests of one entry that are got ready at once** (1.4), in document 02.
-- **`[position]` of a Site** that names a vehicle in place of a body, from Era II on (9.2).
-
-**The Record**
-
-- **The kind `reading`** of a promise asks a row of the Atlas for the width of its band (6.1). REC 9.2 has the rows.
-- **A fourth form of kind 15** in REC 10.2 for a promise that is dropped (6.1): "Dropped: {its own words}. {Name} had left before it was made."
-- **The evening of 1 January 1951** in REC 1 is that of 31 December at the Site, as above.
-- **REC 12's question** when a Commitment is made, kept and missed is answered in 6.7, and the reserves in 9.3.
-
-**Teaching**
-
-- **The first minute of a campaign** is 1 January 1951, 00:22 UTC (5.7), when it is dark at the Site. The example in TCH 3 has 21:00, when the Sun is up there.
-
-**The simulation**
-
-- **Land and sea** by 8.9: the class of the tile, and on a coast the height grid. SIM 09 has one class for each degree, which is too coarse for a coast by itself.
-
-**The interface direction** has the mark of a promise (IFC 4.4), and 2.2 gives it a row. The part "Studies" of the Manifest is in 2.1.
-
-**The crew** (the document is being written at the same time) has the training building, the trainers, the board and the ships as agreed (8.7, 8.8).
+| Document | Where |
+|---|---|
+| The campaign | CAM 1.3 and 2.7: the list of Studies, and how Sites grow |
+| Articles and the Bench | BEN 1.9, 2.1, 5.3, 5.9 and 7.7: two bays and what they take, what is booked for a design, the crews of the assembly building, the evening of the first day |
+| The technical design | 02, section 12, 04, section 2, and 06, sections 7 and 7.2: tests that are got ready side by side, people, what a grade is read from, and the files |
+| The Record | REC 1, 9.2, 10.2 and 12: the evening of the first day, the width of a band, a promise that is dropped |
+| Teaching | TCH 3: the dates in the log |
+| The simulation | SIM 09, SRF-M1: land and sea |
+| The interface direction | The mark of a promise (IFC 4.4), to which 2.2 gives a row |
+| The crew | The training building, the trainers, the board and the ships (8.7, 8.8) |
 
 ## 9.9 Open points
 
