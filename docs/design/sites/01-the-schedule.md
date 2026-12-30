@@ -59,15 +59,15 @@ These are what the World keeps. What follows from them isn't kept but worked out
 | Orders a unit | Bench | yes (BEN 1.9) | A `build`. For a vehicle one `build` for each part |
 | Starts a count on a stand | Stand, or its entry | yes (PAC 3.2) | A `firing`, started. If one stood on the Manifest for these units already, it is that one |
 | "To the pad" | Bench | yes | For each part without a unit a `build`. For each engine that hasn't fired its acceptance firing, unless an entry for each new unit will do it. Behind them the `flight` |
-| "Hand it over" on an entry | Manifest, Bench | no (PAC 11.5) | Nothing. The entry gets `starts = program` |
-| "Hand it over" under a verdict | Stand, Bench | no | The next entry in line that waits for this text gets `starts = program`, and keeps its units. If none waits, one is made, for each new unit of this block |
+| "Hand it over" on an entry | Manifest, Bench | yes, without a guard, because it can be taken back (PAC 11.5) | Nothing. The entry gets `starts = program` |
+| "Hand it over" under a verdict | Stand, Bench | the same | The next entry in line that waits for this text gets `starts = program`, and keeps its units. If none waits, one is made, for each new unit of this block |
 | "Another" on an entry that has ended | Manifest | only if a unit has to be built | The same once more, with the next unit |
 | Orders `teardown`, `overhaul`, `refit` or a sensor | Bench | as BEN has it | A `job` |
 
 - **"To the pad"** asks for one Commit for all of it, and its bill has every hour. The acceptance firings go to the smallest stand that bears the engine. The player may strike them (1.11), and then flies an engine that nobody has fired.
 - **One hand-over is for one entry.** If three wait for the same text, the other two have "Hand it over" beside their own names.
 - **The program books nothing by itself,** and it never starts what isn't certified (PAC 11.10).
-- **An engine's acceptance firing is a first** until its text is certified, like any other. From then on PAC 11.5 offers to hand it over.
+- **An engine's acceptance firing** is `base.static-fire` with 5 s in the plan (PAC 11.5). The player's own firings have certified that text, so it can be handed over from the second engine on.
 
 ## 1.4 The states
 
@@ -109,7 +109,7 @@ A `firing` or a `flight` has one word, which says who has to start it. The words
 
 - **"Certified" belongs to the text** and stands beside its name (PAC 11.1), on every entry whose first question has the answer yes. An entry without a word is one of these: the player may start it themselves, or press "Hand it over", which stands there.
 - **When the questions are asked** is in PAC 11.6. Between those moments the word stands still.
-- **Waivers can be signed from release 1 on.** Until then an entry with the word "Waiver" waits like one after "Not this one" (PAC 11.7): the player Commits it themselves, changes the plan, or strikes it.
+- **Waivers can be signed from release 1 on.** Until then an entry that would need one is a first, and waits for the player (PAC 11.7): they Commit it themselves, change the plan, or strike it.
 - **A `build` and a `job` have no word.** Nobody can fly them.
 
 ## 1.6 Its line
@@ -265,7 +265,7 @@ PAC 13.10 asks what an entry does that was handed over and whose unit is late.
 | "Go on" | While it is held by row 5 or 6 | The entry isn't held any more. With row 5 it takes the unit that was chosen |
 | "Another" | When it has ended | 1.3 |
 
-**None of these is a Commit** but the starting ones, and each shows the new dates of everything it moves before it is let go. While the player drags a mark or turns a value, the chart draws the forecast that would result, in outline over the one that holds.
+**Of these only "Hand it over" is a Commit,** beside the starting ones, and each shows the new dates of everything it moves before it is let go. While the player drags a mark or turns a value, the chart draws the forecast that would result, in outline over the one that holds.
 
 **Striking an entry:**
 
@@ -290,6 +290,7 @@ What is `under way` isn't struck but ended, at its place, by the ways of PAC 4.4
 **Which wind counts** at which moment is in PAC 11.6. Before release 1 there is no forecast: the wind of the day itself stands for it, as the balloon measures it.
 
 - **From release 1 on a waiver can end the waiting.** If the forecast has no day inside for the rest of the window, the program asks for one, at the latest 24 hours before the window ends (PAC 11.6). The entry is held by its window only when nobody has signed. This adds a line for that case, and changes nothing in the rules above.
+- **At the go the day is asked once more** (PAC 11.6). If the wind has risen past what is covered, the gate reads no go, and that is a no go like any other.
 - **A no go for another reason than the weather,** such as a tank that doesn't fill, is treated alike. The three in a row are there for that case.
 - **On a stand one no go is enough.** The weather has no say there, so a reading was wrong, and the next count would find it again. "Go on" puts the entry back in its place in the line, with all jobs before the fire.
 - **After a shutdown** the test is over and has its row. The vehicle stays on its pad, its engine has one start more, and the crew inspects it, puts in what has to be new and checks it out again (3.4). Meanwhile the entry is held, so that somebody looks at what stopped it. "Go on" lets the program try again.
