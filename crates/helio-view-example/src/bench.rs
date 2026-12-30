@@ -6,15 +6,15 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use helio_record::{Band, DefinitionHash, Estimate, Phrase, Place, Quantity, Said, Unit, Value, Work};
+use helio_record::{Band, DefinitionHash, Estimate, ObjectId, Phrase, Place, Quantity, Said, Unit, Value, Work};
 use helio_view::Given;
 use helio_view::bench::{
-    BenchView, Bill, BillLine, Design, DraftLine, Figure, Hours, Lesson, LimitRow, LineState, MarginLine, Narrowed, Offers, PartDesign, TextView, ValueView,
-    Verdict, Worked,
+    BenchView, Bill, BillLine, Design, DraftLine, Figure, Hours, Lesson, LimitRow, LineState, MarginLine, Narrowed, Offers, PartDesign, PartHolds, PartLine,
+    TextView, ValueView, Verdict, Worked,
 };
 use helio_view::console::LineId;
 
-use crate::article::{ASSEMBLY, BAR, ENGINE, NEXT_ENGINE, RPM};
+use crate::article::{ALCOHOL_BLOCK, ASSEMBLY, BAR, ENGINE, ENGINE_BLOCK, NEXT_ENGINE, OXYGEN_BLOCK, RPM};
 use crate::panels::quantity;
 use crate::{Recording, firing, length, moment};
 
@@ -220,6 +220,7 @@ fn view(long: bool) -> BenchView {
         from: Some(ASSEMBLY),
         block: Some(ASSEMBLY),
         hash: DefinitionHash(5),
+        parts: vec![part("engine", ENGINE_BLOCK), part("oxygen", OXYGEN_BLOCK), part("alcohol", ALCOHOL_BLOCK)],
         open: "engine".into(),
         values: values(),
         sensors: vec![range("engine", "chamber_pc", 2.0, [1.0, 3.0, 1.0]), range("engine", "pump_speed", 1.0, [0.0, 3.0, 1.0])],
@@ -244,9 +245,13 @@ fn view(long: bool) -> BenchView {
     }
 }
 
+fn part(name: &str, block: ObjectId) -> PartLine {
+    PartLine { part: name.into(), holds: PartHolds::Block(block) }
+}
+
 fn given(long: bool) -> Given {
     let firing = Recording::FirstFiring;
-    let drafts = Arc::new([DraftLine { name: "Block 1".into(), from: Some(ASSEMBLY), open: true }]);
+    let drafts = Arc::new([DraftLine { number: 1, name: "Block 1".into(), from: Some(ASSEMBLY), open: true }]);
     Given { place: Place::Bench, drafts, bench: Some(Arc::new(view(long))), ..firing.at(firing.times().last_picture + 60.0) }
 }
 

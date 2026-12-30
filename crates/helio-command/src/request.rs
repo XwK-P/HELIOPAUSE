@@ -12,8 +12,9 @@ use crate::Command;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Request {
-    /// For the next step. While the clock stands, the answer at a gate and an acknowledgment wait for the first step after it, and
-    /// every other command is dropped (docs/design/procedures/04, section 4.2).
+    /// For the next step. While the player has paused, the answer at a gate and an acknowledgment wait for the first step after it,
+    /// and every other command is dropped (docs/design/procedures/04, section 4.2). A clock that waits for a choice of the player,
+    /// as after a loss, takes every command. Whatever answers it lets the clock go on.
     Send(Command),
     /// How many seconds of the campaign go by in one of the player's. 0 is a pause.
     Rate(f64),
@@ -30,7 +31,7 @@ pub enum Request {
     Save(String),
     /// Back to what was kept under this name, after the campaign as it is now was kept under a name of its own. The drafts stay.
     Load(String),
-    /// Takes back the answer that was given at a gate while the clock stands. It acts only once the clock runs.
+    /// Takes back the answer that was given at a gate during a pause. It acts only once the clock runs.
     TakeBack,
 }
 
@@ -46,7 +47,7 @@ pub struct ValueOf {
 pub enum Edit {
     /// A new draft of this block. If it is of a kind of part that the open draft has, it takes that part's place.
     Take(DefinitionHash),
-    /// Another draft, by its place in the list that the screen is given, or none.
+    /// Another draft, by its number, or none.
     Open(Option<u32>),
     Rename(String),
     Discard(u32),

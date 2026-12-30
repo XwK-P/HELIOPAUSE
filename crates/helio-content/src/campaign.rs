@@ -30,19 +30,11 @@ pub struct BeforeUnit {
     pub built: SimTime,
 }
 
-/// A firing before the campaign.
+/// A firing before the campaign. What was read in it is drawn from the hidden truth of the campaign that begins, so it isn't here.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fired {
     pub at: SimTime,
     pub units: Vec<(String, u32)>,
     pub plan: Vec<(String, Value)>,
     pub result: TestResult,
-    pub learned: Vec<Before>,
-}
-
-/// What a firing showed of a quantity: its name in docs/simulation/15, and what was read, SI.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Before {
-    pub quantity: String,
-    pub read: f64,
 }

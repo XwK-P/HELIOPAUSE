@@ -34,6 +34,15 @@ impl Campaign {
         unimplemented!("stand/saves")
     }
 
+    /// Writes what has happened since the last time, and keeps a World where one is due. `advance` calls it after each real second,
+    /// and whatever goes back or keeps by a name calls it first.
+    #[expect(dead_code, reason = "stand/runtime calls it from advance")]
+    pub(crate) fn write(&mut self) {
+        if self.file.is_some() {
+            unimplemented!("stand/saves")
+        }
+    }
+
     /// The names under which the player has kept the campaign, the last one first. `Request::Load` goes back to one.
     pub fn saved(&self) -> Vec<String> {
         unimplemented!("stand/saves")

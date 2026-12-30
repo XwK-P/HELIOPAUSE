@@ -16,7 +16,7 @@ mod shape;
 mod site;
 mod text;
 
-pub use campaign::{Before, BeforeUnit, Campaign, Fired};
+pub use campaign::{BeforeUnit, Campaign, Fired};
 pub use design::{Block, Chosen, Draft, DraftPart, Joint, OpenPart, Point, Solve, Values, Vehicle};
 pub use facts::{Fact, Happens, Holds, Known, Says};
 pub use family::{Channel, ChannelKind, Constant, Family, Instrument, LoadOf, Offered, Parameter, Range, Sensors, Status, WorkTable};

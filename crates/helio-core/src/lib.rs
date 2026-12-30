@@ -25,7 +25,7 @@ pub use helio_world::World;
 use sim_propulsion::{Engine, EngineDesign};
 
 /// A fingerprint of the core's source, of the locked libraries and of the compiler, but not of any content. Only in the same
-/// version do the same commands give the same bits (docs/tech/07, section 4).
+/// version do the same commands give the same bits (docs/tech/07, section 3).
 pub const VERSION: &str = env!("HELIO_CORE_VERSION");
 
 /// A World, plus what can be worked out from it again.

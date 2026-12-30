@@ -105,8 +105,10 @@ pub struct Proof {
 }
 
 impl Known {
-    /// On the first day of a campaign, from the firings before it.
-    pub fn first_day(content: &Content) -> Known {
+    /// Before anything was fired: what the simulation's document says of a drawing that nobody has built. The first day of a campaign
+    /// then learns the six firings before it, whose readings are drawn from this campaign's own hidden truth
+    /// (docs/design/record/06-heritage.md, section 6.7).
+    pub fn before_any(content: &Content) -> Known {
         let _ = content;
         unimplemented!("stand/bands")
     }

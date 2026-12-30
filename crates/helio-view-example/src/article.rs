@@ -18,6 +18,9 @@ pub const ENGINE: ObjectId = ObjectId(17);
 pub const NEXT_ENGINE: ObjectId = ObjectId(18);
 pub const OXYGEN: ObjectId = ObjectId(31);
 pub const ALCOHOL: ObjectId = ObjectId(32);
+pub const ENGINE_BLOCK: ObjectId = ObjectId(2);
+pub const OXYGEN_BLOCK: ObjectId = ObjectId(3);
+pub const ALCOHOL_BLOCK: ObjectId = ObjectId(4);
 /// The block of the whole.
 pub const ASSEMBLY: ObjectId = ObjectId(5);
 

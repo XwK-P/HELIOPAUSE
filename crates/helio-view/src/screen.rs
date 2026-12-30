@@ -27,7 +27,7 @@ pub struct ClockFace {
     pub no_run_ahead: Option<Phrase>,
 }
 
-/// What the player has done while the clock stands. The core hears of it in the first step after the clock runs again.
+/// What the player has done during a pause. The core hears of it in the first step after the clock runs again.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Chosen {
     /// The answer at the gate of this run in this line. Until then it can be taken back.
@@ -42,7 +42,7 @@ pub struct Given {
     pub view: Arc<View>,
     pub clock: ClockFace,
     pub chosen: Chosen,
-    /// Every draft, in the order in which the player began them. `Edit::Open` and `Edit::Discard` name one by its place here.
+    /// Every draft, in the order in which the player began them. `Edit::Open` and `Edit::Discard` name one by its number.
     pub drafts: Arc<[DraftLine]>,
     /// As long as a draft is open.
     pub bench: Option<Arc<BenchView>>,

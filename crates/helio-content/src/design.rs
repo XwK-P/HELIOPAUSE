@@ -90,6 +90,8 @@ pub enum DraftPart {
     /// It never changes.
     Built(Block),
     Open(OpenPart),
+    /// Another draft of the player's, by its number. It was a block until a rewind took that back (docs/tech/04, section 5).
+    Draft(u32),
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]

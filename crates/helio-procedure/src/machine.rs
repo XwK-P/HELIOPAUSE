@@ -21,6 +21,9 @@ pub const RESERVED: u32 = 500;
 pub struct Cause {
     pub run: RunId,
     pub line: u32,
+    /// The ending asks for it, which writes above the hand ([`crate::Hands::lets_through`]). A run can come to its ending within a
+    /// step.
+    pub ending: bool,
 }
 
 /// What a run knows of the world.

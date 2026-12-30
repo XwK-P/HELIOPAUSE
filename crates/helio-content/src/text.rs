@@ -39,9 +39,13 @@ impl Texts {
         unimplemented!("stand/content")
     }
 
-    /// The name under this key. If the pack has none, as for a value of a text that the player wrote, it is the id with spaces.
+    /// The name under this key. If the pack has none, as for a value of a text that the player wrote, it is the id with spaces and a
+    /// capital (docs/design/procedures/01, section 1.3).
     pub fn named(&self, key: &str, id: &str) -> String {
-        self.words.get(key).cloned().unwrap_or_else(|| id.replace(['-', '_'], " "))
+        self.words.get(key).cloned().unwrap_or_else(|| {
+            let mut letters = id.chars().map(|c| if matches!(c, '-' | '_') { ' ' } else { c });
+            letters.next().into_iter().flat_map(char::to_uppercase).chain(letters).collect()
+        })
     }
 
     pub fn step(&self, id: &str) -> Option<&Step> {
@@ -81,4 +85,17 @@ pub struct Term {
     pub given_by: Option<String>,
     pub when: Vec<Says>,
     pub words: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_value_without_a_name_is_its_id_with_spaces_and_a_capital() {
+        let texts = Texts { words: BTreeMap::from([("given.duration".into(), "Run for".into())]), ..Texts::default() };
+        assert_eq!(texts.named("given.duration", "duration"), "Run for");
+        assert_eq!(texts.named("given.burn_after-drop", "burn_after-drop"), "Burn after drop");
+        assert_eq!(texts.named("given.x", ""), "");
+    }
 }

@@ -116,12 +116,13 @@ pub fn may_cause(parent: Kind, child: Kind) -> bool {
     parents(child) & one(parent) != 0
 }
 
-/// Whether both rows tell of the same state, and not of the same trouble with another engine or another quantity (section 3.6). A
-/// row of another type names its own part, such as the pump whose failure ends the ringing of a chamber, so nothing is compared.
+/// Whether both rows tell of the same state, and not of the same trouble with another unit or another quantity (section 3.6). A row
+/// of another type names its own part, such as the pump whose failure ends the ringing of a chamber. So then only the unit is
+/// compared.
 fn of_one_state(began: &Event, ends: &Event) -> bool {
     let of_a_quantity = matches!(began.what.begins(), Some(Lasting::LimitPassed | Lasting::OutsideBand));
-    let same = began.object == ends.object && began.component == ends.component && (!of_a_quantity || began.quantity == ends.quantity);
-    same || began.kind() != ends.kind()
+    let same = began.component == ends.component && (!of_a_quantity || began.quantity == ends.quantity);
+    began.object == ends.object && (same || began.kind() != ends.kind())
 }
 
 /// Why the log may not hold this link, or nothing if it may. A build for testing asks it of every link that is written.

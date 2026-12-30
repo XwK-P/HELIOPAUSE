@@ -16,13 +16,12 @@ pub use crate::report::{Fault, Report};
 
 pub struct Campaign {
     data: Arc<StaticData>,
-    runner: Runner,
-    log: Log,
-    kept: Vec<Kept>,
+    pub(crate) runner: Runner,
+    pub(crate) log: Log,
+    pub(crate) kept: Vec<Kept>,
     work: Work,
     /// Nothing for a campaign that nobody keeps.
-    #[expect(dead_code, reason = "stand/saves writes it")]
-    file: Option<File>,
+    pub(crate) file: Option<File>,
     pub(crate) trouble: Option<Trouble>,
     report: Option<Report>,
 }
@@ -52,9 +51,9 @@ pub struct Recording {
 }
 
 /// A copy of the World at a gate.
-struct Kept {
-    gate: EventId,
-    world: World,
+pub(crate) struct Kept {
+    pub(crate) gate: EventId,
+    pub(crate) world: World,
 }
 
 /// How much has been worked out since the campaign was opened.

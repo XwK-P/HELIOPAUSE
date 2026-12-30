@@ -1,5 +1,8 @@
 //! The campaign file (docs/tech/04). Nobody else opens it. It takes what leaves the core once a second, keeps whole Worlds from
 //! time to time, and gives a World back that goes on as if nothing had been.
+//!
+//! The browser version keeps no campaign. SQLite is a library for every other target than `wasm32`, and there `create` and `open`
+//! refuse with [`Trouble::NoFiles`].
 
 use std::path::Path;
 
@@ -19,8 +22,8 @@ pub struct Second {
     /// From outside the World.
     pub commands: Vec<Stamped>,
     pub definitions: Vec<Definition>,
-    /// Those that were changed, by their place on the Bench.
-    pub drafts: Vec<(u32, String)>,
+    /// Those that were changed, by their numbers. Nothing for one that was thrown away.
+    pub drafts: Vec<(u32, Option<String>)>,
     pub history: HistoryBatch,
 }
 
@@ -45,6 +48,7 @@ pub struct Opened {
     pub reached: SimTime,
     /// How far another core version has written, so that this one can't do it again. Then `commands` is empty.
     pub lost_since: Option<SimTime>,
+    /// By their numbers.
     pub drafts: Vec<(u32, String)>,
 }
 
@@ -59,6 +63,8 @@ pub enum Trouble {
     Damaged(String, Option<std::path::PathBuf>),
     /// The disk is full. What was written before is whole.
     Full,
+    /// This program has no files, as in a browser.
+    NoFiles,
 }
 
 /// A World as bytes. Real numbers keep every bit.

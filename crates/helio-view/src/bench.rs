@@ -240,9 +240,29 @@ pub struct Moves {
     pub values: Vec<Phrase>,
 }
 
+/// A part of the design that is open, and what stands there.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PartLine {
+    /// Such as `engine`.
+    pub part: String,
+    pub holds: PartHolds,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PartHolds {
+    /// A block. It never changes.
+    Block(ObjectId),
+    /// The part is drawn here, and so far no block is like it.
+    Open,
+    /// Another draft, by its number. It was a block until a rewind took that back (docs/tech/04, section 5).
+    Draft(u32),
+}
+
 /// One of the drafts that the player has.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DraftLine {
+    /// They count up in a campaign, and no later draft gets a number that one had.
+    pub number: u32,
     pub name: String,
     /// The block that it came from, and nothing for one whose block was taken back.
     pub from: Option<ObjectId>,
@@ -257,6 +277,8 @@ pub struct BenchView {
     pub from: Option<ObjectId>,
     pub block: Option<ObjectId>,
     pub hash: DefinitionHash,
+    /// Of an assembly, in its order.
+    pub parts: Vec<PartLine>,
     /// The part under edit, or the whole.
     pub open: String,
     /// In the order of the document.

@@ -72,6 +72,19 @@ fn a_state_is_ended_only_by_a_row_of_its_own() {
     assert!(!ended(What::EngineStoppedOrdered, one, speed));
 }
 
+/// Two engines burn. The stop of one ends its own run, and a pump that breaks ends only the ringing beside it.
+#[test]
+fn a_row_of_another_type_ends_a_state_of_its_own_unit() {
+    let (one, other) = (ObjectId::default(), ObjectId(7));
+    let row = |id: u64, object, what| Event::new(EventId(id), SimTime(id as i64), object, what);
+    for (began, ends) in [(What::EngineStartedLit, What::EngineStoppedOrdered), (What::PartFailedFailed, What::GroundWorkRepaired)] {
+        let began = row(1, one, began);
+        let link = Link::new(began.id, LinkKind::Ends);
+        assert_eq!(refused(&link, &began, &row(2, one, ends)), None);
+        assert_eq!(refused(&link, &began, &row(2, other, ends)), Some("it ends a state of something else"));
+    }
+}
+
 /// Nobody has worked out what such a touch does, so nothing may be laid at its door.
 #[test]
 fn a_touch_without_a_model_causes_nothing() {
