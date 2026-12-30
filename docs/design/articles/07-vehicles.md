@@ -41,12 +41,12 @@ Every kind of part follows documents [01](01-articles.md) and [04](04-tank.md). 
 - **Dry mass** of a draft shows the allowance for growth of 4.5. A finished unit has been weighed.
 - **Where a channel works:** every channel of these kinds in `live`, `coast` and `campaign`, because a vehicle drifts for days between two burns.
 - **Formulas** use SI units inside, so a mass is in kg, a pressure in Pa, a force in N and a power in W, unless a unit is written. Those marked R are fits of ours through the published masses of real hardware (6.6). Those marked F are first figures. The rest are models of the simulation documents and carry their number.
-- **A channel "with" a choice or a number** is in the file with the field `if`, an expression over the block's own values, such as `if = "has_water > 0"` or `if = "radio_power > 0"`. Expressions can't read a choice, so `has_water` is a constant that hangs on `ballast`, as in the hours of work. "With `water`" means the first, "over 0 W" the second. A design for which it is false doesn't have the channel: it isn't on the Console, and a Procedure that names it fails its check.
+- **A channel "with" a choice or a number** is in the file with the field `if`, an expression over the block's own values, such as `if = "has_water > 0"` or `if = "radio_power > 0 W"`. Expressions can't read a choice, so `has_water` is a constant that hangs on `ballast`, as in the hours of work. "With `water`" means the first, "over 0 W" the second. A design for which it is false doesn't have the channel: it isn't on the Console, and a Procedure that names it fails its check.
 - **Words of a control.** "The {name}" is its "Shown as" in small letters, unless the text gives another. A switch with the states `off` and `on` says "Switch on the {name}" and "the {name} was switched on". One with `shut` and `open` says "Open the {name}" and "the {name} was opened". A section lists only words that are different.
 - **Readings with two states** (`measure.state`) are true or false in a Procedure and yes or no on their face. They are contacts and not sensors that measure. So they have no band, no number of sensors, and cost nothing.
 - **Rows on the Console.** A row begins with a control. The readings that answer it follow, in the order of the section's table. Where a section gives rows, those hold.
 - **What a name is called on the screen** is the name with spaces for its hyphens, unless the table says more. The phrase for a value (1.8) is its "Shown as" with the number or the name after it: "a skin of 2.0 mm", "a push by springs".
-- **Work.** `[work.build]` stands in each section, for a part without sensors. `assembly` is 40 hours unless said otherwise, plus 8 for each sensor. The other three tables are the same for every kind here, first figures:
+- **Work.** `[work.build]` stands in each section, for a part without sensors. `assembly` is 40 hours unless said otherwise, plus 8 for each sensor. The other tables are the same for every kind here, first figures:
 
 ```toml
 [work.mount]
@@ -58,7 +58,15 @@ check_out  = "= 8 h + 4 h * sensor_count"
 [work.turnaround]
 read_data  = "= 2 h * sensor_count"
 inspect    = "= 10 h + 0.1 h * dry_mass / 1 kg"
+
+[work.teardown]
+open_up    = "= 0.10 * build_hours"
+
+[work.overhaul]
+restore    = "= 0.35 * build_hours"
 ```
+
+The last two (10.3, 10.4) also go into the files of engine and tank. What a kind needs new for each flight is a third entry of `[work.turnaround]`, `refit`: 10.4.
 
 - **Lines** of the Margin Sheet: each section lists those its schema adds. "Close" and "past" are judged as in 1.6. A line whose value doesn't come from a run has no band and says so.
 - **Bands** come from the rows of PRE-M2 that a section names: dry mass, drag, strength, burn rate, conductivity of a shield, wear. A figure that no row covers says "no prediction band yet", like the lines that rest on it.
@@ -100,7 +108,7 @@ A whole vehicle file stands in 7.9.
 
 | Key | Shown as | Range | Step | Default | What it is | Turn it up | Turn it down |
 |---|---|---|---|---|---|---|---|
-| `wind_allowance` | Wind it is built for | 500 to 6,000 Pa rad | 10 Pa rad | 2,000 Pa rad | Dynamic pressure times the angle at which the air strikes, for which walls and steering are sized (STR-M2) | Launches in stronger wind. Thicker walls and more mass | Lighter. Waits for calmer days |
+| `wind_allowance` | Wind it is built for | 500 to 6,000 Pa rad | 10 Pa rad | 3,000 Pa rad | Dynamic pressure times the angle at which the air strikes, for which walls and steering are sized (STR-M2). How many days that leaves is counted in 7.9 | Launches in stronger wind. Thicker walls and more mass | Lighter. Waits for calmer days |
 
 ## 7.4 What a part is given by its vehicle
 
@@ -167,6 +175,7 @@ A vehicle has one Margin Sheet (1.6): the lines of its parts, and these of `vehi
 - **Side force needed,** `F = |qα S C_N (x_p − x_m)/(ℓ − x_m)|`, with `qα` the `wind_allowance` at every moment, as if each moment were the windiest, `C_N` the slope of the normal force and `x_p` the center of pressure by AER-M8, both for the Mach number of that moment and the cross-section `S` of the hull at its fins (at its widest without fins), `x_m` the center of mass and `ℓ` the length, all from the tip. It acts at the lower end, where the vanes are, and rudders count as if they sat there too. Vanes count as new. `stability` is `(x_p − x_m)` over the diameter of the same cross-section.
 - **The outline for AER-M8** is what is on the vehicle at that moment, from the tip down: each cylinder and each cone is a segment, and a flat front, like the lid of a capsule, is one without length. A capsule is its neck, its cone and a cylinder as high as the cap of its shield is deep (9.4). The flow across the body, which AER-M8 adds at large angles, isn't counted, and neither is the tower. A vehicle that never meets such air on its way has neither of the two lines, and one that nothing steers has only `stability`.
 - **A line that needs a path,** such as `air-pressure`, comes from a flight of the plan that the calculation makes with a point mass in the middle of all bands. Without a plan it is absent.
+- **For `wind` it flies through the wind of the forecast,** because a rocket drifts along with the air. Its nose points where the plan wants it, and the push of the air from the side is that of AER-M8. The mean wind of January and no drift would give the hop 2,950 Pa rad, and with the drift it is 1,200.
 - **Numbers of the head:** liftoff mass, length, thrust over weight, and the speed gained by each stage.
 
 ## 7.7 What keeps a vehicle from standing on the pad
@@ -202,11 +211,11 @@ The first vehicle that flies (CAM 2.4, rung 4). It needs only the five families 
 | `alcohol` | 78.4 | 1,332 |
 | `ring` | 49.6 | 650 |
 | `nose` | 48.4 |  |
-| `guidance` | 69.9 |  |
+| `guidance` | 71.9 |  |
 | `chutes` | 43.5 |  |
 | `instrument` | 1.7 |  |
 
-It lifts off with 4,466 kg, is 7.79 m long and 1.10 m wide, and pushes 2.09 times its weight. Values that aren't defaults:
+It lifts off with 4,468 kg, is 7.79 m long and 1.10 m wide, and pushes 2.09 times its weight. Values that aren't defaults:
 
 | Part | Block | Values |
 |---|---|---|
@@ -217,7 +226,7 @@ It lifts off with 4,466 kg, is 7.79 m long and 1.10 m wide, and pushes 2.09 time
 | `alcohol` | `base.sounding-alcohol-tank` | The supplied alcohol tank with `line_length` 2.3 m and `bottled-helium` |
 | `ring` | `base.sounding-ring` | `length` 0.95 m, `ballast` `water`, `ballast_mass` 650 kg |
 | `nose` | `base.sounding-nose` | `length` 2.40 m, `upper_diameter` 0, `material` `steel-304l`, `skin` 0.8 mm. Everything in it stands at a `height` of 0.72 m |
-| `guidance`, `chutes` | `base.sounding-guidance`, `base.sounding-chutes` | the defaults of 8.2 and 8.3 |
+| `guidance`, `chutes` | `base.sounding-guidance`, `base.sounding-chutes` | The defaults of 8.2 and 8.3, but `steering_angle` 15° |
 | `instrument` | `base.pressure-gauge` | `pressure-gauge` of 9.5 |
 
 **What it does,** flown straight up with full tanks, in still air. The path is a point mass with the drag of AER-M8, and the vanes take 2.5% of the thrust (8.2).
@@ -225,19 +234,19 @@ It lifts off with 4,466 kg, is 7.79 m long and 1.10 m wide, and pushes 2.09 time
 | | |
 |---|---|
 | Greatest air pressure | 67 kPa, 40 s after liftoff at Mach 2.0 |
-| Engine stops | After 67.8 s, 40.8 km up, at 1,776 m/s and 8.1 g |
-| Peak | 208 km |
-| Nose skin, a meter behind the tip | 495 K. Aluminum of 1.6 mm would pass its 420 K |
-| Steering in the design wind | At most 90% of what the vanes give, 32 s after liftoff at Mach 1.4: 0.068 of the thrust, from a pair of vanes that gives 0.076 |
-| Coming down with the water gone | 10 g, then 42 m/s at 5 km. There the drogue opens, at 662 Pa |
-| The main parachute | Opens at 3 km and 969 Pa, is held for 8 s, and pulls with 20 kN at most |
-| Landing in the sea | 710 kg at 8.3 m/s |
+| Engine stops | After 67.8 s, 40.7 km up, at 1,773 m/s and 8.1 g |
+| Peak | 207 km |
+| Nose skin, a meter behind the tip | 494 K. Aluminum of 1.6 mm would pass its 420 K |
+| Steering in the design wind | At most 90% of what the vanes give, 32 s after liftoff at Mach 1.4: 0.103 of the thrust, from a pair of vanes that gives 0.114 |
+| Coming down with the water gone | 10 g, then 42 m/s at 5 km. There the drogue opens, at 664 Pa |
+| The main parachute | Opens at 3 km and 972 Pa, is held for 8 s, and pulls with 20 kN at most |
+| Landing in the sea | 713 kg at 8.3 m/s |
 
 **Why there is water in its nose.** This engine is strong for so small a rocket, and three things follow. The player can find each of them on the Bench.
 
-1. Without the water the rocket climbs to 537 km, and as its tanks run empty the engine makes it tail-heavy. From Mach 2.1 on, 35 s after liftoff, only the vanes hold it, and its stability falls to -1.5 diameters.
+1. Without the water the rocket climbs to 535 km, and as its tanks run empty the engine makes it tail-heavy. From Mach 2.1 on, 35 s after liftoff, only the vanes hold it, and its stability falls to -1.5 diameters.
 2. The water keeps the nose ahead for longer, until Mach 3.3, 53 s after liftoff. From there on the vanes have little to do, because stability never falls under -0.4 diameters. At the greatest air pressure the water is worth 0.7 of a diameter.
-3. At the top the water has to go. With it, the rocket falls nose first like a dart, and passes 5 km at 1,128 m/s, where no parachute opens. Without it, the center of mass lies behind the middle of the outline, and the rocket falls flat across the wind, slow enough for a parachute.
+3. At the top the water has to go. With it, the rocket falls nose first like a dart, and passes 5 km at 1,127 m/s, where no parachute opens. Without it, the center of mass lies behind the middle of the outline, and the rocket falls flat across the wind, slow enough for a parachute.
 
 So the reference Procedure opens the water valve 10 seconds after the engine stops. The water leaves as a cloud of ice in sunlight, 60 to 200 km up. Real rockets have done this: in 1962 two Saturn I flights let go of their water ballast at 105 and 167 km (6.6). Forgetting the valve is an honest way to lose a rocket, and the trace says why.
 
@@ -245,13 +254,13 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 
 | Change | Liftoff, kg | Peak, km | Stability at the greatest air pressure, diameters | Steering used, at its worst | Air pressure when the engine stops, kPa |
 |---|---|---|---|---|---|
-| **Reference** | 4,466 | 208 | 0.59 | 90% | 5.6 |
-| Water 400 kg | 4,208 | 285 | 0.35 | 81% | 3.5 |
-| No water | 3,793 | 537 | -0.11 | 66% | 1.4 |
-| Both barrels half a meter longer | 5,424 | 127 | 0.93 | 92% | 7.8 |
-| The same, with peroxide for 105 s | 5,444 | 283 | 0.93 | 91% | 1.0 |
-| Larger fins, 0.80 by 1.30 by 0.80 m | 4,479 | 204 | 1.08 | 171% | 5.8 |
-| Engine cut at 1,300 m/s | 4,466 | 115 | 0.59 | 90% | 19.2 |
+| **Reference** | 4,468 | 207 | 0.59 | 90% | 5.7 |
+| Water 400 kg | 4,210 | 284 | 0.35 | 81% | 3.5 |
+| No water | 3,795 | 535 | -0.11 | 65% | 1.4 |
+| Both barrels half a meter longer | 5,426 | 127 | 0.94 | 92% | 7.8 |
+| The same, with peroxide for 105 s | 5,446 | 283 | 0.92 | 91% | 1.0 |
+| Larger fins, 0.80 by 1.30 by 0.80 m | 4,481 | 203 | 1.08 | 171% | 5.9 |
+| Engine cut at 1,300 m/s | 4,468 | 115 | 0.59 | 90% | 19.1 |
 
 - **Longer tanks climb lower,** because the engine has peroxide for 75 s, and the turbine stops with 604 kg of propellant left. The line `turbine-gas` says so before the build. With peroxide for 105 s the player gets a new block of the engine, and a rocket that climbs higher than the reference. This is the design lesson of the campaign's minutes 75 to 95 (CAM 2.5).
 - **Larger fins ask more of the vanes than they have.** The wind turns such a rocket into itself, and holding it upright takes more side force than it has. That is worst near Mach 1.4, where fins lift most.
@@ -261,30 +270,30 @@ So the reference Procedure opens the water valve 10 seconds after the engine sto
 | Foot of | Carries, kg | Line load, kN/m | Holds, kN/m | Skin, mm |
 |---|---|---|---|---|
 | `tail` | 4,067 | 28.3 | 56 | 1.6 |
-| `oxygen` | 2,272 | 23.2 | 98 | 1.6 |
-| `middle` | 2,248 | 22.1 | 56 | 1.6 |
+| `oxygen` | 2,272 | 23.1 | 98 | 1.6 |
+| `middle` | 2,248 | 22.0 | 56 | 1.6 |
 | `alcohol` | 837 | 20.7 | 94 | 1.6 |
 | `ring` | 138 | 11.5 | 56 | 1.6 |
-| `nose` | 0 | 5.0 | 27 | 0.8 |
+| `nose` | 0 | 7.3 | 27 | 0.8 |
 
 **The sheets of the two reference rockets,** for the plans of 7.8 and 7.9. Stability and steering are each at their worst (7.6), so they belong to different moments. `wind` and `crew-load` have no number here, because the first hangs on the day and the second on each second of the flight.
 
 | Line | Limit | `base.sounding-rocket` | `base.first-hop` |
 |---|---|---|---|
-| `liftoff-mass` | 35,000 kg | 4,466 kg | 25,808 kg |
+| `liftoff-mass` | 35,000 kg | 4,468 kg | 25,808 kg |
 | `liftoff-push` | at least 1.15 | 2.09 | 1.36 |
-| `speed-gained`, first stage | none | 2,523 m/s | 4,643 m/s |
+| `speed-gained`, first stage | none | 2,521 m/s | 4,643 m/s |
 | `left`, oxygen | at least 0 | 0 kg | 2,023 kg |
 | `left`, alcohol | at least 0 | 7 kg | 1,565 kg |
-| `battery`, first stage | 100% | 41% | 8% |
+| `battery`, first stage | 100% | 42% | 8% |
 | `battery`, capsule | 100% |  | 5% |
 | `air-pressure` | none | 66.9 kPa | 35.7 kPa |
-| `steering` | 100% | 90% | 49% |
+| `steering` | 100% | 90% | 73% |
 | `stability` | none, it steers | -0.39 | -1.48 |
 | `tail.frame-load` | the frame | 112.1 of 120 kN | 403.1 of 420 kN |
-| `chutes.main-pressure` | `reefed_rating` | 969 of 1,500 Pa | 893 of 4,000 Pa |
+| `chutes.main-pressure` | `reefed_rating` | 972 of 1,500 Pa | 893 of 4,000 Pa |
 | `chutes.main-pull` | 100% | 85% | 77% |
-| `chutes.afloat` | at least what lands | 769 for 711 kg | 2,999 for 900 kg |
+| `chutes.afloat` | at least what lands | 769 for 713 kg | 2,999 for 900 kg |
 | `capsule.escape` | `escape_thrust` |  | 130 of 231 kN |
 
 ## 7.9 The suborbital booster and capsule, `base.first-hop`
@@ -359,12 +368,26 @@ Our booster is lighter for a reason that the simulation documents know: the Reds
 | `neck` | 1,210 | 29.1 | 33 | 1.8 |
 
 - **The engine stops with 22 seconds of propellant left,** 3.6 tonnes. A heavier capsule or a headwind may use them.
-- **Its steering has room.** The design wind asks most of it 94 s after liftoff at Mach 3.5: 0.018 of the thrust at sea level in side force. A pair of vanes gives 0.034, and the rudders 0.004 in the thin air up there. At the greatest air pressure its stability is 0.45 diameters. The capsule's wide front makes it turn away from the wind when it is fast.
+- **Its steering has room.** The wind it is built for asks most of it 94 s after liftoff at Mach 3.5: 0.028 of the thrust at sea level in side force. A pair of vanes gives 0.034, and the rudders 0.004 in the thin air up there. At the greatest air pressure its stability is 0.45 diameters. The capsule's wide front makes it turn away from the wind when it is fast.
 - **The rudders** give nothing above the air. That is the first boundary as the hand feels it (GDD 6.1).
 - **The drogue is larger than the real one,** 4.0 m in place of 1.8, for a gentler opening. It opens at 3.2 kPa. Behind it the main parachute opens at 0.89 kPa, and behind the real one it opened at about 2.5 (AER-M12).
 - **The main parachute is held for 4 s and not for 8,** because after an abort from the pad it opens about 300 m up (Procedures 8.8). If its lines are taut at 5 m/s (F), its pull has settled 125 m lower. Held for 8 s it would need 292 m. The price is a harder pull, up to 39 kN.
 - **Both parachutes are sewn for more than the plan asks,** because the texts of the Procedures let the drogue open at up to 8 kPa and the main at up to 4, after an abort for example (Procedures 8.5). At those pressures neither pulls harder than its rated load.
 - **With 3,000 Wh its capsule runs for 6.1 hours.** So electricity is not what limits this flight, and it needs neither the power family nor the communications family (CAM 2.10).
+
+**On how many days the wind lets them fly.** Counted by the script for both rockets of 7.8 and 7.9: 300 days for each month at Cape Canaveral, with the mean and the spread of the measured winds and one gust a day (AER-M5).
+
+| Month | Hop: the mean wind asks, Pa rad | Days under 2,000 | Days under 3,000 | Sounding rocket: the mean wind asks, Pa rad | Days under 2,000 | Days under 3,000 |
+|---|---|---|---|---|---|---|
+| January | 1,200 | 76% | 100% | 890 | 86% | 100% |
+| April | 1,060 | 90% | 100% | 850 | 95% | 100% |
+| July | 390 | 100% | 100% | 350 | 100% | 100% |
+| October | 750 | 98% | 100% | 570 | 97% | 100% |
+
+- **In the worst month** the hop can fly on 99% of the days and the sounding rocket on 99%. Built for 2,000 Pa rad it would be about 76% and 86%. The rest are winter days with a strong wind from the west, 6 to 11 km up. Clouds, lightning and the wind at the pad take other days (AER-M6).
+- **How hard the air pushes from the side decides much of it,** because that carries the rocket along with the wind. AER-M8 gives the hop 4.0 per radian when it is slow and 6.0 at Mach 1.4. The simulation team's program for the real flight takes 3.0 at every speed, and flown with it the worst month leaves the hop 94% at 3,000 Pa rad. The count leaves out the side force of the vanes. A separate run that has it finds 3 or 4 more days in a thousand too windy at 3,000.
+- **The hop pays nothing for it.** The end of the burn asks for thicker walls than the wind does, so mass and peak are the same at 2,000 and at 3,000. Only its steering has more to do.
+- **The sounding rocket pays with its vanes.** They turn 15° and not 10, which weighs 2 kg.
 
 **The whole file.** Every point that has to meet another is in it.
 
@@ -392,7 +415,7 @@ joints = [
 ]
 
 [values]
-wind_allowance = "2000 Pa*rad"
+wind_allowance = "3000 Pa*rad"
 
 [parts]
 alcohol          = "base.hop-alcohol-tank"
@@ -418,11 +441,11 @@ The other reference vehicles are written the same way: the parts of their tables
 
 | Peroxide for | Liftoff, thrust over weight | Peak with walls as our formulas give them, km | Peak with walls 1.93 times as heavy, km |
 |---|---|---|---|
-| 118 s | 1.33 and 1.26 | 119 | 86 |
-| 133 s | 1.20 and 1.15 | 140 | 97 |
-| 143 s | 1.13 and 1.08 | 151 | 101 |
+| 118 s | 1.33 and 1.26 | 118 | 85 |
+| 133 s | 1.20 and 1.14 | 138 | 96 |
+| 143 s | 1.13 and 1.08 | 149 | 100 |
 
-The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. Space begins at 100 km. The only one of that column that gets so far barely does, and leaves the pad with 1.08 times its weight, where `liftoff-push` asks for 1.15.
+The Redstone's walls weigh 1.93 times what STR-M2 computes (STR-M3), so the last column is the likely one. Space begins at 100 km. The best of that column just misses it with 99.9 km, and leaves the pad with 1.08 times its weight, where `liftoff-push` asks for 1.15.
 
 **The stand it needs** is that of 5.3 with three larger values, and everything else as it is there. Engine and tanks fit. In the campaign it is the first stand after it has grown (CAM 2.7). In a game without a campaign it is a Site of its own, `base.large-stand`, in `packs/base/sites/large-stand/large-stand.site.toml`.
 

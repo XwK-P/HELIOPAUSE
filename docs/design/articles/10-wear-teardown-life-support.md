@@ -13,6 +13,7 @@ A unit has two numbers for each way in which it can wear out: how much of it is 
 | Hull section, joint, fairing | Welds | Share of a life (STR-M13) | 1 | No line. In Era I it stays under a hundredth |
 | Guidance unit | Vanes | Area lost, 10% a minute in the jet | 50% | `vanes-left`. New vanes with each `refit` |
 | | Gimbal | Travel, in rad | 2,000 rad (F) | `gimbal-travel`, a line it has with `gimbal` |
+| | Battery | Once | 1 | New with each `refit` |
 | | Boxes | Years | none | Years on the page of the unit |
 | Parachute pack | Nothing. Each opening is a trial of its own | Openings | none | Packed anew for each flight |
 | Joint, fairing, retro motor, escape tower, bag, boom | The same | Once | 1 | New for each flight |
@@ -75,12 +76,22 @@ The second column is one standard deviation. A firing of 30 s takes 0.215 of a r
 
 ## 10.4 Putting a unit right again
 
-Two more jobs, both in the assembly building and both ordered by the player.
+Two more jobs, both in the assembly building. After a flight the player orders both, because many units never fly again. On the stand `refit` follows each firing by itself (5.7).
 
 | Job | What it does | Hours |
 |---|---|---|
 | `overhaul` | Multiplies the wear so far by 0.2 (FLR-M6). Leaves flaws in place, unless one has been found: then it is mended. Dries and cleans what lay in the sea | 0.35 of the hours of `build` (F), at least 2 days |
-| `refit` | Puts in what has to be new for each flight: vanes, parachutes, igniter, retro motors, tower, bag, ablator, peroxide | The entries of `[work.build]` for those subsystems, and half of it for a parachute that didn't tear |
+| `refit` | Puts in what has to be new for each flight: igniter, vanes, a battery made for one use, parachutes, retro motors, bag, tower, ablator | What it costs to build these, and half of it for a parachute that didn't tear: below |
+
+| Kind | `refit` in `[work.turnaround]` |
+|---|---|
+| Engine | `60 h` (3.10) |
+| Guidance unit | `build_supply + has_vanes * steering_work * engine_count` |
+| Parachute pack | `build_canopies * (0.5 + 0.5 * torn)`. `torn` is 1 after a tear and otherwise 0 |
+| Capsule | `build_retro + build_landing + build_escape + has_ablator * build_shield` |
+| Instrument | `build_boom`, because a boom that is out doesn't fold again |
+
+The other kinds have none. A joint and a fairing come apart in flight, and a solid motor is burned, so the next vehicle gets new ones.
 
 - **Sea water.** An engine, a tank or a hull that lay in the sea can't fly before an `overhaul`. The sheet's reason is `was-in-the-sea`: "The {part} lay in salt water." A box that got wet is lost, unless it sat in a capsule that floated upright. First figures all, because the simulation has no model of rust.
 - **An overhauled unit is the same unit.** It keeps its number, its biography and its flaws. Its next inspection starts afresh, because what was hidden may show now.
