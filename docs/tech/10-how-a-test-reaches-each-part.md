@@ -45,7 +45,7 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | Part | Built by | Door | A test gives it | And reads |
 |---|---|---|---|---|
 | The core | `stand/runtime`, `stand/wiring` | `helio_core::campaign::Runner` | A `World`, stamped commands, a time, an `Effort`, an `Executor` of its own | `Progress`, `Published`, the history, the hash |
-| What the core may never do by itself | `stand/runtime` | `plant` with `Planted`, on a `World`, a `Runner` or a `Campaign` | A failure, a false reading, a hidden number, a crash | What follows from it |
+| What the core may never do by itself | `stand/runtime` | `plant` with `Planted`, on a `World`, a `Runner` or a `Campaign` | A failure, a false reading, a hidden number, a crash, other rows of the log | What follows from it |
 | The hidden truth | `stand/runtime` | `World::truth` | An object | Its numbers by the names of the simulation documents |
 | A campaign with its clock, drafts, gates and background runs | `stand/runtime`, `stand/game` | `helio_driver::campaign::Campaign` | `Request`s, real seconds or a time to run to | `Given`, `Seen`, the `Log`, how much was worked out |
 | The same, kept in a file | `stand/saves` | `Campaign::{create, open, saved, trouble}` | A path, after the program was closed or killed too | The campaign where it was, with its drafts and its gates; the names it was kept under; why it can't be written |
@@ -112,7 +112,7 @@ A control that none of these patterns covers gets an id in the same manner, and 
 
 **A recording** (`helio_driver::campaign::Recording`) is a campaign as its commands. `Campaign::replay` does it again, and the hashes are equal in the same version of the core. The campaign file keeps the same commands ([04](04-saves-and-replay.md)).
 
-**What nobody saw may not show.** `Campaign::with_log` is a copy of a campaign in which another log is what has happened. The World of the copy takes the causes that it keeps from this log too (`Planted::Rows`), and nothing that was worked out from the old one comes along, such as a trace or the last picture. A test writes a log in which another possible cause stands in the place of the hidden one, and compares what `given` says with each (REC-07). For the moments at which a page comes, it does so step by step.
+**What nobody saw may not show.** `Campaign::with_log` is a copy of a campaign in which another log is what has happened. The World of the copy takes the causes that it keeps from this log too (`Planted::Rows`), and nothing that was worked out from the old one comes along, such as a trace or the last picture. A test writes a log in which another possible cause stands in the place of the hidden one, and compares what `given` says with each (REC-07). The copy is made when the result stands and nothing is chosen yet, and goes on by itself from there. By then every state of that test has ended with a row, so no number is hidden anywhere else, and no Inquiry has listed anything. For the moments at which the panel and each page come, a test makes one copy for each step and only compares it.
 
 **Examples to build and test against** are two crates that hold no simulation. Their curves are drawn by hand: the shapes are right, the numbers are round, and nobody may measure anything against them.
 

@@ -158,7 +158,7 @@ impl Campaign {
     /// stays behind.
     pub fn with_log(&self, log: Log) -> Campaign {
         let Campaign { data, mut runner, log: _, kept, work, file, trouble, report } = self.copy();
-        runner.plant(Planted::Rows(log.events.clone()));
+        runner.plant(Planted::Rows { events: log.events.clone(), names: log.names.clone() });
         Campaign { data, runner, log, kept, work, file, trouble, report }
     }
 
