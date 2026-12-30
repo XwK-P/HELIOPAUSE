@@ -26,6 +26,15 @@ The [list of checks we loosened](checks.md) is beside this page.
 | `syn` 3.0.10 | MIT or Apache-2.0 | `xtask` only | Reads Rust code as the compiler does, so a limit hidden in an acceptance test is found however it is written. Nearly every macro in Rust is built on it | Search the text, which is easy to get around by accident |
 | `toml` 1.2.3 | MIT or Apache-2.0 | The register of checks, `xtask`, the test that fetches the reference data anew, and `helio` for its scenarios | Reads the format of our own data files, and says where a mistake is. The one Cargo's own team keeps | Write the data files in JSON, which can't hold comments |
 
+## For the scripts beside the documents
+
+The scripts in the folders `checks` under `docs/` calculate the numbers of our documents again. Most need only Python. The others use these two, which are no part of the game. `.github/python.txt` has the exact versions with their checksums, and GitHub's machines install those. For the same ones on your machine: `python3 -m pip install --require-hashes -r .github/python.txt`.
+
+| Library | License | Why this one | Without it |
+|---|---|---|---|
+| `numpy` 2.5.3 | BSD-3-Clause | Calculates whole tables at once, so a script takes seconds where plain Python takes minutes | Plain loops, and long waits |
+| `scipy` 1.18.1 | BSD-3-Clause | Follows motion through time and finds where a curve crosses zero. Many people have tested it, and it shares nothing with our own code | Write these ourselves, and prove them first |
+
 ## Fonts
 
 Both are in `crates/helio-ui/fonts`, with their licenses, and go into the program and the page.

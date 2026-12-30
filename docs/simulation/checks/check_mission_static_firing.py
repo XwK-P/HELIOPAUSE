@@ -16,6 +16,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); T00 = time.time()
 P = types.ModuleType('prp02'); _src = open(os.path.join(HERE, 'check_02_propulsion.py'), encoding='utf-8').read()
+P.__file__ = os.path.join(HERE, 'check_02_propulsion.py')
 exec(compile(_src.split('\ndef main():')[0], 'check_02_propulsion.py', 'exec'), P.__dict__)
 R, g0, PA = P.R, P.g0, P.PA; TA = 288.15; C0 = 20.05*np.sqrt(TA); RHOA = 1.225
 AL = P.Table.PAIRS['LOX/ethanol 75%'][:2]; RP = P.Table.PAIRS['LOX/RP-1'][:2]; E95 = ({'C2H5OH': .95, 'H2O': .05}, 'LOX')
