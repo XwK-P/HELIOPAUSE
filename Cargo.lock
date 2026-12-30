@@ -1791,6 +1791,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-stand"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "helio-content",
+ "helio-content-load",
+ "helio-record",
+ "helio-units",
+ "toml",
+]
+
+[[package]]
 name = "conformance-views"
 version = "0.1.0"
 dependencies = [

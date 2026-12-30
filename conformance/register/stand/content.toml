@@ -1,0 +1,339 @@
+# What the files of the base pack say, measured by conformance/stand on what helio-content-load makes of them.
+
+[[check]]
+id       = "BEN-04"
+quantity = "engine: id, schema, status and file that aren't those of the document"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, the head"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "engine: differences from the choices of 3.2"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, 3.2"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "engine: differences from the numbers of 3.3"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, 3.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "engine: values, channels and tables of work that only the file or only the document has"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, 3.2 to 3.10"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "engine: differences from the controls of 3.8"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, 3.8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "engine: differences from the readings of 3.9"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, 3.9"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "engine: differences from the names of the entries of work in 3.10"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, 3.10"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "engine: differences from the parts, points and details of 3.11"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, 3.11"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "tank: id, schema, status and file that aren't those of the document"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, the head"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "tank: differences from the choices of 4.2"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, 4.2"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "tank: differences from the numbers of 4.3"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, 4.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "tank: values, channels and tables of work that only the file or only the document has"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, 4.2 to 4.9"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "tank: differences from the controls of 4.7"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, 4.7"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "tank: differences from the readings of 4.8"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, 4.8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "tank: differences from the names of the entries of work in 4.9"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, 4.9"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "tank: differences from the parts, points and details of 4.10"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, 4.10"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "stand: id, schema, file and points to attach to that aren't those of 5.3"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, 5.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "stand: differences from the values of 5.3"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, 5.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "stand: values, channels, work and subsystems that only the file or only the document has"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, 5.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "stand: differences from the controls of 5.3"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, 5.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "stand: differences from the readings of 5.3"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, 5.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "Site of the stand: differences from the file printed in 5.3"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, 5.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-04"
+quantity = "assembly building: differences from the file printed in 5.3"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, 5.3"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "TCH-02"
+quantity = "steps and terms that aren't those of 2.4 and 2.6, to the letter and in their order"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/teaching/02, 2.4 and 2.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "TCH-02"
+quantity = "facts, names for a bracket and names in braces that are on no list"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/teaching/02, 2.3 to 2.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "TCH-02"
+quantity = "steps and terms that the program holds otherwise than the file says"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/teaching/02, 2.4 and 2.6"
+venue    = "component test"
+state    = "target"
+note     = "The document counts what is left over in the file. What the program made of the file is what the player sees, so it may differ nowhere either."
+
+[[check]]
+id       = "TCH-08"
+quantity = "words of both lists in the sentences of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/teaching/03, 3.1"
+venue    = "component test"
+state    = "target"
+note     = "The document says no word of them, so none may be found."
+
+[[check]]
+id       = "TCH-08"
+quantity = "words of the list of rule 3 in the sentences of the terms"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/teaching/03, 3.1"
+venue    = "component test"
+state    = "target"
+note     = "The document says no word of them, so none may be found."
+
+[[check]]
+id       = "REC-14"
+quantity = "sentences of a Call that differ by more than figures"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/record/02, 2.4"
+venue    = "component test"
+state    = "target"
+note     = "The document says the three differ in figures alone, so none may differ otherwise, and there are no words for a good Call or a bad one."
+
+[[check]]
+id       = "REC-14"
+quantity = "texts with a word of chance or of merit"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/record/07, REC-14"
+venue    = "component test"
+state    = "target"
+note     = "The document says in no text a word of the first list, so none may have one."
+
+[[check]]
+id       = "REC-14"
+quantity = "texts of Calls and of what people did with a word of judgment"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/record/07, REC-14"
+venue    = "component test"
+state    = "target"
+note     = "The document says none of a second list, so none may have one."
+
+[[check]]
+id       = "PAC-24"
+quantity = "rows with a channel that isn't in the file and that aren't refused by row and name"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/05, 5.4"
+venue    = "component test"
+state    = "target"
+note     = "The document says neither loads and the message names the row and the channel, so none may do otherwise."
+
+[[check]]
+id       = "PAC-24"
+quantity = "rows with a channel that stands twice and that aren't refused by row and name"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/05, 5.4"
+venue    = "component test"
+state    = "target"
+note     = "The document says neither loads and the message names the row and the channel, so none may do otherwise."
