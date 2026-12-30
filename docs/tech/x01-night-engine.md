@@ -78,6 +78,17 @@ The benchmark draws as fast as it can. The cloud's air moves 30 times a second a
 
 X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060. Public tests put such a card at 1.1 to 1.6 times the speed of this Mac. By the same count it would need 3.6 to 5.2 ms, so only a run there can tell.
 
+At 2560 × 1440 and a steady 60, two runs each of the other two settings:
+
+| What | High | Ultra |
+|---|---|---|
+| Time of a picture | 26.3 ms | 17.6 ms |
+| Fire and steam | 23.6 ms | 14.8 ms, 25 at most |
+| Frames a second beside the cloud | 30 | 38 |
+| Slowest 1% of frames | 18 a second | 22 a second |
+
+Ultra is meant for cards two to three times as fast as this Mac. It costs less than High although it draws more, because it follows one ray in four. With every ray it took 37.7 ms a picture and showed more grain, not more detail. `--benchmark-ultra` measures it, alone or after `--benchmark-both`. No goal is set for it, so its report judges nothing.
+
 High follows one view ray for every pixel in every picture. Recommended and Minimum follow one ray in 16 pixels, and four times as many while a fire is new. High takes shorter steps through the cloud as well, which finds the thinnest wisps. Within 8 m of the camera the others do so too, or their cloud would have grainy holes there. At full size their cloud is a little softer than High's. The 24-second take was recorded live at High at 40 frames a second on average and 33 at the lowest, before the cloud's work was spread evenly.
 
 The whole frame, with the time of each pass, comes from the game's own benchmark (`--benchmark`, or `--benchmark-both` for Recommended and then Minimum). `bench/scene/windows/pack.sh` makes a zip that measures both on any Windows PC after a double click, with Vulkan and with Direct3D 12: eight firings in about ten minutes. GitHub's Windows machine makes one too and starts it once: `gh api -X POST repos/XwK-P/HELIOPAUSE/actions/workflows/windows-kit.yml/dispatches -f ref=main`. It takes about an hour, and `windows-kit` stays on the page of the run for 30 days. A computer whose screen is locked, or that is used from afar with nobody connected, shows no window and gives nothing to draw to. There `--no-window` lets the benchmark and a recorded take draw into memory instead. The picture and the work are the same, and only the hand-over to the screen is missing.
