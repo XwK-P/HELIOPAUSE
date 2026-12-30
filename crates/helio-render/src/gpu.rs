@@ -35,6 +35,8 @@ pub enum Bind<'a> {
     TexUint(&'a TextureView, TextureViewDimension),
     Depth(&'a TextureView, TextureViewDimension),
     Sampler(&'a Sampler),
+    /// One that never mixes neighbors, and so may read depth too.
+    SamplerNearest(&'a Sampler),
     SamplerCompare(&'a Sampler),
     StorageTex(&'a TextureView, TextureFormat, TextureViewDimension),
     /// Read and write. WebGPU allows this only for r32float, r32uint and r32sint.
@@ -54,6 +56,7 @@ impl Bind<'_> {
             Bind::TexUint(_, d) => texture(TextureSampleType::Uint, d),
             Bind::Depth(_, d) => texture(TextureSampleType::Depth, d),
             Bind::Sampler(_) => BindingType::Sampler(SamplerBindingType::Filtering),
+            Bind::SamplerNearest(_) => BindingType::Sampler(SamplerBindingType::NonFiltering),
             Bind::SamplerCompare(_) => BindingType::Sampler(SamplerBindingType::Comparison),
             Bind::StorageTex(_, format, view_dimension) => BindingType::StorageTexture { access: StorageTextureAccess::WriteOnly, format, view_dimension },
             Bind::StorageTexRw(_, format, view_dimension) => BindingType::StorageTexture { access: StorageTextureAccess::ReadWrite, format, view_dimension },
@@ -66,7 +69,7 @@ impl Bind<'_> {
             Bind::Tex(v, _) | Bind::TexUnfiltered(v, _) | Bind::TexUint(v, _) | Bind::Depth(v, _) | Bind::StorageTex(v, ..) | Bind::StorageTexRw(v, ..) => {
                 BindingResource::TextureView(v)
             }
-            Bind::Sampler(s) | Bind::SamplerCompare(s) => BindingResource::Sampler(s),
+            Bind::Sampler(s) | Bind::SamplerNearest(s) | Bind::SamplerCompare(s) => BindingResource::Sampler(s),
         }
     }
 }

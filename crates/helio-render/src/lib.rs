@@ -281,6 +281,10 @@ impl Renderer {
         self.passes.plume.light(f, f.engine_level, &mut emitters);
         let before = all_light(f);
         f.emitters = emitters;
+        let fire: Vec3 = emitters.iter().map(|e| e.intensity).sum();
+        let middle: Vec3 = emitters.iter().map(|e| e.position * e.intensity.element_sum()).sum();
+        f.fire_light = fire.extend(0.0);
+        f.fire_middle = (middle / fire.element_sum().max(1e-9)).extend(0.0);
         for (slot, lamp) in f.lamps.iter_mut().zip(&self.scene.lamps) {
             *slot = *lamp;
             slot.intensity *= seen.stand.floodlights as f32;
@@ -305,6 +309,7 @@ impl Renderer {
         self.frame.exposure = shown / HEADROOM;
         self.frame.still_to_close = (goal / shown).min(1.0);
         self.frame.parts_ahead = if self.reduced_flash { 1.0 } else { self.frame.still_to_close };
+        self.frame.calmed = f32::from(self.reduced_flash);
     }
 
     /// What light is multiplied by before the film curve, 1/(cd/m²).
@@ -482,7 +487,7 @@ impl Shared {
             Bind::Uniform(frame),
             Bind::Sampler(&self.clamp),
             Bind::Sampler(&self.repeat),
-            Bind::Sampler(&self.nearest),
+            Bind::SamplerNearest(&self.nearest),
             Bind::Tex(&self.noise, TextureViewDimension::D2),
         ];
         let layout = gpu.layout("frame", ShaderStages::VERTEX_FRAGMENT | ShaderStages::COMPUTE, &binds);
