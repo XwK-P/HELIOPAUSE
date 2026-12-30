@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use helio_content::{Chosen, Offered, OpenPart, Range, Solve};
+use helio_content::{ChannelKind, Chosen, Offered, OpenPart, Range, Solve};
 
 use crate::article::{Change, family, names, part, range};
 
@@ -54,7 +54,7 @@ impl Random {
 }
 
 /// A part with every value drawn, starting from `supplied`. `near` keeps each number between half and twice the supplied one, where most
-/// designs close. Numbers that a family sizes by itself are left to it in half of the drafts.
+/// designs close. Numbers that a family sizes by itself are left to it in half of the drafts, and so are the sensors of each channel.
 pub fn draft(random: &mut Random, id: &str, supplied: &[Change], near: bool) -> OpenPart {
     let family = family(id);
     let from = part(id, supplied);
@@ -83,6 +83,13 @@ pub fn draft(random: &mut Random, id: &str, supplied: &[Change], near: bool) -> 
         // A skin on `auto` has no number to be near to. The thinnest sheet is where the supplied one stands.
         let steps = random.steps(range, near.then(|| stands.unwrap_or(range.min)));
         drawn.values.insert(parameter.name.clone(), Chosen::Steps(steps));
+    }
+    for channel in &family.channels {
+        let ChannelKind::Measured { sensors: Some(sensors), .. } = &channel.kind else { continue };
+        if random.coin() {
+            let more = random.below(usize::from(sensors.max - sensors.min) + 1);
+            drawn.sensors.insert(channel.name.clone(), sensors.min + u8::try_from(more).expect("no more than there may be"));
+        }
     }
     drawn
 }

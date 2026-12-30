@@ -1,4 +1,4 @@
-//! BEN-05 and BEN-24: the Margin Sheet of the supplied article, and what it says of the plans that break it.
+//! BEN-05: the Margin Sheet of the supplied article.
 
 use conformance_register::{largest, report};
 use conformance_stand_design::article::{Worked, firing, supplied, work_out};
@@ -6,11 +6,11 @@ use conformance_stand_design::result::{COLD, is_temperature, line, lines, name, 
 use conformance_stand_design::{BAR, KN};
 use helio_view::bench::{LineState, MarginLine};
 
-const RPM: f64 = core::f64::consts::TAU / 60.0;
+pub const RPM: f64 = core::f64::consts::TAU / 60.0;
 
 /// How the share of the limit follows from the value and the limit (docs/design/articles/05, section 5.5, "Used").
 #[derive(Clone, Copy)]
-enum Limit {
+pub enum Limit {
     None,
     /// The value has to stay under it.
     Above(f64),
@@ -23,7 +23,7 @@ enum Limit {
 }
 
 /// A line as section 5.5 prints it: its name, the unit in SI, the value, the limit, and whether the head may name it.
-type Printed = (&'static str, f64, f64, Limit, bool);
+pub type Printed = (&'static str, f64, f64, Limit, bool);
 
 const SHEET: [Printed; 33] = [
     ("engine.dry-mass", 1.0, 234.1, Limit::None, false),
@@ -62,7 +62,7 @@ const SHEET: [Printed; 33] = [
 ];
 
 /// Largest difference of a line from what is printed: its value, its limit and the share of it that is used.
-fn off_by(line: Option<&MarginLine>, (name, unit, value, limit, _): &Printed) -> f64 {
+pub fn off_by(line: Option<&MarginLine>, (name, unit, value, limit, _): &Printed) -> f64 {
     let Some(line) = line else {
         println!("{name}: missing");
         return f64::NAN;
@@ -83,8 +83,8 @@ fn off_by(line: Option<&MarginLine>, (name, unit, value, limit, _): &Printed) ->
     largest(all)
 }
 
-fn sheet(plan: &[(&str, f64)]) -> Worked {
-    work_out(&supplied(), Some(&firing(plan))).expect("the supplied article closes")
+fn sheet() -> Worked {
+    work_out(&supplied(), Some(&firing(&[]))).expect("the supplied article closes")
 }
 
 /// Whether two lines of one part, or of the whole, stand the other way around than in the document.
@@ -96,7 +96,7 @@ fn out_of_order(worked: &Worked) -> usize {
 
 #[test]
 fn the_sheet_of_the_supplied_article_is_the_printed_one() {
-    let worked = sheet(&[]);
+    let worked = sheet();
     for printed in &SHEET {
         report("BEN-05", &format!("{}: largest difference of value, limit and share used", printed.0), off_by(line(&worked.design, printed.0), printed));
     }
@@ -117,7 +117,7 @@ fn the_sheet_of_the_supplied_article_is_the_printed_one() {
 
 #[test]
 fn nothing_is_past_a_limit_and_chugging_is_closest() {
-    let worked = sheet(&[]);
+    let worked = sheet();
     // not a limit: a line that names the second of its crossing has passed its limit
     let past: Vec<String> = lines(&worked.design).filter(|line| line.state() == LineState::Past || line.crossed.is_some()).map(name).collect();
     println!("past their limits: {past:?}");
@@ -132,37 +132,4 @@ fn nothing_is_past_a_limit_and_chugging_is_closest() {
     named.sort_by(|a, b| b.0.total_cmp(&a.0));
     println!("the closest: {:?}", &named[..3]);
     report("BEN-05", "names of the closest limit that aren't chug", named.iter().take(1).filter(|(_, name)| name != "engine.chug").count() as f64);
-}
-
-/// The first table of docs/design/articles/05, section 5.6: the plan, and for each line that is past its limit then the unit, the value,
-/// the limit and, where the document says it, the second of the crossing.
-type Broken = (&'static str, &'static [(&'static str, f64)], &'static [(&'static str, f64, f64, f64, Option<f64>)]);
-
-const PLANS: [Broken; 5] = [
-    ("throttle 0.70", &[("throttle", 0.70)], &[("engine.chug", 1.0, 0.83, 0.70, None)]),
-    ("70 s with the supplied load", &[("duration", 70.0)], &[("oxygen.left", 1.0, -269.0, 0.0, Some(59.0)), ("alcohol.left", 1.0, -206.0, 0.0, Some(59.0))]),
-    ("800 kg of alcohol for 45 s", &[("alcohol_load", 800.0), ("duration", 45.0)], &[("alcohol.left", 1.0, -118.0, 0.0, Some(39.0))]),
-    ("igniter 0.12 s late", &[("igniter_delay", 0.12)], &[("engine.chamber-pressure", BAR, 39.1, 19.2, None)]),
-    ("oxygen tank at 1.05 bar", &[("oxygen_pressure", 1.05 * BAR)], &[("engine.oxygen-suction", 1.0, 0.56, 1.0, None)]),
-];
-
-#[test]
-fn a_plan_that_breaks_something_is_past_the_line_that_says_so() {
-    for (what, plan, wanted) in &PLANS {
-        let worked = sheet(plan);
-        let past: Vec<String> = lines(&worked.design).filter(|line| line.state() == LineState::Past).map(name).collect();
-        println!("{what}: past their limits are {past:?}");
-        let off = wanted.iter().flat_map(|(name, unit, value, limit, crossed)| {
-            let line = line(&worked.design, name);
-            let its = |of: fn(&MarginLine) -> Option<f64>| line.and_then(of).unwrap_or(f64::NAN);
-            let mut all = vec![off(its(|line| Some(line.value.center)) / unit, *value), off(its(|line| line.limit) / unit, *limit)];
-            all.extend(crossed.map(|second| off(its(|line| line.crossed.map(|at| at.seconds())), second)));
-            println!("  {name}: off by {all:.2?} percent");
-            all
-        });
-        report("BEN-24", &format!("{what}: largest difference from a printed number"), largest(off));
-        let missing = wanted.iter().filter(|(name, ..)| !past.iter().any(|past| past == name)).count();
-        let others = past.iter().filter(|past| !wanted.iter().any(|(name, ..)| past == name)).count();
-        report("BEN-24", &format!("{what}: lines past a limit that shouldn't be, and lines within that should be past"), (missing + others) as f64);
-    }
 }

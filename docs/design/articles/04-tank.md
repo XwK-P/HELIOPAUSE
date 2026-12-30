@@ -80,6 +80,9 @@ The supplied oxygen tank with one value changed.
 | `foam` | 1,723 | 1.6, 1.6 | 74.7 | 13.6 | 0.112 | 6,590,000 | 5.2 | 1,054 |
 | Outlet 70 mm | 1,723 | 1.6, 1.6 | 63.9 | 13.6 | 0.112 | 6,590,000 | 69.6 | 937 |
 | Outlet 150 mm | 1,723 | 1.6, 1.6 | 71.9 | 13.6 | 0.112 | 6,590,000 | 69.6 | 969 |
+| Line 6.0 m | 1,723 | 1.6, 1.6 | 76.9 | 13.6 | 0.112 | 6,590,000 | 69.6 | 949 |
+| No barrel | 545 | 1.6, 1.6 | 35.3 | 13.6 | 1.013 | 10,800,000 | 30.9 | 717 |
+| Diameter 1.50 m, barrel 0.18 m, `foam` | 1,735 | 1.6, 1.6 | 71.3 | 10.3 | 0.438 | 733,000 | 4.9 | 1,026 |
 
 "Bursts at" is the weaker of barrel and domes, as an absolute pressure outside which stands one atmosphere. It is the rated strength at room temperature, which 99 of 100 sound tanks exceed. The average one holds 1.09 times as much, 14.8 bar for the supplied tank. Liquid oxygen makes this metal about a quarter stronger still (STR-M1). The sheet doesn't count on that, because a tank is also filled with gas while it is warm.
 
@@ -101,7 +104,7 @@ The supplied oxygen tank with one value changed.
 
 All but `rated_cycles` may stand in `[work]` and `full_scale`. `barrel_skin` and `dome_skin` have their sized values there too.
 
-In a vehicle a tank has two more figures, because an engine drinks from it: `burn_time`, the seconds a full tank lasts at full thrust (65.8 s for oxygen, 66.2 s for alcohol), and `inlet_pressure`, the lowest pressure at the pump during the plan. Without an engine they are absent, never zero, so a family file can't name them. `burn_time` may stand in the `[solve]` table of the vehicle, `inlet_pressure` may not, because it depends on the plan. One figure comes from the plan: `loaded_mass`, in kg.
+In a vehicle a tank has two more figures, because an engine drinks from it: `burn_time`, the seconds a full tank lasts at full thrust (65.8 s for oxygen, 66.2 s for alcohol), and `inlet_pressure`, the lowest pressure at the pump during the plan (2.60 bar for oxygen and 2.35 bar for alcohol with the plan of 5.4). Without an engine they are absent, never zero, so a family file can't name them. `burn_time` may stand in the `[solve]` table of the vehicle, `inlet_pressure` may not, because it depends on the plan. One figure comes from the plan: `loaded_mass`, in kg (1,560 and 1,200).
 
 **Every unit is weighed** at the end of its build, engine and tank alike, inside the hours of `assembly`. From then on its `dry-mass` has no band. Before that, a tank's mass shows two values, basic and predicted. The predicted one has the allowance for growth of STR-M3: 15% while the draft changes and 10% from the Commit to build. The step of 5% in STR-M3 is for parts that are tested before they are weighed, and none here is. An engine has no such allowance. Its band before weighing is the unit spread of mass, ±3.0 kg for the supplied design.
 

@@ -92,6 +92,17 @@ quantity = "throat for 120 kN at 20 bar"
 expected = 238
 within_percent = 1
 unit     = "mm"
+source   = "docs/design/articles/02, section 2.4"
+venue    = "component test"
+state    = "target"
+note     = "The check asks for the value printed. This is the number."
+
+[[check]]
+id       = "BEN-09"
+quantity = "throat for 338 kN with an exit of 1.358 m"
+expected = 480
+within_percent = 1
+unit     = "mm"
 source   = "docs/design/articles/03, section 3.6"
 venue    = "component test"
 state    = "target"
@@ -99,10 +110,44 @@ note     = "The check asks for the value printed. This is the number."
 
 [[check]]
 id       = "BEN-09"
-quantity = "largest miss of 230 kN, an exit of 1.1 m and a chamber of 0.7 m held together"
-at_most  = 1
-unit     = "%"
+quantity = "area ratio for 338 kN with an exit of 1.358 m"
+expected = 8
+within_percent = 1
+unit     = ""
 source   = "docs/design/articles/03, section 3.6"
 venue    = "component test"
 state    = "target"
-note     = "3.6 names these three as the hardest case that still has an answer. Each result has to come out as it was typed, within the 1% of the check."
+note     = "The check asks for the value printed. This is the number."
+
+[[check]]
+id       = "BEN-09"
+quantity = "throat for 230 kN, an exit of 1.1 m and a chamber of 0.7 m"
+expected = 394.5
+within_percent = 1
+unit     = "mm"
+source   = "docs/design/articles/03, section 3.6"
+venue    = "component test"
+state    = "target"
+note     = "The check asks for the value printed. This is the number."
+
+[[check]]
+id       = "BEN-09"
+quantity = "area ratio for 230 kN, an exit of 1.1 m and a chamber of 0.7 m"
+expected = 7.78
+within_percent = 1
+unit     = ""
+source   = "docs/design/articles/03, section 3.6"
+venue    = "component test"
+state    = "target"
+note     = "The check asks for the value printed. This is the number."
+
+[[check]]
+id       = "BEN-09"
+quantity = "characteristic length for 230 kN, an exit of 1.1 m and a chamber of 0.7 m"
+expected = 1.83
+within_percent = 1
+unit     = "m"
+source   = "docs/design/articles/03, section 3.6"
+venue    = "component test"
+state    = "target"
+note     = "The check asks for the value printed. This is the number."

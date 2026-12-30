@@ -31,7 +31,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The check says no step to either side comes closer to what the player typed. A number that was typed itself comes back as it is."
+note     = "The check says no step to either side comes closer to what the player typed. A number that was typed itself comes back as it is, and so does a number of sensors."
 
 [[check]]
 id       = "CON-24"
@@ -108,7 +108,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The check says no step to either side comes closer to what the player typed. A number that was typed itself comes back as it is."
+note     = "The check says no step to either side comes closer to what the player typed. A number that was typed itself comes back as it is, and so does a number of sensors."
 
 [[check]]
 id       = "CON-24"
@@ -257,6 +257,17 @@ note     = "The check says a reason is given where a scan of the held values fin
 
 [[check]]
 id       = "CON-24"
+quantity = "1 if oxygen for 5,000 s isn't refused as out-of-range"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says a reason is given where a scan of the held values finds no solution. The longest barrel, 50 m, lasts 2,089 s."
+
+[[check]]
+id       = "CON-24"
 quantity = "article: drafts that are refused, or that lose a part or a joint"
 expected = 0
 within   = 0
@@ -275,7 +286,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The check says a part that is already a block comes back unchanged. On this stand nothing loads a part, so an open one settles as it does alone."
+note     = "The check says a part that is already a block comes back unchanged. On this stand nothing loads a part, so an open one settles as it does alone, whatever the order of the parts."
 
 [[check]]
 id       = "CON-24"

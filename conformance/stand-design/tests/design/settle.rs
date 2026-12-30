@@ -1,10 +1,12 @@
 //! CON-24: what `settle` promises, at the defaults and at 1,000 seeded random drafts of an engine, of a tank and of the three together.
 
+use std::cmp::Ordering;
+
 use conformance_register::{largest, report, smallest};
+use conformance_stand_design::MM;
 use conformance_stand_design::article::{self, ALCOHOL, Change, ENGINE, OXYGEN, PARTS, Set, TANK, Worked, content, family, range, set, supplied, work_out};
 use conformance_stand_design::draw::{Random, draft, each, misplaced};
 use conformance_stand_design::result::{figure, value};
-use conformance_stand_design::{KN, MM};
 use helio_content::{Block, Chosen, Draft, DraftPart, OpenPart, Solve, Values};
 use helio_design::Reason;
 
@@ -45,18 +47,27 @@ struct Odd {
     /// A second `settle` changes it, or refuses it, also when the part has become a block.
     moved: usize,
     misplaced: usize,
-    /// A value that was typed comes back as another one.
+    /// A value or a number of sensors that was typed comes back as another one.
     retyped: usize,
     /// As text it comes back with other bits or another hash.
     rewritten: usize,
-    /// `settle` refuses it, with these reasons.
+    /// `settle` refuses it, with these reasons, though it isn't its place to: only a wall that it has to size can keep these from settling.
     refused: Vec<String>,
 }
 
+/// The numbers that a family sizes by itself, each with the reason where none is enough.
+const WALLS: [(&str, &str); 3] = [("wall_thickness", "no-wall-holds"), ("barrel_skin", "no-skin-holds"), ("dome_skin", "no-skin-holds")];
+
 fn look_at(part: &OpenPart) -> Odd {
+    // A skin that nobody typed is sized too.
+    let known = |reason: &&str| {
+        WALLS
+            .iter()
+            .any(|(wall, its)| its == reason && !part.values.contains_key(*wall) && family(&part.family).parameters.iter().any(|value| value.name == *wall))
+    };
     let values = match settle(&article::alone(part.clone())) {
         Ok(values) => values,
-        Err(reasons) => return Odd { refused: ids(&reasons).into_iter().map(str::to_owned).collect(), ..Odd::default() },
+        Err(reasons) => return Odd { refused: ids(&reasons).into_iter().filter(|reason| !known(reason)).map(str::to_owned).collect(), ..Odd::default() },
     };
     let block = only(&values);
     let family = family(&block.family);
@@ -68,7 +79,8 @@ fn look_at(part: &OpenPart) -> Odd {
     Odd {
         moved: [again, built].iter().filter(|again| again.as_ref().ok() != Some(&values)).count(), // not a limit: a second settle that refuses counts as a change
         misplaced: misplaced(&block.family, &block.values).len(),
-        retyped: part.values.iter().filter(|(name, typed)| block.values.get(*name) != Some(typed)).count(),
+        retyped: part.values.iter().filter(|(name, typed)| block.values.get(*name) != Some(typed)).count()
+            + part.sensors.iter().filter(|(channel, typed)| block.sensors.get(*channel) != Some(typed)).count(),
         rewritten: usize::from(!same),
         refused: vec![],
     }
@@ -83,10 +95,9 @@ fn sum(all: &[Odd], of: fn(&Odd) -> usize) -> f64 {
     all.iter().map(of).sum::<usize>() as f64
 }
 
-/// The reasons that `settle` may give a draft in which nothing is held, and that no other limit of a design is: whether a wall can be
-/// sized.
-fn unknown(all: &[Odd], known: &str) -> f64 {
-    let odd: Vec<&String> = all.iter().flat_map(|odd| &odd.refused).filter(|reason| *reason != known).collect();
+/// The reasons that `settle` gives drafts in which nothing is held, without those for a wall that it couldn't size.
+fn unknown(all: &[Odd]) -> f64 {
+    let odd: Vec<&String> = all.iter().flat_map(|odd| &odd.refused).collect();
     println!("refused for {odd:?}");
     odd.len() as f64
 }
@@ -98,7 +109,7 @@ fn a_settled_engine_stays_as_it_is() {
     report("CON-24", "engine: settled values that are missing or off their range", sum(&all, |odd| odd.misplaced));
     report("CON-24", "engine: typed values that settle changes", sum(&all, |odd| odd.retyped));
     report("CON-24", "engine: blocks that come back from text with other bits or another hash", sum(&all, |odd| odd.rewritten));
-    report("CON-24", "engine: drafts without held results that settle refuses for another reason than their wall", unknown(&all, "no-wall-holds"));
+    report("CON-24", "engine: drafts without held results that settle refuses for another reason than their wall", unknown(&all));
 }
 
 #[test]
@@ -108,7 +119,7 @@ fn a_settled_tank_stays_as_it_is() {
     report("CON-24", "tank: settled values that are missing or off their range", sum(&all, |odd| odd.misplaced));
     report("CON-24", "tank: typed values that settle changes", sum(&all, |odd| odd.retyped));
     report("CON-24", "tank: blocks that come back from text with other bits or another hash", sum(&all, |odd| odd.rewritten));
-    report("CON-24", "tank: drafts without held results that settle refuses for another reason than their skin", unknown(&all, "no-skin-holds"));
+    report("CON-24", "tank: drafts without held results that settle refuses for another reason than their skin", unknown(&all));
 }
 
 /// The first draft of a seed that closes, and what it comes to. An engine is near the supplied one, because few others close. Every other
@@ -153,8 +164,10 @@ fn sized(kind: Kind, part: &OpenPart, name: &'static str, needed: impl Fn(&Worke
         work_out(&article::alone(other), None)
     };
     // The wall itself may keep an engine from closing: with a thinner one the coolant gets hotter. Then that wall doesn't hold either, and lacks as much as a meter.
+    // A tank closes with any skin that is offered.
+    let refused = if kind.0 == ENGINE { 1.0 } else { f64::NAN };
     // not a limit: the largest lack there is, where the least of all is asked for
-    let lacks = |steps: i64| with(Set::Steps(steps)).map_or(1.0, |worked| needed(&worked) - value(only(&worked.values), name));
+    let lacks = |steps: i64| with(Set::Steps(steps)).map_or(refused, |worked| needed(&worked) - value(only(&worked.values), name));
     let range = range(family(kind.0), &part.values, name);
     let Ok(worked) = with(Set::Auto) else { return Sized::None { lacks: smallest((range.min..=range.max).map(lacks)) } };
     let steps = steps_of(only(&worked.values), name);
@@ -198,7 +211,8 @@ fn skin(worked: &Worked, dome: bool) -> f64 {
     let its = |name: &str| value(block, name);
     let is = |name: &str, wanted: &str| block.values.get(name) == Some(&Chosen::Name(wanted.into()));
     let (breaks, yields, gauge) = if is("material", "al-2219") { (434e6, 352e6, 1.6e-3) } else { (515e6, 205e6, 0.36e-3) };
-    let density = if is("contents", "lox") { 1141.0 } else { 856.0 };
+    // The tank holds its liquid in 97% of its volume (docs/design/articles/04, section 4.5).
+    let density = figure(&worked.design, "", "capacity") / (0.97 * figure(&worked.design, "", "volume"));
     let radius = its("diameter") / 2.0;
     let pressure = its("relief_pressure") + density * 9.806_65 * (its("barrel_length") + core::f64::consts::SQRT_2 * radius);
     let barrel = pressure * radius * largest([1.4 / breaks, 1.05 / yields]);
@@ -225,8 +239,16 @@ const TANK_PAIRS: [Pair; 1] = [("barrel_length", "capacity")];
 
 type Pair = (&'static str, &'static str);
 
+/// The step beside this one, on either side. At an end of the range there is only one.
+fn neighbor(random: &mut Random, block: &Block, name: &str) -> i64 {
+    let range = range(family(&block.family), &block.values, name);
+    let steps = steps_of(block, name);
+    let up = steps == range.min || steps != range.max && random.coin();
+    steps + if up { 1 } else { -1 }
+}
+
 /// What to hold so that `settle` finds this design again: the results that it gives. A single one is moved by up to four tenths of a step
-/// to either side, so the nearest step stays the same.
+/// toward a neighbor, so the nearest step stays the same.
 fn targets(random: &mut Random, block: &Block, auto: bool, solved: &[Pair]) -> Vec<f64> {
     let mut known = typed(block);
     if auto {
@@ -237,12 +259,26 @@ fn targets(random: &mut Random, block: &Block, auto: bool, solved: &[Pair]) -> V
         let gives = figure_of(&known, id);
         let [_] = solved else { return gives };
         let mut next = known.clone();
-        set(&mut next, (name, Set::Steps(steps_of(block, name) + if random.coin() { 1 } else { -1 })));
-        // At an end of the range there is no design beside it.
+        set(&mut next, (name, Set::Steps(neighbor(random, block, name))));
+        // Beside it there may be no design that closes.
         let beside = figure_of(&next, id);
         if beside.is_nan() { gives } else { gives + 0.4 * random.share() * (beside - gives) }
     };
     solved.iter().map(moved).collect()
+}
+
+/// Types the results of this block into the part, in place of the values that gave them. Nothing where nothing says what it gives, because
+/// with the default wall it doesn't close.
+fn hold(random: &mut Random, part: &mut OpenPart, block: &Block, solved: &[Pair]) -> Option<()> {
+    let targets = targets(random, block, part.solve.contains_key("wall_thickness"), solved);
+    if targets.iter().any(|target| target.is_nan()) {
+        return None;
+    }
+    for ((name, id), value) in solved.iter().zip(targets) {
+        part.values.remove(*name);
+        part.solve.insert((*name).into(), Solve::Holds { figure: (*id).into(), value });
+    }
+    Some(())
 }
 
 /// Whether `settle` finds a design again when its results are typed in place of the values that gave them, or the reasons why it refuses.
@@ -253,15 +289,7 @@ fn finds_again(n: u64, kind: Kind, pairs: &[Pair]) -> Result<bool, Vec<String>> 
     for _ in 0..DRAWS {
         let (mut held, worked) = closing(&mut random, kind);
         let block = only(&worked.values);
-        let targets = targets(&mut random, block, held.solve.contains_key("wall_thickness"), &solved);
-        if targets.iter().any(|target| target.is_nan()) {
-            // With the default wall this engine doesn't close, so nothing says what it gives.
-            continue;
-        }
-        for ((name, id), value) in solved.iter().zip(targets) {
-            held.values.remove(*name);
-            held.solve.insert((*name).into(), Solve::Holds { figure: (*id).into(), value });
-        }
+        let Some(()) = hold(&mut random, &mut held, block, &solved) else { continue };
         let steps = |block: &Block| solved.iter().map(|(name, _)| steps_of(block, name)).collect::<Vec<_>>();
         return match settle(&article::alone(held)) {
             Ok(found) if found == worked.values => Ok(true),
@@ -333,28 +361,18 @@ fn a_result_out_of_reach_is_refused() {
         cases.iter().filter(|case| !refused(case)).count()
     });
     report("CON-24", "held results out of reach that aren't refused as out-of-range", odd.iter().sum::<usize>() as f64);
-}
-
-/// docs/design/articles/03, section 3.6, calls it the hardest case that was found.
-#[test]
-fn three_results_hold_at_once() {
-    let held = [
-        ("throat_diameter", Set::Holds("thrust", 230.0 * KN)),
-        ("area_ratio", Set::Holds("exit_diameter", 1.1)),
-        ("characteristic_length", Set::Holds("chamber_length", 0.7)),
-    ];
-    let worked = work_out(&article::engine(&held), None).expect("the three results hold together");
-    let off = |id: &str, held: f64| 100.0 * (figure(&worked.design, "", id) / held - 1.0).abs();
-    report(
-        "BEN-09",
-        "largest miss of 230 kN, an exit of 1.1 m and a chamber of 0.7 m held together",
-        largest([off("thrust", 230.0 * KN), off("exit_diameter", 1.1), off("chamber_length", 0.7)]),
-    );
+    // The longest tank there is lasts 35 minutes behind the supplied engine.
+    let mut draft = article::article(&[], &[], &[]);
+    draft.solve.insert("oxygen.barrel_length".into(), Solve::Holds { figure: "oxygen.burn_time".into(), value: 5000.0 });
+    let settled = settle(&draft);
+    let refused = settled.as_ref().is_err_and(|reasons| ids(reasons).contains(&"out-of-range"));
+    report("CON-24", "1 if oxygen for 5,000 s isn't refused as out-of-range", f64::from(u8::from(!refused)));
 }
 
 // ---------------------------------------------------------------- the article of three parts
 
-/// The article of a seed: three parts that close, some of them finished blocks. And what each has to settle to.
+/// The article of a seed: three parts that close, some of them finished blocks, in any order. Some open engines hold their thrust. And
+/// what each part has to settle to.
 fn whole(n: u64) -> (Draft, Vec<(String, Block)>) {
     let mut random = Random::new(n);
     let kinds: [Kind; 3] = [ENGINES, (TANK, &OXYGEN), (TANK, &ALCOHOL)];
@@ -372,8 +390,18 @@ fn whole(n: u64) -> (Draft, Vec<(String, Block)>) {
             }
         }
         let block = only(&worked.values).clone();
-        draft.parts.push((name.into(), if random.coin() { DraftPart::Built(block.clone()) } else { DraftPart::Open(open) }));
+        let built = random.coin();
+        if kind.0 == ENGINE && !built && random.coin() {
+            // Where nothing says what it gives, it stays as it is.
+            hold(&mut random, &mut open, &block, &ENGINE_PAIRS[..1]);
+        }
+        draft.parts.push((name.into(), if built { DraftPart::Built(block.clone()) } else { DraftPart::Open(open) }));
         wanted.push((name.into(), block));
+    }
+    // One of the six orders.
+    draft.parts.rotate_left(random.below(PARTS.len()));
+    if random.coin() {
+        draft.parts.reverse();
     }
     (draft, wanted)
 }
@@ -418,52 +446,46 @@ fn an_article_settles_like_its_parts() {
     report("CON-24", "article: drafts that a second settle changes", sum(2));
 }
 
-/// How long each tank lasts is held at what the article gives, moved by up to four tenths of a step.
+/// A tank of a settled article without its barrel, and how long it lasts, moved by up to four tenths of a step toward a neighbor. Nothing
+/// where less fits than stays behind, because such a tank lasts for no time at all and nobody can ask for one.
+fn lasts(random: &mut Random, worked: &Worked, name: &str, drawn: &DraftPart) -> Option<(OpenPart, f64)> {
+    let block = worked.values.part(name)?;
+    let mut open = typed(block);
+    set(&mut open, ("barrel_length", Set::Steps(neighbor(random, block, "barrel_length"))));
+    let beside = |(other, block): &(String, Block)| (other.clone(), DraftPart::Open(if other == name { open.clone() } else { typed(block) }));
+    let next = Draft { parts: worked.values.parts.iter().map(beside).collect(), joints: worked.values.joints.clone(), ..Draft::default() };
+    let gives = figure(&worked.design, name, "burn_time");
+    let step = work_out(&next, None).map_or(f64::NAN, |worked| figure(&worked.design, name, "burn_time")) - gives;
+    let lasts = step.abs().total_cmp(&gives) == Ordering::Less; // not a limit: the time is above zero, and more than a step of it
+    open.values.remove("barrel_length");
+    // A skin that was sized is sized again, for the length that comes out.
+    if let DraftPart::Open(drawn) = drawn {
+        let sized = WALLS.iter().filter(|(wall, _)| block.values.contains_key(*wall) && !drawn.values.contains_key(*wall));
+        sized.for_each(|(wall, _)| set(&mut open, (wall, Set::Auto)));
+    }
+    lasts.then(|| (open, gives + 0.4 * random.share() * step))
+}
+
 #[test]
 fn an_article_with_held_burn_times_is_found_again() {
     let all = each(DRAFTS, |n| {
         let (mut draft, _) = whole(n);
         let mut random = Random::new(n + DRAFTS);
         let worked = work_out(&draft, None).expect("an article of parts that close, closes");
-        let held: Vec<&str> = [&["oxygen"][..], &["alcohol"], &["oxygen", "alcohol"]][random.below(3)].to_vec();
-        for (name, part) in &mut draft.parts {
-            if held.contains(&name.as_str()) {
-                let block = worked.values.part(name).expect("the article has the part");
-                let mut open = typed(block);
-                let gives = figure(&worked.design, name, "burn_time");
-                set(&mut open, ("barrel_length", Set::Steps(steps_of(block, "barrel_length") + 1)));
-                let longer = Draft {
-                    parts: worked
-                        .values
-                        .parts
-                        .iter()
-                        .map(|(other, block)| (other.clone(), DraftPart::Open(if other == name { open.clone() } else { typed(block) })))
-                        .collect(),
-                    joints: worked.values.joints.clone(),
-                    ..Draft::default()
-                };
-                let beside = work_out(&longer, None).map_or(f64::NAN, |worked| figure(&worked.design, name, "burn_time"));
-                open.values.remove("barrel_length");
-                *part = DraftPart::Open(open);
-                draft.solve.insert(
-                    format!("{name}.barrel_length"),
-                    Solve::Holds { figure: format!("{name}.burn_time"), value: gives + (0.8 * random.share() - 0.4) * (beside - gives) },
-                );
-            }
+        let tanks: &[&str] = [&["oxygen"][..], &["alcohol"], &["oxygen", "alcohol"]][random.below(3)];
+        for (name, part) in draft.parts.iter_mut().filter(|(name, _)| tanks.contains(&name.as_str())) {
+            let Some((open, value)) = lasts(&mut random, &worked, name, part) else { continue };
+            *part = DraftPart::Open(open);
+            draft.solve.insert(format!("{name}.barrel_length"), Solve::Holds { figure: format!("{name}.burn_time"), value });
         }
         let found = settle(&draft);
         if found.as_ref().ok() != Some(&worked.values) {
-            println!(
-                "{n}: {held:?} held, {:?}",
-                found
-                    .as_ref()
-                    .map(|values| held.iter().map(|name| steps_of(values.part(name).expect("the part"), "barrel_length")).collect::<Vec<_>>())
-                    .map_err(|reasons| ids(reasons).join(", "))
-            );
+            println!("{n}: {:?} held, {:?}", draft.solve, found.as_ref().map_err(|reasons| ids(reasons).join(", ")));
         }
-        [usize::from(found.is_err()), usize::from(found.is_ok_and(|found| found != worked.values))]
+        [usize::from(found.is_err()), usize::from(found.is_ok_and(|found| found != worked.values)), usize::from(draft.solve.is_empty())]
     });
     let sum = |at: usize| all.iter().map(|odd| odd[at]).sum::<usize>() as f64;
+    println!("{} drafts of {DRAFTS} hold nothing", sum(2));
     report("CON-24", "article: held burn times that settle refuses though a tank has them", sum(0));
     report("CON-24", "article: held burn times for which settle finds another step than the nearest", sum(1));
 }

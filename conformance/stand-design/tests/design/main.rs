@@ -5,6 +5,7 @@ mod changes;
 mod closes;
 mod figures;
 mod heritage;
+mod plans;
 mod prices;
 mod settle;
 mod sheet;

@@ -20,6 +20,18 @@ fn a_typed_result_is_solved() {
     let thrust = settled(&article::engine(&[("throat_diameter", Set::Holds("thrust", 120.0 * KN))]));
     report("BEN-09", "throat for 120 kN", solved(&thrust, "", "throat_diameter", MM));
     report("BEN-09", "thrust that comes out where 120 kN was typed", figure(&thrust.design, "", "thrust") / KN);
+    let wide = settled(&article::engine(&[("throat_diameter", Set::Holds("thrust", 338.0 * KN)), ("area_ratio", Set::Holds("exit_diameter", 1.358))]));
+    report("BEN-09", "throat for 338 kN with an exit of 1.358 m", solved(&wide, "", "throat_diameter", MM));
+    report("BEN-09", "area ratio for 338 kN with an exit of 1.358 m", solved(&wide, "", "area_ratio", 1.0));
+    let three = [
+        ("throat_diameter", Set::Holds("thrust", 230.0 * KN)),
+        ("area_ratio", Set::Holds("exit_diameter", 1.1)),
+        ("characteristic_length", Set::Holds("chamber_length", 0.7)),
+    ];
+    let all = settled(&article::engine(&three));
+    report("BEN-09", "throat for 230 kN, an exit of 1.1 m and a chamber of 0.7 m", solved(&all, "", "throat_diameter", MM));
+    report("BEN-09", "area ratio for 230 kN, an exit of 1.1 m and a chamber of 0.7 m", solved(&all, "", "area_ratio", 1.0));
+    report("BEN-09", "characteristic length for 230 kN, an exit of 1.1 m and a chamber of 0.7 m", solved(&all, "", "characteristic_length", 1.0));
     let exit = settled(&article::engine(&[("area_ratio", Set::Holds("exit_diameter", 0.6))]));
     report("BEN-09", "area ratio for an exit of 0.6 m", solved(&exit, "", "area_ratio", 1.0));
     let chamber = settled(&article::engine(&[("characteristic_length", Set::Holds("chamber_length", 0.5))]));

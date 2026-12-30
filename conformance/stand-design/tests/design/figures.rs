@@ -1,4 +1,4 @@
-//! BEN-01: ten engines.
+//! BEN-01: twelve engines.
 
 use conformance_register::{largest, report};
 use conformance_stand_design::article::{self, Change, Set, Worked, work_out};
@@ -8,7 +8,7 @@ use conformance_stand_design::{BAR, KN, MM};
 use helio_design::Design;
 use helio_record::Unit;
 
-const DESIGNS: [&[Change]; 10] = [
+pub const DESIGNS: [&[Change]; 12] = [
     &[],
     &[("chamber_pressure", Set::To(20.0 * BAR)), ("wall_thickness", Set::Auto)],
     &[("throat_diameter", Set::To(0.120))],
@@ -24,6 +24,13 @@ const DESIGNS: [&[Change]; 10] = [
     &[("build", Set::Name("light")), ("inducers", Set::Name("fitted"))],
     &[("build", Set::Name("conventional")), ("mixture_ratio", Set::To(1.10)), ("contraction_ratio", Set::To(2.0)), ("characteristic_length", Set::To(0.8))],
     &[("bell_length", Set::To(1.0)), ("film_cooling", Set::To(0.0)), ("injector_drop", Set::To(0.35)), ("damping", Set::Name("cavities"))],
+    &[
+        ("chamber_pressure", Set::To(60.0 * BAR)),
+        ("wall_material", Set::Name("copper-chromium")),
+        ("coolant_speed", Set::To(30.0)),
+        ("wall_thickness", Set::To(6.0 * MM)),
+    ],
+    &[("chamber_pressure", Set::To(8.0 * BAR)), ("throat_diameter", Set::To(0.500)), ("area_ratio", Set::To(2.5))],
 ];
 
 /// What stands in a row of the table.
@@ -149,9 +156,9 @@ pub fn misnamed(design: &Design, name: &str, wanted: &[(&str, Option<Unit>)]) ->
 }
 
 #[test]
-fn ten_engines_have_the_figures_of_the_table() {
+fn twelve_engines_have_the_figures_of_the_table() {
     let mut table = Table::read(include_str!("../../tables/designs.txt"));
-    // Section 3.5 has the number of sensors, which no value of the ten changes.
+    // Section 3.5 has the number of sensors, which no value of the twelve changes.
     table.rows.push(conformance_stand_design::table::Row { name: "Sensors".into(), cells: vec!["21".into(); DESIGNS.len()] });
     table.has_rows(ROWS.iter().map(|(name, _)| *name));
     let designs = DESIGNS.map(|changes| work_out(&article::engine(changes), None));
@@ -162,7 +169,7 @@ fn ten_engines_have_the_figures_of_the_table() {
         let off = designs.iter().zip(table.row(row).numbers()).map(|(design, printed)| design.as_ref().map_or(f64::NAN, |worked| asks.off(worked, printed)));
         let all: Vec<f64> = off.collect();
         println!("{row}: {all:.2?}");
-        report("BEN-01", &format!("largest difference from the table in designs A to J: {row}"), largest(all));
+        report("BEN-01", &format!("largest difference from the table in designs A to L: {row}"), largest(all));
     }
 }
 
@@ -175,4 +182,17 @@ fn an_engine_has_exactly_the_figures_that_the_document_names() {
         "figures of the supplied engine that are missing, stand twice, have another unit or are in no table",
         misnamed(&worked.design, "", &wanted) as f64,
     );
+}
+
+/// Section 3.10. Their sum stands in the table above.
+#[test]
+fn the_work_on_an_engine_is_split_as_the_document_says() {
+    let printed = [("chamber", 874.0), ("nozzle", 400.0), ("cooling", 868.0), ("pumps", 1647.0), ("valves", 536.0), ("assembly", 568.0)];
+    let worked = work_out(&article::engine(&[]), None).expect("the supplied engine closes");
+    let build: Vec<_> = part(&worked.design, "").iter().flat_map(|part| &part.hours).filter(|entry| entry.table == "build").collect();
+    println!("{build:?}");
+    let its = |name: &str| build.iter().find(|entry| entry.entry == name).map_or(f64::NAN, |entry| entry.hours);
+    report("BEN-01", "largest difference of an entry of the work to build the supplied engine", largest(printed.map(|(name, hours)| off(its(name), hours))));
+    let unknown = build.iter().filter(|entry| !printed.iter().any(|(name, _)| entry.entry == *name)).count();
+    report("BEN-01", "entries of the work to build the supplied engine that the document doesn't have", unknown as f64);
 }

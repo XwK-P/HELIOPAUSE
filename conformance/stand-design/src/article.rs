@@ -119,7 +119,11 @@ pub fn tank(supplied: &[Change], changes: &[Change]) -> Draft {
 
 /// An engine and two tanks, each with changes from the supplied one, joined as the supplied article is.
 pub fn article(engine: &[Change], oxygen: &[Change], alcohol: &[Change]) -> Draft {
-    let open = [part(ENGINE, engine), part(TANK, &[&OXYGEN, oxygen].concat()), part(TANK, &[&ALCOHOL, alcohol].concat())];
+    joined([part(ENGINE, engine), part(TANK, &[&OXYGEN, oxygen].concat()), part(TANK, &[&ALCOHOL, alcohol].concat())])
+}
+
+/// These three, in the order of `PARTS`.
+pub fn joined(open: [OpenPart; 3]) -> Draft {
     let parts = PARTS.iter().zip(open).map(|(name, part)| ((*name).to_owned(), DraftPart::Open(part))).collect();
     Draft { parts, joints: supplied().joints, ..Draft::default() }
 }

@@ -1,7 +1,7 @@
 //! BEN-02: one change at a time.
 
 use conformance_register::{largest, report};
-use conformance_stand_design::article::{self, ALCOHOL, Change, OXYGEN, Set, Worked, work_out};
+use conformance_stand_design::article::{self, ALCOHOL, Change, OXYGEN, Set, Worked, firing, supplied, work_out};
 use conformance_stand_design::result::{COLD, figure, hours, off, value};
 use conformance_stand_design::table::Table;
 use conformance_stand_design::{BAR, KN, MM};
@@ -56,7 +56,7 @@ const ENGINES: [(&str, &[Change]); 41] = [
 ];
 
 /// The rows of docs/design/articles/04, section 4.4, for the oxygen tank.
-const TANKS: [(&str, &[Change]); 10] = [
+const TANKS: [(&str, &[Change]); 13] = [
     ("Supplied", &[]),
     ("Barrel 1.62 m", &[("barrel_length", Set::To(1.62))]),
     ("Diameter 1.50 m, barrel 0.18 m", &[("diameter", Set::To(1.50)), ("barrel_length", Set::To(0.18))]),
@@ -67,6 +67,9 @@ const TANKS: [(&str, &[Change]); 10] = [
     ("foam", &[("insulation", Set::Name("foam"))]),
     ("Outlet 70 mm", &[("outlet_diameter", Set::To(0.070))]),
     ("Outlet 150 mm", &[("outlet_diameter", Set::To(0.150))]),
+    ("Line 6.0 m", &[("line_length", Set::To(6.0))]),
+    ("No barrel", &[("barrel_length", Set::To(0.0))]),
+    ("Diameter 1.50 m, barrel 0.18 m, foam", &[("diameter", Set::To(1.50)), ("barrel_length", Set::To(0.18)), ("insulation", Set::Name("foam"))]),
 ];
 
 /// What a row of the first table prints, in its order.
@@ -129,6 +132,20 @@ fn an_engine_with_one_change_has_the_figures_of_its_row() {
         let worst = worst(&article::engine(changes), engine_row, &printed);
         report("BEN-02", &format!("engine, {name}: largest difference from the printed row"), worst);
     }
+}
+
+/// The peroxide aboard and what its tank adds, as the text below the table of section 3.4 has them.
+#[test]
+fn the_peroxide_aboard_goes_with_its_time() {
+    let mass = |time: f64| {
+        let worked = work_out(&article::engine(&[("peroxide_time", Set::To(time))]), None).expect("the engine closes");
+        ["peroxide_mass", "dry_mass"].map(|id| figure(&worked.design, "", id))
+    };
+    let ([short, light], [_, dry], [long, heavy]) = (mass(30.0), mass(75.0), mass(150.0));
+    report("BEN-02", "peroxide aboard for 30 s", short);
+    report("BEN-02", "peroxide aboard for 150 s", long);
+    report("BEN-02", "dry mass with peroxide for 30 s, less that of the supplied engine", light - dry);
+    report("BEN-02", "dry mass with peroxide for 150 s, less that of the supplied engine", heavy - dry);
 }
 
 #[test]
@@ -200,4 +217,24 @@ fn the_supplied_tanks_have_the_figures_of_their_table() {
         "figures of a tank alone that are missing, stand twice, have another unit or are in no table",
         misnamed(&worked.design, "", &FIGURES) as f64,
     );
+}
+
+/// An engine that drinks from a tank gives it `burn_time`, and a plan the other two.
+#[test]
+fn a_tank_with_an_engine_and_a_plan_has_three_figures_more() {
+    let worked = work_out(&supplied(), Some(&firing(&[]))).expect("the supplied article closes");
+    let more = [("burn_time", Some(Unit::Second)), ("inlet_pressure", Some(Unit::Pascal)), ("loaded_mass", Some(Unit::Kilogram))];
+    let wanted: Vec<_> = FIGURES.into_iter().chain(more).collect();
+    for (tank, printed) in [("oxygen", [65.8, 2.60, 1560.0]), ("alcohol", [66.2, 2.35, 1200.0])] {
+        let its = |id: &str| figure(&worked.design, tank, id);
+        let measured = [its("burn_time"), its("inlet_pressure") / BAR, its("loaded_mass")];
+        println!("{tank}: {measured:?}");
+        let off = measured.iter().zip(printed).map(|(measured, printed)| off(*measured, printed));
+        report("BEN-02", &format!("{tank} tank of the supplied article: largest difference of its burn time, inlet pressure and load"), largest(off));
+        report(
+            "BEN-02",
+            &format!("{tank} tank of the supplied article: figures that are missing, stand twice, have another unit or are in no table"),
+            misnamed(&worked.design, tank, &wanted) as f64,
+        );
+    }
 }
