@@ -3,8 +3,9 @@ and write the counts into 13-validation-plan.md and README.md.
 
 The tables in the documents are the source. Run this after changing one:
     python docs/simulation/checks/build_validation_cases.py
-It reports rows it can't read, cases without a milestone and identifiers used twice in
-different documents, and exits with 1 if there are any. Standard library only.
+It reports rows it can't read, cases without a milestone, a tolerance or a word on what they are
+compared with, rows of a mission page without a flight, and identifiers used twice in different
+documents, and exits with 1 if there are any. Standard library only.
 """
 import collections
 import csv
@@ -16,7 +17,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "reference", "validation-cases.csv")
 COLUMNS = ["id", "row", "quantity", "expected", "tolerance", "unit", "source", "venue",
-           "status", "computed", "result", "kind", "milestone", "document"]
+           "status", "computed", "result", "kind", "against", "flight", "milestone", "document"]
 
 # When a build must first pass each case. "x to y" is a range of numbers or letters. A case with a
 # letter goes with its number unless the letter is listed itself.
@@ -51,6 +52,60 @@ MILESTONES = {
              "WLD-V8, WLD-V11, WLD-V13, WLD-V15, WLD-T4, WLD-T5, IND-V1 to V8, IND-V10 to V26, MBR-V4 to V10, "
              "APO-V4 to V8",
 }
+# What the expected value is. A case with a letter goes with its number unless the letter is listed
+# itself. "PRP-V13.3" is the third row of PRP-V13. Rows that a document calls analytic are "exact"
+# unless they are listed.
+AGAINST = {
+    # An exact solution, a law of conservation, or our own equations solved another way or more finely.
+    # It tests the arithmetic and not the world.
+    "exact": "ORB-V8c, ORB-V12, ORB-V48, PRP-V2, PRP-V8, PRP-V10, PRP-V12, PRP-V13.3, PRP-V21, PRP-V22, PRP-V24, PRP-V26, PRP-V35, "
+             "STR-V10.1, STR-V26, STR-V27, AER-V6 to V11, AER-V40, GNC-V1, GNC-V2, GNC-V3a, GNC-V4 to V6, GNC-V7a, GNC-V12, GNC-V13, "
+             "GNC-V26 to V28, GNC-V31, GNC-V33, THP-V1 to V5, THP-V15, THP-V17 to V19, THP-V23, THP-V25, CRW-V6, CRW-V8, "
+             "CRW-V9, CRW-V11, SWX-V21, FLR-V1 to V5, FLR-V8, FLR-V9, FLR-V11a, FLR-V13a, IND-V1, IND-V4 to V10, IND-V20, IND-V26, "
+             "WLD-V1 to V6, WLD-V9, WLD-V10, WLD-V12, WLD-V13, WLD-V15, WLD-V17 to V19, WLD-T2 to T5, PRE-V1 to V5, PRE-V7 to V16, "
+             "PRE-V19 to V24, FIR-V2, FIR-V3, FIR-V5 to V15, SUB-V7, MBR-V6, MBR-V8, MBR-V11, ESC-T3",
+    # Measured on a real machine, place or person, or published for one that was built.
+    "measured": "ORB-V4, ORB-V7 to V10, ORB-V29 to V32, PRP-V3, PRP-V5, PRP-V6, PRP-V9, PRP-V11, PRP-V13, PRP-V14, PRP-V16 to V20, "
+                "PRP-V25, PRP-V27, PRP-V28, PRP-V30, PRP-V31, PRP-V33, PRP-V35.4, PRP-V35.6, STR-V8 to V11, STR-V13, "
+                "STR-V15, STR-V16, STR-V20 to V22, STR-V24, STR-V25, STR-V28 to V31, AER-V4, AER-V12, AER-V15 to V17, "
+                "AER-V20 to V25, AER-V30 to V36, AER-V38, AER-V39, AER-V41 to V48, AER-V50 to V52, GNC-V3b, GNC-V7b, "
+                "GNC-V8c, GNC-V16, GNC-V17, GNC-V19b, GNC-V20, GNC-V21, GNC-V23, GNC-V24, GNC-V29, THP-V6, THP-V8, "
+                "THP-V10 to V14, THP-V16, THP-V22, THP-V24, THP-V26 to V28, CRW-V4, CRW-V5, CRW-V7, CRW-V12 to V19, "
+                "SWX-V1, SWX-V2, SWX-V4 to V7, SWX-V12, SWX-V13, SWX-V15 to V20, SWX-V22, SWX-V23, SRF-V5, SRF-V7 to V9, "
+                "SRF-V11 to V16, SRF-V19, SRF-V20b, SRF-V20c, FLR-V6, FLR-V7, FLR-V12, FLR-V13c, FLR-V14b, "
+                "FLR-V17 to V25, FLR-V27, FLR-V28, FLR-F1 to F3, FLR-F5, FLR-F6, IND-V2, IND-V12, IND-V15, IND-V16, "
+                "IND-V21, ADV-V3f, ADV-V6, WLD-V7, WLD-V8, WLD-V11, WLD-V14, WLD-V16, PRE-V18, FIR-V1, FIR-V4, SUB-V1 to V3, SUB-V5, SUB-V6, "
+                "MBR-V1 to V5, MBR-V7, MBR-V10, ESC-V2, ESC-V3, ESC-V5, ESC-V7, ESC-V8, ESC-T1, ESC-T2, ESC-T4, APO-V1 to V8",
+    # Worked out by somebody else: another program, a standard, a reference table, a textbook.
+    "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45, ORB-V47, PRP-V1, PRP-V7, PRP-V15, PRP-V24.3, PRP-V30.4, PRP-V32, "
+             "PRP-V33.2, PRP-V33.3, PRP-V33.7, PRP-V33.8, PRP-V34, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V37, "
+             "AER-V49, GNC-V10a, GNC-V14, GNC-V30, THP-V12d, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
+             "SWX-V8 to V11, SWX-V14, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14",
+    # A plan, a design or a study, also of machines that nobody has built.
+    "plan": "ORB-V14, ORB-V23b, PRP-V35.5, STR-V17, GNC-V8, GNC-V9, GNC-V15, GNC-V16a, GNC-V16d, GNC-V18, GNC-V22, "
+            "GNC-V25, THP-V7, THP-V9, THP-V20, THP-V21, SRF-V4, SRF-V10a, IND-V11, IND-V13, IND-V14, IND-V18, IND-V19, "
+            "IND-V22, ADV-V3g, ADV-V3h, ADV-V4, ADV-V5, MBR-V9, APO-V5b",
+    # A limit that we set for our own machines, crews or program.
+    "limit": "ORB-V36, ORB-V42, STR-V23, GNC-V7c, GNC-V10b, GNC-V11, GNC-V19a, GNC-V32, SRF-V23, WLD-T1",
+}
+# The real flight that a row of a mission page belongs to, by the title that the page gives it in
+# its paragraph "What we put in". None: the row is about a type of machine and not about one flight.
+FLIGHTS = {
+    "Apollo 11": "APO-V1 to V8",
+    "Mercury-Redstone 3": "SUB-V2, SUB-V3",
+    "Mercury-Redstone 4": "SUB-V5",
+    "Mercury-Redstone 2": "SUB-V5.5, SUB-V5.6",
+    "V-2 at its longest range": "SUB-V6",
+    "Pioneer 10": "ESC-V2, ESC-V7, ESC-V8, ESC-T2",
+    "Voyager 1": "ESC-V3, ESC-T1, ESC-T4",
+    "New Horizons": "ESC-V5",
+    "SAOCOM 1A": "MBR-V1, MBR-V4, MBR-V7",
+    "CRS-11": "MBR-V2",
+    "CRS-12": "MBR-V2.2, MBR-V5",
+    "CRS-11; CRS-12": "MBR-V2.3, MBR-V3",
+    "SAOCOM 1A; CRS-12": "MBR-V10",
+    None: "SUB-V1",
+}
 PREFIX = {"01": "ORB", "02": "PRP", "03": "STR", "04": "AER", "05": "GNC", "06": "THP", "07": "CRW",
           "08": "SWX", "09": "SRF", "10": "FLR", "11": "IND", "12": "ADV", "14": "WLD", "15": "PRE"}
 # Printed results without anything to compare with. They are not cases.
@@ -81,15 +136,35 @@ def expand(spec):
     out = {}
     for stage, text in spec.items():
         for item in text.split(", "):
-            m = re.fullmatch(r"([A-Z]{3})-([VTF])(\d+)([a-z]?)(?: to [VTF](\d+))?", item)
+            m = re.fullmatch(r"([A-Z]{3})-([VTF])(\d+)([a-z]?)(?:\.(\d+))?(?: to [VTF](\d+))?", item)
             if not m:
-                sys.exit("cannot read milestone entry " + item)
-            for n in range(int(m[3]), int(m[5] or m[3]) + 1):
-                key = f"{m[1]}-{m[2]}{n}{m[4]}"
+                sys.exit("cannot read the entry " + item)
+            for n in range(int(m[3]), int(m[6] or m[3]) + 1):
+                key = f"{m[1]}-{m[2]}{n}{m[4]}" + (f".{m[5]}" if m[5] else "")
                 if key in out:
-                    sys.exit(f"{key} has two milestones")
+                    sys.exit(f"{key} is listed twice")
                 out[key] = stage
     return out
+
+
+def look_up(table, row, used):
+    """The entry for a row: its own, that of its letter, or that of its number."""
+    base = re.match(r"([A-Z]{3}-[VTF]\d+)([a-z]?)", row["id"])
+    for key in (f"{base[0]}.{row['row']}", base[0], f"{base[1]}.{row['row']}", base[1]):
+        if key in table:
+            used.add(key)
+            return table[key], True
+    return "", False
+
+
+def allowed(tolerance, expected, status):
+    """The tolerance in words of its own where the document leaves it open."""
+    low = expected.lower()
+    if re.match(r"(at least|at most|at or|above|below|under|over)\b", low) or re.search(r"\bor (less|more)$", low):
+        return "in expected"
+    if low == "identical" or re.fullmatch(r"\d+(, \d+)*", low):
+        return "exact"
+    return "none" if status == "fit" else "see document"
 
 
 def status_of(text):
@@ -127,6 +202,34 @@ def table_rows(path):
             i += 1
 
 
+def name_reference(rows):
+    """Fill in what each row is compared with, its kind and its flight. Returns the problems."""
+    against, flights, used, problems = expand(AGAINST), expand(FLIGHTS), set(), []
+    titles, flown = {}, collections.defaultdict(set)
+    for r in rows:
+        ident, page = f"{r['id']} row {r['row']}", r["document"]
+        r["against"] = look_up(against, r, used)[0] or ("exact" if r["kind"] == "analytic" else "")
+        if not r["against"]:
+            problems.append(f"{ident}: nothing says what its expected value is")
+        if page not in titles:
+            text = open(os.path.join(ROOT, page), encoding="utf-8").read() if page.startswith("missions") else ""
+            titles[page] = set(re.findall(r"^\*\*What we put in\.\*\* \*([^*,]+), [^*]+\*", text, re.M))
+        title, listed = look_up(flights, r, used)
+        r["flight"] = title or ""
+        for one in filter(None, r["flight"].split("; ")):
+            flown[page].add(one)
+            if one not in titles[page]:
+                problems.append(f"{ident}: {page} has no paragraph on {one}")
+        if titles[page] and r["against"] == "measured" and not listed:
+            problems.append(f"{ident}: nothing says which flight it belongs to")
+        r["kind"] = r["kind"] or ("analytic" if r["against"] == "exact" else "mission" if r["flight"] else "component")
+        if r["tolerance"] == "see document":
+            problems.append(f"{ident} has no tolerance")
+    for page, names in titles.items():
+        problems += [f"{page}: no row belongs to {n}" for n in sorted(names - flown[page])]
+    return problems + [f"{key} is listed and has no row" for key in sorted((against.keys() | flights.keys()) - used)]
+
+
 def main():
     stage = expand(MILESTONES)
     problems, rows, home = [], [], {}
@@ -150,7 +253,7 @@ def main():
                     rows.append(dict(zip(COLUMNS, [
                         ident, count[ident], plain(header[k]).split(",")[0] + ": " + plain(cells[0]), expected,
                         plain(cells[1]), unit[1] if unit else "", "see document", "design script", status, computed, raw, "",
-                        stage.get(ident) or "", name])))
+                        "", "", stage.get(ident) or "", name])))
                     home.setdefault(ident, name)
                     if ident not in stage:
                         problems.append(f"{name}:{line} {ident}: no milestone")
@@ -198,7 +301,15 @@ def main():
             source = plain(pick(row, "source", "source of the mass"))
             if not source:
                 source = " ".join(dict.fromkeys(re.findall(r"\[\d+\]", expected)))
-            source, tolerance = source or "see document", tolerance or "see document"
+            if not source:
+                source = " ".join(dict.fromkeys(re.findall(r"\[\d+\]", quantity)))
+            source = source or "see document"
+            if "reference and tolerance" in row:
+                # "147.13 s [22], 2%". Where the reference is a limit or a sentence, it holds the tolerance itself.
+                m = re.fullmatch(rf"(.*\d.*), (10⁻\d+|\d[\d.]*(?:%| (?:{UNITS})))", expected)
+                if m and not re.match(r"own limit", expected, re.I):
+                    expected, tolerance = m[1], m[2]
+            tolerance = tolerance or allowed(tolerance, expected, status)
             unit = plain(row.get("unit", ""))
             if "published, kg" in row:
                 unit = "kg"
@@ -220,7 +331,8 @@ def main():
             rows.append(dict(zip(COLUMNS, [
                 ident, count[ident], quantity, expected, tolerance, unit, source, venue_of(row, status), status,
                 plain(pick(row, "computed", "computed, kg") or (row.get("result", "") if "status" in row else "")),
-                raw, plain(row.get("kind", "")).lower(), when or "", owner])))
+                raw, plain(row.get("kind", "")).lower(), "", "", when or "", owner])))
+    problems += name_reference(rows)
     with open(OUT, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLUMNS, lineterminator="\n")
         w.writeheader()

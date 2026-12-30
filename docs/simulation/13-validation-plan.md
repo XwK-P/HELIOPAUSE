@@ -25,6 +25,18 @@ This document says how we will show that the simulation is right, in what order,
 
 The venue is where a case runs. A **design script** is one of the files in [checks/](checks/). A **component test** calls one model of the game's code. A **headless mission** flies the whole simulation without graphics. The test design keeps the running register and decides which rung blocks a merge ([testing and build](../tech/07-testing-and-build.md)). It reads identifiers, tolerances and wording straight from the tables in the documents, and whoever writes the test for a case adds the number that decides.
 
+The list also says what each row is compared with, in its column `against`. Only the second kind says anything about the real world.
+
+| Compared with | Meaning |
+|---|---|
+| exact | An exact solution, a law of conservation, or our own equations solved another way or more finely. It tests the arithmetic. |
+| measured | Measured on a real machine, place or person, or published for a machine that was built |
+| model | Worked out by somebody else: another program, a standard, a reference table, a textbook |
+| plan | A plan, a design or a study, also of machines that nobody has built |
+| limit | A limit that we set for our own machines, crews or program |
+
+A row of a mission page names its flight in the column `flight`, by the title in section 4. In the column `tolerance`, "in expected" means that the expected value is itself a limit or holds the tolerance in its words, and "none" marks a fit that nobody judges.
+
 ## 2. How many cases, and when
 
 The milestones are those of the production plan. A row can hold several comparisons, so the scripts report larger numbers than these.
@@ -101,7 +113,7 @@ Three groups of tests run at every milestone, whatever it contains.
 | [Apollo 11](missions/apollo-11.md) | Climb, coast to the Moon, landing, ascent and return | Staging, guidance, lunar gravity, entry from the Moon |
 | [Booster recovery](missions/booster-recovery.md) | Three Falcon 9 launches with booster landings | Engine relight, supersonic flight engines first, landing guidance, and the cost of a delegated flight |
 
-The game has a page that shows these comparisons to the player. For each real flight it takes a title, a date and a few sentences from the end of the page's introduction, in this form: `**What we put in.** *Title, date.* What went in, and what was set.` A new page needs one such paragraph for each real flight. The first static firing isn't one, so it has none.
+The game has a page that shows these comparisons to the player. For each real flight it takes a title, a date and a few sentences from the end of the page's introduction, in this form: `**What we put in.** *Title, date.* What went in, and what was set.` A new page needs one such paragraph for each real flight. The first static firing isn't one, so it has none. Which rows belong to which flight, and what each row is compared with, stands in two lists at the head of [the script](checks/build_validation_cases.py). It reports a row or a flight that they leave out.
 
 ## 5. Misses that a player could notice
 
