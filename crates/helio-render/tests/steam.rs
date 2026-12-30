@@ -151,22 +151,46 @@ fn divergence(gpu: &Gpu, steam: &Steam) -> [f64; 2] {
     sums
 }
 
+/// The cloud moves on by whole steps of its own, however long the pictures take. So a slow machine and a fast one
+/// come to the same cloud.
+#[test]
+fn every_rate_of_pictures_makes_the_same_cloud() {
+    let Some(gpu) = gpu() else { return };
+    // From 60 up, half a step past 1 s, so that no rounding decides whether the last step is in.
+    let flow = |rate: usize| {
+        let mut steam = steam(&gpu, SMALL);
+        for _ in 0..rate + rate / 60 {
+            steam.advance(&gpu, &seen(1.0, 0.05, WIND), 1.0 / rate as f32, None);
+        }
+        read_grid(&gpu, &steam.fields.flow)
+    };
+    let even = flow(60);
+    assert!(even.iter().any(|c| c[3].abs() > 0.1), "no steam to see");
+    for rate in [30, 48, 144, 400] {
+        let most = even.iter().flatten().zip(flow(rate).iter().flatten()).map(|(a, b)| (a - b).abs()).fold(0.0, f32::max);
+        println!("{rate} pictures a second: {most} from 60");
+        assert!(most == 0.0, "the flow differs by {most} at {rate} pictures a second");
+    }
+}
+
 /// Over several moments of a firing, because the factor of a single step swings with the flow.
 #[test]
 fn one_solver_cycle_removes_most_of_the_divergence() {
     let Some(gpu) = gpu() else { return };
     let mut steam = steam(&gpu, SMALL);
-    fire(&gpu, &mut steam, 20);
+    // The steam's own steps, or the pressure found would be that of the step before the flow's.
+    let whole = |steam: &mut Steam, steps| (0..steps).for_each(|_| steam.advance(&gpu, &seen(1.0, 0.05, WIND), 1.0 / 30.0, None));
+    whole(&mut steam, 30);
     let mut sums = [0.0; 2];
     for _ in 0..8 {
-        fire(&gpu, &mut steam, 5);
+        whole(&mut steam, 8);
         let [before, after] = divergence(&gpu, &steam);
         println!("divergence falls by a factor of {:.1}", (before / after).sqrt());
         sums = [sums[0] + before, sums[1] + after];
     }
     let factor = (sums[0] / sums[1]).sqrt();
     println!("over all of them by {factor:.1}");
-    assert!(factor > 8.0, "only by a factor of {factor}");
+    assert!(factor > 15.0, "only by a factor of {factor}");
 }
 
 /// The group every pass shares, with a frame that holds no light at all.
@@ -195,7 +219,7 @@ fn the_cloud_has_no_light_of_its_own() {
     let mut brightest = |steam: &mut Steam, frame: &FrameUniform| {
         gpu.queue.write_buffer(&buffer, 0, bytemuck::bytes_of(frame));
         let mut encoder = gpu.device.create_command_encoder(&Default::default());
-        light.run(&gpu, &mut Work::new(&mut encoder, None), &group, steam, frame);
+        light.run(&gpu, &mut Work::new(&mut encoder, None), &group, steam, frame, true);
         gpu.queue.submit([encoder.finish()]);
         [&light.glow, &light.direct].map(|image| read_grid(&gpu, image).iter().flat_map(|c| [c[0], c[1], c[2]]).fold(0.0, f32::max))
     };

@@ -19,8 +19,13 @@ const LOOKS: u32 = 8u;      // along each stretch of air, for each part of the f
 fn stretch(origin: vec3f, dir: vec3f, a: f32, b: f32, dice: vec4f) -> vec2f {
     let end = min(b, AIR_REACH);
     if end <= a { return vec2f(0.0); }
+    var all = vec4f(0.0);
+    for (var c = 0u; c < 4u; c++) { all[c] = steam.clusters[c].w * airlight(passing(steam.clusters[c].xyz, origin, dir, a, end)); }
+    let total = dot(all, vec4f(1.0));
     var light = vec2f(0.0);
     for (var c = 0u; c < 4u; c++) {
+        // The parts that give the most stand for the ones that add next to nothing.
+        if all[c] <= 0.04 * total { continue; }
         let w = passing(steam.clusters[c].xyz, origin, dir, a, end);
         let i = vec4u(2u, 6u, 8u, 9u)[c];
         var seen = 0.0;
@@ -29,9 +34,9 @@ fn stretch(origin: vec3f, dir: vec3f, a: f32, b: f32, dice: vec4f) -> vec2f {
             let spread = fract(dice.yzw + f32(k) * vec3f(0.754877666, 0.569840291, 0.618033989));
             seen += emitter_visibility(i, p, spread * 2.0 - 1.0) * steam_shadow(i, p);
         }
-        light += steam.clusters[c].w * airlight(w) * vec2f(1.0, seen / f32(LOOKS));
+        light += all[c] * vec2f(1.0, seen / f32(LOOKS));
     }
-    return light;
+    return light * total / max(light.x, 1e-9);
 }
 
 // The share for one part of the picture, whose steam begins at `first`, if at all, and lets `open` through.

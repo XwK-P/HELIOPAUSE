@@ -38,6 +38,7 @@ struct March {
     light: vec3f,
     open: f32,      // share of the light behind that still gets through
     first: f32,     // where the steam begins, or 0
+    half: f32,      // where it has taken half of the light, or 0
     steps: u32,
     lit: f32,       // how much this billow let through to the last step,
     second: f32,    // and how much the next one shaded it
@@ -69,8 +70,8 @@ const FINEST_SHADE: f32 = 0.26;    // m; from here on `billow_layer` drops its t
 
 // Light sent toward the camera by steam at `p`, per unit of extinction.
 fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> vec3f {
-    let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb;
-    let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb;
+    let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb * frame.steam_lit;
+    let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb * frame.steam_lit;
     let aim = textureSampleLevel(toward, linear_clamp, uv, 0.0).xyz;
     let one_sided = min(length(aim), 1.0);
     let l = aim / max(one_sided, 1e-3);
@@ -148,8 +149,11 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         let uv = grid_uv(p);
         let last = before;
         before = t;
-        if textureSampleLevel(cover, linear_clamp, uv, 0.0).y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
+        let around = textureSampleLevel(cover, linear_clamp, uv, 0.0);
+        if around.y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
         let ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
+        // Half as much steam as the air dissolves: no billow reaches this far.
+        if around.x < 0.5 * DRY { t += ds * stride(t, -1.0); clear = true; continue; }
         var here = detailed(p, uv, r.footprint * t, 0.0);
         if here.thick <= 0.0 { t += ds * stride(t, here.depth); clear = true; continue; }
         if clear && here.thick * ds > 0.7 {
@@ -165,22 +169,13 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
             let q = r.origin + r.dir * t;
             let seen = steam_glow(m, q, grid_uv(q), r.dir, here, r.footprint * t);
             (*m).light += seen * through_air(t) * (*m).open * (1.0 - lost);
+            if (*m).open >= 0.5 && (*m).open * lost < 0.5 { (*m).half = t + log(2.0 * (*m).open) / here.thick; }
             (*m).open *= lost;
             if (*m).open < 0.95 && (*m).first <= 0.0 { (*m).first = t; }
         }
         t += ds;
     }
     (*m).t = max(t, (*m).t);
-}
-
-// Steam from `a` to `b`, and the air there that the lamps light.
-fn part(m: ptr<function, March>, r: Ray, a: f32, b: f32, noise: vec4f) {
-    walk(m, r, b);
-    if frame.haze <= 0.0 { return; }
-    let first = select(b, clamp((*m).first, a, b), (*m).first > 0.0);
-    var lamps = lamp_air(r.origin, r.dir, a, first, noise);
-    if first < b && (*m).open > 0.05 { lamps += (*m).open * lamp_air(r.origin, r.dir, first, b, noise.yzwx); }
-    (*m).light += lamps * frame.haze * frame.exposure;
 }
 
 // Where on the picture the steam at distance `t` was in the last frame, as seen from where it is now. The ray
@@ -197,13 +192,14 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let n = textureDimensions(out_front);
     if any(id.xy >= n) { return; }
     let full = vec2i(frame.size);
-    let corner = vec2i((id.xy * effort.fewer + vec2u(frame.ray_corner > vec2f(0.0)) * (effort.fewer - 1u)) * effort.scale);
+    let uv = (vec2f(id.xy) + 0.5 + frame.ray_corner) / vec2f(n);
+    // The pixels around the ray. A window whose size isn't a multiple of the blocks stretches them a little.
+    let corner = vec2i(round(uv * frame.size - 0.5 * f32(effort.scale)));
     var depth = 1.0;
     for (var k = 0u; k < effort.scale * effort.scale; k++) {
-        let at = min(corner + vec2i(vec2u(k % effort.scale, k / effort.scale)), full - 1);
+        let at = clamp(corner + vec2i(vec2u(k % effort.scale, k / effort.scale)), vec2i(0), full - 1);
         depth = min(depth, textureLoad(solid_depth, at, 0));
     }
-    let uv = (vec2f(id.xy) + 0.5 + frame.ray_corner) / vec2f(n);
     let dir = view_ray(uv);
     var end = SKY;
     if depth > 0.0 { end = min(length(world_from_depth(uv, depth) - frame.camera), SKY); }
@@ -212,15 +208,17 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     let ray = Ray(frame.camera, dir, across.x, across.y, footprint);
     let split = clamp(max(fire_split(frame.camera, dir), air_begins(dir)), 0.0, end);
     let noise = pixel_noise(id.xy);
-    let first = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
+    let start = max(across.x, 0.0) + noise.x * max(0.4, footprint * across.x);
 
-    var front = March(first, vec3f(0.0), 1.0, 0.0, 0u, 1.0, 0.0);
-    part(&front, ray, min(air_begins(dir), split), split, noise);
-    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, front.steps, front.lit, front.second);
-    if front.open > 0.012 { part(&back, ray, split, end, noise.yzwx); }
-    textureStore(out_front, id.xy, vec4f(min(front.light, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
-    textureStore(out_back, id.xy, vec4f(min(back.light, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
-    textureStore(out_span, id.xy, vec4f(end, front.first, back.first, 0.0));
+    var front = March(start, vec3f(0.0), 1.0, 0.0, 0.0, 0u, 1.0, 0.0);
+    walk(&front, ray, split);
+    var back = March(max(front.t, split), vec3f(0.0), 1.0, 0.0, 0.0, front.steps, front.lit, front.second);
+    if front.open > 0.012 { walk(&back, ray, end); }
+    let first = select(vec2f(front.first, back.first), vec2f(1e9), vec2f(front.first, back.first) <= vec2f(0.0));
+    let lamps = beams(frame.camera, dir, min(air_begins(dir), split), split, end, first, vec2f(front.open, back.open), noise);
+    textureStore(out_front, id.xy, vec4f(min(front.light + lamps.front, vec3f(6.0e4)), select(front.open, 0.0, front.open <= 0.012)));
+    textureStore(out_back, id.xy, vec4f(min(back.light + lamps.back, vec3f(6.0e4)), select(back.open, 0.0, back.open <= 0.012)));
+    textureStore(out_span, id.xy, vec4f(end, front.first, back.first, select(back.half, front.half, front.half > 0.0)));
     let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
     var moved = vec4f(0.0);
     if t > 0.0 { moved = vec4f(movement(ray, uv, t), 1.0, t) * (1.0 - front.open * back.open); }
