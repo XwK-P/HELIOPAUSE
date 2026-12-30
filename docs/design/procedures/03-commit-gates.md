@@ -50,8 +50,8 @@ Its panel stands at the foot of the right column, where every gate's panel stand
 | With somebody aboard: a part is of a grounded block (GDD 7.6) | "Block 2 is grounded for crews." |
 | Someone in a seat has stopped flying or has died | "Bishop doesn't fly any more." |
 | Someone is aboard another flight | "Bishop is on another flight." |
-| Someone is hurt or ill | "Bishop is hurt until 30 May." |
-| Someone is in training | "Bishop trains until 30 May." |
+| Someone is hurt or ill | "Bishop is hurt until 30 Sep." |
+| Someone is in training | "Bishop trains until 30 Sep." |
 | Someone isn't qualified for a text of the plan (GDD 7.6) | "The commander isn't qualified." |
 | Someone hasn't finished basic training | "Bishop can't fly yet." |
 | It doesn't go on the stand (BEN 5.2) | The sentence of the Bench |
@@ -60,7 +60,7 @@ Its panel stands at the foot of the right column, where every gate's panel stand
 
 **The seven about a crew** are those of the design of the Crew, section 2.4, which has the whole sentence and the way out for each. They are asked for the planned day of the liftoff and not for the day of the Commit.
 
-**It doesn't wait for a free stand.** The crew may still be at work on the last firing, or on one that the program has started (11.5). That one is no reason to refuse. The player's then stands in line behind it, ahead of every test that hasn't begun. The jobs of the new test then queue behind the ones that are booked, and the fire comes on the same day as if the player had waited (BEN 5.7). What the inspection of the last firing finds may then come after the start. Where the player sees it is in 3.4, and what it can end is in 4.4. Only a text without a `gate` has to wait for that inspection: its starting Commit is its go, and a finding after it would come too late.
+**It doesn't wait for a free stand.** The crew may still be at work on the last firing, or on one that the program has started (11.5). That one is no reason to refuse. The player's then stands in line behind it, ahead of every test that hasn't begun ([SIT 1.9](../sites/01-the-schedule.md)). The jobs of the new test then queue behind the ones that are booked, and the fire comes on the same day as if the player had waited (BEN 5.7). What the inspection of the last firing finds may then come after the start. Where the player sees it is in 3.4, and what it can end is in 4.4. Only a text without a `gate` has to wait for that inspection: its starting Commit is its go, and a finding after it would come too late.
 
 **What the Commit does,** in this order and at one moment:
 
