@@ -57,7 +57,8 @@ pub struct Mover {
     pub adds: f64,
 }
 
-/// Solves what the player holds, sizes what is `auto`, and puts each value on its step.
+/// Solves what the player holds, sizes what is `auto`, and puts each value on its step. A part that is another draft has to be put in
+/// before, with [`Draft::filled`].
 ///
 /// # Errors
 /// Every reason why it can't.

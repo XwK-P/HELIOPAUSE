@@ -90,8 +90,21 @@ pub enum DraftPart {
     /// It never changes.
     Built(Block),
     Open(OpenPart),
-    /// Another draft of the player's, by its number. It was a block until a rewind took that back (docs/tech/04, section 5).
+    /// Another draft of the player's, by its number. It was a block until a rewind took that back (docs/tech/04, section 5). The part
+    /// is whatever that draft is now, and the next Commit makes a block of it again.
     Draft(u32),
+}
+
+impl Draft {
+    /// The same with the content of each draft that a part names, as `helio-design` wants it. Whoever holds the drafts calls this.
+    /// Before one is thrown away it goes for good into the parts that name it.
+    pub fn filled<'a>(&self, draft: impl Fn(u32) -> Option<&'a Draft>) -> Draft {
+        let part = |held: &DraftPart| match held {
+            DraftPart::Draft(number) => draft(*number).and_then(|named| named.parts.first()).map_or_else(|| held.clone(), |(_, part)| part.clone()),
+            _ => held.clone(),
+        };
+        Draft { parts: self.parts.iter().map(|(name, held)| (name.clone(), part(held))).collect(), ..self.clone() }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -150,4 +163,20 @@ pub struct Vehicle {
     pub joints: Vec<Joint>,
     pub values: BTreeMap<String, Chosen>,
     pub console: Changes,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_part_that_names_a_draft_is_what_that_draft_is() {
+        let open = |family: &str| DraftPart::Open(OpenPart { family: family.into(), ..OpenPart::default() });
+        let alone = Draft { parts: [(String::new(), open("base.finch"))].into(), ..Draft::default() };
+        let whole = Draft { parts: [("engine".into(), DraftPart::Draft(3)), ("oxygen".into(), open("base.tank"))].into(), ..Draft::default() };
+        let filled = whole.filled(|number| (number == 3).then_some(&alone));
+        assert_eq!(filled.parts, [("engine".into(), open("base.finch")), ("oxygen".into(), open("base.tank"))]);
+        // One that is gone stays named, and `settle` refuses it.
+        assert_eq!(whole.filled(|_| None), whole);
+    }
 }

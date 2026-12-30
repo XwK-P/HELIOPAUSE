@@ -86,7 +86,7 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | `bank.<part>.fold`, `bank.<part>.closer`, `bank.<part>.<gauge>` | The title row of a bank |
 | `start.guard`, `start.switch` | The starting Commit |
 | `gate.guard`, `gate.switch`, `gate.no-go`, `gate.more` | The answer at a gate; the rows that have no room |
-| `gate.take-back` | Takes back the answer that was given during a pause. It is there only until the clock runs |
+| `gate.take-back` | Takes back the answer that was given while the clock stands. It is there only until the clock runs |
 | `call.<quantity>`, `call.mark` | Which quantity is called; the mark of the Call, to drag or to move by steps |
 | `stop-test.guard`, `stop-test.switch`, `give-all-back` | In the steps panel |
 | `result.keep`, `result.go-back`, `result.gate.<n>`, `result.open-page`, `result.why`, `result.close` | The panel of the result. The gates count from 1, the last one first |
@@ -106,7 +106,7 @@ A control that none of these patterns covers gets an id in the same manner, and 
 
 **A whole campaign without a screen** is `helio_driver::campaign::Campaign`. `Campaign::new` takes the content, a seed and the Rules, and stands on the first day. No file keeps it. `Campaign::create` does the same with a file, and `Campaign::open` goes on with one, so a test of saving throws the campaign away between two calls and opens its file again. `request` sends what a screen would send. `advance` lets real seconds go by, and `run_to` goes to a time at once. `given` is what a screen would be given then. Three things only a test does: it reads the whole `log`, not only what somebody has seen of it; it plants trouble with `plant`; and it asks a `World` for the `truth`.
 
-**While the player has paused,** nothing reaches the core. `Given.chosen` has what waits for the first step after it: the answer at a gate, which `Request::TakeBack` takes back, and an acknowledgment, for which the sounder is silent at once ([Procedures, 3.5 and 4.2](../design/procedures/03-commit-gates.md#35-go-no-go-and-going-past-a-limit)). A clock that waits for a choice of the player, as after a loss, is no pause: the command that answers it reaches the core and lets it go on.
+**While the clock stands,** whether the player has paused it or something else has, nothing reaches the core. `Given.chosen` has what waits for the first step after it: the answer at a gate, which `Request::TakeBack` takes back, and an acknowledgment, for which the sounder is silent at once ([Procedures, 3.5 and 4.2](../design/procedures/03-commit-gates.md#35-go-no-go-and-going-past-a-limit)). Only after a loss, when the clock waits for the choice, `Keep` goes through at once and lets it go on ([the Record, 1.2](../design/record/01-the-record.md)).
 
 **A recording** (`helio_driver::campaign::Recording`) is a campaign as its commands. `Campaign::replay` does it again, and the hashes are equal in the same version of the core. The campaign file keeps the same commands ([04](04-saves-and-replay.md)).
 

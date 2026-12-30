@@ -50,6 +50,8 @@ pub struct Opened {
     pub lost_since: Option<SimTime>,
     /// By their numbers.
     pub drafts: Vec<(u32, String)>,
+    /// The number of the next draft. No draft had it, also none that was thrown away.
+    pub next_draft: u32,
 }
 
 #[derive(Debug)]

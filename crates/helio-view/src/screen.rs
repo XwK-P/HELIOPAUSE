@@ -27,7 +27,7 @@ pub struct ClockFace {
     pub no_run_ahead: Option<Phrase>,
 }
 
-/// What the player has done during a pause. The core hears of it in the first step after the clock runs again.
+/// What the player has done while the clock stands. The core hears of it in the first step after the clock runs again.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Chosen {
     /// The answer at the gate of this run in this line. Until then it can be taken back.
