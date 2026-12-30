@@ -6,7 +6,7 @@ The game design document fixes the frame: a loss is reported on the loop and in 
 
 **Machines are lost. People die.** The game says "died" of a person and never "lost", "gone", "fallen" or "passed away". It says "hurt" and names no part of the body. It says who, by name, and never a number of people.
 
-> **Approved on 30 December 2026.** The game design speaks of "the loss of a Crew member" (GDD 7.6, item in 9.2) and asks for facts stated plainly and no understatement. "Died" is how this document does that, and the executive producer has approved it. GDD 7.6 and 9.2 are asked to say it too (7.6), and until they do their own words win.
+> **Approved on 30 December 2026,** and the game design says it: GDD 9.2 asks for the facts stated plainly and for "died" and not "lost", and GDD 7.6 and the last point of 9.4 say "dies" and "the death of a Crew member" where they said "lost" (changed with this answer).
 
 - **No comfort and no verdict.** No sentence says that it was quick, that somebody was brave, that it was worth it or whose fault it was.
 - **Only what is known** (5.2). Where something isn't known, the sentence says that.
@@ -50,7 +50,7 @@ The simulation knows at every moment how each person is. The game shows only wha
 
 - **The picture goes to the Console of that flight on the ground,** in that frame, without a fade and without a movement of the camera. There is no way to move along, because the eye was that person's. It is the one cut that the direction allows.
 
-> **Approved on 30 December 2026.** The game design asks that no injury and no death be shown (GDD 9.4) and leaves open what the player sees instead. This cut is the answer, and the art, sound and interface direction carries it (art 1.3, audio 1.3, interface 4.1). GDD 9.4 is asked to say it (7.6), and until it does its own words win.
+> **Approved on 30 December 2026,** and GDD 9.4 says it: no injury and no death is shown, and in the frame in which the person through whom the player acts can't act any more the picture goes to that flight's Console on the ground (changed with this answer). The art, sound and interface direction carries it (art 1.3, audio 1.3, interface 4.1).
 - **The sound of the cabin ends with it.** The room of the Console is there, and the ear starts fresh.
 - **One line stands in the frame:** "Bishop can't act. You are at the Console." It is the same line, whatever has happened to them.
 - **What the player held is given back** to the flight's own text, as when a player leaves (technical design 05, section 7). The flight goes on by its texts. An abort can still be given from the ground, as far as the link reaches.
@@ -148,7 +148,7 @@ If the gate lies before the boarding, the words are "{Name} is on the ground". W
 
 **The page of the flight** has the trace as after every failure, and one part more: the record of loss of CRW-M20. It lists what would have changed the outcome, with the time until which each was still possible: "Until 14:07: give the abort. Bishop would have lived." It is worked out by the rule of the Last Good Moment (REC 4.7) and says what was possible, never what anybody should have done. If nothing would have changed it: "Nothing that could be done aboard or from the ground would have changed this."
 
-> **Approved on 30 December 2026.** The simulation keeps the list for every serious event and shows it on its review screen (CRW-M20), and the Record shows the trace after every failure. A death is treated like any other failure here, in the player's own words, and the executive producer has approved it. GDD 9.4 is asked to say it (7.6), and until it does its own words win.
+> **Approved on 30 December 2026,** and GDD 9.4 says it: after a death the Record lists what would have changed the outcome, as after every failure (changed with this answer). The simulation keeps the list for every serious event and shows it on its review screen (CRW-M20), and the Record shows the trace after every failure.
 
 **A later death** belongs to the flight on which its cause happened: within 60 days for a dose and 30 for an injury (CRW-M17, M18, agreed with the simulation's author). Later than that, nobody dies of a flight. The row of that flight stays as it was written, because no row is ever changed (REC 1.3, 3.1, technical design 04, section 2). What happens instead:
 

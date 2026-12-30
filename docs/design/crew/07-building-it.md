@@ -137,7 +137,7 @@ Who sits where is a part of the flight plan and comes with the starting Commit.
 | `release/campaign` | PPL-09, 12, 16, 17, 18, 22, 23 |
 | `release/headless` | PPL-25 |
 
-**Four of them rest on the two open points of 7.8,** and change with Puyang's answer: PPL-03 and PPL-05 on the cut to the Console and on one seat, PPL-06 and PPL-16 on the words at a death. Until the answer they measure this document's proposal, and whoever writes them should read 7.8 first.
+**Four of them rest on what the executive producer answered** on 30 December 2026 (7.7): PPL-03 and PPL-05 on the cut to the Console and on one seat, PPL-06 and PPL-16 on the words at a death. All four measure what was approved.
 
 What a machine can't measure is on the feel list: whether the cut to the Console is understood as what it is, whether the minute of silence is right, and whether a player who has kept a loss says afterward that the game was honest with them.
 
@@ -160,13 +160,11 @@ What a machine can't measure is on the feel list: whether the cut to the Console
 
 **Still asked for,** each from the thread that owns it:
 
-- **The game design document,** now that the executive producer has approved the three places of 5.1, 5.3 and 5.6 (7.7): GDD 7.6 and 9.2 to say "died" of a person where they say "the loss of a Crew member", and GDD 9.4 to say what the player sees instead of an injury or a death, which is the cut of 5.3 and the list of 5.6. GDD 14.4 can then drop the question. Until that change the game design's own words win, by the rule of authority in the repository's README, and this folder says so in each of the three places.
 
 - **The technical design** (taken over by its thread): that a silent flight with somebody aboard hasn't ended while anybody aboard doesn't answer, and that from the frame in which nobody aboard can act a vehicle's events, alerts and end count for the ground as they do with no crew aboard (5.3, 5.6). Its document 04, sections 2 and 5. REC 1.2 and 10.7 say the first with this change, in their author's words.
 - **The simulation** (settled, and in that folder's next change): the multiplier scales the nine thresholds no longer and isn't shown (1.3), a tolerance that is drawn again comes from the seed, the person's number and the count of their cases, and CRW-M18 says that the days off are this document's (5.7). The days themselves, and the 60 days for a dose, came from that thread. **One thing there has no owner,** and 7.8 has it: what ends each state in which a person can't act.
 - **The campaign:** "the first flight controller" in CAM 1.5 and 2.14, which say flight controllers in the plural, because only CONTROL is there on the first day (1.2).
 - **The art, sound and interface direction** (agreed): the cut of 5.3, a voice for life, and the rule for outside a vehicle in its section 7. New: the coating of the capsule's window (7.3), and the words of 4.4 and 4.5 as the final ones of its section 5, which IFC leaves open.
-- **The Bench:** `crew` back to 1 to 3 if Puyang says yes to figures (7.3).
 - **Sites** (agreed): the training building with its simulator and its crew of 6, the board of 10, the ship's 15 knots and the longest wait for a splashdown, which its script now works out as 19 hours with one ship, 13 with two and 9 with three. Its 8.8 lets "Ask for pilots" book the building in the same Commit where none stands, since building it takes 120 days, so the player still has one decision and the training waits for the building (1.2).
 
 ## 7.7 Decided here, and easy to change
@@ -174,7 +172,7 @@ What a machine can't measure is on the feel list: whether the cut to the Console
 **Two things the executive producer decided,** both on 30 December 2026, and neither is ours to change:
 
 - **Release 1 draws no figure in a suit,** and a cabin of release 1 has one seat (7.3).
-- **The three places where the words at a death go past the letter of GDD 7.6 and 9.4 are approved:** the cut to the ground Console (5.3), "died" in the place of "lost" (5.1), and the list of what would have changed the outcome (5.6). The game design document is asked to say the same (7.6).
+- **The three places where the words at a death went past the letter of GDD 7.6 and 9.4 are approved:** the cut to the ground Console (5.3), "died" in the place of "lost" (5.1), and the list of what would have changed the outcome (5.6). GDD 7.6, 9.2 and 9.4 say all three with the same change, lent by the technical director.
 
 The rest of this section is ours:
 
@@ -191,7 +189,7 @@ The rest of this section is ours:
 
 ## 7.8 Open points
 
-- **What ends a state in which a person can't act** has no owner. For several conditions the simulation's document 07 stops there and says nothing further, and the thread that owns it couldn't write that part. Nothing in this folder waits for it: whether somebody is alive is the simulation's alone (5.2), somebody in such a state doesn't answer until it says more, and PPL-06 lists only the causes whose models exist. Whoever takes it should put it in document 07 and not here, and this folder will cite it.
+- **What ends a state in which a person can't act** belongs to `release/inputs` in the plan, which took it on 30 December 2026. For several conditions the simulation's document 07 stops at "can't act" and says nothing further. Nothing in this folder waits for it: whether somebody is alive is the simulation's alone (5.2), somebody in such a state doesn't answer until it says more, and PPL-06 lists only the causes whose models exist. It belongs in document 07 and not here, and this folder will cite it.
 - **The days of training** are too short or too long only for a player who has to wait for them. To be looked at with the first eight people who play the whole era.
 - **Whether three spreads are the right edge** for calling a death from a reading (5.2), when RECOVERY needs hours to get there.
 - **Names in other scripts and other word orders,** when the game is translated.

@@ -7,7 +7,7 @@ Status: 30 December 2026. Documents 1 to 5 and 7 cover release 1. Document 6 is 
 **The two things that waited for the executive producer are answered,** both on 30 December 2026:
 
 1. **Release 1 draws no figure in a suit,** and so a cabin of release 1 has one seat (7.3). The rules of this folder are written for several seats all the same, so release 2 needs no change here.
-2. **The three places where the words at a death go past the letter of GDD 7.6 and 9.4 are approved:** the cut to the ground Console (5.3), "died" in the place of "lost" (5.1), and the list of what would have changed the outcome (5.6). The game design document is asked to say the same (7.6), and until it does its own words win.
+2. **The three places where the words at a death went past the letter of GDD 7.6 and 9.4 are approved:** the cut to the ground Console (5.3), "died" in the place of "lost" (5.1), and the list of what would have changed the outcome (5.6). The game design document says all three with the same change, so nothing here stands against it.
 
 ## In one paragraph
 
