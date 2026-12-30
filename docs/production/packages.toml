@@ -1834,7 +1834,7 @@ owns = [
   "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
   "crates/helio-seen", "crates/helio-core",
 ]
-checks = ["REC-32"]
+checks = ["REC-32", "PAC-40"]
 
 [[package]]
 id = "handover/tests"
@@ -1867,7 +1867,7 @@ size = "L"
 what = "Envelopes, the conditions they record, worst-case margins, and what clears a certification."
 needs = ["handover/interfaces", "ground/doc-envelopes", "handover/tests"]
 owns = ["crates/helio-belief", "crates/helio-procedure"]
-checks = ["PRC-07", "REC-33"]
+checks = ["PRC-07", "REC-33", "PAC-41"]
 extends = ["PRE-M3", "PRE-M6", "PRE-M9", "PRE-M10", "GNC-M18"]
 covers = ["hand-over"]
 
@@ -1921,7 +1921,7 @@ owns = [
   "crates/helio-game", "crates/helio-save", "crates/helio-world", "crates/helio-sched",
   "crates/helio-driver", "crates/helio",
 ]
-checks = ["IFC-12", "REC-34", "REC-35", "REC-37"]
+checks = ["IFC-12", "REC-34", "REC-35", "REC-37", "PAC-42", "PAC-43", "PAC-44", "PAC-46", "PAC-47"]
 
 [[package]]
 id = "handover/headless"
@@ -2216,7 +2216,7 @@ size = "L"
 what = "Plan a burn by dragging it, with its band, from the Pull-Back."
 needs = ["judge/handover", "orbit/belief", "ground/doc-certification", "orbit/tests"]
 owns = ["crates/helio-ui-map"]
-checks = ["RUN-22", "RUN-23", "IFC-19"]
+checks = ["RUN-22", "RUN-23", "IFC-19", "PAC-55"]
 covers = ["planner"]
 
 [[package]]
@@ -2227,8 +2227,8 @@ who = "builder"
 size = "L"
 what = "Burns and aims, waits that last years, ground runs, standing orders and the Watch Bill."
 needs = ["judge/handover", "handover/certify", "orbit/wiring", "orbit/tests"]
-owns = ["crates/helio-procedure", "packs/base/procedures/orbit"]
-checks = ["PRC-09", "PRC-10", "PRC-11", "PRC-12", "PRC-13", "PRC-17"]
+owns = ["crates/helio-procedure", "packs/base/procedures/orbit", "packs/base/procedures/long-shot"]
+checks = ["PRC-09", "PRC-10", "PRC-11", "PRC-12", "PRC-13", "PRC-17", "PAC-50"]
 extends = ["GNC-M18"]
 covers = ["proc-ascent", "proc-entry"]
 
@@ -2401,7 +2401,7 @@ needs = [
 owns = [
   "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["RUN-25", "SAV-05", "BEN-36", "BEN-39", "BEN-45", "BEN-46", "REC-36", "REC-41"]
+checks = ["RUN-25", "SAV-05", "BEN-36", "BEN-39", "BEN-45", "BEN-46", "REC-36", "REC-41", "PAC-49", "PAC-51"]
 
 [[package]]
 id = "orbit/speed"
@@ -2682,10 +2682,10 @@ title = "Grow the Manifest"
 lane = "interface"
 who = "builder"
 size = "L"
-what = "Many flights at once, stores, queues, alerts by exception, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's."
-needs = ["release/agency", "orbit/first-hours", "release/tests"]
+what = "Many flights at once, stores, queues, alerts by exception, the panel of a waiver, Run Ahead through decades, and both dates of a race on one row, such as the antenna's and the Long Shot's."
+needs = ["release/agency", "orbit/first-hours", "release/procedures", "release/tests"]
 owns = ["crates/helio-ui-manifest", "crates/helio-ui"]
-checks = ["IFC-22", "IFC-26"]
+checks = ["IFC-22", "IFC-26", "PAC-45"]
 covers = ["place-manifest", "run-ahead"]
 
 [[package]]
@@ -2832,7 +2832,7 @@ owns = [
   "crates/helio-procedure", "crates/helio-procedure-draft", "crates/helio-ui-procedure",
   "crates/helio-content-load",
 ]
-checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-56"]
+checks = ["PRC-14", "PRC-15", "CON-13", "SAV-16", "SAV-17", "REC-56", "PAC-52"]
 extends = ["GNC-M18"]
 covers = ["waivers", "sharing", "sentences"]
 
@@ -2848,7 +2848,7 @@ owns = [
   "packs/base/reference/long-shot", "packs/base/procedures/long-shot", "packs/base/procedures/lunar-flyby",
   "crates/helio-ui-map", "crates/helio-ui-console",
 ]
-checks = ["IFC-04", "IFC-25"]
+checks = ["IFC-04", "IFC-25", "PAC-48", "PAC-54", "PAC-56", "PAC-59"]
 covers = ["long-shot", "proc-flyby", "planner"]
 
 [[package]]
@@ -2857,9 +2857,12 @@ title = "Ship vehicles, Scenarios and Free Flight"
 lane = "content"
 who = "builder"
 size = "L"
-what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless."
+what = "A finished vehicle for every reference Procedure, a satellite launcher with its satellite, the Procedures of a radar session and of a satellite's disposal, Scenarios 1 to 8 of docs/design/campaign/02, section 2.11, and the sandbox. Scenario 9 comes from release/headless."
 needs = ["release/crew-families", "release/procedures", "release/long-shot", "release/sites", "release/tests"]
-owns = ["packs/base/reference/library", "packs/base/reference/scenarios", "crates/helio-ui-start"]
+owns = [
+  "packs/base/reference/library", "packs/base/reference/scenarios", "packs/base/procedures/library", "crates/helio-ui-start",
+]
+checks = ["PAC-57"]
 covers = ["reference-vehicles", "scenarios", "free-flight", "satellite-launcher"]
 
 [[package]]
@@ -2890,7 +2893,7 @@ owns = [
   "packs/base/campaign", "crates/helio-world-agency", "crates/helio-ui-help", "packs/base/text",
   "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
-checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40"]
+checks = ["BEN-43", "TCH-22", "TCH-23", "REC-42", "REC-43", "REC-44", "REC-46", "REC-47", "REC-50", "REC-38", "REC-40", "PAC-53", "PAC-58"]
 covers = ["campaign-start", "rules", "guided-steps", "wording", "hints", "checkrides"]
 
 [[package]]
