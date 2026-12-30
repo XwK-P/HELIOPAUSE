@@ -1694,6 +1694,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-core-rules"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "conformance-rules-planting",
+ "serde_json",
+]
+
+[[package]]
+name = "conformance-documents"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "conformance-rules-planting",
+ "helio-record",
+]
+
+[[package]]
 name = "conformance-ground"
 version = "0.1.0"
 dependencies = [
