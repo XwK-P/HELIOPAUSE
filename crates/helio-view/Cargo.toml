@@ -11,4 +11,6 @@ workspace = true
 
 [dependencies]
 helio-time.workspace = true
-helio-command.workspace = true
+helio-frames.workspace = true
+helio-record.workspace = true
+helio-shape.workspace = true

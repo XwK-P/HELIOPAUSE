@@ -13,3 +13,4 @@ workspace = true
 helio-math.workspace = true
 helio-time.workspace = true
 helio-packets.workspace = true
+helio-record.workspace = true

@@ -1,9 +1,14 @@
 //! One sitting at the stand: the running simulation, the controls and the camera, put together
 //! once for the desktop game and the browser. A host adds a window, a picture, sound and text.
+//!
+//! `sitting` is the whole game's. Everything else here is the night engine's.
+
+pub mod sitting;
+pub mod steps;
 
 use std::sync::Arc;
 
-use helio_command::{Command, USUAL_TEST};
+use helio_command::night::{Command, USUAL_TEST};
 use helio_driver::{Driver, Rehearsal, rehearse};
 use helio_packets::Plume;
 use helio_seen::Seen;
@@ -13,7 +18,7 @@ use helio_ui::captions::caption;
 use helio_ui::strip::{Prediction, Strip};
 use helio_ui::switch::{Face, Switch};
 use helio_ui::take::{self, Take};
-use helio_view::{Callout, Channel, Step, View};
+use helio_view::night::{Callout, Channel, Step, View};
 
 /// The night that is played when no other is asked for: its gusts, flicker and instrument noise.
 pub const USUAL_NIGHT: u64 = 1951;

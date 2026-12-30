@@ -2558,19 +2558,64 @@ dependencies = [
 ]
 
 [[package]]
+name = "helio-belief"
+version = "0.1.0"
+dependencies = [
+ "helio-content",
+ "helio-math",
+ "helio-record",
+]
+
+[[package]]
+name = "helio-belief-why"
+version = "0.1.0"
+dependencies = [
+ "helio-record",
+ "helio-time",
+]
+
+[[package]]
 name = "helio-command"
 version = "0.1.0"
 dependencies = [
+ "helio-frames",
+ "helio-math",
+ "helio-record",
+ "helio-shape",
  "helio-time",
 ]
+
+[[package]]
+name = "helio-content"
+version = "0.1.0"
+dependencies = [
+ "helio-math",
+ "helio-record",
+ "helio-shape",
+ "helio-time",
+ "helio-units",
+]
+
+[[package]]
+name = "helio-content-load"
+version = "0.1.0"
+dependencies = [
+ "helio-content",
+]
+
+[[package]]
+name = "helio-content-tiles"
+version = "0.1.0"
 
 [[package]]
 name = "helio-core"
 version = "0.1.0"
 dependencies = [
  "helio-command",
+ "helio-data",
  "helio-math",
  "helio-packets",
+ "helio-sched",
  "helio-seen",
  "helio-time",
  "helio-view",
@@ -2579,12 +2624,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "helio-data"
+version = "0.1.0"
+dependencies = [
+ "helio-content",
+ "helio-ephemeris",
+ "helio-math",
+ "helio-terrain",
+]
+
+[[package]]
+name = "helio-design"
+version = "0.1.0"
+dependencies = [
+ "helio-belief",
+ "helio-content",
+ "helio-record",
+ "helio-time",
+ "helio-view",
+]
+
+[[package]]
 name = "helio-driver"
 version = "0.1.0"
 dependencies = [
+ "helio-command",
  "helio-core",
  "helio-packets",
+ "helio-record",
+ "helio-save",
  "helio-time",
+ "helio-view",
 ]
 
 [[package]]
@@ -2636,6 +2706,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "helio-procedure"
+version = "0.1.0"
+dependencies = [
+ "helio-command",
+ "helio-math",
+ "helio-record",
+ "helio-time",
+ "helio-units",
+]
+
+[[package]]
+name = "helio-record"
+version = "0.1.0"
+dependencies = [
+ "helio-math",
+ "helio-time",
+]
+
+[[package]]
 name = "helio-render"
 version = "0.1.0"
 dependencies = [
@@ -2650,6 +2739,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "helio-render-planet"
+version = "0.1.0"
+
+[[package]]
 name = "helio-render-plume"
 version = "0.1.0"
 dependencies = [
@@ -2657,14 +2750,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "helio-render-sky"
+version = "0.1.0"
+
+[[package]]
+name = "helio-save"
+version = "0.1.0"
+dependencies = [
+ "helio-command",
+ "helio-core",
+ "helio-record",
+ "helio-time",
+]
+
+[[package]]
 name = "helio-sched"
 version = "0.1.0"
 dependencies = [
  "helio-command",
+ "helio-content",
+ "helio-data",
  "helio-ephemeris",
  "helio-frames",
  "helio-math",
+ "helio-record",
+ "helio-seen",
+ "helio-terrain",
  "helio-time",
+ "helio-view",
  "helio-world",
  "sim-orbit",
 ]
@@ -2675,6 +2788,18 @@ version = "0.1.0"
 dependencies = [
  "helio-math",
  "helio-packets",
+ "helio-record",
+ "helio-time",
+]
+
+[[package]]
+name = "helio-seen-example"
+version = "0.1.0"
+dependencies = [
+ "helio-math",
+ "helio-packets",
+ "helio-record",
+ "helio-seen",
  "helio-time",
 ]
 
@@ -2683,8 +2808,10 @@ name = "helio-session"
 version = "0.1.0"
 dependencies = [
  "helio-command",
+ "helio-content",
  "helio-driver",
  "helio-packets",
+ "helio-record",
  "helio-seen",
  "helio-ui",
  "helio-view",
@@ -2713,6 +2840,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "helio-terrain"
+version = "0.1.0"
+dependencies = [
+ "helio-frames",
+ "helio-math",
+]
+
+[[package]]
+name = "helio-tiles"
+version = "0.1.0"
+
+[[package]]
 name = "helio-time"
 version = "0.1.0"
 dependencies = [
@@ -2725,8 +2864,19 @@ version = "0.1.0"
 dependencies = [
  "glam",
  "helio-command",
+ "helio-content",
  "helio-shape",
  "helio-time",
+ "helio-view",
+ "helio-view-example",
+]
+
+[[package]]
+name = "helio-ui-bench"
+version = "0.1.0"
+dependencies = [
+ "helio-content",
+ "helio-ui",
  "helio-view",
 ]
 
@@ -2734,10 +2884,21 @@ dependencies = [
 name = "helio-ui-console"
 version = "0.1.0"
 dependencies = [
- "helio-command",
+ "helio-content",
+ "helio-record",
+ "helio-shape",
  "helio-ui",
  "helio-view",
  "serde_json",
+]
+
+[[package]]
+name = "helio-ui-record"
+version = "0.1.0"
+dependencies = [
+ "helio-content",
+ "helio-ui",
+ "helio-view",
 ]
 
 [[package]]
@@ -2748,8 +2909,21 @@ version = "0.1.0"
 name = "helio-view"
 version = "0.1.0"
 dependencies = [
- "helio-command",
+ "helio-frames",
+ "helio-record",
+ "helio-shape",
  "helio-time",
+]
+
+[[package]]
+name = "helio-view-example"
+version = "0.1.0"
+dependencies = [
+ "helio-math",
+ "helio-record",
+ "helio-shape",
+ "helio-time",
+ "helio-view",
 ]
 
 [[package]]
@@ -2772,12 +2946,24 @@ name = "helio-world"
 version = "0.1.0"
 dependencies = [
  "helio-command",
+ "helio-data",
  "helio-ephemeris",
  "helio-frames",
  "helio-math",
+ "helio-record",
  "helio-time",
  "sim-orbit",
  "sim-propulsion",
+]
+
+[[package]]
+name = "helio-world-agency"
+version = "0.1.0"
+dependencies = [
+ "helio-content",
+ "helio-math",
+ "helio-record",
+ "helio-time",
 ]
 
 [[package]]
@@ -4373,6 +4559,22 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
+name = "sim-atmosphere"
+version = "0.1.0"
+dependencies = [
+ "helio-math",
+ "helio-record",
+]
+
+[[package]]
+name = "sim-failure"
+version = "0.1.0"
+dependencies = [
+ "helio-math",
+ "helio-record",
+]
+
+[[package]]
 name = "sim-orbit"
 version = "0.1.0"
 dependencies = [
@@ -4389,6 +4591,15 @@ version = "0.1.0"
 dependencies = [
  "helio-math",
  "helio-packets",
+ "helio-record",
+]
+
+[[package]]
+name = "sim-structure"
+version = "0.1.0"
+dependencies = [
+ "helio-math",
+ "helio-record",
 ]
 
 [[package]]

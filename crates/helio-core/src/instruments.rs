@@ -2,7 +2,7 @@
 
 use alloc::vec::Vec;
 use helio_math::{chance, max};
-use helio_view::{Channel, Reading, Unit};
+use helio_view::night::{Channel, Reading, Unit};
 use helio_world::{Stand, World};
 use sim_propulsion::{ALCOHOL, Engine, OXYGEN, Phase, WALL_LIMIT};
 

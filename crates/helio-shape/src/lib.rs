@@ -1,5 +1,7 @@
 //! Generated geometry: plain arrays, no graphics (docs/tech/06, section 2).
 //!
+//! `article` and `console` are for every part that somebody designs. The rest is the night engine's stand, modeled by hand.
+//!
 //! Scene axes: meters, y up, the origin on the ground directly below the nozzle.
 //! The deflector turns the exhaust toward +x. The cameras stand on the +z side.
 
@@ -7,8 +9,10 @@
 
 extern crate alloc;
 
+pub mod article;
 mod bucket;
 mod buildings;
+pub mod console;
 mod decks;
 mod desert;
 mod engine;

@@ -19,7 +19,7 @@ impl Random {
 fn fly(runner: &mut Runner, until: SimTime, data: &Arc<StaticData>, effort: Effort) -> (Vec<Event>, Vec<Progress>) {
     let mut stops = Vec::new();
     loop {
-        match runner.advance(until, data, effort) {
+        match runner.advance(until, data, effort, &OneThread) {
             Progress::Reached(_) => return (runner.take_history().events, stops),
             Progress::RanOutOfEffort(_) => {}
             stop => stops.push(stop),
@@ -61,7 +61,7 @@ fn how_a_flight_is_computed_changes_nothing() {
         let (told, _) = fly(&mut whole.fork(), end, &data, EAGER);
         let commands = commands(random, start, end, &told);
         let (mut whole, mut pieces) = (whole.fork(), whole);
-        commands.iter().for_each(|command| whole.apply(*command).expect("it is well formed"));
+        commands.iter().for_each(|command| whole.apply(command.clone()).expect("it is well formed"));
         let whole_told = fly(&mut whole, end, &data, EAGER);
 
         let mut sent = commands.into_iter().peekable();
@@ -76,7 +76,10 @@ fn how_a_flight_is_computed_changes_nothing() {
             }
             let effort = Effort { passes: [1, 2, u32::MAX][random.below(3) as usize], look_ahead: SimDuration(random.below(4) * random.below(far)) };
             let more = fly(&mut pieces, until, &data, effort);
-            assert!(more.0.iter().all(|event| event.at > clock && event.at <= until || event.what == What::Refused && event.at == clock), "flight {flight}");
+            assert!(
+                more.0.iter().all(|event| event.at > clock && event.at <= until || event.what == What::Refused(Refusal::NoSuchThing) && event.at == clock),
+                "flight {flight}"
+            );
             told.0.extend(more.0);
             told.1.extend(more.1);
             pieces = if random.below(2) == 0 { Runner::new(pieces.world().clone()) } else { pieces.fork() };

@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use helio_view::{Channel, View};
+use helio_view::night::{Channel, View};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Gauge {

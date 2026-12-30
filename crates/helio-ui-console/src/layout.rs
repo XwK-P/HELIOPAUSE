@@ -3,9 +3,9 @@
 
 use std::ops::Range;
 
+use helio_ui::draw::{Face, Line, Point, narrowest, wrapped};
+
 use crate::dial::Dial;
-use crate::geometry::Point;
-use crate::lettering::{Face, Line, narrowest, wrapped};
 use crate::lever::Lever;
 use crate::sizes::Sizes;
 use crate::{Channel, Instrument};

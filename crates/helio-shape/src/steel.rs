@@ -1,7 +1,7 @@
 //! Steelwork: bolts, gussets, gratings, railings, ladders and stairs.
 
 use alloc::vec::Vec;
-use helio_math::{PI, cos, floor, sin};
+use helio_math::{PI, clamp, cos, floor, max, min, sin};
 
 use crate::mesh::{MaterialId, Mesh, Skin};
 use crate::sweep::Section;
@@ -47,7 +47,7 @@ impl Mesh {
     pub fn gusset(&mut self, at: V3, front: V3, size: [f64; 2], skin: Skin) {
         let place = Place::facing(at, front, UP);
         let [w, h] = [size[0] * 0.5, size[1] * 0.5];
-        let c = 0.3 * w.min(h);
+        let c = 0.3 * min(w, h);
         self.plate(&place, &[[c - w, -h], [w - c, -h], [w, c - h], [w, h - c], [w - c, h], [c - w, h], [-w, h - c], [-w, c - h]], 0.014, skin);
         let n = 2 + (h / 0.09) as i32;
         for i in 0..n {
@@ -186,11 +186,11 @@ impl Mesh {
         for _ in 0..cables {
             let r = dice.between(0.006, 0.016);
             let x = dice.between(-0.42, 0.42) * width;
-            let steps = (len / 0.4).max(2.0) as u32;
+            let steps = max(len / 0.4, 2.0) as u32;
             let path: Vec<V3> = (0..=steps)
                 .map(|i| {
                     let p = mix(a, b, f64::from(i) / f64::from(steps));
-                    let across = (x + dice.between(-0.02, 0.02)).clamp(-0.46 * width, 0.46 * width);
+                    let across = clamp(x + dice.between(-0.02, 0.02), -0.46 * width, 0.46 * width);
                     step(step(p, side, across), open, -0.02 + r + dice.between(0.0, 0.03))
                 })
                 .collect();

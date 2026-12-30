@@ -10,6 +10,10 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+helio-command.workspace = true
 helio-core.workspace = true
-helio-time.workspace = true
 helio-packets.workspace = true
+helio-record.workspace = true
+helio-save.workspace = true
+helio-time.workspace = true
+helio-view.workspace = true

@@ -92,7 +92,7 @@ impl Mesh {
     /// A sheet metal sign with lines of stencil, and a bolt at each corner.
     pub fn sign(&mut self, at: V3, front: V3, lines: &[&str], height: f64, board: Skin, ink: MaterialId) {
         let place = Place::facing(at, front, UP);
-        let w = lines.iter().map(|l| width(l, height)).fold(0.0, f64::max) * 0.5 + height * 0.7;
+        let w = lines.iter().map(|l| width(l, height)).fold(0.0, helio_math::max) * 0.5 + height * 0.7;
         let h = (lines.len() as f64 * 1.6 + 0.4) * height * 0.5;
         self.block(&place, [w, h, 0.0015], board);
         for (i, line) in lines.iter().enumerate() {

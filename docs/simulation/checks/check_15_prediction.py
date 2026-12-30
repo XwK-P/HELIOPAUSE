@@ -1287,6 +1287,81 @@ for looks in (1, 5):
 xw, mw, Pw, fw, hits = campaign(1, cw, True)
 case("PRE-V24", "first firing of another engine after one was taken apart, coverage", wear_cov(mw, Pw, xw, [(0.215, hN)]), 0.90, 0.01, "", "abs", "calibration")
 
+head("PRE-V25  A firing on the stand: how many rehearsal runs, and the drawn band")
+# The engine of the first static firing on its stand for 30 s, by the equations of PRP-M7. The rated values are those of docs/simulation/missions/
+# first-static-firing.md and of the Bench's figures. Uncertain, in this order: thrust, specific impulse and heat into the wall (type that has flown,
+# and unit), injector drop, pump efficiency, mixture trim, spool time, shutdown time, oxygen and alcohol temperature in K, the two tank pressures and the two loads.
+SF = np.array([math.hypot(.02, .007), math.hypot(.01, .005), math.hypot(.05, .03), .05, .01, .015, .05, .05, .7, 5., .02, .02, .003, .003]); NF = len(SF)
+TCUT, TEND = 30.0, 34.5                                 # cutoff command, and the end of the calculation, s
+
+
+def burn(x):
+    """Many firings at once. x (runs, 14). Traces over time: chamber pressure over rated, thrust, both flows, both inlets, what is left in both tanks, shaft speed."""
+    f, i, heat, drop, eff, trim, spool, shut, dTo, dTa, po, pa, lo, la = np.asarray(x, float).T
+    ro, ra = 1 - .0042 * dTo, 1 - .0010 * dTa; rho = .5 * (ro + ra)               # density of oxygen and alcohol over rated
+    K, tau, w, flow, mr = .63 + .25 * drop, .35 * (1 + spool), 1 + shut, (1 + f) / (1 + i), 1.30 * (1 + trim) * np.sqrt(ro / ra)
+    wo, wa = 44.96 * flow * mr / (1 + mr), 44.96 * flow / (1 + mr); T = np.r_[np.arange(0, 300) * .01, 3 + np.arange(0, 270) * .1, TCUT + np.arange(0, 451) * .01]
+
+    def rate(t, E, uo, ua):
+        a = t - .3; o = al = min(1., max(0., a / .4)); u = min(1., max(0., (a - .3) / .5))
+        if t > TCUT:                                    # the shutdown of the first engine; its spread stretches the valves' times
+            b = (t - TCUT) / w; o, al, u = np.clip(1 - (b - .2) / 2.9, 0, 1), np.clip(1 - (b - .3) / 2.9, 0, 1), np.clip(1 - b / 1.2, 0, 1)
+        um = np.minimum(o, al) if t <= TCUT else .5 * (o + al)
+        pio, pia = 2.4e5 * (1 + po) + .28e5 * ro - .16e5 * uo / 1510, 2.2e5 * (1 + pa) + .21e5 * ra - .13e5 * ua / 1162        # the level falls as propellant is used
+        pin = .03 + .5 * (pio + pia - 2 * 2.57e5) / 16e5; A = K / np.maximum(um, 1e-3)**2 + .4 / rho         # head goes with speed squared and volume flow squared
+        m = np.where(um < 1e-3, 0., (-1 + np.sqrt(1 + 4 * A * np.maximum(2 * rho * E + pin, 0))) / (2 * A)); z = m / rho / np.sqrt(np.maximum(E, 1e-6))
+        load = m * (1.25 * E - .25 * (m / rho)**2) / (np.clip(2 * z - z * z, .3, 1) * (1 + eff))
+        return 2 / tau * (1.02 * u * m * (m >= .05) + (.25 if .3 <= t < 1.3 else 0.) - load - .02 * E), m, pio, pia
+
+    E, uo, ua, out = np.zeros(len(f)), 0., 0., []
+    for n, t in enumerate(T):
+        k, m, pio, pia = rate(t, E, uo, ua)
+        out.append((m, np.maximum(0, (1 + f) * 112.1 * m - 18.3 * np.minimum(1, 3 * m)), wo * m, wa * m, pio, pia, 1560 * (1 + lo) - uo, 1200 * (1 + la) - ua, np.sqrt(E)))
+        if n + 1 < len(T):
+            dt = T[n + 1] - t; k2, m2, *_ = rate(t + dt / 2, np.maximum(0, E + dt / 2 * k), uo, ua)
+            E = np.maximum(0, E + dt * k2); uo, ua = uo + dt * wo * m2, ua + dt * wa * m2
+    y = np.array([np.broadcast_to(v, f.shape) for r_ in out for v in r_]).reshape(len(T), 9, -1)
+
+    def cross(j, lev):                                  # time at which the pressure passes lev between samples j-1 and j
+        a_, b_ = np.take_along_axis(y[:, 0], j[None] - 1, 0)[0], np.take_along_axis(y[:, 0], j[None], 0)[0]; return T[j - 1] + (lev - a_) / (b_ - a_) * (T[j] - T[j - 1])
+    cut = int(np.searchsorted(T, TCUT)); t90 = cross((y[:cut, 0] >= .9).argmax(0), .9); t10 = cross(cut + (y[cut:, 0] < .1).argmax(0), .1)
+    return dict(T=T, y=y, t90=t90, t10=t10, cut=cut, heat=heat, dTo=dTo)
+
+
+def facts(o):
+    """Thrust, chamber pressure and both flows at half time; throat wall and oxygen suction margin at cutoff; what is left; time to 90%; shutdown impulse."""
+    y, c = o["y"], o["cut"]; h_, end = y[np.searchsorted(o["T"], 15.)], y[c]; m = end[0]
+    B = .19 * (1 + o["heat"]) * m**.8; wall = (474 + 2750 * B) / (1 + B)                          # boiling holds the cold side at 474 K; 1% more heat is 3 K
+    vapor = 1.013e5 * np.exp(820 * (1 / 90.2 - 1 / (90.2 + o["dTo"]))); need = .43e5 * (end[8]**2 * end[2] / 25.41)**(2 / 3); t_ = o["T"][c:]     # suction, PRP-M8
+    return np.stack([h_[1], h_[0], h_[2], h_[3], wall, (end[4] - vapor) / need, y[-1, 6], y[-1, 7], o["t90"], np.trapezoid(y[c:, 0], t_, axis=0)], -1)
+
+
+def traces(o, ns=32):
+    """Everything at 32 points of each phase, lined up by event: first flow to 90%, on to the cutoff command, on to 10%. Then the two event times."""
+    T, y = o["T"], o["y"]; fr = (np.arange(ns) + 1)[:, None] / ns; I = np.arange(y.shape[2]); cols = []
+    for t1, t2 in ((.3, o["t90"]), (o["t90"], TCUT), (TCUT, o["t10"])):
+        ts = t1 + (t2 - t1) * fr; j = np.clip(np.searchsorted(T, ts.ravel(), "right").reshape(ts.shape) - 1, 0, len(T) - 2); g = (ts - T[j]) / (T[j + 1] - T[j])
+        cols += [((1 - g) * y[j, q, I] + g * y[j + 1, q, I]).T for q in range(9)]
+    return np.concatenate(cols + [o["t90"][:, None], o["t10"][:, None]], 1)
+
+
+CF, ZF = np.diag(SF**2), np.zeros(NF)
+nom_ = facts(burn(ZF[None]))[0]
+show("the firing at its mean: thrust kN, throat wall K, time to 90% s, shutdown impulse s", nom_[0], nom_[4], nom_[8], nom_[9])
+ref_ = facts(burn(points(CF, ZF, "sobol", 16384))); qr = np.quantile(ref_, [.05, .95], axis=0); half_, cen_ = (qr[1] - qr[0]) / 2, (qr[1] + qr[0]) / 2
+WE = {}
+for kind, n, reps in (("random", 256, 16), ("sobol", 128, 16), ("sobol", 4096, 6), ("cubature", 2 * NF, 1)):
+    ys_ = [facts(burn(points(CF, ZF, kind, n, 200 + s))) for s in range(reps)]
+    we = np.array([Z90 * y_.std(0, ddof=0 if kind == "cubature" else 1) / half_ - 1 for y_ in ys_]); ce = np.array([(y_.mean(0) - cen_) / half_ for y_ in ys_])
+    WE[kind, n] = float(np.sqrt((we**2).mean())); show(f"{kind} {n}: rms error over ten values, of width and of center in half widths", f"{100*WE[kind, n]:.1f}%", f"{100*np.sqrt((ce**2).mean()):.1f}%")
+    if n == 4096:
+        pe = np.array([np.subtract(*np.quantile(y_, [.95, .05], axis=0)) / 2 / half_ - 1 for y_ in ys_]); show("   the same width from their 5th to their 95th percentile, over all sets, and in the worst set", f"{100*np.sqrt((pe**2).mean()):.1f}%", f"{100*np.sqrt((pe**2).mean(1)).max():.1f}%")
+case("PRE-V25", f"a firing: width error of {2*NF} cubature runs against 16,384, limit 3%", WE["cubature", 2 * NF], (0, 0.03), 0, "", "range")
+case("PRE-V25", "a firing: width error of 128 Sobol runs against 16,384, limit 5%", WE["sobol", 128], (0, 0.05), 0, "", "range")
+Yf = traces(burn(points(CF, ZF, "cubature"))); cf = Yf.mean(0); Df = (Yf - cf) / math.sqrt(2 * NF); sf = np.sqrt((Df**2).sum(0)); on = sf > 1e-7 * np.maximum(1, np.abs(cf))
+f99 = float(np.quantile(joint_draws(Df[None][:, :, on]), .99)); zf = np.abs(traces(burn(np.random.default_rng(5).standard_normal((4096, NF)) * SF)) - cf)[:, on] / sf[on]
+show(f"healthy firings of 4,096 wholly inside the drawn band, {on.sum()} values; its factor; mean coverage of the moment band", f"{100*(zf.max(1) <= f99).mean():.1f}%", f99, f"{100*(zf <= Z90).mean():.1f}%")
+
 head("Summary")
 bad = [r_ for r_ in results if not r_[4]]
 fits = sum(r_[5] == "fit" and r_[4] for r_ in results)

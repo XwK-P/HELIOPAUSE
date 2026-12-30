@@ -4,7 +4,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use helio_math::{chance, max};
 use helio_seen::{EngineFx, EnginePhase, Seen, SiteAir, StandFx};
-use helio_view::{Buttons, Step, Valve, ValveId, View};
+use helio_view::night::{Buttons, Step, Valve, ValveId, View};
 use helio_world::{Stage, Stand, World};
 use sim_propulsion::{Engine, OXYGEN, Phase};
 
@@ -101,6 +101,7 @@ pub fn seen(world: &World, engine: &Engine) -> Seen {
             beacon: stand.stage != Stage::Safe,
         },
         air: air(world),
+        ..Seen::default()
     }
 }
 

@@ -479,9 +479,24 @@ def print_tanks():
         t = tank(OXTANK, **kw); print(f"| {n} | {t.capacity:,.0f} | {1e3*t.tb:.1f}, {1e3*t.td:.1f} | {t.mass:.1f} | {t.burst/1e5:.1f} | {t.crush/1e5:.3f} | {three(t.cycles)} | {1e3*t.boil:.1f} | {sum(t.work.values()):,.0f} |")
 
 
+def fixed_alcohol():
+    """What the fixed cp, viscosity and conductivity of the alcohol in the passage change, against those of the game's file at the mean of inlet and outlet temperature."""
+    rows = np.array([[float(x) for x in r.split(',')] for r in open(os.path.join(HERE, '..', '..', '..', '..', 'oracles', 'stand', 'liquids', 'ethanol75.csv')).read().split('viscosity_Pa_s\n')[1].split('\n\n')[0].split()])
+    kept = dict(AL); at = lambda T: dict(zip(('cp', 'k', 'mu'), (float(np.interp(T, np.linspace(260, 480, 23), rows[:, j])) for j in (3, 4, 5))))
+    cu = 'copper-chromium'; runs = [{}]+[{'wall_material': w} for w in (cu, 'steel-304l')]+[{'chamber_pressure': p} for p in (10., 13., 30.)]+[{'coolant_speed': v} for v in (8., 20.)]
+    runs += [{'throat_diameter': .12}, {'film_cooling': 0.}, {'film_cooling': .18}, dict(chamber_pressure=30., wall_material=cu, coolant_speed=24.), dict(chamber_pressure=10., coolant_speed=25.), dict(chamber_pressure=10., coolant_speed=25., wall_material=cu)]
+    for kw in runs:
+        a = engine(**kw); T = a.Tout
+        try:
+            for _ in range(8): AL.update(at(.5*(293+T))); b = engine(**kw); T = b.Tout
+        finally: AL.update(kept)
+        print(f"  {str(kw):90s} {'boils' if a.boils else 'does not boil'} at the wall: wall {a.T:.1f} K against {b.T:.1f} with the file, outlet {a.Tout:.1f} against {b.Tout:.1f}, alcohol pump {a.pd[1]/1e5:.2f} against {b.pd[1]/1e5:.2f} bar, mass {a.mass:.1f} against {b.mass:.1f} kg")
+
+
 def main():
     e = engine(); show('supplied engine', e)
     print('  '+', '.join(f"{k} {v:.4g}" for k, v in vars(e).items() if isinstance(v, (float, np.floating)))); print('  pump outlets, bar', [round(p/1e5, 2) for p in e.pd], 'work', {k: round(v) for k, v in e.work.items()})
+    print('the alcohol in the passage: fixed values against those of the file'); fixed_alcohol()
     print('one change at a time'); print_edits()
     print('drafts to reproduce'); print_drafts()
     print('designs that do not close')

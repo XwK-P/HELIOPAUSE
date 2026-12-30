@@ -1,0 +1,116 @@
+//! What an interface can ask of the program that runs the core, `helio-driver`. A screen returns these and can do nothing else.
+//!
+//! Only `Send` goes to the core and into the log of commands. The World doesn't know how fast its clock runs, which page is open,
+//! or what the player is drawing.
+
+use alloc::string::String;
+
+use helio_record::{ChannelId, DefinitionHash, EventId, ObjectId, Place, Quantity, Value};
+use helio_shape::console::Change;
+
+use crate::Command;
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Request {
+    /// For the next step. While the clock stands, for whatever reason, the answer at a gate and an acknowledgment wait for the first
+    /// step after it, and every other command is dropped (docs/design/procedures/04, section 4.2). Only after a loss, when the clock
+    /// waits for the choice, `Keep` goes through at once and lets it go on (docs/design/record/01, section 1.2).
+    Send(Command),
+    /// How many seconds of the campaign go by in one of the player's. 0 is a pause.
+    Rate(f64),
+    /// To let the clock run as fast as it can until something happens, or no longer.
+    RunAhead(bool),
+    /// Back to a gate that is kept, by its event.
+    GoBack(EventId),
+    /// To another place, or to another page of the Record.
+    Go(Place),
+    Bench(Edit),
+    /// To arrange the Console of what is attended in another way.
+    Console(Change),
+    /// Keeps the campaign as it is now under this name.
+    Save(String),
+    /// Back to what was kept under this name, after the campaign as it is now was kept under a name of its own. The drafts stay.
+    Load(String),
+    /// Takes back the answer that was given at a gate while the clock stands. It acts only once the clock runs.
+    TakeBack,
+}
+
+/// A value of a draft, by its part and its name. A part that is alone has the empty name, and so has the whole of an assembly.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ValueOf {
+    pub part: String,
+    pub name: String,
+}
+
+/// An act on the Bench (docs/design/articles/02 and docs/design/procedures/01, section 1.1). It costs nothing and can be undone.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Edit {
+    /// A new draft of this block. If it is of a kind of part that the open draft has, it takes that part's place.
+    Take(DefinitionHash),
+    /// Another draft, by its number, or none.
+    Open(Option<u32>),
+    Rename(String),
+    Discard(u32),
+    /// The part of an assembly that is worked on.
+    OpenPart(String),
+    /// A value, typed or dragged. While the hand is still on it, no new runs start.
+    Set {
+        of: ValueOf,
+        to: Value,
+        dragged: bool,
+    },
+    /// The program sizes it.
+    Auto(ValueOf),
+    /// A result that the player holds, such as 230 kN for `thrust`, and the value that is solved for it.
+    Hold {
+        of: ValueOf,
+        figure: String,
+        at: f64,
+    },
+    /// No longer.
+    LetGo(ValueOf),
+    /// How many sensors a channel of a part has.
+    Sensors {
+        of: ValueOf,
+        count: u8,
+    },
+    /// A `given` line of the text, by its name. Nothing puts its default back.
+    Plan {
+        name: String,
+        to: Option<Value>,
+    },
+    /// Another Procedure, by its id and version.
+    TakeText {
+        id: String,
+        version: u32,
+    },
+    /// The whole text, as the player has written it.
+    Write(String),
+    /// The number in a limit, by its line and its place among the comparisons of that line.
+    Limit {
+        line: u32,
+        row: u32,
+        to: f64,
+    },
+    /// The value of the plan becomes the default of its line.
+    MakeDefault(String),
+    /// Whose bands the sheet shows. Nothing for the first unit of a new block.
+    Unit(Option<ObjectId>),
+    /// The unit that would go onto the stand for a part.
+    Mount {
+        part: String,
+        unit: ObjectId,
+    },
+    /// A channel whose Line is wanted too.
+    ShowLine {
+        channel: ChannelId,
+        shown: bool,
+    },
+    /// Which values move this line of the Margin Sheet?
+    Moves {
+        part: Option<String>,
+        line: Quantity,
+    },
+    Undo,
+    Redo,
+}

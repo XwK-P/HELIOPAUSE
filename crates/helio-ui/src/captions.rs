@@ -1,7 +1,7 @@
 //! What is said on the control room's loop, written out. The lines come from the simulation, so
 //! picture, sound and text agree (direction for the night firing, section 5.5).
 
-use helio_view::{Callout, View};
+use helio_view::night::{Callout, View};
 
 /// Time to notice a line, and to read each letter of it, s.
 const NOTICE: f64 = 1.8;

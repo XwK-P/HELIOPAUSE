@@ -2,10 +2,8 @@
 
 use std::f64::consts::TAU;
 
-use helio_command::ChannelId;
-use helio_ui_console::{Channel, Instrument, Kind, Mark, Panel, Part, Rect, Scale, Shape};
-use helio_view::Unit;
-use helio_view::console::{ConsoleView, Position, Reading};
+use helio_record::{ChannelId, Unit};
+use helio_ui_console::{Channel, Instrument, Kind, Mark, Panel, Part, Position, Reading, Rect, Scale, Shape, Shown};
 
 /// Repeatable chance (SplitMix).
 struct Dice(u64);
@@ -69,8 +67,8 @@ enum Live {
     Missing,
 }
 
-fn view(dice: &mut Dice, channels: &[Channel], live: Live) -> ConsoleView {
-    let mut view = ConsoleView::default();
+fn view(dice: &mut Dice, channels: &[Channel], live: Live) -> Shown {
+    let mut view = Shown::default();
     for Channel { address, instrument, .. } in channels {
         match instrument {
             Instrument::Gauge(Scale { ends: [low, high], .. }) => {
@@ -317,7 +315,7 @@ fn a_needle_points_where_its_number_stands() {
     let channel = ChannelId::new("engine[1].chamber_pc");
     let gauge = Instrument::Gauge(Scale { unit: Unit::Pascal, ends: [0.0, 3.0e6] });
     let mut panel = Panel::new([1920, 1080], 1.0, vec![Channel { address: channel.clone(), name: "Chamber pressure".into(), instrument: gauge }]).unwrap();
-    panel.show(ConsoleView { readings: vec![Reading { channel, live: Some(2.0e6), plan: 1.0e6, band: [0.9e6, 1.2e6] }], switches: Vec::new() }).unwrap();
+    panel.show(Shown { readings: vec![Reading { channel, live: Some(2.0e6), plan: 1.0e6, band: [0.9e6, 1.2e6] }], switches: Vec::new() }).unwrap();
     let turn = |ends: [f64; 4]| (ends[3] - ends[1]).atan2(ends[2] - ends[0]).rem_euclid(TAU);
     let marks = panel.marks();
     let find = |is_it: &dyn Fn(&Kind) -> bool| {

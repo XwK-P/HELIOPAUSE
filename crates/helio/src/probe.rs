@@ -5,9 +5,8 @@ use std::sync::Arc;
 use helio_command::SourceId;
 use helio_ephemeris::Ephemeris;
 use helio_frames::{BodyId, FrameId, State};
-use helio_sched::{Effort, Event, Progress, Runner, StaticData};
+use helio_sched::{Command, Effort, Event, OneThread, Progress, Runner, Stamped, StaticData};
 use helio_time::{SimDuration, SimTime, TICKS_PER_SECOND};
-use helio_world::campaign::{Command, Stamped};
 
 use crate::scenario::{CRAFT, Scenario};
 
@@ -68,7 +67,7 @@ impl Probe {
 
     /// One call of the core.
     pub fn call(&mut self, until: SimTime, effort: Effort) -> Result<(), String> {
-        let progress = self.runner.advance(until, &self.data, effort);
+        let progress = self.runner.advance(until, &self.data, effort, &OneThread);
         self.events.extend(self.runner.take_history().events);
         match progress {
             Progress::WrongData => Err("The World belongs to another sky.".into()),

@@ -12,7 +12,7 @@ pub enum Subject {
     Firing(Box<Runner>),
     Held {
         chamber: f64,
-        rated: Plume,
+        rated: Box<Plume>,
     },
 }
 
@@ -27,7 +27,7 @@ impl Subject {
     }
 
     pub fn held(chamber: f64) -> Subject {
-        Subject::Held { chamber, rated: rated_exhaust() }
+        Subject::Held { chamber, rated: Box::new(rated_exhaust()) }
     }
 
     /// The scene `time` seconds after the ignition command. Times must not go backward.
@@ -60,5 +60,6 @@ fn held(time: f64, chamber: f64, rated: &Plume) -> Seen {
         engines: vec![engine],
         stand: StandFx { deluge_flow: 180.0, tank_vent: 0.05, floodlights: 1.0, beacon: true },
         air: SiteAir { pressure: 101_325.0, temperature: 285.0, relative_humidity: 0.6, wind: [0.8, 0.6] },
+        ..Seen::default()
     }
 }

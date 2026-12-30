@@ -1,9 +1,9 @@
 # helio-world
 
-The committed state of the world: what is saved, copied and hashed. There are two for now.
+The committed state of the world: what is saved, copied and hashed.
 
-- `campaign::World` is that of the game: a clock and coasting craft among the planets.
-- `World` at the head of the crate is the test stand of the night engine, with its tanks and site air. `helio-core` runs it. The package `stand/interfaces` moves the stand into a table of the first and removes it.
+- `campaign::World` is that of the game: a clock, coasting craft among the planets, and what tests plant in it (`Planted`). `stand/wiring` adds the tables for what the agency owns, knows and does.
+- `World` at the head of the crate is the test stand of the night engine, with its tanks and site air. `helio-core` runs it, until `stand/game` replaces it.
 
 **Governed by** [docs/tech/02](../../docs/tech/02-simulation-runtime.md), sections 2 and 6, and [docs/tech/04](../../docs/tech/04-saves-and-replay.md), section 3, for the hash.
 

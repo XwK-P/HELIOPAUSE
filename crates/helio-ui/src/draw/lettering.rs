@@ -1,8 +1,7 @@
-//! How much room words take. The face is `helio-ui`'s, and its own tables say how large each letter is.
+//! How much room words take. The face's own tables say how large each letter is.
 
-use helio_ui::TEXT_FONT;
-
-use crate::geometry::{Point, Rect};
+use super::geometry::{Point, Rect};
+use crate::TEXT_FONT;
 
 /// Words in one line, where they stand.
 #[derive(Clone, Debug, PartialEq)]
@@ -54,9 +53,9 @@ struct Extent {
     high: f64,
 }
 
-impl Face {
+impl Default for Face {
     /// The face of every label and figure.
-    pub fn new() -> Face {
+    fn default() -> Face {
         let mut face = Face { data: TEXT_FONT, map: 0, advances: 0, places: 0, outlines: 0, far: false, widths: 0, capital: 0.0 };
         let table = |tag: &[u8; 4]| {
             let entry = (0..face.whole(4)).map(|n| 12 + 16 * n).find(|&at| face.data[at..at + 4] == *tag);
@@ -70,7 +69,9 @@ impl Face {
         (face.advances, face.places, face.outlines, face.far, face.capital) = (advances, places, outlines, far, capital);
         face
     }
+}
 
+impl Face {
     /// Words in capitals of this height, with the first letter at the origin.
     pub fn line(&self, words: &str, capital: f64) -> Line {
         let scale = capital / self.capital;
