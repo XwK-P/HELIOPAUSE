@@ -4,6 +4,8 @@
 
 // Billows with their finest folds, torn rims and deeper shade, for the fastest graphics cards.
 override FINEST: bool = false;
+// A shadow from farther off shows neither bends nor folds, so it is looked for without them.
+var<private> plain: bool = false;
 
 const THICKNESS: f32 = 300.0;   // extinction per share of steam, 1/m: fresh droplets of 3 to 4 micrometers
 const THICKEST: f32 = 14.0;     // no steam hides more than this, 1/m
@@ -64,19 +66,19 @@ fn eddy_size(p: vec3f) -> f32 {
 fn bent(q: vec3f, eddy: f32, blur: f32) -> vec3f {
     let at = q / (2.0 * TILE);
     let level = log2(max(blur / (2.0 * TILE) * f32(textureDimensions(billows).x), 1.0));
-    let x = textureSampleLevel(billows, linear_repeat, at, level) - MIDDLE;
-    let y = textureSampleLevel(billows, linear_repeat, at.yzx + 0.37, level) - MIDDLE;
-    let z = textureSampleLevel(billows, linear_repeat, at.zxy + 0.71, level) - MIDDLE;
+    let turn = textureSampleLevel(billows, linear_repeat, at, level) - MIDDLE;
     let sizes = 0.4 * TILE * vec4f(1.0, 0.5, 0.25, 0.125);
     let far = sizes * sqrt(sizes / min(eddy, 0.4 * TILE)) * smoothstep(vec4f(1.8 * eddy), vec4f(0.6 * eddy), sizes);
-    return BEND * vec3f(dot(x, far), dot(y, far), dot(z, far));
+    // Each size of eddy pushes along a direction of its own.
+    let push = far * turn;
+    return BEND * (push.x * vec3f(1.0, 1.0, 1.0) + push.y * vec3f(1.0, -1.0, -1.0) + push.z * vec3f(-1.0, 1.0, -1.0) + push.w * vec3f(-1.0, -1.0, 1.0));
 }
 const BEND: f32 = 0.6;          // tuned by judgment to the test stand in the photographs of docs/direction/references
 
 // How far the billows stand out from the average at `place`, which is where the air was when the layer was laid down.
 fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
     var bend = vec3f(0.0);
-    if FINEST { bend = bent(place, eddy, blur); }
+    if FINEST && !plain { bend = bent(place, eddy, blur); }
     // The large billows bend less, and the finer ones on them more.
     let q = place + 0.3 * bend;
     let texels = f32(textureDimensions(billows).x) / TILE;
@@ -221,7 +223,8 @@ fn detailed(now: vec3f, uv_now: vec3f, blur: f32, clear: f32) -> Look {
     let highest = fullness(p, most) - LOWEST_CUT;
     if most.level <= DRY || highest < -clear { return Look(0.0, 0.0, min(highest, 0.0) - 0.5); }
     let n = billow(now, p, uv, most.flow, eddy, blur * 1.6);
-    let soft = mix(0.12, 0.25, smoothstep(3.0, 12.0, eddy));
+    var soft = mix(0.12, 0.25, smoothstep(3.0, 12.0, eddy));
+    if FINEST { soft *= 0.5; }
     // The stream is whole where it leaves the bucket, and folds air in on its way.
     let deepest = mix(0.40, DEEPEST_CUT, smoothstep(1.0, 12.0, length(p - steam.exit)));
     let edge = 1.0 - near_edge(uv + vec3f(0.0, sagging(p, uv), 0.0));
