@@ -292,7 +292,7 @@ pub struct CountPanel {
     pub closes: Vec<(InquiryId, Phrase)>,
     /// One for each quantity that it offers. The first is shown until the player takes another.
     pub calls: Vec<CallPanel>,
-    /// What this Commit names. Nothing while its bands are being worked out, and `refused` says so then.
+    /// What this Commit names. Nothing while its bands are being worked out, and until then it is refused.
     pub prediction: Option<BandHash>,
     /// Why it can't be made. Nothing if it can.
     pub refused: Option<Phrase>,
