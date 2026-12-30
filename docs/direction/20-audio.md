@@ -53,7 +53,7 @@ The paths are the lessons. At the first static firing the light arrives, then th
 
 - **Must.** The Simulator sounds like the real thing, because it is a Console in rehearsal fed by what the agency believes (GDD 5.8).
 - **Must.** Nothing is heard from inside a place that is never shown. There is no control room murmur, no crowd and no applause (GDD 9.4). The loop is the only human presence.
-- **Must.** When the person whose seat the player has taken can no longer act, the sound of the cabin ends in that frame, together with the picture (Crew design 5.3). Nothing fades and nothing rings on. What is heard next is the Console on the ground. Its ear starts fresh: how far the cabin had closed the ear is not carried over (section 4).
+- **Must.** When the person whose seat the player has taken can no longer act, the sound of the cabin ends in that frame, together with the picture (Crew design 5.3). Nothing fades and nothing rings on. What is heard next is the Console on the ground. Its ear starts fresh: how far the cabin had closed the ear is not carried over (section 4). That the seat ends in that frame is settled. The cut to the Console is a proposal that waits for the executive producer (art direction, section 1.3), and this rule follows whatever is decided there.
 
 ## 2. The world
 
@@ -128,7 +128,7 @@ Silence is the material this game has most of, and it is never filled for comfor
 | The loop in blackout | The link is really lost |
 | The gap before a distant crew answers | Light time, which grows with every boundary crossed |
 | After a loss | Nothing the game could play would be right |
-| The loop for a minute after somebody is said to have died | No step and no event is spoken. Aborts, warnings and whoever else is aboard are heard, and everything else is a caption (Crew design 5.4) |
+| The loop for a minute after somebody is said to have died. The minute is a first figure, to be tuned at the first listening | No step and no event is spoken. Aborts, warnings and whoever else is aboard are heard, and everything else is a caption (Crew design 5.4) |
 
 - **Must.** A silence that carries information has a visible counterpart: a caption line for the lost link, an age on a delayed call, the instruments of an engine that is running unheard.
 
@@ -343,4 +343,4 @@ The audio direction adds five things that the game design document does not alre
 | A clean recording that crackles, and any recording of an alcohol engine | Audio direction |
 | The loudness targets in the night firing sheet, which are starting values to be tuned at the first listening | Executive producer |
 | Figures quoted here from memory and still to be confirmed against a source: the density of the air on Mars, the speed of sound there and how fast that air takes the high bands, and the band of a voice radio | Audio direction, before the first review |
-| Whether 28 voices that pass AUD-19 can be told apart by ear through the radio's band. Only seven of them differ in pitch alone, pace cannot be heard in a call of two words, and the check does not measure timbre. The count is a reckoning, and no voice has been made yet | Audio direction with the technical director, when the speech tool is chosen (technical design 06) |
+| Whether 28 voices that pass AUD-19 can be told apart by ear through the radio's band. Only seven of them differ in pitch alone, pace cannot be heard in a call of two words, and the check does not measure timbre. The count is a reckoning, and no voice has been made yet. Meanwhile the caption carries all of it, because it always says who speaks (section 5.1) | Audio direction with the technical director, when the speech tool is chosen (technical design 06) |

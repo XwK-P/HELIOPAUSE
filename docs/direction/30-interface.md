@@ -179,7 +179,7 @@ A thin frame is present in every place and all along the Pull-Back. It never mov
 | Alerts | Top right | Open alerts, the soonest first (section 6) |
 | The caption line | Bottom | The loop's callouts with their speakers, and beside it the current guided step. Captions are on by default. A player may turn them off, and one action turns them on again at any moment (GDD 8.7) |
 
-- **Must.** When a seat ends because its person can no longer act, the picture is at that flight's Console on the ground in the same frame (Crew design 5.3), and the seat at the top of the frame says so in one line for as long as it holds: "Bishop can't act. You are at the Console." It is the same line whatever has happened to them. It is not an alert and has no "Go there", because there is nowhere to go. A try at "Take the Seat" is answered with "Bishop can't act." The control reads what the agency knows and never the truth, so it gives nothing away.
+- **Must.** When a seat ends because its person can no longer act, the seat at the top of the frame says so in one line for as long as it holds: "Bishop can't act. You are at the Console." It is the same line whatever has happened to them. It is not an alert and has no "Go there", because there is nowhere to go. A try at "Take the Seat" is answered with "Bishop can't act." The control reads what the agency knows and never the truth, so it gives nothing away. That the seat ends in that frame is settled. That the picture is at that flight's Console on the ground in the same frame is the cut of the art direction's section 1.3, a proposal that waits for the executive producer (Crew design 5.3).
 
 ### 4.2 The Bench
 
