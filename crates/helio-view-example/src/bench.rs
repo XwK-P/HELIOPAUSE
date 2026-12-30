@@ -15,7 +15,7 @@ use helio_view::bench::{
 use helio_view::console::LineId;
 
 use crate::article::{ALCOHOL_BLOCK, ASSEMBLY, BAR, ENGINE, ENGINE_BLOCK, NEXT_ENGINE, OXYGEN_BLOCK, RPM};
-use crate::panels::quantity;
+use crate::panels::{calls, quantity};
 use crate::{Recording, firing, length, moment};
 
 fn line(part: &str, quantity: Quantity, value: f64, half: f64, limit: f64, used: [f64; 2]) -> MarginLine {
@@ -241,12 +241,15 @@ fn view(long: bool) -> BenchView {
         nearest: None,
         moves: None,
         heritage: vec![("pumps".into(), Phrase::new("heritage.proven").with("firings", Said::Count(1)).with("units", Said::Count(1)))],
+        calls: calls(recording, false),
+        inquiries: Vec::new(),
         no_build: None,
+        fits: Vec::new(),
     }
 }
 
 fn part(name: &str, block: ObjectId) -> PartLine {
-    PartLine { part: name.into(), holds: PartHolds::Block(block) }
+    PartLine { part: name.into(), hash: DefinitionHash(block.0), holds: PartHolds::Block(block) }
 }
 
 fn given(long: bool) -> Given {
