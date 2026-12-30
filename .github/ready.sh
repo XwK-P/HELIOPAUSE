@@ -11,6 +11,8 @@ if [[ $RUNNER_OS == Linux ]]; then
   [[ $MACHINE != linux || ${CHECKS:-full} == fast ]] || packages+=(mesa-vulkan-drivers)
   sudo apt-get update -q
   sudo apt-get install -yq "${packages[@]}"
+  # The scripts beside the documents need these. Ubuntu's own are two years older than those that they were written with.
+  python3 -m pip install --quiet --user --break-system-packages --only-binary :all: --require-hashes -r .github/python.txt
 else
   # Macs and Windows machines have everything already. No thread works on one, so Cargo keeps its usual folder.
   export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
