@@ -29,7 +29,9 @@ pub fn calls(recording: Recording, locked: bool) -> Vec<CallPanel> {
     let seconds = if recording == Recording::LostEngine { 59.0 } else { 30.2 };
     let call = |quantity, plan: f64, half: f64, range: [f64; 2], step: f64| CallPanel {
         quantity,
+        shown: false,
         plan: number(plan),
+        moved: None,
         band: [number(plan - half), number(plan + half)],
         range: range.map(number),
         step: Some(step),
@@ -41,6 +43,7 @@ pub fn calls(recording: Recording, locked: bool) -> Vec<CallPanel> {
         Recording::FirstFiring => vec![runs_at, stops_after],
         Recording::LostEngine => vec![stops_after, runs_at],
     };
+    calls[0].shown = true;
     if locked {
         calls.truncate(1);
         calls[0].locked = Some(calls[0].plan);
@@ -64,7 +67,7 @@ pub fn count(recording: Recording) -> CountPanel {
             Phrase::new("count.hours").with("before", Said::Count(384)).with("after", Said::Count(344)),
             Phrase::new("count.if-it-breaks").with("days", Said::Count(2)).with("exploded", Said::Count(19)),
         ],
-        closes: Vec::new(),
+        inquiries: Vec::new(),
         calls: calls(recording, false),
         prediction: Some(prediction(recording)),
         refused: None,

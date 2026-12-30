@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 use helio_record::{Band, BandHash, Condition, DefinitionHash, Estimate, Name, ObjectId, Phrase, TestId, Unit, Value, Work};
 use helio_time::{SimDuration, SimTime};
 
-use crate::console::{ClosesLine, Line, LineId};
+use crate::console::{InquiryLine, Line, LineId};
 use crate::{CallPanel, JobView};
 
 /// What the runs of a plan give. A Commit names it by its hash, and a test is judged against it.
@@ -20,7 +20,7 @@ pub struct Prediction {
     pub sheet: Vec<MarginLine>,
     /// The conditions that it will probably reach.
     pub reaches: Vec<(Condition, Estimate)>,
-    /// Its Calls, the one that is shown first at the head.
+    /// Its Calls, as nobody has moved them yet. The one that is shown first is at the head.
     pub calls: Vec<CallPanel>,
 }
 
@@ -245,7 +245,18 @@ pub struct Moves {
 pub struct PartLine {
     /// Such as `engine`.
     pub part: String,
+    /// Of the part as the draft has it. Whoever builds it names it by this.
+    pub hash: DefinitionHash,
     pub holds: PartHolds,
+}
+
+/// A finished unit that could get the sensors of a design (docs/design/articles/01, section 1.4).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Fit {
+    pub unit: ObjectId,
+    pub work: Work,
+    /// Why not now, such as a test that it is in.
+    pub refused: Option<Phrase>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -308,8 +319,12 @@ pub struct BenchView {
     pub moves: Option<Moves>,
     /// For each subsystem what is proven of it: "Kept from block 1: 7 firings by 7 units".
     pub heritage: Vec<(String, Phrase)>,
-    /// Beside the Commit that builds.
-    pub closes: Vec<ClosesLine>,
-    /// Why it can't be built. Nothing if it can.
+    /// It stands on the strip of its channel, and can be moved here already.
+    pub calls: Vec<CallPanel>,
+    /// Beside the Commit that builds the part that is open.
+    pub inquiries: Vec<InquiryLine>,
+    /// Why that can't be built. Nothing if it can.
     pub no_build: Option<Phrase>,
+    /// Finished units from which the part that is open differs in its sensors and in nothing else.
+    pub fits: Vec<Fit>,
 }

@@ -6,10 +6,10 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use helio_record::{BandHash, ChannelId, DefinitionHash, EventId, InquiryId, ObjectId, Place, Quantity, Value};
+use helio_record::{BandHash, CallQuantity, CallValue, ChannelId, DefinitionHash, EventId, InquiryId, ObjectId, Place, Quantity, Value};
 use helio_shape::console::Change;
 
-use crate::{CallMade, Command, GateId, Level};
+use crate::{Command, GateId, Level};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Request {
@@ -18,9 +18,15 @@ pub enum Request {
     /// waits for the choice, `Keep` goes through at once and lets it go on (docs/design/record/01, section 1.2).
     Send(Command),
     /// A Commit, by what the screen showed of it. The driver adds the rest from the last picture that it gave: the stand, the article
-    /// with its units, the text, the plan, and the finding of each Inquiry. If the prediction or the design has another hash by now,
-    /// nothing is sent. So a Commit never carries what the player hasn't seen. While the clock stands, the same holds as for `Send`.
+    /// with its units, the text, the plan, the finding of each Inquiry, and the Call where this Commit locks it. If the prediction or
+    /// the design has another hash by now, nothing is sent. So a Commit never carries what the player hasn't seen. While the clock
+    /// stands, the same holds as for `Send`.
     Commit(Asked),
+    /// Shows the Call about this quantity, where a gate offers two.
+    TakeCall(CallQuantity),
+    /// Puts the Call that is shown here, or back to where the plan has it. The driver keeps it beside the plan like a draft, from the
+    /// Bench on until the go locks it, and the core hears nothing before (docs/design/procedures/03, section 3.7).
+    MoveCall(Option<CallValue>),
     /// How many seconds of the campaign go by in one of the player's. 0 is a pause.
     Rate(f64),
     /// To let the clock run as fast as it can until something happens, or no longer.
@@ -44,7 +50,7 @@ pub enum Request {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Asked {
     pub what: Ask,
-    /// The Inquiries whose line was set beside the Commit, or the one whose page it is.
+    /// The Inquiries whose line was set beside the Commit, or the one whose page it is on.
     pub closes: Vec<InquiryId>,
 }
 
@@ -52,18 +58,17 @@ pub struct Asked {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Ask {
     /// "Start the count", for what the panel shows.
-    Count { prediction: BandHash, call: Option<CallMade> },
+    Count { prediction: BandHash },
     /// The go at an open gate.
     Go {
         gate: GateId,
         /// The control showed "Go past the limit".
         past: bool,
         prediction: BandHash,
-        call: Option<CallMade>,
     },
-    /// Units of the design that is open on the Bench.
+    /// Units of a part of the open draft, by the hash that its line has on the Bench, or of the whole draft if it has no parts.
     Build { design: DefinitionHash, level: Level, count: u32 },
-    /// A finished unit gets the sensors of the design that is open on the Bench.
+    /// A finished unit gets the sensors of such a design.
     FitSensors { unit: ObjectId, design: DefinitionHash },
     /// "The cause is understood and accepted."
     Sign,

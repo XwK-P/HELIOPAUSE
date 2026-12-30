@@ -288,8 +288,8 @@ pub struct CountPanel {
     /// Past their limit, the worst first, or the closest one.
     pub limits: Vec<Phrase>,
     pub costs: Vec<Phrase>,
-    pub closes: Vec<ClosesLine>,
-    /// One for each quantity that it offers. The first is shown until the player takes another.
+    pub inquiries: Vec<InquiryLine>,
+    /// One for each quantity that it offers.
     pub calls: Vec<CallPanel>,
     /// What this Commit names. Nothing while its bands are being worked out, and until then it is refused.
     pub prediction: Option<BandHash>,
@@ -297,14 +297,17 @@ pub struct CountPanel {
     pub refused: Option<Phrase>,
 }
 
-/// The line beside a Commit that would close an open Inquiry (docs/design/record/05, section 5.4). The player can set and unset it.
+/// What a Commit does to an open Inquiry, in a line beside it (docs/design/record/05, section 5.4).
 #[derive(Clone, Debug, PartialEq)]
-pub struct ClosesLine {
+pub struct InquiryLine {
     pub inquiry: InquiryId,
-    /// "Closes Inquiry 1: run for 45 s, was 70 s".
+    /// "Closes Inquiry 1: run for 45 s, was 70 s", or "Inquiry 1 stays open".
     pub words: Phrase,
-    /// How it stands there at first. It is unset while an inspection may still show more, and after a person was hurt or died.
-    pub set: bool,
+    /// Where there is only one row: "Inquiry 1 waits for 8 January."
+    pub short: Phrase,
+    /// Whether it is set at first. The player can change that. It is unset while an inspection may still show more, and after a person
+    /// was hurt or died. Nothing for an Inquiry that this Commit doesn't close.
+    pub set: Option<bool>,
 }
 
 /// A gate of the text, whether it is open or not (section 3.4).
