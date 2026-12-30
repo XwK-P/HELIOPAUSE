@@ -45,7 +45,7 @@ pub fn judge(row: &Row, values: &[f64], runs_here: bool) -> Verdict {
 /// Judges a value outside its limit by the error that the document admits, if it admits one.
 fn missed(row: &Row, limit: Limit, value: f64, said: String) -> Verdict {
     let is_miss = row.state == State::Miss;
-    let Some(stated) = row.error.filter(|_| limit.distance(value).is_finite()) else {
+    let Some(stated) = row.error.filter(|_| value.is_finite() && limit.distance(value).is_finite()) else {
         return if is_miss { Verdict::Broken(said) } else { Verdict::NotYet(said) };
     };
     let off = limit.error(value, stated);
@@ -93,6 +93,18 @@ mod tests {
         assert_eq!([kind(known, &[10.5]), kind(known, &[13.4]), kind(known, &[13.6])], ["first", "first miss", "not yet"]);
         assert_eq!([kind(known, &[]), kind(known, &[f64::NAN]), kind(known, &[f64::INFINITY])], ["not yet"; 3]);
         assert_eq!(kind(known, &[13.0, 13.1]), "broken");
+    }
+
+    /// Less than nothing is below any upper limit, and it measures nothing.
+    #[test]
+    fn what_is_no_number_is_no_known_miss() {
+        for (limit, value) in [("at_most=5", f64::NEG_INFINITY), ("at_most=5", f64::INFINITY), ("at_least=5", f64::INFINITY), ("at_most=5", f64::NAN)] {
+            let of = |state: &str| {
+                let text = format!("[[check]]\nid='A'\nquantity='q'\n{limit}\nerror=1.0\nunit='m'\nsource='s'\nvenue='component test'\nstate='{state}'");
+                judge(&rows(&text).unwrap()[0], &[value], true)
+            };
+            assert!(matches!((of("target"), of("miss")), (Verdict::NotYet(_), Verdict::Broken(_))), "{limit}: {value}");
+        }
     }
 
     #[test]
