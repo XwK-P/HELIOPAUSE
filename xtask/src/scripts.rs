@@ -9,6 +9,8 @@ use crate::files;
 const DOCUMENTS: [&str; 2] = ["docs/design/", "docs/direction/"];
 /// Libraries that not every machine has. A script that asks for one of them is left out there, and named.
 const RARE: [&str; 2] = ["numpy", "scipy"];
+/// How our scripts begin the line of a check that failed.
+const FAILED: [&str; 2] = ["FAIL", "BAD"];
 
 pub fn check() -> Vec<String> {
     match find() {
@@ -63,7 +65,7 @@ fn judge(out: io::Result<Output>) -> End {
     let (said, complained) = (String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     let last = complained.lines().rfind(|line| !line.trim().is_empty()).unwrap_or("it says nothing");
     // What failed before the library was missed still counts.
-    let failed: Vec<&str> = said.lines().filter(|line| line.trim_start().starts_with("FAIL")).collect();
+    let failed: Vec<&str> = said.lines().filter(|line| FAILED.iter().any(|word| line.trim_start().starts_with(word))).collect();
     match missing(last) {
         Some(library) if failed.is_empty() => End::LeftOut(library),
         _ if failed.is_empty() => End::Failed(format!("{}. {last}", out.status)),
@@ -96,6 +98,7 @@ mod tests {
     fn a_script_counts_by_how_it_ends() {
         assert_eq!(end("all pass", "", 0), End::Passed);
         assert_eq!(end("pass  one\nFAIL  two\n", "", 1), End::Failed("1 failed\n  FAIL  two".into()));
+        assert_eq!(end("good  one\nBAD   two\n", "", 1), End::Failed("1 failed\n  BAD   two".into()));
         let End::Failed(why) = end("", "Traceback:\nIndexError: list index out of range\n", 1) else { panic!("an error counts as failed") };
         assert!(why.ends_with("IndexError: list index out of range"), "{why}");
     }
