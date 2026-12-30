@@ -63,7 +63,7 @@ High is for players who want more. It is not a gate, and nothing is held back fo
 - **Memory is a real test.** Its 16 GB is exactly our Minimum, so the 10 GB limit of section 5 applies to it in full.
 - **What it can't show:** battery behavior, a laptop's heat, or anything on Windows.
 
-Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet. On 2026-12-30 Puyang decided against renting one for now. So experiment X-14 ([09](09-risks-and-first-experiments.md)) waits for the PC that checks need regularly from The Seat, and is judged before The Seat's graphics are built. A rented one will do until the first public build. Until orbit and return we gate on counts (section 5), and until X-14 is judged The Stand also has a limit in milliseconds on the Mac mini ([09](09-risks-and-first-experiments.md)). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
+Where other documents say "the reference machine", they mean the Recommended Windows PC. It doesn't exist yet. On 2026-12-30 Puyang decided against renting one for now. So experiment X-14 ([09](09-risks-and-first-experiments.md)) waits for the PC that checks need regularly from The Seat, and is judged before the work on The Seat's speed begins. A rented one will do until the first public build. Until orbit and return we gate on counts (section 5), and until X-14 is judged The Stand also has a limit in milliseconds on the Mac mini ([09](09-risks-and-first-experiments.md)). An 8 GB Mac isn't supported: 28% of Mac players on Steam have one, but the game, its terrain cache and the system would share those 8 GB.
 
 An M1 and an M2 lack hardware ray tracing, and an M1 lacks 64-bit atomics, which is one reason our own drawing code needs neither.
 
@@ -179,7 +179,7 @@ All input becomes Commands ([01](01-architecture.md)), so a control can be remap
 
 | Question | Who decides |
 |---|---|
-| Buy or rent the reference PC? The Seat needs it for X-14 and for input delay, and orbit and return for speed. Before The Stand Puyang wants none | Puyang, before The Seat |
+| Buy or rent the reference PC? The Seat needs it for X-14 and for input delay, and orbit and return for speed. For now Puyang wants none | Puyang, before The Seat |
 | Three more test machines before the first public build: a Minimum PC, a Minimum Mac (best as an M2 laptop, because Puyang's Mac is a desktop) and a Steam Machine | Puyang |
 | Do we give up Windows 10? We assume yes | Puyang, before the first public build |
 | Is the open source game sold at all? If so, in Early Access after orbit and return, or as a full release only? We assume a full release | Puyang |
