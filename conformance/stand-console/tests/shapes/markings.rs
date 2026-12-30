@@ -1,13 +1,17 @@
 //! ART-31 and ART-34: a serial number that can be read, and no mark of a real maker.
 
-use conformance_register::{report, smallest};
+use std::sync::Mutex;
+
+use conformance_register::{largest, report, smallest};
 use conformance_stand_console::articles::{DESIGNS, TANKS, X};
 use conformance_stand_console::dice::Dice;
+use conformance_stand_console::extremes::{LEVELS, each};
 use conformance_stand_console::look::{Letter, letter, level};
 use conformance_stand_console::pack;
-use conformance_stand_console::skin::Skin;
+use conformance_stand_console::prints::by_hand;
+use conformance_stand_console::skin::{Skin, painted};
 use helio_math::DVec3;
-use helio_shape::article::{Level, ShapeDef, build_mesh, build_physical, is_real_mark};
+use helio_shape::article::{Level, ShapeDef, build_mesh, is_real_mark};
 
 /// A quarter of 1080 rows.
 const HIGH: f64 = 1080.0 / 4.0;
@@ -15,16 +19,29 @@ const HIGH: f64 = 1080.0 / 4.0;
 /// A part, and what is up where it stands: an engine hangs with its exit down, and a tank's x axis goes up.
 type Standing = (ShapeDef, DVec3);
 
-/// Each digit as it is seen on this part, which stands upright and fills a quarter of the picture's height.
+/// How high and how wide this part is, m.
+fn size(shape: &ShapeDef) -> [f64; 2] {
+    let size = Skin::of(&build_mesh(shape, Level::Near).expect("this part can exist")).size();
+    [size.x, largest([size.y, size.z])]
+}
+
+/// Up to so many times as high as wide, a part has room for digits of 9 pixels. On a thinner one a third of its width is asked for,
+/// which is the same here (docs/direction/10-art).
+const SLENDER: f64 = 10.0;
+
+fn is_thin(shape: &ShapeDef) -> bool {
+    let [high, wide] = size(shape);
+    high > SLENDER * wide // not a limit: which of the check's two sizes is less
+}
+
+/// Each digit as it is seen on this part, which stands upright and fills a quarter of the picture's height. One that is thinner is
+/// seen from nearer, so that it is as wide in the picture as one that is just wide enough.
 fn digits((shape, up): &Standing) -> Vec<Option<Letter>> {
-    let look = |digit: u32| {
-        let painted = ShapeDef { painted: vec![digit.to_string()], ..shape.clone() };
-        let build = |level| Skin::of(&build_mesh(&painted, level).expect("this part can exist"));
-        // How high it stands doesn't change with the level by more than a hair.
-        let pixel = build(Level::Near).size().dot(X) / HIGH;
-        letter(&build(level(pixel)), *up, pixel)
-    };
-    (0..10).map(look).collect()
+    let build = |shape: &ShapeDef, level| Skin::of(&build_mesh(shape, level).expect("this part can exist"));
+    // Its size doesn't change with the level or the number by more than a hair.
+    let [high, wide] = size(shape);
+    let pixel = high.min(SLENDER * wide) / HIGH; // not a limit: from how near one looks at it
+    (0..10).map(|digit| letter(&build(&ShapeDef { painted: vec![digit.to_string()], ..shape.clone() }, level(pixel)), *up, pixel)).collect()
 }
 
 #[derive(Default)]
@@ -38,10 +55,11 @@ struct Seen {
     right: Vec<f64>,
 }
 
-fn seen(shapes: impl IntoIterator<Item = Standing>) -> Seen {
-    let mut seen = Seen::default();
-    for shape in shapes {
-        let digits = digits(&shape);
+fn seen(shapes: &[Standing]) -> Seen {
+    let all = Mutex::new(Seen::default());
+    each(shapes, |shape| {
+        let digits = digits(shape);
+        let mut seen = all.lock().expect("no other thread has failed");
         seen.heights.extend(digits.iter().map(|digit| digit.as_ref().map_or(0.0, |digit| digit.height))); // not a limit: see above
         for (i, one) in digits.iter().enumerate() {
             seen.differ.extend(digits[i + 1..].iter().map(|other| one.as_ref().zip(other.as_ref()).map_or(0.0, |(one, other)| one.differs(other)))); // not a limit: see above
@@ -49,34 +67,52 @@ fn seen(shapes: impl IntoIterator<Item = Standing>) -> Seen {
         let off_middle = |digit: usize| digits[digit].as_ref().map_or([f64::NAN; 2], |digit| digit.off_middle);
         seen.above.push(off_middle(7)[0]);
         seen.right.push(off_middle(3)[1]);
-    }
-    seen
+    });
+    all.into_inner().expect("no thread has failed")
 }
 
 #[test]
 fn serial_numbers_on_parts_by_hand() {
     let engines = DESIGNS.iter().map(|engine| (engine.hot_wall(), -X));
-    let seen = seen(engines.chain(TANKS.iter().map(|tank| (tank.skin(), X))));
+    let seen = seen(&engines.chain(TANKS.iter().map(|tank| (tank.skin(), X))).collect::<Vec<_>>());
     report("ART-31", "parts by hand: height of the lowest digit", smallest(seen.heights));
     report("ART-31", "parts by hand: how much the two digits differ that are most alike", smallest(seen.differ));
     report("ART-31", "parts by hand: how far above the middle a 7 has its ink, as a share of its height", smallest(seen.above));
     report("ART-31", "parts by hand: how far to the right a 3 has its ink, as a share of its height", smallest(seen.right));
 }
 
-/// The supplied engine and tank, and twenty of each by chance.
+/// The two finest levels leave nothing out, so a number that can be seen from afar doesn't go away when somebody comes nearer.
+#[test]
+fn serial_numbers_from_near() {
+    let numbered: Vec<ShapeDef> = by_hand().into_iter().map(|(_, shape)| shape).filter(|shape| !shape.painted.is_empty()).collect();
+    let is_missing = |shape: &&ShapeDef| LEVELS[..2].iter().any(|level| build_mesh(shape, *level).map_or(true, |mesh| painted(&Skin::of(&mesh)).is_empty()));
+    report("ART-31", "parts by hand whose number is missing at one of the two finest levels", numbered.iter().filter(is_missing).count() as f64);
+}
+
+/// The supplied engine and tank, ten of each by chance that have room for a digit of 9 pixels, and five of each that are thinner.
 #[test]
 fn serial_numbers_on_parts_from_the_pack() {
     let mut dice = Dice::new(31);
-    let mut shapes = Vec::new();
+    let (mut wide, mut thin) = (Vec::new(), Vec::new());
     for (id, up) in [(pack::ENGINE, -X), (pack::TANK, X)] {
         let family = pack::family(id);
-        let any = std::iter::repeat_with(|| pack::by_chance(family, &mut dice)).map(|values| pack::shape_of(family, &values, pack::base()));
         let own = pack::shape_of(family, &pack::design(family, &[]).expect("a family offers its own defaults"), pack::base());
-        shapes.push((own, up));
-        shapes.extend(any.filter(|shape| build_physical(shape).is_ok()).take(20).map(|shape| (shape, up))); // not a limit: only what can exist has a number on it
+        wide.push((own, up));
+        let by_chance = std::iter::repeat_with(|| pack::shape_of(family, &pack::by_chance(family, &mut dice), pack::base()));
+        // not a limit: some designs can't exist, which CON-03 judges
+        let mut by_chance = by_chance.filter(|shape| build_mesh(shape, Level::Near).is_ok()).map(|shape| (shape, up));
+        wide.extend(by_chance.by_ref().filter(|(shape, _)| !is_thin(shape)).take(10));
+        thin.extend(by_chance.filter(|(shape, _)| is_thin(shape)).take(5));
     }
-    let seen = seen(shapes);
-    report("ART-31", "parts from the pack: height of the lowest digit", smallest(seen.heights));
+    let thin = seen(&thin);
+    // A third of the width takes 9 pixels there, so all of it takes 27.
+    let share = smallest(thin.heights) * SLENDER / HIGH;
+    report("ART-31", "thinner parts from the pack: height of the lowest digit, as a share of the part's width", share);
+    let mut seen = seen(&wide);
+    report("ART-31", "parts from the pack up to ten times as high as wide: height of the lowest digit", smallest(seen.heights));
+    seen.differ.extend(thin.differ);
+    seen.above.extend(thin.above);
+    seen.right.extend(thin.right);
     report("ART-31", "parts from the pack: how much the two digits differ that are most alike", smallest(seen.differ));
     report("ART-31", "parts from the pack: how far above the middle a 7 has its ink, as a share of its height", smallest(seen.above));
     report("ART-31", "parts from the pack: how far to the right a 3 has its ink, as a share of its height", smallest(seen.right));

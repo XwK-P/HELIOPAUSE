@@ -1,4 +1,4 @@
-//! What an eye gets to see of a letter that is painted on a part: the part from afar, from the side to which the letter faces,
+//! What an eye gets to see of a letter that is painted on a part: the part from afar, level with it, from the side to which the letter faces,
 //! with everything that stands in front of it.
 
 use helio_math::DVec3;
@@ -12,8 +12,8 @@ use crate::skin::{Skin, painted};
 const FINE: usize = 8;
 /// Pixels around the letter, enough for one that is far too large.
 const AROUND: f64 = 2.0;
-/// A surface so far in front of the paint doesn't hide it: it is the one that the paint is on, m.
-const SAME: f64 = 1e-6;
+/// A surface so far in front of the paint doesn't hide it: it is the one that the paint is on, and rounding has moved one of the two, m.
+const SAME: f64 = 1e-4;
 
 /// How much of each pixel a letter covers, from 0 to 1. The middle of the picture is the middle of the letter.
 pub struct Letter {
@@ -40,9 +40,11 @@ pub fn letter(skin: &Skin, up: DVec3, pixel: f64) -> Option<Letter> {
         return None;
     }
     let toward = unit(toward);
-    // The picture's sides: upward as far as it is seen from the side, and to the left.
-    let along = up - toward * up.dot(toward);
-    let along = if along.dot(along).sqrt() < 0.1 { sides(toward).0 } else { unit(along) }; // not a limit: whether it is painted on the part's end
+    // Whoever looks stands level with the part, also where it is painted on something that leans. The picture's sides are upward
+    // and to the left.
+    let level = toward - up * toward.dot(up);
+    let is_on_an_end = level.length() < 0.1; // not a limit: then it can only be seen from above or below
+    let (toward, along) = if is_on_an_end { (toward, sides(toward).0) } else { (unit(level), up) };
     let across = toward.cross(along);
     let flat = |point: DVec3| [point.dot(along), point.dot(across), point.dot(toward)];
     let corners: Vec<[f64; 3]> = paint.iter().flatten().map(|point| flat(*point)).collect(); // not a limit: the ends of the letter

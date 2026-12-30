@@ -21,6 +21,8 @@ fn engines() {
     report("CON-03", "engine, middle: open edges", middle);
     report("CON-03", "engine, far: open edges", far);
     report("CON-03", "engine, farthest: open edges", farthest);
+    report("CON-03", "engine: how far a seam lies before the triangles that it is on", found.seams[0]);
+    report("CON-03", "engine: how far a seam lies behind the triangles that it is on", found.seams[1]);
     report("CON-03", "engine: points to attach to that are missing or too many", found.points as f64);
 }
 
@@ -37,6 +39,8 @@ fn tanks() {
     report("CON-03", "tank, middle: open edges", middle);
     report("CON-03", "tank, far: open edges", far);
     report("CON-03", "tank, farthest: open edges", farthest);
+    report("CON-03", "tank: how far a seam lies before the triangles that it is on", found.seams[0]);
+    report("CON-03", "tank: how far a seam lies behind the triangles that it is on", found.seams[1]);
     report("CON-03", "tank: points to attach to that are missing or too many", found.points as f64);
 }
 

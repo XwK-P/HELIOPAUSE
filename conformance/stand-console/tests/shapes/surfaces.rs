@@ -5,7 +5,7 @@ use conformance_stand_console::articles::{DESIGNS, Engine, TANKS, X, part, pipe,
 use conformance_stand_console::dice::Dice;
 use conformance_stand_console::outline::{Outline, unit};
 use conformance_stand_console::prints::by_hand;
-use conformance_stand_console::skin::Skin;
+use conformance_stand_console::skin::{Closed, NOT_BUILT, Skin};
 use helio_math::DVec3;
 use helio_shape::article::{Level, Piece, Profile, ShapeDef, build_mesh};
 
@@ -131,6 +131,9 @@ fn never_more_triangles_at_a_coarser_level() {
 /// `conformance/stand-console-extremes`.
 #[test]
 fn what_is_closed() {
-    let open = |(_, shape): &(String, ShapeDef)| LEVELS.map(|level| build_mesh(shape, level).map_or(f64::NAN, |mesh| Skin::of(&mesh).open_edges()));
-    report("CON-03", "shapes by hand: open edges at all five levels", by_hand().iter().flat_map(open).sum());
+    let closed = |(_, shape): &(String, ShapeDef)| LEVELS.map(|level| build_mesh(shape, level).map_or(NOT_BUILT, |mesh| Skin::of(&mesh).closed()));
+    let all: Vec<Closed> = by_hand().iter().flat_map(closed).collect();
+    report("CON-03", "shapes by hand: open edges at all five levels", all.iter().map(|closed| closed.open_edges).sum());
+    report("CON-03", "shapes by hand: how far paint lies before the triangles that it is on", largest(all.iter().map(|closed| closed.before)));
+    report("CON-03", "shapes by hand: how far paint lies behind the triangles that it is on", largest(all.iter().map(|closed| closed.behind)));
 }

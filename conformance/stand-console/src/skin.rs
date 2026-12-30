@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::hash::{BuildHasherDefault, Hasher};
 
-use conformance_register::largest;
+use conformance_register::{largest, smallest};
 use helio_math::DVec3;
 use helio_shape::{MaterialId, Mesh};
 
@@ -39,8 +39,22 @@ impl Hasher for Fast {
     }
 }
 
-/// Paint may lie so far from the surface that it is on, m.
-const PAINT: f64 = 1e-3;
+/// Of a part that couldn't be built.
+pub const NOT_BUILT: Closed = Closed { open_edges: f64::NAN, before: f64::NAN, behind: f64::NAN };
+
+/// What is open and lies as near as this to a closed body is taken for painted on it, m. Whether it lies there as it has to is
+/// measured. What is farther away is a body with holes.
+const PAINTED: f64 = 2e-3;
+
+/// How well a mesh closes.
+#[derive(Clone, Copy, Debug)]
+pub struct Closed {
+    /// Edges that keep it from being closed. Not a number if there is nothing at all.
+    pub open_edges: f64,
+    /// How far what is painted on it lies before the triangles that it is on, and how far behind them, m. Nothing painted is 0.
+    pub before: f64,
+    pub behind: f64,
+}
 
 impl Skin {
     pub fn of(mesh: &Mesh) -> Skin {
@@ -108,13 +122,11 @@ impl Skin {
         self.triangles.iter().map(|triangle| root(&mut parent, triangle[0])).collect()
     }
 
-    /// Edges that keep the part from being closed. At a closed surface each edge has as many triangles that run along it one
-    /// way as the other way, and the surface faces outward. What is only painted on a closed body doesn't have to close.
-    ///
-    /// Not a number if there is nothing at all.
-    pub fn open_edges(&self) -> f64 {
+    /// At a closed surface each edge has as many triangles that run along it one way as the other way, and the surface faces
+    /// outward. What is only painted on a closed body doesn't have to close.
+    pub fn closed(&self) -> Closed {
         if self.triangles.is_empty() {
-            return f64::NAN;
+            return NOT_BUILT;
         }
         let bodies = self.bodies();
         let open = self.unpaired(&bodies);
@@ -125,16 +137,27 @@ impl Skin {
             volumes[body] += a.dot(b.cross(c)) / 6.0;
         }
         let [closed, gaping] = [true, false].map(|is| (0..bodies.len()).filter(|&i| (open[bodies[i]] == 0) == is).collect::<Vec<_>>());
-        let near = Near::new(self, &closed, &gaping);
-        let on_a_body = |body: usize| gaping.iter().filter(|&&i| bodies[i] == body).all(|&i| near.holds(self.corners(i)));
+        let near = Near::new(self, &closed, &gaping, PAINTED);
+        // How high the triangles of each open body lie on a closed one. Nothing if one of them doesn't lie on any.
+        let mut painted: Table<usize, Option<Vec<[f64; 2]>>> = Table::default();
+        for &i in &gaping {
+            let all = painted.entry(bodies[i]).or_insert_with(|| Some(Vec::new()));
+            match near.heights(self.corners(i)) {
+                Some(ends) => all.iter_mut().for_each(|all| all.push(ends)),
+                None => *all = None,
+            }
+        }
         // not a limit: which of the points stand for a body
-        let all = (0..self.points.len()).filter(|&body| own[body] > 0).map(|body| match open[body] {
+        let edges = (0..self.points.len()).filter(|&body| own[body] > 0).map(|body| match open[body] {
             0 if volumes[body] > 0.0 => 0, // not a limit: which way the surface faces
             0 => 3 * own[body],
-            _ if on_a_body(body) => 0,
+            _ if painted[&body].is_some() => 0,
             edges => edges,
         });
-        all.sum::<usize>() as f64
+        // not a limit: a body that lies on nothing counts by its open edges
+        let all: Vec<&[f64; 2]> = painted.values().flatten().flatten().collect();
+        let most = |i: usize| largest(all.iter().map(|ends| ends[i]).chain([0.0]));
+        Closed { open_edges: edges.sum::<usize>() as f64, before: most(0), behind: most(1) }
     }
 
     /// How many edges of each body have more triangles that run along them one way than the other way.
@@ -263,45 +286,58 @@ impl Ring {
     }
 }
 
-fn to_triangle(from: DVec3, [a, b, c]: [DVec3; 3]) -> f64 {
+/// The nearest point of a triangle.
+fn on_triangle(from: DVec3, [a, b, c]: [DVec3; 3]) -> DVec3 {
     let normal = (b - a).cross(c - a);
     let inside = [(a, b), (b, c), (c, a)].iter().all(|&(from_, to)| (to - from_).cross(from - from_).dot(normal) >= 0.0); // not a limit: whether the point is over the triangle
     if inside {
-        return ((from - a).dot(normal) / normal.length()).abs();
+        return from - normal * ((from - a).dot(normal) / normal.dot(normal));
     }
     let edge = |a: DVec3, b: DVec3| {
         let along = b - a;
         let share = ((from - a).dot(along) / along.dot(along)).clamp(0.0, 1.0); // not a limit: the nearest point of an edge lies on it
-        (a + along * share - from).length()
+        a + along * share
     };
-    edge(a, b).min(edge(b, c)).min(edge(c, a)) // not a limit: the nearest of three edges
+    let far = |at: &DVec3| (*at - from).length();
+    // not a limit: the nearest of three edges
+    [edge(a, b), edge(b, c), edge(c, a)].into_iter().min_by(|one, other| far(one).total_cmp(&far(other))).expect("there are three")
+}
+
+fn to_triangle(from: DVec3, corners: [DVec3; 3]) -> f64 {
+    (on_triangle(from, corners) - from).length()
 }
 
 /// Triangles by where they are, so that those near a point are found at once.
 struct Near<'a> {
     skin: &'a Skin,
+    reach: f64,
     cell: f64,
     cells: Table<[i64; 3], Vec<usize>>,
 }
 
+/// Into how many parts each side of a triangle is divided to look at it. Its middle is one of the places then.
+const PARTS: u32 = 6;
+
 /// Where a triangle is looked at to see whether it lies on others.
-fn looked_at([a, b, c]: [DVec3; 3]) -> [DVec3; 4] {
-    [a, b, c, (a + b + c) * (1.0 / 3.0)]
+fn looked_at([a, b, c]: [DVec3; 3]) -> Vec<DVec3> {
+    let steps = (0..=PARTS).flat_map(|i| (0..=PARTS - i).map(move |j| [i, j].map(|n| f64::from(n) / f64::from(PARTS))));
+    steps.map(|[i, j]| a + (b - a) * i + (c - a) * j).collect()
 }
 
 impl<'a> Near<'a> {
-    /// All these, as far as they are near one that is asked for.
-    fn new(skin: &'a Skin, all: &[usize], asked: &[usize]) -> Near<'a> {
-        let mut near = Near { skin, cell: skin.size().largest() / 48.0, cells: Table::default() };
+    /// All these, as far as they are within reach of one that is asked for.
+    fn new(skin: &'a Skin, all: &[usize], asked: &[usize], reach: f64) -> Near<'a> {
+        let cell = (skin.size().largest() / 48.0).max(reach); // not a limit: large enough that few cells are within reach
+        let mut near = Near { skin, reach, cell, cells: Table::default() };
         let places: Vec<DVec3> = asked.iter().flat_map(|&i| looked_at(skin.corners(i))).collect();
         near.cells = places.iter().map(|at| (near.cell_of(*at), Vec::new())).collect();
         let [low, high] = ends(&places);
         for &i in all {
             let corners = skin.corners(i);
             let [from, to] = ends(&corners);
-            let apart = [0, 1, 2].iter().any(|&n| from[n] - PAINT > high[n] || to[n] + PAINT < low[n]); // not a limit: far from everything that is asked for
+            let apart = [0, 1, 2].iter().any(|&n| from[n] - reach > high[n] || to[n] + reach < low[n]); // not a limit: far from everything that is asked for
             if !apart {
-                near.add(i, [from.map(|x| near.along(x - PAINT)), to.map(|x| near.along(x + PAINT))]);
+                near.add(i, [from.map(|x| near.along(x - reach)), to.map(|x| near.along(x + reach))]);
             }
         }
         near
@@ -327,12 +363,27 @@ impl<'a> Near<'a> {
         }
     }
 
-    /// Whether a triangle that was asked for lies on one of these.
-    fn holds(&self, triangle: [DVec3; 3]) -> bool {
-        looked_at(triangle).iter().all(|&at| {
-            let near = self.cells.get(&self.cell_of(at));
-            near.is_some_and(|all| all.iter().any(|&i| to_triangle(at, self.skin.corners(i)) <= PAINT)) // not a limit: whether it is painted on
-        })
+    /// How far a triangle that was asked for lies before the nearest of these at most, and how far behind. Nothing if a place on
+    /// it is out of reach of them all.
+    fn heights(&self, triangle: [DVec3; 3]) -> Option<[f64; 2]> {
+        let all: Vec<f64> = looked_at(triangle).into_iter().map(|at| self.height(at)).collect::<Option<_>>()?;
+        Some([1.0, -1.0].map(|sign| largest(all.iter().map(|height| sign * height))))
+    }
+
+    /// How far a place lies before the nearest of these, or behind it if that is less than 0.
+    fn height(&self, from: DVec3) -> Option<f64> {
+        let near = self.cells.get(&self.cell_of(from))?.iter().map(|&i| {
+            let corners = self.skin.corners(i);
+            let away = from - on_triangle(from, corners);
+            let normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]);
+            (away.length(), away.dot(normal) / normal.length())
+        });
+        let near: Vec<(f64, f64)> = near.filter(|(far, _)| *far <= self.reach).collect(); // not a limit: whether it is painted on
+        let least = smallest(near.iter().map(|(far, _)| *far));
+        // Beside an edge two triangles are equally near, and the one that sees the place more from above knows the side.
+        let nearest = near.iter().filter(|(far, _)| far - least < 1e-9).map(|(_, over)| *over); // not a limit: equally near
+        let over = nearest.max_by(|one, other| one.abs().total_cmp(&other.abs()))?; // not a limit: which of them says the side
+        Some(least.copysign(over))
     }
 }
 

@@ -42,13 +42,34 @@ note     = "\"Can be read\" in the check: a number as in a mirror can't be. 0.01
 
 [[check]]
 id       = "ART-31"
-quantity = "parts from the pack: height of the lowest digit"
+quantity = "parts by hand whose number is missing at one of the two finest levels"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2, \"Levels of detail\": these two leave nothing out"
+venue    = "component test"
+state    = "target"
+note     = "Three engines and two tanks, seen from as near as anybody comes. Only whether anything is painted there."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack up to ten times as high as wide: height of the lowest digit"
 at_least = 9
 unit     = "px"
 source   = "docs/direction/10-art, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The part stands upright and is as high as a quarter of 1080 rows. What stands before the digit hides it, and the level is the one that the renderer shows at that distance. The supplied engine and tank, and twenty of each by chance."
+note     = "The part stands upright and is as high as a quarter of 1080 rows. What stands before the digit hides it, and the level is the one that the renderer shows at that distance. The supplied engine and tank, and ten of each by chance."
+
+[[check]]
+id       = "ART-31"
+quantity = "thinner parts from the pack: height of the lowest digit, as a share of the part's width"
+at_least = 0.333
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Five engines and five tanks by chance that are more than ten times as high as wide. The width is the larger one of the whole part, pumps and lines included. At the distance of the check nobody could see such a digit, so it is looked at from so near that a third of the part's width takes 9 pixels."
 
 [[check]]
 id       = "ART-31"

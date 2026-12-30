@@ -3,13 +3,14 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use conformance_register::largest;
 use helio_content::{Draft, DraftPart, Family, OpenPart};
 use helio_shape::article::{Level, build_mesh, build_physical};
 
 use crate::contour::least_length;
 use crate::dice::Dice;
 use crate::pack::{self, Values, number};
-use crate::skin::Skin;
+use crate::skin::{NOT_BUILT, Skin};
 
 pub const LEVELS: [Level; 5] = [Level::Touch, Level::Near, Level::Middle, Level::Far, Level::Farthest];
 
@@ -42,6 +43,8 @@ pub struct Found {
     pub drawn: usize,
     /// By level.
     pub open_edges: [f64; 5],
+    /// How far seams lie before what they are on, and how far behind, m.
+    pub seams: [f64; 2],
     pub points: usize,
     pub impossible: usize,
 }
@@ -51,6 +54,7 @@ impl Found {
         self.against_the_rule += other.against_the_rule;
         self.drawn += other.drawn;
         self.open_edges.iter_mut().zip(other.open_edges).for_each(|(all, more)| *all += more);
+        self.seams = [0, 1].map(|i| largest([self.seams[i], other.seams[i]]));
         self.points += other.points;
         self.impossible += other.impossible;
     }
@@ -67,7 +71,9 @@ pub fn look_at(family: &Family, values: &Values, points: &[&str]) -> Found {
         found.drawn = meshes.iter().filter(|mesh| mesh.is_ok()).count(); // not a limit: counts what must not be there
         return found;
     }
-    found.open_edges = meshes.map(|mesh| mesh.map_or(f64::NAN, |mesh| Skin::of(&mesh).open_edges()));
+    let closed = meshes.map(|mesh| mesh.map_or(NOT_BUILT, |mesh| Skin::of(&mesh).closed()));
+    found.open_edges = closed.map(|closed| closed.open_edges);
+    found.seams = [largest(closed.map(|closed| closed.before)), largest(closed.map(|closed| closed.behind))];
     let there: Vec<String> = physical.map_or(Vec::new(), |physical| physical.attach.into_iter().map(|point| point.id).collect());
     found.points = differ(there, points.iter().map(ToString::to_string).collect());
     found

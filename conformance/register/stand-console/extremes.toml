@@ -90,6 +90,26 @@ note     = "Of all designs that can exist. An edge is open unless as many triang
 
 [[check]]
 id       = "CON-03"
+quantity = "engine: how far a seam lies before the triangles that it is on"
+at_most  = 0.001
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "At the same designs and at all five levels, against the triangles of the same level. 0 if nothing is painted on the part."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: how far a seam lies behind the triangles that it is on"
+at_most  = 1e-5
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "It must never. The 0.01 mm are for rounding, because a mesh is in 32 bits."
+
+[[check]]
+id       = "CON-03"
 quantity = "engine: points to attach to that are missing or too many"
 expected = 0
 within   = 0
@@ -188,6 +208,26 @@ note     = "Of all designs that can exist. An edge is open unless as many triang
 
 [[check]]
 id       = "CON-03"
+quantity = "tank: how far a seam lies before the triangles that it is on"
+at_most  = 0.001
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "At the same designs and at all five levels, against the triangles of the same level. 0 if nothing is painted on the part."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: how far a seam lies behind the triangles that it is on"
+at_most  = 1e-5
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "It must never. The 0.01 mm are for rounding, because a mesh is in 32 bits."
+
+[[check]]
+id       = "CON-03"
 quantity = "tank: points to attach to that are missing or too many"
 expected = 0
 within   = 0
@@ -240,3 +280,23 @@ source   = "docs/tech/06, acceptance checks. What closed means: section 2"
 venue    = "component test"
 state    = "target"
 note     = "The 141 fixed shapes of CON-01: also the plates, brackets, flanges and rods that the parts of the pack have few of or none, and so a first answer before the family files are there."
+
+[[check]]
+id       = "CON-03"
+quantity = "shapes by hand: how far paint lies before the triangles that it is on"
+at_most  = 0.001
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "At all five levels, against the triangles of the same level. Numbers and seams on three engines and two tanks. What is open and more than 2 mm from every closed body is a body with holes and counts as open edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "shapes by hand: how far paint lies behind the triangles that it is on"
+at_most  = 1e-5
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "It must never. The 0.01 mm are for rounding, because a mesh is in 32 bits."

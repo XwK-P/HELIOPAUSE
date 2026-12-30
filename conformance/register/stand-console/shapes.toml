@@ -20,7 +20,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The same for the ten designs of docs/design/articles/03 (3.12) and the two supplied tanks, out of packs/base."
+note     = "The same for the supplied engine and the two supplied tanks, out of packs/base. TST-07 has all ten designs of docs/design/articles/03 (3.12)."
 
 [[check]]
 id       = "CON-02"

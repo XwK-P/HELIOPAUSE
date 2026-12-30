@@ -5,6 +5,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use conformance_register::report;
+use conformance_stand_console::articles::DESIGNS;
 use conformance_stand_console::dice::Dice;
 use conformance_stand_console::prints::{PARTS, Prints, by_hand, from_the_pack, print};
 use helio_shape::article::ShapeDef;
@@ -45,7 +46,10 @@ fn shapes_by_hand() {
     report("CON-01", "shapes by hand: parts that come out otherwise in another order or beside others", that_differ(&by_hand()));
 }
 
+/// The supplied engine and the two supplied tanks. The other nine engines of the list differ from it in their numbers only.
 #[test]
 fn shapes_from_the_pack() {
-    report("CON-01", "shapes from the pack: parts that come out otherwise in another order or beside others", that_differ(&from_the_pack()));
+    let mut all = from_the_pack();
+    all.retain(|(name, _)| name.starts_with("tank") || name.ends_with(DESIGNS[0].name)); // not a limit: which of them
+    report("CON-01", "shapes from the pack: parts that come out otherwise in another order or beside others", that_differ(&all));
 }
