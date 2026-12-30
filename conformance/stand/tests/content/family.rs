@@ -115,7 +115,10 @@ pub fn reading(found: &mut Found, channel: Option<&Channel>, id: &str, row: &Rea
     found.same(&format!("whether {id} needs power"), needs_power, &row.needs_power);
     let (of, pairs) = full_scale(&row.full_scale, id);
     let right = scale.as_ref().is_some_and(|scale| gives(scale, measured(*instrument), &of, &pairs));
-    found.holds(right, || format!("the full scale of {id} is {scale:?} and should be {}", row.full_scale));
+    let named = if of.is_empty() { String::new() } else { format!(", where the figure is named {of}") };
+    found.holds(right, || {
+        format!("the full scale of {id} is {scale:?} and should be {}{named}, a quantity of the kind {}", row.full_scale, instrument.dimension())
+    });
     let unit = unit.as_deref().unwrap_or(instrument.shown_in());
     found.same(&format!("the unit in which {id} is shown"), &unit, &shown_in(id, *instrument));
     always(found, channel, id, row.critical);
@@ -200,6 +203,11 @@ pub fn work(found: &mut Found, family: &Family, block: &toml::Table) {
     }
 }
 
+/// The metal, or the choice that names one. In a file a choice has a "=" before it (docs/tech/06, section 2), and the game may keep it.
+pub fn named(material: &str) -> &str {
+    material.trim_start_matches('=').trim()
+}
+
 /// The parts of the shape, their subsystems and what they are made of. A file may have more parts than the table.
 pub fn shape(found: &mut Found, family: &Family, table: &Table) {
     let [subsystem, metal] = [table.column("Subsystem"), table.column("Metal")];
@@ -210,7 +218,7 @@ pub fn shape(found: &mut Found, family: &Family, table: &Table) {
             continue;
         };
         found.same(&format!("the subsystem of {id}"), &part.subsystem.as_deref(), &Some(row[subsystem].as_str()));
-        let metals: BTreeSet<&str> = part.pieces.iter().map(|piece| piece.material.as_str()).collect();
+        let metals: BTreeSet<&str> = part.pieces.iter().map(|piece| named(&piece.material)).collect();
         found.same(&format!("what {id} is made of"), &metals, &BTreeSet::from([name(&row[metal]).as_str()]));
     }
 }
@@ -241,7 +249,7 @@ pub fn head(found: &mut Found, content: &Content, family: &Family, page: &Page, 
 }
 
 /// That what the game holds is what stands in the file with this name.
-pub fn is_the_file(found: &mut Found, content: &Content, family: &Family, file: &str) {
+fn is_the_file(found: &mut Found, content: &Content, family: &Family, file: &str) {
     found.same(&format!("the text of {file}"), &&*family.text, &conformance_stand::pack::file(file).as_str());
     match helio_content_load::family(&family.text, file, content) {
         Ok(read) => found.holds(read == *family, || format!("{file} read by itself gives another family")),

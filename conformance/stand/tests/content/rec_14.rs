@@ -17,7 +17,7 @@ struct Printed {
     words: [&'static str; 4],
 }
 
-/// The Record, 2.4 and 1.1: "Called 16.0 bar. Ran at 15.8 bar. Gap −0.2 bar." and "Called 59.0 s. Stopped after 59.1 s. Gap +0.1 s."
+/// The Record, 2.4 and 1.2: "Called 16.0 bar. Ran at 15.8 bar. Gap −0.2 bar." and "Called 59.0 s. Stopped after 59.1 s. Gap +0.1 s."
 const PRINTED: [Printed; 2] = [
     Printed {
         quantity: CallQuantity::RunsAt,

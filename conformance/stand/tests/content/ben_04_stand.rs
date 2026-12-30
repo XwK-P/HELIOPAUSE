@@ -12,7 +12,7 @@ use helio_content::{Chosen, Content, Family, Offered, Sensors, Site};
 use crate::family::{self, Control, End, Reading};
 
 const FIRING: &str = "docs/design/articles/05-a-firing.md";
-/// Written with a fence of its own, since a unit in a file is `deg` and the game keeps radians.
+/// The table of the points gives angles in degrees, and the game keeps radians.
 const DEGREE: f64 = std::f64::consts::PI / 180.0;
 
 fn chapter() -> Page {

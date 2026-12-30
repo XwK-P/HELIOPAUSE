@@ -57,7 +57,7 @@ Later stages add the burnout and an arrival. Each names its measure in one sente
 | `not-reached` | It never came to it: no light, or less than 3 s of run for `runs-at` | "The engine did not run long enough to tell." |
 | `not-observed` | It may have happened, and no instrument told | "No reading." |
 
-**The gap** is what was measured less what was called, with its sign and unit, rounded like any figure (interface direction, 2.3).
+**The gap** is what was measured less what was called, with its sign and unit, and as many digits as 2.4 says.
 
 ## 2.4 What is shown afterward
 

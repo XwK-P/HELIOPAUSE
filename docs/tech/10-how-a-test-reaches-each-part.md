@@ -241,9 +241,9 @@ Keys are made of an id that a document has already, behind the name of a group:
 | `with.<family>.<value>` | A design with this value, such as "a wall of {value}" | [Articles, 1.8](../design/articles/01-articles.md#18-controls-readings-and-power) |
 | `do.<family>.<channel>.<state>`, `done.<family>.<channel>.<state>` | The order to a control and what was done with it. A setting has no state, so its keys end with the channel and the sentence has the place `value`. The key of an act under a guard ends with the channel too | The same section |
 
-**The sentence of a Call** has the places `called`, `measured` and `gap`, each with one decimal. `{+gap}` puts a sign before the number and `{gap}` doesn't. The minus is "−", and a number that is shown as 0 has no sign. That holds for every place of every sentence.
+**The sentence of a Call** has the places `called`, `measured` and `gap`, and a number in them is a `Said::Quantity`, also when it is a time. A pressure and a time have one decimal there ([the Call, 2.4](../design/record/02-the-call.md#24-what-is-shown-afterward)). In every sentence `{+gap}` puts a sign before the number and `{gap}` doesn't, the minus is "−", and a number that is shown as 0 has no sign.
 
-Names inside a sentence, such as a part, a metal or a line of the sheet, are ids too (`Said::Name`), and their words stand in the family file or beside the sentences. Only what the player typed stays as it is (`Said::Text`).
+Names inside a sentence, such as a part, a metal or a line of the sheet, are ids too (`Said::Name`), and their words stand beside the sentences. Only what the player typed stays as it is (`Said::Text`).
 
 ## 6. The program `helio` at the Stand
 
