@@ -125,7 +125,7 @@ A certified text has one page for each block it is certified on, in Heritage. Fr
 5. **The runs,** a line for each: date, test, the word of Procedures 11.2 with its reason, and "Nobody saw …" for each condition that wasn't read.
 
 - **Runs that certified nothing** are on the page too, as solid dots of half the size. A run in which a unit was lost has the mark of a loss. They cover nothing, and the player sees why the region ends before them.
-- **A run that gave way in the list of 32** (PRE-M9) keeps its line and its dot, drawn at half the size, with "Gave way to the flight of 9 May". The run goes that the others cover best: each stored run is asked as if it were a plan, against all the others, and the one with the smallest novelty goes, of equal ones the older. The new one always stays. The date is that of the nearest run that is left, which is the one that gives the smallest novelty. So the region hardly ever gets smaller by it.
+- **A run that gave way in the list of 32** (PRE-M9) keeps its line and its dot, drawn at half the size, with "Gave way to the flight of 9 May". The run goes that the others cover best: each of the 33 is asked as if it were a plan, against all the others, and the one with the smallest novelty goes, of equal ones the oldest. That can be the new one. The date is that of the nearest run that is left, which is the one that gives the smallest novelty. So the region hardly ever gets smaller by it.
 - **The region has no color of its own** and no word such as safe. It is drawn as what was measured is drawn, because that is what it is.
 - **It is read aloud** as its rows, one sentence each, and the map isn't needed for anything.
 
