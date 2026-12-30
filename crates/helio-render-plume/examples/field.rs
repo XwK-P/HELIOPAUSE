@@ -12,6 +12,7 @@ fn main() {
         exit_mach: 2.4,
         gamma: 1.22,
         gas_constant: 360.0,
+        mass_flow: 45.0,
         ambient_pressure: 101_325.0,
         ..Default::default()
     };

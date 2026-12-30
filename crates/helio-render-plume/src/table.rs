@@ -197,6 +197,7 @@ mod tests {
             exit_mach: 2.51,
             gamma: 1.171,
             gas_constant: 345.0,
+            mass_flow: 44.9,
             ambient_pressure: 101_325.0,
             ..Default::default()
         }

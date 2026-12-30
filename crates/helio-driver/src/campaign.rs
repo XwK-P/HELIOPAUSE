@@ -8,9 +8,10 @@ use std::sync::Arc;
 
 use helio_command::{Request, Stamped};
 use helio_core::campaign::{Planted, Progress, Runner, Seen, SimTime, StaticData, World};
-use helio_record::{CallRow, Event, EventId, InquiryRow, Names, Rules, SampleBlock, TestRow};
+use helio_record::{BandHash, CallRow, Event, EventId, InquiryRow, Names, Rules, SampleBlock, TestRow};
 use helio_save::{File, Trouble};
 use helio_view::Given;
+use helio_view::bench::Prediction;
 
 pub use crate::report::{Fault, Report};
 
@@ -123,6 +124,13 @@ impl Campaign {
         unimplemented!("stand/runtime")
     }
 
+    /// The prediction that a panel shows or that a Commit has named, as [`Runner::supply_band`] takes it. Nothing for one that is
+    /// still being worked out, or that nothing here names any more.
+    pub fn prediction(&self, band: BandHash) -> Option<Arc<Prediction>> {
+        let _ = band;
+        unimplemented!("stand/runtime")
+    }
+
     /// Makes something happen that nobody ordered. Only a test may do this.
     pub fn plant(&mut self, what: Planted) {
         self.runner.plant(what);
@@ -141,6 +149,17 @@ impl Campaign {
             trouble: None,
             report: self.report.clone(),
         }
+    }
+
+    /// A copy in which this log is what has happened, for its World too. **Only a test may do this.** It has put another true cause in
+    /// the place of one that nobody saw, and no page may read differently for it (REC-07).
+    ///
+    /// Every field stands here by name, so that whoever adds one decides what becomes of it: what was worked out from the other log
+    /// stays behind.
+    pub fn with_log(&self, log: Log) -> Campaign {
+        let Campaign { data, mut runner, log: _, kept, work, file, trouble, report } = self.copy();
+        runner.plant(Planted::Rows { events: log.events.clone(), names: log.names.clone() });
+        Campaign { data, runner, log, kept, work, file, trouble, report }
     }
 
     /// What went wrong in the core. Nothing as long as nothing has.

@@ -63,7 +63,7 @@ impl Name {
 
 helio_math::state! {
     /// Every name that an event of this campaign has used. One that is in it is never changed or removed.
-    #[derive(Clone, Debug, Default)]
+    #[derive(Clone, Debug, Default, PartialEq)]
     pub struct Names {
         saved names: Vec<Name>,
         cache numbers: BTreeMap<Name, NameId>,

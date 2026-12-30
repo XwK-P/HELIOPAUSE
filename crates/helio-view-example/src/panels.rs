@@ -4,7 +4,7 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use helio_record::{Band, CallOutcome, CallQuantity, CallValue, ChannelId, EventId, Phrase, Quantity, RunId, Said, Value};
+use helio_record::{Band, BandHash, CallOutcome, CallQuantity, CallValue, ChannelId, EventId, Phrase, Quantity, RunId, Said, Value};
 use helio_view::console::{Answer, Choice, CountPanel, Free, GatePanel, GateRow, GateState, Live, Panel, ResultPanel, RowForm, RowLimit, RowState, WayBack};
 use helio_view::{CallLine, CallPanel};
 
@@ -18,13 +18,20 @@ pub fn quantity(value: f64, quantity: Quantity) -> Said {
     Said::Quantity(value, quantity)
 }
 
+/// No prediction stands behind this number. It only has to be the same in both panels of a firing.
+fn prediction(recording: Recording) -> BandHash {
+    BandHash(1_000 + recording.test().0)
+}
+
 /// "Runs at" and "Stops after", the one first that the plan asks.
 pub fn calls(recording: Recording, locked: bool) -> Vec<CallPanel> {
     let number = CallValue::Number;
     let seconds = if recording == Recording::LostEngine { 59.0 } else { 30.2 };
     let call = |quantity, plan: f64, half: f64, range: [f64; 2], step: f64| CallPanel {
         quantity,
+        shown: false,
         plan: number(plan),
+        moved: None,
         band: [number(plan - half), number(plan + half)],
         range: range.map(number),
         step: Some(step),
@@ -36,6 +43,7 @@ pub fn calls(recording: Recording, locked: bool) -> Vec<CallPanel> {
         Recording::FirstFiring => vec![runs_at, stops_after],
         Recording::LostEngine => vec![stops_after, runs_at],
     };
+    calls[0].shown = true;
     if locked {
         calls.truncate(1);
         calls[0].locked = Some(calls[0].plan);
@@ -59,8 +67,9 @@ pub fn count(recording: Recording) -> CountPanel {
             Phrase::new("count.hours").with("before", Said::Count(384)).with("after", Said::Count(344)),
             Phrase::new("count.if-it-breaks").with("days", Said::Count(2)).with("exploded", Said::Count(19)),
         ],
-        closes: Vec::new(),
+        inquiries: Vec::new(),
         calls: calls(recording, false),
+        prediction: Some(prediction(recording)),
         refused: None,
     }
 }
@@ -108,6 +117,7 @@ fn gate(recording: Recording, t: f64) -> GatePanel {
         time_left: (state == GateState::Go).then(|| length(7_200.0 - (t - times.gate_opens))),
         spends: if recording == Recording::LostEngine { vec![short, wear] } else { vec![wear] },
         calls: calls(recording, answered),
+        prediction: Some(prediction(recording)),
         guarded: true,
         answer: answered.then(|| (Answer::Go, moment(recording.zero(), times.go))),
     }

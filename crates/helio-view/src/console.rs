@@ -5,7 +5,9 @@ use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
 
-use helio_record::{Band, CallKind, CallQuantity, ChannelId, Component, EventId, InquiryId, ObjectId, Phrase, Quantity, RunId, SampleBlock, TestId, Value};
+use helio_record::{
+    Band, BandHash, CallKind, CallQuantity, ChannelId, Component, EventId, InquiryId, ObjectId, Phrase, Quantity, RunId, SampleBlock, TestId, Value,
+};
 use helio_shape::console::Changes;
 use helio_time::{SimDuration, SimTime};
 
@@ -286,12 +288,26 @@ pub struct CountPanel {
     /// Past their limit, the worst first, or the closest one.
     pub limits: Vec<Phrase>,
     pub costs: Vec<Phrase>,
-    /// Open ones that this Commit could answer.
-    pub closes: Vec<(InquiryId, Phrase)>,
-    /// One for each quantity that it offers. The first is shown until the player takes another.
+    pub inquiries: Vec<InquiryLine>,
+    /// One for each quantity that it offers.
     pub calls: Vec<CallPanel>,
+    /// What this Commit names. Nothing while its bands are being worked out, and until then it is refused.
+    pub prediction: Option<BandHash>,
     /// Why it can't be made. Nothing if it can.
     pub refused: Option<Phrase>,
+}
+
+/// What a Commit does to an open Inquiry, in a line beside it (docs/design/record/05, section 5.4).
+#[derive(Clone, Debug, PartialEq)]
+pub struct InquiryLine {
+    pub inquiry: InquiryId,
+    /// "Closes Inquiry 1: run for 45 s, was 70 s", or "Inquiry 1 stays open".
+    pub words: Phrase,
+    /// Where there is only one row: "Inquiry 1 waits for 8 January."
+    pub short: Phrase,
+    /// Whether it is set at first. The player can change that. It is unset while an inspection may still show more, and after a person
+    /// was hurt or died. Nothing for an Inquiry that this Commit doesn't close.
+    pub set: Option<bool>,
 }
 
 /// A gate of the text, whether it is open or not (section 3.4).
@@ -311,6 +327,8 @@ pub struct GatePanel {
     /// Findings, the worst line past its limit, the wear.
     pub spends: Vec<Phrase>,
     pub calls: Vec<CallPanel>,
+    /// What a go names. Nothing while its bands are being worked out.
+    pub prediction: Option<BandHash>,
     /// The go stands under a guard.
     pub guarded: bool,
     pub answer: Option<(Answer, SimTime)>,

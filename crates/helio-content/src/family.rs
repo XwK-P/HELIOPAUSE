@@ -42,6 +42,7 @@ pub struct Family {
     pub loads: Vec<LoadOf>,
     /// Each with a status of its own. A Study opens it.
     pub technologies: Vec<(String, Status)>,
+    /// The file as it stands, to the letter.
     pub text: Arc<str>,
     pub hash: DefinitionHash,
 }

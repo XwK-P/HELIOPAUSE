@@ -15,7 +15,7 @@ mod request;
 pub use commit::{Article, CallMade, Closes, Commit, CommitKind, Count, Definition, Level, Text};
 pub use helio_record::{ChannelId, Pace, Value};
 pub use refusal::Refusal;
-pub use request::{Edit, Request, ValueOf};
+pub use request::{Ask, Asked, Edit, Request, ValueOf};
 
 use alloc::boxed::Box;
 use alloc::string::String;
