@@ -128,9 +128,9 @@ fn part(name: &str, unit: ObjectId, family: &str, rows: &[Row]) -> Part {
 
 pub fn article() -> Arc<Article> {
     let parts = vec![
-        part("engine", ENGINE, "base.engine.pump-fed", ENGINE_CHANNELS),
-        part("oxygen", OXYGEN, "base.tank.pressurized", &tank_channels(2.9 * BAR)),
-        part("alcohol", ALCOHOL, "base.tank.pressurized", &tank_channels(2.7 * BAR)),
+        part("engine", ENGINE, "base.liquid-engine", ENGINE_CHANNELS),
+        part("oxygen", OXYGEN, "base.tank", &tank_channels(2.9 * BAR)),
+        part("alcohol", ALCOHOL, "base.tank", &tank_channels(2.7 * BAR)),
         part("stand", STAND, "base.test-stand", STAND_CHANNELS),
     ];
     let moved = MOVED.iter().map(|address| ChannelId::new(address)).collect();
@@ -173,5 +173,5 @@ pub fn blocks() -> Vec<BlockView> {
         inquiries: Vec::new(),
         notes: Vec::new(),
     };
-    vec![block(2, "base.engine.pump-fed", 1), block(3, "base.tank.pressurized", 1), block(4, "base.tank.pressurized", 2), block(5, "vehicle", 1)]
+    vec![block(2, "base.liquid-engine", 1), block(3, "base.tank", 1), block(4, "base.tank", 2), block(5, "vehicle", 1)]
 }

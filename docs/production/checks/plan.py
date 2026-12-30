@@ -411,20 +411,28 @@ def load_status():
     s = tomllib.loads(f.read_text()) if f.exists() else {}
     return {"done": set(s.get("done", [])), "failed": set(s.get("failed", [])),
             "running": {r["id"]: r for r in s.get("running", [])}, "repair": {r["id"]: r for r in s.get("repair", [])},
-            "loan": s.get("loan", []), "work_ahead": s.get("work_ahead", False), "slots": s.get("slots", 3)}
+            "loan": s.get("loan", []), "tests_ready": set(s.get("tests_ready", [])), "work_ahead": s.get("work_ahead", False), "slots": s.get("slots", 3)}
+
+
+def unmet(pk, i, done, tests_ready):
+    """What package i still waits for. An author of tests may merge them part by part, so a package whose own tests are in
+    doesn't wait for the rest of that author's work."""
+    return [n for n in pk[i].get("needs", []) if n not in done and not (i in tests_ready and i in pk[n].get("tests", []))]
 
 
 def check_status(pk):
     """status.toml may only say things that can be true."""
     st = load_status()
-    named = st["done"] | st["failed"] | set(st["running"]) | set(st["repair"]) | {x["to"] for x in st["loan"]}
+    named = st["done"] | st["failed"] | set(st["running"]) | set(st["repair"]) | st["tests_ready"] | {x["to"] for x in st["loan"]}
     bad = [f"status.toml names {i}, which does not exist" for i in sorted(named - set(pk))]
     if bad:
         return bad
     for i in sorted(st["done"] | set(st["running"])):
-        open_needs = [n for n in pk[i].get("needs", []) if n not in st["done"]]
+        open_needs = unmet(pk, i, st["done"], st["tests_ready"])
         if open_needs:
             bad.append(f"status.toml: {i} is {'done' if i in st['done'] else 'running'} but {open_needs} is not done")
+    judged = {n for p in pk.values() for n in p.get("tests", [])}
+    bad += [f"status.toml: the tests of {i} are ready, but nobody writes any for it" for i in sorted(st["tests_ready"] - judged)]
     bad += [f"status.toml: {i} is done and also running or failed" for i in st["done"] & (set(st["running"]) | st["failed"])]
     bad += [f"status.toml: {i} failed but has no pass mark" for i in sorted(st["failed"])
             if pk[i]["lane"] != "judge" and not pk[i].get("if_fails")]
@@ -485,7 +493,7 @@ def show_next(data, pk, anc):
     rank = order(pk, target, urgency(data, pk), done)
     goal = lambda i: ahead[target[i]] if target[i] < len(ahead) else "later"
     ready = sorted((i for i, p in pk.items() if i not in done and i not in running and i not in failed
-                    and all(n in done for n in p.get("needs", []))), key=rank)
+                    and not unmet(pk, i, done, st["tests_ready"])), key=rank)
     print(f"Next judgment: {ahead[0] if ahead else 'none, the game is out'}")
     for j in sorted(failed):
         print(f"FAILED {j}: {pk[j].get('if_fails', 'Redesign the idea that failed.')}")
@@ -545,7 +553,7 @@ def simulate(data, pk, anc, st, per_day, rework, threads, fail_once, work_ahead)
     will_fail -= failed
     while len(done) < len(pk) and day < 3000:
         target, _ = targets(pk, anc, done)
-        ready = [i for i, p in pk.items() if i not in done and i not in repair and all(n in done for n in p.get("needs", []))
+        ready = [i for i, p in pk.items() if i not in done and i not in repair and not unmet(pk, i, done, st["tests_ready"])
                  and not held(p, done, work_ahead, failed)]
         ai = sorted((i for i in ready if i in left), key=order(pk, target, first, done))
         ai = (list(repair) + ai)[:threads]
