@@ -173,6 +173,6 @@ One crew of 40 builds, one unit at a time, 320 hours in a day (BEN 5.3). Built f
 | Vehicle | Hours | Days |
 |---|---|---|
 | `base.sounding-rocket` | 9,890 | 30.9 |
-| `base.first-hop` | 24,282 | 75.9 |
+| `base.first-hop` | 24,269 | 75.8 |
 
 So a pad that can fly every 28 days waits for the building, not the other way round. That is the machine whose parts the player will tune (GDD 7.9), and the Manifest shows it without a word: the row of the pad has gaps, and the row of the building has none. In the Handover the prepared state has the vehicles built.

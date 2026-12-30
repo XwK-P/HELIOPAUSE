@@ -32,7 +32,7 @@ TABLE = {'pad': PAD, 'stand': STAND}
 HOP = {'mount': 549, 'check_out': 312, 'load': 222, 'read_data': 108}
 SOUNDING = {'mount': 382, 'check_out': 200, 'load': 35, 'read_data': 72}
 FULL = {'make_safe': 222, 'inspect': 628, 'refit': 60}                                     # the same of base.first-hop, when it stays on its pad: its tanks are full
-BUILD = {'base.first-hop': 24050 + 29 * 8, 'base.sounding-rocket': 9658 + 29 * 8}        # with the 21 sensors of the engine and the 4 of each tank
+BUILD = {'base.first-hop': 24037 + 29 * 8, 'base.sounding-rocket': 9658 + 29 * 8}        # with the 21 sensors of the engine and the 4 of each tank
 FINCH = {'check_out': 116, 'load': 28, 'count': 0, 'make_safe': 28, 'read_data': 58, 'inspect': 98, 'refit': 60}
 
 COUNT = 30                      # minutes from the start of the count to the liftoff, PAC 8.3: 5 for the gyros, 21 for 12,550 kg at 10 kg/s, the rest rounded up
