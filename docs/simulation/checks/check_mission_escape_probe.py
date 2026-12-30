@@ -621,7 +621,7 @@ for t in (0, 10, 20, 25, 30, 35, 40, 45, 50, 60):
 head("ESC-V8  radio link (GNC-M16)")
 db = lambda x: 10 * math.log10(x)
 LSMALL, LREC = .3 + .05 / math.sin(math.radians(30)), 1.54   # polarization and ground pointing, air at 30 deg elevation; receiver
-LOOPS = ((.2, "from about 1995"), (.5, "about 1975 to 1995"), (6., "before about 1975"))      # one-sided carrier loop, Hz
+LOOPS = ((.2, "from 1995, two-way"), (.5, "1973 to 1995, two-way"), (.8, "the least at S band for a carrier made by the probe's own crystal"), (1.5, "the narrow setting of 1967"), (6., "from 1964"))      # one-sided carrier loop, Hz
 S_BAND = (("26 m", 53.7, 16.), ("64 m", 61.4, 20.), ("70 m", 63.3, 20.))          # gain (dBi) and noise (K), GNC-M16
 X_BAND = (("34 m", 68.3, 20.), ("64 m", 72.1, 22.), ("70 m", 74.2, 20.))
 P_EIRP, P_F, P_EB = 70., 2.292e9, 3.                                              # Pioneer: 8 W, 2.74 m dish, coded
@@ -682,10 +682,14 @@ for nm, eirp, f, eb, band, slow in (("Pioneer radio, 70 dBm radiated at 2.292 GH
     info(f"{nm}: its {slow} bit/s rate runs out at " + ", ".join(f"{link_end(eirp, f, G, T, eb, slow):.0f} au into {g}" for g, G, T in band))
 for loop, when in LOOPS:
     info(f"carrier with a tenth of the power is lost in a {loop} Hz loop ({when}) beyond " + "; ".join(f"{nm} " + ", ".join(f"{ends(e, f, G, T, need_lock(.1, loop)):.0f} au into {g}" for g, G, T in band)
-         for nm, e, f, band in (("Pioneer radio", P_EIRP, P_F, S_BAND), ("Voyager radio", V_EIRP, V_F, X_BAND))))
+         for nm, e, f, band in (("Pioneer radio", P_EIRP, P_F, S_BAND), ("Voyager radio", V_EIRP, V_F, X_BAND))[:1 if loop == .8 else 2]))
 for kap in (.1, .25, .41):
     info(f"Pioneer radio with {100 * kap:.0f}% of its power in the carrier: " + "; ".join(f"{R} bit/s to " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, R, kap):.0f} au into {g}" for g, G, T in S_BAND) for R in (16, 8, 4, 2, 1)))
-info("a quarter in the carrier and 2 bit/s, with the 0.5 Hz loop of 1975 to 1995: " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .25, .5):.0f} au into {g}" for g, G, T in S_BAND))
+info("a quarter in the carrier and 2 bit/s, with the 0.5 Hz loop of 1973 to 1995: " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .25, .5):.0f} au into {g}" for g, G, T in S_BAND))
+info("the same on the probe's own crystal, which needs a 0.8 Hz loop: " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .25, .8):.0f} au into {g}" for g, G, T in S_BAND)
+     + "; with half its power in the carrier " + ", ".join(f"{link_end(P_EIRP, P_F, G, T, P_EB, 2, .5, .8):.0f} au into {g}" for g, G, T in S_BAND))
+info("Pioneer's radio into the stations of the 1960s, a tenth in the carrier, with a 6 Hz and a 1.5 Hz loop: "
+     + ", ".join(f"{ends(P_EIRP, P_F, G, T, need_lock(.1, 6.)):.1f} and {ends(P_EIRP, P_F, G, T, need_lock(.1, 1.5)):.1f} au into {g}" for g, G, T in (("26 m of 1964 at 55 K", 53.7, 55.), ("26 m of 1972 at 16 K", 53.7, 16.), ("64 m of 1966 at 25 K", 61.4, 25.))))
 info("Voyager radio, slower steps of its ladder: " + "; ".join(f"{R} bit/s to " + ", ".join(f"{link_end(V_EIRP, V_F, G, T, V_EB, R):.0f} au into {g}" for g, G, T in X_BAND) for R in (40, 20, 10)))
 Pr, x = cn0(P_EIRP, P_F, 63.3, 20., 80.2)
 mg = x - need_data(16, P_EB)
@@ -695,9 +699,10 @@ RESULTS.append(("ESC-V8a", "FIT" if ok else "MISS"))
 print(f"ESC-V8a  margin of a link that is known to have worked: computed {mg:.2f} dB, published 0 dB or more, tolerance 0 dB: {RESULTS[-1][1]} (read); "
       "fit because GNC-M16 dropped its reserve for slow telemetry after this case missed by 0.8 dB")
 E58 = db(5e3) + gain(2.74, .96e9)
-Pr, x = cn0(E58, .96e9, 46., 1000., 120.)
-info(f"1958 radio, 5 W, 2.74 m dish, 0.96 GHz, uncoded, 26 m antenna at 1,000 K, 120 au: {Pr:.1f} dBm, "
-     f"{need_lock(.1, 6.) - x:.0f} dB too weak to hold the carrier in a 6 Hz loop; carrier lost beyond {ends(E58, .96e9, 46., 1000., need_lock(.1, 6.)):.2f} au")
+for yr, T in ((1958, 1500.), (1961, 150.), (1962, 60.)):
+    Pr, x = cn0(E58, .96e9, 46., T, 120.)
+    info(f"a radio of the time, 5 W, 2.74 m dish, 0.96 GHz, uncoded, 26 m antenna of {yr} at {T:,.0f} K, 120 au: {Pr:.1f} dBm, "
+         f"{need_lock(.1, 10.) - x:.0f} dB too weak to hold the carrier in a 10 Hz loop; carrier lost beyond {ends(E58, .96e9, 46., T, need_lock(.1, 10.)):.2f} au")
 for nm, D_, f in (("Pioneer", 2.74, 2.292e9), ("Voyager", 3.66, 8.415e9)):
     th, off = 70 * C * 1e3 / f / D_, math.degrees(math.asin(1 / 120))
     info(f"{nm} beam {th:.2f} deg; Earth is up to {off:.2f} deg from the Sun seen from 120 au; a dish left pointing at the Sun loses up to {12 * (off / th) ** 2:.1f} dB")

@@ -25,6 +25,21 @@ This document says how we will show that the simulation is right, in what order,
 
 The venue is where a case runs. A **design script** is one of the files in [checks/](checks/). A **component test** calls one model of the game's code. A **headless mission** flies the whole simulation without graphics. The test design keeps the running register and decides which rung blocks a merge ([testing and build](../tech/07-testing-and-build.md)). It reads identifiers, tolerances and wording straight from the tables in the documents, and whoever writes the test for a case adds the number that decides.
 
+The list also says what each row is compared with, in its column `against`. Only the second kind compares the model with a measurement.
+
+| Compared with | Meaning |
+|---|---|
+| exact | An exact solution, a law of conservation, or our own equations solved another way or more finely. It tests the arithmetic. |
+| measured | Measured on a real machine, place or person |
+| rating | Published for a machine that exists, by its maker, its operator or a handbook: a rating, a capacity, a mass, a size or a design value. It doesn't say how it was measured, or on which one. |
+| model | Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook. Or by us, with one of our own models |
+| plan | A plan, a design or a study of something that hasn't been built or flown, or of a flight before it was flown |
+| limit | A limit that we set for our own machines, crews or program |
+
+A row of a mission page names its flight in the column `flight`, by the title in the paragraph "What we put in" of that page. A row that belongs to no single flight leaves it empty. In the column `tolerance`, "in expected" means that the expected value is itself a limit or holds the tolerance in its words, and "exact" that no difference is allowed. "none" marks a row that nobody judges.
+
+**What the list still lacks.** Of the 319 rows that have a result and are compared with a measurement or a rating, 31 have no expected value in a column of its own, 28 of them in document 02, whose tables print only the error. 14 have no source in their row. Some quantities make sense only after the row above them ("the same in July"). The page of [Record 11](../design/record/11-against-the-real-world.md) needs all three, and leaves such a row out until its document is mended.
+
 ## 2. How many cases, and when
 
 The milestones are those of the production plan. A row can hold several comparisons, so the scripts report larger numbers than these.
@@ -37,20 +52,20 @@ The milestones are those of the production plan. A row can hold several comparis
 | Seat | 79 | 0 | 18 | 14 | 1 | 6 | 118 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 11 | 22 | 2 | 27 | 136 |
-| Release 1 | 79 | 2 | 24 | 41 | 3 | 22 | 171 |
-| Later | 112 | 1 | 52 | 34 | 2 | 41 | 242 |
-| **All** | 417 | 3 | 109 | 119 | 22 | 127 | 797 |
+| Release 1 | 80 | 2 | 24 | 42 | 3 | 22 | 173 |
+| Later | 113 | 1 | 52 | 34 | 2 | 41 | 243 |
+| **All** | 419 | 3 | 109 | 120 | 22 | 127 | 800 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
 | Document | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | [01-orbital-mechanics](01-orbital-mechanics.md) | 39 | 0 | 1 | 4 | 3 | 12 | 59 |
-| [02-propulsion](02-propulsion.md) | 36 | 0 | 1 | 9 | 14 | 5 | 65 |
+| [02-propulsion](02-propulsion.md) | 37 | 0 | 1 | 9 | 14 | 5 | 66 |
 | [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 14 | 0 | 8 | 61 |
 | [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 31 | 3 | 12 | 8 | 0 | 12 | 66 |
-| [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 8 | 0 | 14 | 59 |
-| [06-thermal-and-power](06-thermal-and-power.md) | 18 | 0 | 13 | 6 | 0 | 6 | 43 |
+| [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 9 | 0 | 14 | 60 |
+| [06-thermal-and-power](06-thermal-and-power.md) | 19 | 0 | 13 | 6 | 0 | 6 | 44 |
 | [07-life-support-and-crew](07-life-support-and-crew.md) | 14 | 0 | 2 | 0 | 1 | 8 | 25 |
 | [08-space-weather-and-radiation](08-space-weather-and-radiation.md) | 23 | 0 | 15 | 8 | 1 | 1 | 48 |
 | [09-surface-contact-and-landing](09-surface-contact-and-landing.md) | 20 | 0 | 6 | 9 | 0 | 9 | 44 |
@@ -64,7 +79,7 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
 | [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 417 | 3 | 109 | 119 | 22 | 127 | 797 |
+| **All** | 419 | 3 | 109 | 120 | 22 | 127 | 800 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.
@@ -101,7 +116,7 @@ Three groups of tests run at every milestone, whatever it contains.
 | [Apollo 11](missions/apollo-11.md) | Climb, coast to the Moon, landing, ascent and return | Staging, guidance, lunar gravity, entry from the Moon |
 | [Booster recovery](missions/booster-recovery.md) | Three Falcon 9 launches with booster landings | Engine relight, supersonic flight engines first, landing guidance, and the cost of a delegated flight |
 
-The game has a page that shows these comparisons to the player. For each real flight it takes a title, a date and a few sentences from the end of the page's introduction, in this form: `**What we put in.** *Title, date.* What went in, and what was set.` A new page needs one such paragraph for each real flight. The first static firing isn't one, so it has none.
+The game has a page that shows these comparisons to the player. For each real flight it takes a title, a date and a few sentences from the end of the page's introduction, in this form: `**What we put in.** *Title, date.* What went in, and what was set.` A new page needs one such paragraph for each real flight. The first static firing isn't one, so it has none. Which rows belong to which flight, and what each row is compared with, stands in two lists at the head of [the script](checks/build_validation_cases.py). It reports a row or a flight that they leave out.
 
 ## 5. Misses that a player could notice
 

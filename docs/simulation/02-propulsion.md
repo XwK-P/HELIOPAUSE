@@ -1267,7 +1267,8 @@ Of the script's 428 comparisons, 372 are checked and pass, 15 are checked and mi
 | PRP-V10 | Grain mass balance | 0.5% | 0.008% | Analytic | Pass |
 | PRP-V11 | Nitrogen and hydrazine thrusters | 5% | −4.3%, −1.6% | Memory | Pass |
 | PRP-V12 | Adiabatic helium expulsion; 20 ms against 2 ms; mass and energy balance | 0.3%; 0.5%; 10⁻⁶ | −0.08%; below 0.001%; met | Analytic | Pass |
-| PRP-V13 | NRX-A6 power; $I$. $I$ of NERVA flight design, Pewee | 5% | +3.8%; **−5.5%**; −1.5%, +0.7% | [14]; memory | Pass; **miss**; pass |
+| PRP-V13 | Nuclear engines on their stand: NRX-A6 power; its $I$; $I$ of Pewee | 5% | +3.8%; **−5.5%**; +0.7% | [14]; memory | Pass; **miss**; pass |
+| PRP-V13 | Nuclear engine, NERVA flight design: $I$ | 5% | −1.5% | [14]; memory | Pass |
 | PRP-V13 | XE′ power, with one of two published flows. Its $I$ lacks an area ratio and is not scored | 5% | +2.4% | [14] | Fit |
 | PRP-V13 | Nuclear engine start, 10 ms against 1 ms | 0.5% | −0.01% | Analytic | Pass |
 | PRP-V14 | Thrust, NEXT; NSTAR thrust, flow, $I$ | 3% | −0.3%; 0.0%, −0.5%, −0.9% | [12], [13] | Pass |
