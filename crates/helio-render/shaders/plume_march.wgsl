@@ -1,4 +1,5 @@
-// Marches the burning exhaust along each ray at full size, over what is behind it.
+// Marches the burning exhaust along each ray at full size, and lays it over the solid scene together with the steam
+// behind it and before it. The blend state multiplies what is there by alpha.
 //!include frame
 //!include fullscreen
 //!include noise
@@ -6,6 +7,7 @@
 @group(1) @binding(0) var scene_depth: texture_depth_2d;
 @group(1) @binding(1) var jet_table: texture_3d<f32>;
 //!include plume
+//!include steam_composite
 
 const JET_STEP: f32 = 0.06;      // m
 const MOST_JET_STEPS: f32 = 36.0;
@@ -56,15 +58,10 @@ fn march(o: vec3f, d: vec3f, span: vec2f, steps: u32, dither: f32, kind: u32) ->
     return out;
 }
 
-@fragment
-fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
-    if frame.engine_level + frame.lazy + frame.igniter <= 0.0 { discard; }
-    let d = view_ray(in.uv);
-    let o = frame.camera;
-    let depth = textureLoad(scene_depth, vec2u(in.position.xy), 0);
-    var end = 1e5;
-    if depth > 0.0 { end = distance(world_from_depth(in.uv, depth), o); }
-    let noise = pixel_noise(vec2u(in.position.xy));
+// The fire along the ray from `o` along `d`, up to `end`.
+fn fire(o: vec3f, d: vec3f, end: f32, pixel: vec2u) -> March {
+    if frame.engine_level + frame.lazy + frame.igniter <= 0.0 { return March(vec3f(0.0), 1.0); }
+    let noise = pixel_noise(pixel);
     let reach = jet_table_radius(jet_length());
     let jet_low = vec3f(frame.nozzle.x - reach, frame.impact.y - PLATE_FALLS, frame.nozzle.z - reach);
     let jet_high = vec3f(frame.nozzle.x + reach, frame.nozzle.y + 0.4, frame.nozzle.z + reach);
@@ -82,8 +79,20 @@ fn plume_fs(in: Fullscreen) -> @location(0) vec4f {
         leftover = march(o, d, tongues, 40u, noise.z, 2u);
     }
     let light = (a.light * b.through + b.light) * leftover.through + leftover.light + sparks(o, d, end);
-    let through = a.through * b.through * leftover.through;
-    if light.x <= 0.0 { discard; }
     let clear = through_air(distance(o, frame.nozzle));
-    return vec4f(within_range(light * (clear * frame.exposure)), 1.0 - through);
+    return March(within_range(light * (clear * frame.exposure)), a.through * b.through * leftover.through);
+}
+
+const SKY: f32 = 20000.0;
+
+@fragment
+fn fire_and_steam_fs(in: Fullscreen) -> @location(0) vec4f {
+    let pixel = vec2u(in.position.xy);
+    let depth = textureLoad(scene_depth, pixel, 0);
+    var far = SKY;
+    if depth > 0.0 { far = min(distance(world_from_depth(in.uv, depth), frame.camera), SKY); }
+    let steam = steam_around(in.uv, far);
+    let fire = fire(frame.camera, view_ray(in.uv), far, pixel);
+    let behind = fire.light + fire.through * steam.back.rgb;
+    return vec4f(within_range(steam.front.rgb + steam.front.a * behind), steam.front.a * fire.through * steam.back.a);
 }

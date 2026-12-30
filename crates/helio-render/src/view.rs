@@ -47,11 +47,12 @@ impl Passes {
         let bounce = Bounce::new(gpu, scene);
         let steam = Steam::new(gpu, &site.layout, &site.engine, quality.steam);
         let steam_light = SteamLight::new(gpu, frame, &shadows, &steam);
+        let steam_march = SteamMarch::new(gpu, frame, &any, &shadows, &steam, &steam_light);
         Passes {
             gbuffer: GbufferPass::new(gpu, frame),
             lighting: LightingPass::new(gpu, frame, &any, &shadows, &bounce, &steam_light.read_layout),
-            plume: PlumePass::new(gpu, frame, &site.rated, site.layout.nozzle_exit[1] - site.layout.impact[1]),
-            steam_march: SteamMarch::new(gpu, frame, &any, &shadows, &steam, &steam_light),
+            plume: PlumePass::new(gpu, frame, &steam_march.around_layout, &site.rated, site.layout.nozzle_exit[1] - site.layout.impact[1]),
+            steam_march,
             taa: TaaPass::new(gpu, frame),
             glare: GlarePass::new(gpu, frame),
             meter: MeterPass::new(gpu, frame),
@@ -75,12 +76,7 @@ impl Passes {
         work.mark("steam");
         self.lighting.run(work, frame, &on.lighting, &self.steam_light.read, &on.lit);
         work.mark("surfaces");
-        // One pass for all three: a chip that draws in tiles then keeps the picture at hand between them.
-        let mut pass = work.render("fire and steam", &[Some(color(&on.lit, LoadOp::Load))], None);
-        self.steam_march.composite_back(&mut pass, frame, steam);
-        self.plume.run(&mut pass, frame, &on.plume);
-        self.steam_march.composite_front(&mut pass, frame, steam);
-        drop(pass);
+        self.plume.run(&mut work.render("fire and steam", &[Some(color(&on.lit, LoadOp::Load))], None), frame, &on.plume, steam);
         work.mark("jet");
     }
 }
