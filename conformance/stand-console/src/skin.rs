@@ -1,6 +1,7 @@
 //! What can be measured on the triangles of a part: whether they close, how large the part is, and what a cut through it shows.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
+use std::hash::{BuildHasherDefault, Hasher};
 
 use conformance_register::largest;
 use helio_math::DVec3;
@@ -18,12 +19,32 @@ pub struct Skin {
     pub materials: Vec<u32>,
 }
 
+/// A table that is fast rather than safe against somebody who chooses the keys: a finest level has half a million triangles.
+type Table<K, V> = HashMap<K, V, BuildHasherDefault<Fast>>;
+
+#[derive(Default)]
+struct Fast(u64);
+
+impl Hasher for Fast {
+    fn write(&mut self, bytes: &[u8]) {
+        for some in bytes.chunks(8) {
+            let mut word = [0; 8];
+            word[..some.len()].copy_from_slice(some);
+            self.0 = (self.0.rotate_left(23) ^ u64::from_le_bytes(word)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        }
+    }
+
+    fn finish(&self) -> u64 {
+        self.0 ^ (self.0 >> 32)
+    }
+}
+
 /// Paint may lie so far from the surface that it is on, m.
 const PAINT: f64 = 1e-3;
 
 impl Skin {
     pub fn of(mesh: &Mesh) -> Skin {
-        let mut known: HashMap<[u32; 3], usize> = HashMap::new();
+        let mut known: Table<[u32; 3], usize> = Table::default();
         let mut points = Vec::new();
         let welded: Vec<usize> = mesh
             .vertices
@@ -96,37 +117,49 @@ impl Skin {
             return f64::NAN;
         }
         let bodies = self.bodies();
-        let mut runs: HashMap<[usize; 2], (i32, usize)> = HashMap::new();
-        let mut volumes: BTreeMap<usize, f64> = BTreeMap::new();
-        for (i, &[a, b, c]) in self.triangles.iter().enumerate() {
-            for two in [[a, b], [b, c], [c, a]] {
-                let way = if ordered(two) == two { 1 } else { -1 };
-                runs.entry(ordered(two)).or_insert((0, bodies[i])).0 += way;
-            }
+        let open = self.unpaired(&bodies);
+        let (mut own, mut volumes) = (vec![0; self.points.len()], vec![0.0; self.points.len()]);
+        for (i, &body) in bodies.iter().enumerate() {
             let [a, b, c] = self.corners(i);
-            *volumes.entry(bodies[i]).or_insert(0.0) += a.dot(b.cross(c)) / 6.0;
+            own[body] += 1;
+            volumes[body] += a.dot(b.cross(c)) / 6.0;
         }
-        let mut open: BTreeMap<usize, usize> = volumes.keys().map(|&body| (body, 0)).collect();
-        for (way, body) in runs.values() {
-            *open.entry(*body).or_insert(0) += usize::from(*way != 0);
-        }
-        // not a limit: which way the surface faces
-        if open.values().all(|&edges| edges == 0) && volumes.values().all(|&volume| volume > 0.0) {
-            return 0.0;
-        }
-        let closed: Vec<usize> = (0..self.triangles.len()).filter(|&i| open[&bodies[i]] == 0).collect();
-        let near = Near::new(self, &closed);
-        let on_a_body = |body: usize| (0..self.triangles.len()).filter(|&i| bodies[i] == body).all(|i| near.holds(self.corners(i)));
-        let all = open.iter().map(|(&body, &edges)| {
-            let own = bodies.iter().filter(|&&other| other == body).count();
-            match edges {
-                0 if volumes[&body] > 0.0 => 0, // not a limit: which way the surface faces
-                0 => 3 * own,
-                _ if on_a_body(body) => 0,
-                _ => edges,
-            }
+        let [closed, gaping] = [true, false].map(|is| (0..bodies.len()).filter(|&i| (open[bodies[i]] == 0) == is).collect::<Vec<_>>());
+        let near = Near::new(self, &closed, &gaping);
+        let on_a_body = |body: usize| gaping.iter().filter(|&&i| bodies[i] == body).all(|&i| near.holds(self.corners(i)));
+        // not a limit: which of the points stand for a body
+        let all = (0..self.points.len()).filter(|&body| own[body] > 0).map(|body| match open[body] {
+            0 if volumes[body] > 0.0 => 0, // not a limit: which way the surface faces
+            0 => 3 * own[body],
+            _ if on_a_body(body) => 0,
+            edges => edges,
         });
         all.sum::<usize>() as f64
+    }
+
+    /// How many edges of each body have more triangles that run along them one way than the other way.
+    fn unpaired(&self, bodies: &[usize]) -> Vec<usize> {
+        // The edges stand together by the lower one of their two points.
+        let mut from = vec![0; self.points.len() + 1];
+        let edges = || self.triangles.iter().zip(bodies).flat_map(|(&[a, b, c], &body)| [([a, b], body), ([b, c], body), ([c, a], body)]);
+        edges().for_each(|(two, _)| from[ordered(two)[0] + 1] += 1);
+        (1..from.len()).for_each(|i| from[i] += from[i - 1]);
+        let mut next = from.clone();
+        let mut all = vec![(0, 0, 0); 3 * self.triangles.len()];
+        for (two, body) in edges() {
+            let [low, high] = ordered(two);
+            all[next[low]] = (high, if two[0] == low { 1 } else { -1 }, body);
+            next[low] += 1;
+        }
+        let mut open = vec![0; self.points.len()];
+        for ends in from.windows(2) {
+            let here = &mut all[ends[0]..ends[1]];
+            here.sort_unstable();
+            for same in here.chunk_by(|one, other| one.0 == other.0) {
+                open[same[0].2] += usize::from(same.iter().map(|(_, way, _)| way).sum::<i32>() != 0);
+            }
+        }
+        open
     }
 
     /// How far a point is from the nearest triangle.
@@ -159,7 +192,7 @@ impl Skin {
         let (first, second) = sides(axis);
         let height: Vec<f64> = self.points.iter().map(|point| (*point - middle).dot(axis)).collect();
         let above = |point: usize| height[point] >= 0.0; // not a limit: on which side of the cut a corner lies
-        let mut next: HashMap<[usize; 2], Vec<[usize; 2]>> = HashMap::new();
+        let mut next: Table<[usize; 2], Vec<[usize; 2]>> = Table::default();
         for &[a, b, c] in &self.triangles {
             let crossed: Vec<[usize; 2]> = [[a, b], [b, c], [c, a]].into_iter().filter(|two| above(two[0]) != above(two[1])).collect();
             if let [one, other] = crossed[..] {
@@ -247,42 +280,68 @@ fn to_triangle(from: DVec3, [a, b, c]: [DVec3; 3]) -> f64 {
 /// Triangles by where they are, so that those near a point are found at once.
 struct Near<'a> {
     skin: &'a Skin,
-    all: &'a [usize],
     cell: f64,
-    cells: HashMap<[i64; 3], Vec<usize>>,
+    cells: Table<[i64; 3], Vec<usize>>,
+}
+
+/// Where a triangle is looked at to see whether it lies on others.
+fn looked_at([a, b, c]: [DVec3; 3]) -> [DVec3; 4] {
+    [a, b, c, (a + b + c) * (1.0 / 3.0)]
 }
 
 impl<'a> Near<'a> {
-    fn new(skin: &'a Skin, all: &'a [usize]) -> Near<'a> {
-        Near { skin, all, cell: skin.size().largest() / 48.0, cells: HashMap::new() }.filled()
+    /// All these, as far as they are near one that is asked for.
+    fn new(skin: &'a Skin, all: &[usize], asked: &[usize]) -> Near<'a> {
+        let mut near = Near { skin, cell: skin.size().largest() / 48.0, cells: Table::default() };
+        let places: Vec<DVec3> = asked.iter().flat_map(|&i| looked_at(skin.corners(i))).collect();
+        near.cells = places.iter().map(|at| (near.cell_of(*at), Vec::new())).collect();
+        let [low, high] = ends(&places);
+        for &i in all {
+            let corners = skin.corners(i);
+            let [from, to] = ends(&corners);
+            let apart = [0, 1, 2].iter().any(|&n| from[n] - PAINT > high[n] || to[n] + PAINT < low[n]); // not a limit: far from everything that is asked for
+            if !apart {
+                near.add(i, [from.map(|x| near.along(x - PAINT)), to.map(|x| near.along(x + PAINT))]);
+            }
+        }
+        near
     }
 
-    fn cell(&self, at: f64) -> i64 {
+    fn along(&self, at: f64) -> i64 {
         (at / self.cell).floor() as i64 // not a limit: the number of a cell
     }
 
-    fn filled(mut self) -> Near<'a> {
-        for &i in self.all {
-            let corners = self.skin.corners(i);
-            let reach = |of: fn(&DVec3) -> f64| {
-                let low = -largest(corners.iter().map(|p| -of(p)));
-                self.cell(low - PAINT)..=self.cell(largest(corners.iter().map(of)) + PAINT)
-            };
-            let (x, y, z) = (reach(|p| p.x), reach(|p| p.y), reach(|p| p.z));
-            for cell in x.flat_map(|x| y.clone().map(move |y| (x, y))).flat_map(|(x, y)| z.clone().map(move |z| [x, y, z])) {
-                self.cells.entry(cell).or_default().push(i);
-            }
-        }
-        self
+    fn cell_of(&self, at: DVec3) -> [i64; 3] {
+        at.to_array().map(|x| self.along(x))
     }
 
-    /// Whether a triangle lies on one of these.
-    fn holds(&self, [a, b, c]: [DVec3; 3]) -> bool {
-        [a, b, c, (a + b + c) * (1.0 / 3.0)].iter().all(|&at| {
-            let near = self.cells.get(&[at.x, at.y, at.z].map(|x| self.cell(x)));
+    fn add(&mut self, triangle: usize, [from, to]: [[i64; 3]; 2]) {
+        for x in from[0]..=to[0] {
+            for y in from[1]..=to[1] {
+                for z in from[2]..=to[2] {
+                    if let Some(cell) = self.cells.get_mut(&[x, y, z]) {
+                        cell.push(triangle);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Whether a triangle that was asked for lies on one of these.
+    fn holds(&self, triangle: [DVec3; 3]) -> bool {
+        looked_at(triangle).iter().all(|&at| {
+            let near = self.cells.get(&self.cell_of(at));
             near.is_some_and(|all| all.iter().any(|&i| to_triangle(at, self.skin.corners(i)) <= PAINT)) // not a limit: whether it is painted on
         })
     }
+}
+
+/// The lowest and the highest of each coordinate.
+fn ends(points: &[DVec3]) -> [[f64; 3]; 2] {
+    points.iter().map(|at| at.to_array()).fold([[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]], |[low, high], at| {
+        // not a limit: a box around points
+        [[0, 1, 2].map(|i| if at[i] < low[i] { at[i] } else { low[i] }), [0, 1, 2].map(|i| if at[i] > high[i] { at[i] } else { high[i] })]
+    })
 }
 
 /// The triangles of the paint that letters and marks are drawn with.

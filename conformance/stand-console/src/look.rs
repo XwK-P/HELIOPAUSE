@@ -19,6 +19,8 @@ const SAME: f64 = 1e-6;
 pub struct Letter {
     /// Of what can be seen of it, in pixels: the longer of its extents along the part and across it.
     pub height: f64,
+    /// How far its ink lies above its middle, and to the right of it, as shares of its height.
+    pub off_middle: [f64; 2],
     across: usize,
     cover: Vec<f64>,
 }
@@ -29,17 +31,17 @@ pub fn level(pixel: f64) -> Level {
     LEVELS.into_iter().rev().find(|level| level.fineness().is_some_and(|(error, _)| error < pixel)).unwrap_or(Level::Touch)
 }
 
-/// The letter that is painted on this part, at so many meters for each pixel. Nothing if there is no paint, or none that can be
-/// seen from there.
-pub fn letter(skin: &Skin, axis: DVec3, pixel: f64) -> Option<Letter> {
+/// The letter that is painted on this part, which stands with this direction up, at so many meters for each pixel. Nothing if
+/// there is no paint, or none that can be seen from there.
+pub fn letter(skin: &Skin, up: DVec3, pixel: f64) -> Option<Letter> {
     let paint = painted(skin);
     let toward = paint.iter().fold(DVec3::ZERO, |sum, [a, b, c]| sum + (*b - *a).cross(*c - *a));
     if paint.is_empty() || toward == DVec3::ZERO {
         return None;
     }
     let toward = unit(toward);
-    // The picture's sides: along the axis as far as it is seen from the side, and across.
-    let along = axis - toward * axis.dot(toward);
+    // The picture's sides: upward as far as it is seen from the side, and to the left.
+    let along = up - toward * up.dot(toward);
     let along = if along.dot(along).sqrt() < 0.1 { sides(toward).0 } else { unit(along) }; // not a limit: whether it is painted on the part's end
     let across = toward.cross(along);
     let flat = |point: DVec3| [point.dot(along), point.dot(across), point.dot(toward)];
@@ -90,6 +92,12 @@ pub fn letter(skin: &Skin, axis: DVec3, pixel: f64) -> Option<Letter> {
     let letter = draw(&mut paint.iter().copied());
     // not a limit: whether something stands before the paint
     let is_seen = |n: usize| letter[n] > f64::NEG_INFINITY && front[n] - letter[n] <= SAME;
+    of_samples(pixels, is_seen)
+}
+
+/// By the samples of a square picture that show the letter's ink.
+fn of_samples(pixels: usize, is_seen: impl Fn(usize) -> bool) -> Option<Letter> {
+    let fine = pixels * FINE;
     let mut cover = vec![0.0; pixels * pixels];
     let mut seen = [[usize::MAX, 0]; 2];
     for n in (0..fine * fine).filter(|n| is_seen(*n)) {
@@ -97,8 +105,13 @@ pub fn letter(skin: &Skin, axis: DVec3, pixel: f64) -> Option<Letter> {
         cover[place[0] / FINE * pixels + place[1] / FINE] += 1.0 / (FINE * FINE) as f64;
         seen.iter_mut().zip(place).for_each(|(ends, at)| *ends = [ends[0].min(at), ends[1].max(at + 1)]); // not a limit: the ends of what is seen
     }
-    let height = seen.iter().map(|[low, high]| high.saturating_sub(*low)).max()?; // not a limit: a digit is higher than wide
-    (height != 0).then(|| Letter { height: height as f64 / FINE as f64, across: pixels, cover })
+    let height = seen.iter().map(|[low, high]: &[usize; 2]| high.saturating_sub(*low)).max()?; // not a limit: a digit is higher than wide
+    let off_middle = |i: usize| {
+        let all = cover.iter().enumerate().map(|(n, ink)| ink * ([n / pixels, n % pixels][i] as f64 + 0.5));
+        (all.sum::<f64>() / cover.iter().sum::<f64>() * FINE as f64 - (seen[i][0] + seen[i][1]) as f64 / 2.0) / height as f64
+    };
+    let off_middle = [off_middle(0), -off_middle(1)];
+    (height != 0).then(|| Letter { height: height as f64 / FINE as f64, off_middle, across: pixels, cover })
 }
 
 impl Letter {

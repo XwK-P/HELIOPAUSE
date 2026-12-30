@@ -1808,6 +1808,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-stand-console-extremes"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "conformance-stand-console",
+ "helio-shape",
+]
+
+[[package]]
 name = "conformance-views"
 version = "0.1.0"
 dependencies = [

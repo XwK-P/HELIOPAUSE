@@ -986,7 +986,7 @@ size = "M"
 what = "Acceptance tests for the parts' shapes, the Console, and what the Bench and the Why page show, written before the code."
 needs = ["stand/interfaces", "ground/look-and-sound"]
 tests = ["stand/shapes", "stand/console", "stand/bench", "stand/why-view"]
-owns = ["conformance/stand-console", "conformance/register/stand-console"]
+owns = ["conformance/stand-console", "conformance/register/stand-console", "conformance/stand-console-extremes"]
 
 [[package]]
 id = "stand/design-tests"

@@ -4,6 +4,7 @@ use conformance_register::{largest, report, smallest};
 use conformance_stand_console::articles::{DESIGNS, Engine, TANKS, X, part, pipe, solid, wall};
 use conformance_stand_console::dice::Dice;
 use conformance_stand_console::outline::{Outline, unit};
+use conformance_stand_console::prints::by_hand;
 use conformance_stand_console::skin::Skin;
 use helio_math::DVec3;
 use helio_shape::article::{Level, Piece, Profile, ShapeDef, build_mesh};
@@ -13,7 +14,8 @@ pub const LEVELS: [Level; 5] = [Level::Touch, Level::Near, Level::Middle, Level:
 /// So many points of each surface are looked for on the triangles.
 const LOOKED_FOR: usize = 60;
 
-/// Everything whose surface a document describes, of any size between these two.
+/// Everything whose surface a document describes, of any size between these two. No wall is thicker than the bend at a throat is
+/// wide: its outer side would begin farther out there, and `Outline` doesn't know where.
 fn pieces(seed: u64, small: f64, large: f64) -> Vec<Piece> {
     let mut dice = Dice::new(seed);
     let mut profiles = Vec::new();
@@ -36,7 +38,11 @@ fn pieces(seed: u64, small: f64, large: f64) -> Vec<Piece> {
         let place = |dice: &mut Dice| dice.between(-1.0, 1.0);
         let at = DVec3::new(place(&mut dice), place(&mut dice), place(&mut dice));
         let axis = *dice.one_of(&[X, -X, unit(DVec3::new(0.3, -0.5, 0.8))]);
-        let thickness = dice.size(small / 200.0, small / 10.0);
+        let thickest = match profile {
+            Profile::Bell { throat, .. } | Profile::Chamber { throat, .. } => throat / 12.0,
+            _ => small / 10.0,
+        };
+        let thickness = dice.size(thickest / 20.0, thickest);
         let offset = *dice.one_of(&[0.0, thickness]);
         all.push(Piece { offset, ..wall("wall", profile.clone(), thickness, at, axis) });
         all.push(solid("solid", profile, at, axis));
@@ -119,4 +125,12 @@ fn never_more_triangles_at_a_coarser_level() {
     let single = sizes.into_iter().zip(50..).flat_map(|((small, large), seed)| pieces(seed, small, large)).map(|piece| part(vec![piece]));
     let whole = DESIGNS.iter().map(Engine::hot_wall).chain(TANKS.iter().map(|tank| tank.skin()));
     report("CON-04", "steps to a coarser level that bring more triangles", rises(single.chain(whole)));
+}
+
+/// The list of CON-01, which also has what no part of the Stand's two families is made of. `CON-03` proper is in
+/// `conformance/stand-console-extremes`.
+#[test]
+fn what_is_closed() {
+    let open = |(_, shape): &(String, ShapeDef)| LEVELS.map(|level| build_mesh(shape, level).map_or(f64::NAN, |mesh| Skin::of(&mesh).open_edges()));
+    report("CON-03", "shapes by hand: open edges at all five levels", by_hand().iter().flat_map(open).sum());
 }

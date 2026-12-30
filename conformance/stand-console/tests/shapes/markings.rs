@@ -1,47 +1,66 @@
 //! ART-31 and ART-34: a serial number that can be read, and no mark of a real maker.
 
 use conformance_register::{report, smallest};
-use conformance_stand_console::articles::{DESIGNS, Engine, TANKS, Tank, X};
+use conformance_stand_console::articles::{DESIGNS, TANKS, X};
 use conformance_stand_console::dice::Dice;
 use conformance_stand_console::look::{Letter, letter, level};
 use conformance_stand_console::pack;
 use conformance_stand_console::skin::Skin;
+use helio_math::DVec3;
 use helio_shape::article::{Level, ShapeDef, build_mesh, build_physical, is_real_mark};
 
 /// A quarter of 1080 rows.
 const HIGH: f64 = 1080.0 / 4.0;
 
+/// A part, and what is up where it stands: an engine hangs with its exit down, and a tank's x axis goes up.
+type Standing = (ShapeDef, DVec3);
+
 /// Each digit as it is seen on this part, which stands upright and fills a quarter of the picture's height.
-fn digits(shape: &ShapeDef) -> Vec<Option<Letter>> {
+fn digits((shape, up): &Standing) -> Vec<Option<Letter>> {
     let look = |digit: u32| {
         let painted = ShapeDef { painted: vec![digit.to_string()], ..shape.clone() };
         let build = |level| Skin::of(&build_mesh(&painted, level).expect("this part can exist"));
         // How high it stands doesn't change with the level by more than a hair.
         let pixel = build(Level::Near).size().dot(X) / HIGH;
-        letter(&build(level(pixel)), X, pixel)
+        letter(&build(level(pixel)), *up, pixel)
     };
     (0..10).map(look).collect()
 }
 
-/// The height of the lowest digit in pixels, and by how much the two digits differ that are most alike.
-fn seen(shapes: &[ShapeDef]) -> [f64; 2] {
-    let (mut heights, mut differ) = (Vec::new(), Vec::new());
+#[derive(Default)]
+struct Seen {
+    /// In pixels. A digit that nobody sees has none.
+    heights: Vec<f64>,
+    /// By how much each two digits differ. One that nobody sees is like any other.
+    differ: Vec<f64>,
+    /// How far the ink of a 7 lies above the middle, and that of a 3 to the right of it.
+    above: Vec<f64>,
+    right: Vec<f64>,
+}
+
+fn seen(shapes: impl IntoIterator<Item = Standing>) -> Seen {
+    let mut seen = Seen::default();
     for shape in shapes {
-        let digits = digits(shape);
-        heights.extend(digits.iter().map(|digit| digit.as_ref().map_or(0.0, |digit| digit.height))); // not a limit: a digit that nobody sees has no height
+        let digits = digits(&shape);
+        seen.heights.extend(digits.iter().map(|digit| digit.as_ref().map_or(0.0, |digit| digit.height))); // not a limit: see above
         for (i, one) in digits.iter().enumerate() {
-            differ.extend(digits[i + 1..].iter().map(|other| one.as_ref().zip(other.as_ref()).map_or(0.0, |(one, other)| one.differs(other)))); // not a limit: and is like any other
+            seen.differ.extend(digits[i + 1..].iter().map(|other| one.as_ref().zip(other.as_ref()).map_or(0.0, |(one, other)| one.differs(other)))); // not a limit: see above
         }
+        let off_middle = |digit: usize| digits[digit].as_ref().map_or([f64::NAN; 2], |digit| digit.off_middle);
+        seen.above.push(off_middle(7)[0]);
+        seen.right.push(off_middle(3)[1]);
     }
-    [smallest(heights), smallest(differ)]
+    seen
 }
 
 #[test]
 fn serial_numbers_on_parts_by_hand() {
-    let engines = DESIGNS.iter().map(Engine::hot_wall);
-    let [height, differ] = seen(&engines.chain(TANKS.iter().map(Tank::skin)).collect::<Vec<_>>());
-    report("ART-31", "parts by hand: height of the lowest digit", height);
-    report("ART-31", "parts by hand: how much the two digits differ that are most alike", differ);
+    let engines = DESIGNS.iter().map(|engine| (engine.hot_wall(), -X));
+    let seen = seen(engines.chain(TANKS.iter().map(|tank| (tank.skin(), X))));
+    report("ART-31", "parts by hand: height of the lowest digit", smallest(seen.heights));
+    report("ART-31", "parts by hand: how much the two digits differ that are most alike", smallest(seen.differ));
+    report("ART-31", "parts by hand: how far above the middle a 7 has its ink, as a share of its height", smallest(seen.above));
+    report("ART-31", "parts by hand: how far to the right a 3 has its ink, as a share of its height", smallest(seen.right));
 }
 
 /// The supplied engine and tank, and twenty of each by chance.
@@ -49,15 +68,18 @@ fn serial_numbers_on_parts_by_hand() {
 fn serial_numbers_on_parts_from_the_pack() {
     let mut dice = Dice::new(31);
     let mut shapes = Vec::new();
-    for id in [pack::ENGINE, pack::TANK] {
+    for (id, up) in [(pack::ENGINE, -X), (pack::TANK, X)] {
         let family = pack::family(id);
         let any = std::iter::repeat_with(|| pack::by_chance(family, &mut dice)).map(|values| pack::shape_of(family, &values, pack::base()));
-        shapes.push(pack::shape_of(family, &pack::design(family, &[]).expect("a family offers its own defaults"), pack::base()));
-        shapes.extend(any.filter(|shape| build_physical(shape).is_ok()).take(20)); // not a limit: only what can exist has a number on it
+        let own = pack::shape_of(family, &pack::design(family, &[]).expect("a family offers its own defaults"), pack::base());
+        shapes.push((own, up));
+        shapes.extend(any.filter(|shape| build_physical(shape).is_ok()).take(20).map(|shape| (shape, up))); // not a limit: only what can exist has a number on it
     }
-    let [height, differ] = seen(&shapes);
-    report("ART-31", "parts from the pack: height of the lowest digit", height);
-    report("ART-31", "parts from the pack: how much the two digits differ that are most alike", differ);
+    let seen = seen(shapes);
+    report("ART-31", "parts from the pack: height of the lowest digit", smallest(seen.heights));
+    report("ART-31", "parts from the pack: how much the two digits differ that are most alike", smallest(seen.differ));
+    report("ART-31", "parts from the pack: how far above the middle a 7 has its ink, as a share of its height", smallest(seen.above));
+    report("ART-31", "parts from the pack: how far to the right a 3 has its ink, as a share of its height", smallest(seen.right));
 }
 
 /// Names of agencies, companies, programs and what they built. A sample: whoever writes the blocklist has a longer one.

@@ -21,7 +21,7 @@ pub fn designs(family: &Family, seed: u64) -> Vec<Values> {
     all
 }
 
-/// Why this design can't exist, by the formulas of docs/design/articles/03, section 3.10, and 04, section 4.9.
+/// Why this design can't exist, by the formulas of docs/design/articles/03, section 3.11, and 04, section 4.6.
 pub fn impossible(family: &Family, values: &Values) -> Option<&'static str> {
     let of = |name: &str| number(family, values, name);
     let (id, room) = match family.id.as_str() {

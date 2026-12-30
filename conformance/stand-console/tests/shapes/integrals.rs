@@ -72,7 +72,8 @@ fn filling(errors: &mut Errors, element: &Element, piece: &Piece, profile: &Prof
     }
     // The last height is the full one, and there are others.
     errors.filling.push(share(largest(most), all[0], all[0]));
-    errors.filling.push(if element.fill.len() > 2 { 0.0 } else { f64::NAN }); // not a limit: whether there is anything between empty and full
+    let is_between = element.fill.iter().any(|(_, volume, _)| (0.01..0.99).contains(&(volume / all[0]))); // not a limit: which heights are neither empty nor full
+    errors.filling.push(if is_between { 0.0 } else { f64::NAN });
 }
 
 fn random_thickness(dice: &mut Dice) -> f64 {
@@ -103,6 +104,10 @@ fn measured(seed: u64, of: impl Fn(&mut Dice) -> Profile) -> Errors {
             let mut seen = 0;
             for station in &physical.stations {
                 let along = (station.along - at.x) * axis.x;
+                // Its wall is thicker than its profile is long, by no more than this at either end.
+                let beyond = offset + thickness;
+                let is_off = !(-beyond..=conformance_stand_console::contour::length(&profile) + beyond).contains(&along); // not a limit: whether the part is there at all
+                errors.cuts.push(if is_off { f64::NAN } else { 0.0 });
                 let Some([inside, outside]) = cut(&profile, offset, offset + thickness, along) else { continue };
                 seen += 1;
                 let area = std::f64::consts::PI * (outside * outside - inside * inside);
@@ -189,23 +194,27 @@ fn a_sphere() {
 #[test]
 fn a_mass_that_is_given() {
     let mut dice = Dice::new(6);
-    let mut errors = Vec::new();
+    let (mut errors, mut known) = (Vec::new(), 0);
     for _ in 0..EACH {
         let long = dice.size(0.1, 5.0);
         let profile = |dice: &mut Dice| Profile::Cylinder { diameter: dice.size(0.1, 2.0), length: long };
         let pieces: Vec<Piece> = (0..5)
             .map(|n| {
                 let at = DVec3::new(10.0 * f64::from(n), 0.0, 0.0);
-                Piece { density: dice.size(100.0, 9000.0), ..wall(&format!("piece {n}"), profile(&mut dice), random_thickness(&mut dice), at, X) }
+                let material = (*dice.one_of(&["steel-304l", "al-2219", "nickel"])).into();
+                Piece { density: dice.size(100.0, 9000.0), material, ..wall(&format!("piece {n}"), profile(&mut dice), random_thickness(&mut dice), at, X) }
             })
             .collect();
         let mass = dice.size(1.0, 5000.0);
         let free = build_physical(&part(pieces.clone())).expect("such a part can exist");
-        let given = build_physical(&helio_shape::article::ShapeDef { mass: Some(mass), ..part(pieces) }).expect("such a part can exist");
+        let given = build_physical(&helio_shape::article::ShapeDef { mass: Some(mass), ..part(pieces.clone()) }).expect("such a part can exist");
         let whole: f64 = free.elements.iter().map(|element| element.mass).sum();
         let pairs = free.elements.iter().zip(&given.elements);
         errors.extend(pairs.map(|(free, given)| share(given.mass, free.mass * mass / whole, mass)));
         errors.push(if given.elements.len() == 5 { 0.0 } else { f64::NAN });
+        let bears = |(piece, element): &(&Piece, &Element)| (&piece.name, &piece.material) == (&element.name, &element.material);
+        known += pieces.iter().zip(&given.elements).filter(bears).count();
     }
     report("CON-02", "largest error of a share of a mass that is given, as a share of it", largest(errors));
+    report("CON-02", "elements that don't bear the name and the material of their piece", (5 * EACH).abs_diff(known) as f64);
 }

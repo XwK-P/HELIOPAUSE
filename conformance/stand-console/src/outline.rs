@@ -99,8 +99,10 @@ fn turned(profile: &[Stretch], from: f64, to: f64) -> Vec<Trace> {
         }
     }
     let (first, last) = (profile[0], profile[profile.len() - 1]);
-    all.push(Trace::new(Curve::Line(first.out(0.0, from), first.out(0.0, to)), true));
-    all.push(Trace::new(Curve::Line(last.out(1.0, from), last.out(1.0, to)), true));
+    let ends = [first.out(0.0, from), first.out(0.0, to), last.out(1.0, from), last.out(1.0, to)];
+    // not a limit: a dome's top has no end, because its cut lies on the axis
+    let cuts = ends.chunks(2).filter(|cut| cut.iter().any(|at| at[1] > 1e-9));
+    all.extend(cuts.map(|cut| Trace::new(Curve::Line(cut[0], cut[1]), true)));
     all
 }
 

@@ -30,7 +30,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "1e-9 stands in the check. Six sizes, thin walls and thick ones."
+note     = "1e-9 stands in the check. Forty sizes, thin walls and thick ones."
 
 [[check]]
 id       = "CON-02"
@@ -40,7 +40,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "Outer and inner area of the wall. Six sizes, thin walls and thick ones."
+note     = "Outer and inner area of the wall. Forty sizes, thin walls and thick ones."
 
 [[check]]
 id       = "CON-02"
@@ -50,7 +50,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "About its own middle, as docs/tech/06, section 2, says. A moment that is zero by symmetry counts as a share of the largest one. Six sizes, thin walls and thick ones."
+note     = "About its own middle, as docs/tech/06, section 2, says. A moment that is zero by symmetry counts as a share of the largest one. Forty sizes, thin walls and thick ones."
 
 [[check]]
 id       = "CON-02"
@@ -60,7 +60,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "Volume and middle of what stands in it, at every height that it gives. Six sizes, thin walls and thick ones."
+note     = "Volume and middle of what stands in it, at every height that it gives. Forty sizes, thin walls and thick ones."
 
 [[check]]
 id       = "CON-02"
@@ -70,7 +70,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "Section, second moments of the cut and thickness at every station. Six sizes, thin walls and thick ones."
+note     = "Section, second moments of the cut about its middle, and thickness at every station. One that lies where the wall isn't counts as wholly wrong. Forty sizes, thin walls and thick ones."
 
 [[check]]
 id       = "CON-02"
@@ -120,7 +120,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "Section, second moments of the cut and thickness at every station."
+note     = "Section, second moments of the cut about its middle, and thickness at every station. One that lies where the wall isn't counts as wholly wrong."
 
 [[check]]
 id       = "CON-02"
@@ -170,7 +170,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "Section, second moments of the cut and thickness at every station."
+note     = "Section, second moments of the cut about its middle, and thickness at every station. One that lies where the wall isn't counts as wholly wrong."
 
 [[check]]
 id       = "CON-02"
@@ -220,7 +220,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "Section, second moments of the cut and thickness at every station. The reference is the formula of Steiner for a wall of the same thickness everywhere."
+note     = "Section, second moments of the cut about its middle, and thickness at every station. One that lies where the wall isn't counts as wholly wrong. The reference is the formula of Steiner for a wall of the same thickness everywhere."
 
 [[check]]
 id       = "CON-02"
@@ -243,6 +243,17 @@ state    = "target"
 note     = "docs/tech/06, section 2: a mass that the simulation gives is spread over the pieces by their own."
 
 [[check]]
+id       = "CON-02"
+quantity = "elements that don't bear the name and the material of their piece"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "Each piece gives one element, in the order of the pieces. The numbers above are worth nothing to whoever can't tell which piece they are of."
+
+[[check]]
 id       = "CON-04"
 quantity = "touch: largest distance between triangles and surface"
 at_most  = 1e-4
@@ -250,7 +261,7 @@ unit     = "m"
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The tolerance of this level in the table of docs/tech/06, section 3. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
+note     = "The tolerance of this level in the table of docs/tech/06, section 2. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
 
 [[check]]
 id       = "CON-04"
@@ -260,7 +271,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The minimum of this level in the table of docs/tech/06, section 3."
+note     = "The minimum of this level in the table of docs/tech/06, section 2."
 
 [[check]]
 id       = "CON-04"
@@ -270,7 +281,7 @@ unit     = "m"
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The tolerance of this level in the table of docs/tech/06, section 3. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
+note     = "The tolerance of this level in the table of docs/tech/06, section 2. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
 
 [[check]]
 id       = "CON-04"
@@ -280,7 +291,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The minimum of this level in the table of docs/tech/06, section 3."
+note     = "The minimum of this level in the table of docs/tech/06, section 2."
 
 [[check]]
 id       = "CON-04"
@@ -290,7 +301,7 @@ unit     = "m"
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The tolerance of this level in the table of docs/tech/06, section 3. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
+note     = "The tolerance of this level in the table of docs/tech/06, section 2. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
 
 [[check]]
 id       = "CON-04"
@@ -300,7 +311,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The minimum of this level in the table of docs/tech/06, section 3."
+note     = "The minimum of this level in the table of docs/tech/06, section 2."
 
 [[check]]
 id       = "CON-04"
@@ -310,7 +321,7 @@ unit     = "m"
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The tolerance of this level in the table of docs/tech/06, section 3. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
+note     = "The tolerance of this level in the table of docs/tech/06, section 2. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
 
 [[check]]
 id       = "CON-04"
@@ -320,7 +331,7 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "The minimum of this level in the table of docs/tech/06, section 3."
+note     = "The minimum of this level in the table of docs/tech/06, section 2."
 
 [[check]]
 id       = "CON-04"

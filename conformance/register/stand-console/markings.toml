@@ -22,6 +22,26 @@ note     = "\"Can be read\" in the check, and 0.1 is a first figure of this test
 
 [[check]]
 id       = "ART-31"
+quantity = "parts by hand: how far above the middle a 7 has its ink, as a share of its height"
+at_least = 0.05
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks. Which way it stands: docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check: a number that stands on its head can't be. 0.05 is a first figure of this test. In 104 fonts and on seven segments a 7 has 0.096 or more, and as much below the middle if it is turned over."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how far to the right a 3 has its ink, as a share of its height"
+at_least = 0.015
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks. Which way it stands: docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check: a number as in a mirror can't be. 0.015 is a first figure of this test. In 104 fonts and on seven segments a 3 has 0.031 or more, and as much to the left if it is mirrored."
+
+[[check]]
+id       = "ART-31"
 quantity = "parts from the pack: height of the lowest digit"
 at_least = 9
 unit     = "px"
@@ -39,6 +59,26 @@ source   = "docs/direction/10-art, acceptance checks"
 venue    = "component test"
 state    = "target"
 note     = "\"Can be read\" in the check, and 0.1 is a first figure of this test: ink of the one where the other has none, over the ink of one, pixel by pixel. An 8 and a 9 in strokes of a pixel differ by about 0.2, and the same digit twice by 0."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack: how far above the middle a 7 has its ink, as a share of its height"
+at_least = 0.05
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks. Which way it stands: docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check: a number that stands on its head can't be. 0.05 is a first figure of this test. In 104 fonts and on seven segments a 7 has 0.096 or more, and as much below the middle if it is turned over."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack: how far to the right a 3 has its ink, as a share of its height"
+at_least = 0.015
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks. Which way it stands: docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check: a number as in a mirror can't be. 0.015 is a first figure of this test. In 104 fonts and on seven segments a 3 has 0.031 or more, and as much to the left if it is mirrored."
 
 [[check]]
 id       = "ART-34"
