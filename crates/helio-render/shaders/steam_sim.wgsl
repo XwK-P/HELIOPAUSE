@@ -216,9 +216,9 @@ fn push(@builtin(global_invocation_id) id: vec3u) {
     if walls(id, c).solid { textureStore(out_flow, id, vec4f(0.0)); return; }
     let now = textureLoad(flow, id, 0);
     var f = textureLoad(ahead, id, 0);
-    // Nobody sees how finely clear air turns.
+    // In clear air that moves evenly there is next to nothing to sharpen and nothing to see, and that is most of the box.
     let steamy = now.w != 0.0 || f.w != 0.0;
-    if steamy { f = corrected(id, p, now, f); }
+    if steamy || distance(now.xyz, f.xyz) > 0.4 { f = corrected(id, p, now, f); }
     let dt = steam.dt;
 
     var push = vec3f(0.0, lift(p, f.w), 0.0) + stream_push(p, f.xyz);
