@@ -21,7 +21,7 @@ It is asked for every text of a flight or test by itself, at the moment its run 
 
 | | Question | If not, the first reason is |
 |---|---|---|
-| 1 | Did the run end at its last statement? A `start` there counts | "It didn't reach its end: {how it ended}." |
+| 1 | Did the run end at its last statement? A `start` there counts. And if new orders came (12.5), does every line that had run by then go on in them? | "It didn't reach its end: {how it ended}.", or "New orders changed what it had already done: {line}." |
 | 2 | Was no unit lost while it ran? A stage that a text of this flight drops on purpose isn't lost, whenever it comes down | "A unit was lost: {unit}." |
 | 3 | Was no gate of it passed past a limit? | "{Gate} was passed past a limit: {row}." |
 | 4 | Was the worst value read, for every line of the Margin Sheet, every `needs` and every `limit`, no worse than the bad edge of its band? | "It was worse than its worst case: {quantity} reached {value}, and the band ended at {edge}." |
@@ -53,13 +53,13 @@ If all five are yes, the page says: "{Title} may fly without you now, inside wha
 - **The way through** is the first text and every one that the last statement of the one before starts. All of them have to be certified before a flight can leave by itself.
 - **What only an `else` or an ending starts** belongs to the branch. A branch that no clean flight took is certified with the text as written (GDD 5.11), so the drain needn't have run.
 - **A text without an end,** such as standing orders, ends for this rule when the first turn of its last `repeat every` is over, or 30 days after it began if that is later (first figure). It takes its point then, and runs on.
-- **A text that new orders replace** (12.5) gets no verdict. The new one is judged by its own part, from the change of places on, and can be certified only if every line that had run before goes on in it.
+- **A text that new orders replace** (12.5) gets no verdict. The new one is judged by its own part, from the change of places on.
 
 ## 11.3 What a certification holds
 
 The core keeps for each: the logic hash and the module that flew, the limits that flew, the block, whether a crew was aboard, and the points. Two rules say which conditions a point has:
 
-- **One list for everything that flies.** Nobody says what kind a text is. Each condition of REC 6.6 is taken over the text's own part of the flight. One that this part doesn't touch (no air, no burn, no landing) stands at its mild edge, where it covers nothing and asks nothing. REC 8.2 says for each when a part touches it. A temperature has no mild side: while the plan has none it is left out, and when it has one, only a flight that has one too counts. A test stand has its own list, and there the mixture is like that: a firing whose mixture nobody read doesn't count for a plan that has one.
+- **One list for everything that flies.** Nobody says what kind a text is. Each condition of REC 6.6 is taken over the text's own part of the flight. One that this part doesn't touch (no air, no burn, no landing) stands at its mild edge, where it covers nothing and asks nothing. REC 8.2 says for each when a part touches it. A temperature has no mild side: while the plan has none it is left out, and when it has one, only a flight that has one too counts. A test stand has its own list, and there the mixture is like that: a firing whose mixture has no value doesn't count for a plan that has one.
 - **Three things must be the same** and are no matter of degree: the Site it starts from, whether a crew is aboard, and the Site it comes down at. A splashdown or a landing away from any Site has none to match. **Two Sites are never one,** also on the same coast. Each has its own pad, water and weather.
 
 How far one clean flight reaches, by PRE-M9, if everything else is the same:
@@ -163,7 +163,7 @@ While a certified text is edited, one line under the changed one says what the c
 - **The entry says "on plan"** until the flight ends or shows trouble, and for a far vehicle without a crew also how old the last report is (GDD 7.3, item 12). It never says whether the flight was worked out in full or from a table.
 - **Its gates** go by themselves while their `needs` hold, the go gate too, and run their `else` when the time is up. A `gate hold` still waits, stops the clock and alerts. So a text that is meant to leave without the player has none, and the reference texts that 13.6 marks for it have none.
 - **Looking changes nothing.** "Look" opens the Console or the cockpit with everything on it, and nobody is in the seat. No control answers. "Take over" is a second control: it takes the Seat, or the Console with its delay. The flight is then the player's, and the entry says "taken over by you". All six rows of "Who flies" then stand at "Procedure", until the hand takes something. Leaving gives the flight back to its text, and to no program: it goes on like a first that is left to run.
-- **A go that was given stays given,** by the program or by "Let it run" (11.10). Whoever took the Seat before the go and left it again hasn't taken it back, and the go gate goes by itself. Whoever still sits there when it opens answers it.
+- **A go that was given stays given,** by the program, or by "Let it run" for a first without a crew (11.10). Whoever took the Seat before the go and left it again hasn't taken it back, and the go gate goes by itself. Whoever still sits there when it opens answers it. For a flight that was handed over that go is still the program's, so what 11.6 asks at the go is asked all the same.
 - **A flight that was taken over certifies like any other.** If no control was touched, question 5 is yes.
 - **Trouble** is what an instrument on the vehicle shows: a caution, a gate that says no go, a trace that leaves its band. The clock is out of warp by then, and one line says what: "Weather satellite 2: chamber pressure is past its limit." It has "Go there". Nothing waits for the player: the text goes on, and its rules and endings do what they say.
 - **About one healthy flight in a hundred** stops the clock for a trace that leaves its band and comes back (GDD 7.3). The line then says "left its band, no limit reached", so the player can tell it from a caution.
@@ -176,9 +176,9 @@ A first has the starting Commit of 3.2 with one row more: how the player wants t
 |---|---|
 | Fly it | The player takes the Seat or the Console. "Who flies" is filled as 9.6 has it, with the Copilot at first |
 | Watch it | The same place, and all six rows stand at "Procedure" until the hand takes something, whatever the setting of 9.6 says. Only so does an attended flight certify its texts and not drafts, and the row says that |
-| Let it run | Nobody is there. This one Commit is the go as well, and the panel says so. All gates but a `gate hold` go by themselves while their `needs` hold |
+| Let it run | Nobody is there. Without a crew this one Commit is the go as well, and the panel says so. With a crew aboard the go gate waits for the player as always. All other gates but a `gate hold` go by themselves while their `needs` hold |
 
 - **The default** without a crew aboard is "Watch it", as long as a text on the way through isn't certified. So whoever goes on with every default has a certified text at the end. In all other cases it is what was chosen last for this vehicle, and "Fly it" the first time. On a test stand, which has no Copilot, "Fly it" and "Watch it" are the same. Beyond light-time reach only "Let it run" is there, and the row says why.
-- **It can be changed at any moment** by taking the Seat or leaving it. Only the go stays with the choice: a first that began with "Fly it" or "Watch it" has a go gate that waits for the player. If nobody is there when it opens, it stops the clock, and it runs its `else` when its time is up.
+- **It can be changed at any moment** by taking the Seat or leaving it. Only the go stays with the choice: a first that began with "Fly it" or "Watch it", and every first with a crew aboard, has a go gate that waits for the player. If nobody is there when it opens, it stops the clock, and it runs its `else` when its time is up.
 - **Two firsts at once** are allowed. The Manifest draws a mark where they overlap: "Both are firsts. You can be in one."
 - **The Manifest never puts a first on its schedule by itself.** An entry that turns out to be one is held.

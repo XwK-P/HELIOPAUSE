@@ -1335,7 +1335,7 @@ Burns and aims, waits that last years, ground runs, standing orders and the Watc
 
 - builder, core, size L
 - Starts after: [judge/handover](#judgehandover), [handover/certify](#handovercertify), [orbit/wiring](#orbitwiring), [orbit/tests](#orbittests)
-- Owns: `crates/helio-procedure`, `packs/base/procedures/orbit`
+- Owns: `crates/helio-procedure`, `packs/base/procedures/orbit`, `packs/base/procedures/long-shot`
 - Must turn to passing: PRC-09 to 13, PRC-17, PAC-50
 - Makes bigger: GNC-M18
 - Delivers: Procedure: ascent to orbit, Procedure: deorbit, entry and splashdown
@@ -1393,7 +1393,6 @@ A probe made of parts that release 1 has, with a plain probe bus and standing or
 - test author, tests, size M
 - Starts after: [ground/probe](#groundprobe), [orbit/wiring](#orbitwiring), [orbit/procedures](#orbitprocedures), [orbit/launcher](#orbitlauncher)
 - Owns: `conformance/headless-long-shot`, `conformance/register/headless-long-shot`, `packs/base/reference/long-shot`
-- Must turn to passing: PAC-59
 - Delivers: Procedure: the Long Shot and its standing orders
 - If it misses its pass mark: Change the reference probe, its window or the Era I parts, with the simulation team and the campaign design.
 
@@ -1743,7 +1742,7 @@ The reference probe, its Jupiter window, its standing orders and the reading of 
 - builder, integration, size L
 - Starts after: [release/wiring](#releasewiring), [release/families](#releasefamilies), [release/procedures](#releaseprocedures), [orbit/planner](#orbitplanner), [orbit/long-shot-proof](#orbitlong-shot-proof)
 - Owns: `packs/base/reference/long-shot`, `packs/base/procedures/long-shot`, `packs/base/procedures/lunar-flyby`, `crates/helio-ui-map`, `crates/helio-ui-console`
-- Must turn to passing: IFC-04, IFC-25, PAC-48, PAC-54, PAC-56
+- Must turn to passing: IFC-04, IFC-25, PAC-48, PAC-54, PAC-56, PAC-59
 - Delivers: Procedure: the Long Shot and its standing orders, Procedure: uncrewed lunar flyby, Trajectory planning, interplanetary included
 
 <a id="releaselibrary"></a>**Ship vehicles, Scenarios and Free Flight** (`release/library`)

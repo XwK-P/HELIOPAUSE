@@ -271,18 +271,35 @@ heard = {int(r[0]): float(r[1]) for r in rows(section(BEN / "07-vehicles.md", "7
 on, rate = set(bits), 5
 print(f"all six instruments make {sum(bits.values()):.0f} bit/s")
 check(sum(bits[i] for i in on) <= 2 ** rate, f"up to the first distance all six fit into {2 ** rate} bit/s")
-for s in orders.body:
-    if s[0] == "when" and any(x[0] == "set" and x[2] == "radio.rate" for x in s[3]):
-        far = float(orders.givens[s[2][2][1]][1][1].split()[0])
-        before = 2 ** rate
-        for x in s[3]:
-            if x[0] == "set" and x[2].endswith(".on"):
-                on.discard(x[2].split(".")[0])
-            if x[0] == "set" and x[2] == "radio.rate":
-                rate = int(x[3][1][-1])
-        check(sum(bits[i] for i in on) <= 2 ** rate and far <= 0.96 * heard[before],
-              f"at {far:.0f} AU, before the {heard[before]:.0f} at which {before} bit/s are lost: {2 ** rate} bit/s for {', '.join(sorted(on))}, {sum(bits[i] for i in on):.0f} bit/s")
+
+
+def distance(name):
+    return float(orders.givens[name][1][1].split()[0])
+
+
+def act(block, au):
+    """The orders of a `when` about a distance, carried out so far from the Sun."""
+    global rate
+    for x in block:
+        if x[0] == "if" and au < distance(x[2][2][1]):
+            act(x[3], au)
+        if x[0] == "set" and x[2].endswith(".on"):
+            on.discard(x[2].split(".")[0])
+        if x[0] == "set" and x[2] == "radio.rate":
+            rate = int(x[3][1][-1])
+
+
+steps = [(distance(s[2][2][1]), s[3]) for s in orders.body if s[0] == "when" and any(x[0] == "set" and x[2] == "radio.rate" for x in walk(s[3]))]
+for far, block in steps:
+    before = 2 ** rate
+    act(block, far)
+    check(sum(bits[i] for i in on) <= 2 ** rate and far <= 0.96 * heard[before],
+          f"at {far:.0f} AU, before the {heard[before]:.0f} at which {before} bit/s are lost: {2 ** rate} bit/s for {', '.join(sorted(on))}, {sum(bits[i] for i in on):.0f} bit/s")
 check(on == {"ions"}, "one instrument is left at the end")
+rate = 5
+for _, block in steps[:2] + steps[:1]:
+    act(block, 70)
+check(rate == 3, "at 70 AU the first distance is changed: its lines act once more, and it goes on sending at step 3")
 watts = {part: float(r[4]) for r in rows(section(BEN / "09-spacecraft-families.md", "9.5")) for part, kind in instruments.items() if r[0] == f"`{kind}`"}
 made = {int(r[0]): float(r[1]) for r in rows(section(BEN / "07-vehicles.md", "7.10")) if len(r) == 3 and r[0] in ("42", "83")}
 left = (58.5 - sum(w for i, w in watts.items() if i not in on)) / 0.9 + 3  # BEN 7.10: 58.5 W for all, a tenth is lost

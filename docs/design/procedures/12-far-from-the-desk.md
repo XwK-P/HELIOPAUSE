@@ -29,7 +29,7 @@ A Console is always somewhere, and the delay runs from there (GDD 5.13).
 | More | Mars, Jupiter, the Long Shot | New orders (12.5) | "It answers in 1 h 24 min. Send new orders instead" |
 
 - **The Copilot has the player's delay** and can have the axes that the hand could have (GDD 8.3). In the last two rows it has none.
-- **What falls away is folded,** as in step 8 of 5.6, and its readings stay. The Console changes from one row to another only when nobody holds a control, and says so on the strip of the delay a minute before.
+- **What falls away stays in its bank,** dim, crossed and with the reason beside it, like any control that can't act (5.5). Its readings go on. A bank is folded only when the space asks for it (5.6). The Console changes from one row to another only when nobody holds a control, and says so on the strip of the delay a minute before.
 - **The core knows none of this.** An order takes effect when it arrives, whenever that is (technical design 05, section 7). These rows are the Console's, so that nobody is offered what can't work.
 
 **An order on its way.** A control stands where the player has put it. A thin mark stands where the vehicle last said that it is. Between the two the face says "sent", then "should have arrived", and when the report shows it, the mark joins the control. If the report shows something else, the mark stays, and the face says "not taken". Without a link an order can't be sent, and the control says why and until when: "Behind the Moon until 14:32". New orders and an answer at a hold point can be left to wait for it: "Send when it is heard again". The core holds them and sends them when the link opens, also if the clock doesn't stop for it (`contact`, 12.7).
@@ -61,18 +61,21 @@ A running text can't be edited. What can be done is to send another version in i
 
 1. **"Change its orders"** on the Console opens the running text as a draft: its plan as fields, its limits as rows, its sentences.
 2. **The draft can be rehearsed** from the estimate of the vehicle's state at the time when the orders would arrive.
-3. **One panel shows what will be sent:** the lines that change, old beside new, when it arrives, and what the vehicle will probably have done by then. A change to a line that will have run does nothing, and the panel says so: "Correction 1 will have begun before this arrives. Your change to it does nothing."
+3. **One panel shows what will be sent:** the lines that change, old beside new, when it arrives, and what the vehicle will probably have done by then. A line that acts once, in its turn, will not act again if it has run by then, and the panel says so: "Correction 1 will have begun before this arrives. Your change to it does nothing." It also names each changed `when` whose condition will hold already: "This acts as soon as it arrives."
 4. **"Send"** is guarded, because nothing brings it back. It is no Commit: it starts nothing.
 5. **On arrival** the two texts change places at one moment, and the vehicle goes on from where it really is. If a burn is lit then, they change after it. If the vehicle's computer finds an error in the new one, it keeps the old one. The next report says what came of it, line by line where it isn't what the panel said.
 
 **What goes on and what begins anew.** The whole new text is sent, with a table of which of its lines goes on with which line of the old one. Nothing is cut out, so it doesn't matter whether the vehicle is ahead of the prediction or behind it.
 
 - **A line goes on** if it says the same in both texts, with the same values of the plan, in blocks that go on too. It keeps its state: a wait its end, a `repeat` its turns, a `var` and a `let` their values. A `when` that has fired stays fired.
-- **Any other line begins anew.**
-- **The place** is the line at which the old text stood. If that one was changed or taken out, it is the first line behind those that had been finished in its block.
+  A `repeat` of which only the number was changed goes on too, and keeps the turns that it has done.
+- **The place** is the line at which the old text stood. If that one was changed or taken out, it is the first line behind those that had been finished in its block. If the block is gone too, the same is asked of the block around it. The body of a `when` that is under way has a place of its own.
+- **What watches is in force at once,** as the new text has it: the limits, the aims, the ending, and each `when` and `whenever` that stands before the place. A changed one of these two is armed anew. One behind the place is armed when the run gets there, as always.
+- **Any other line** acts when the run comes to it. So a changed or a new one before the place does nothing.
+- **If the text has ended** by the time its new orders arrive, they do nothing. Whatever runs then goes on, and the next report says so.
 - So a new aim point for a probe under way doesn't order its departure a second time, and no correction is left out.
 - **A new version is a changed text** (11.8). A vehicle that had been handed over is the player's own from the "Send" on, and flies on like a first that is left to run. If the new version ends well, this flight certifies it only if every line that had run before goes on in it. Otherwise it stays uncertified until somebody flies it from the start.
-- **Standing orders go by the same rule.** The supplied ones also look at how things stand, and not at how often something has happened. So a line that begins anew does no harm there.
+- **Standing orders go by the same rule.** There the place is the `repeat` at the end, so every `when` stands before it, and whichever is changed is armed anew. The supplied ones look at how things stand and not at how often something has happened, so that does no harm.
 
 ## 12.6 Standing orders, and the Long Shot's
 
@@ -99,13 +102,13 @@ when nav.sun_distance > first_distance - 3 AU:
 when nav.sun_distance > first_distance:
   set plasma.on to off
   set field.on to off
-  set radio.rate to step_4
+  if nav.sun_distance < second_distance: set radio.rate to step_4
 when nav.sun_distance > second_distance - 3 AU:
   alert flight "In a year it sends more slowly, and two instruments are left"
 when nav.sun_distance > second_distance:
   set waves.on to off
   set glow.on to off
-  set radio.rate to step_3
+  if nav.sun_distance < third_distance: set radio.rate to step_3
 when nav.sun_distance > third_distance - 3 AU:
   alert flight "In a year it sends more slowly, and one instrument is left"
 when nav.sun_distance > third_distance:
@@ -145,25 +148,27 @@ As sentences (the script prints the whole):
  11  The first time that the distance from the Sun is over first distance:
  12    Switch off the plasma probe.
  13    Switch off the magnetometer.
- 14    Send at step 4.
- 15  The first time that the distance from the Sun is over second distance less 3 AU:
- 16    Raise an alert: "In a year it sends more slowly, and two instruments are left"
- 17  The first time that the distance from the Sun is over second distance:
- 18    Switch off the plasma-wave receiver.
- 19    Switch off the ultraviolet photometer.
- 20    Send at step 3.
- 21  The first time that the distance from the Sun is over third distance less 3 AU:
- 22    Raise an alert: "In a year it sends more slowly, and one instrument is left"
- 23  The first time that the distance from the Sun is over third distance:
- 24    Switch off the cosmic-ray telescope.
- 25    Send at step 2.
+ 14    If the distance from the Sun is under second distance:
+ 15      Send at step 4.
+ 16  The first time that the distance from the Sun is over second distance less 3 AU:
+ 17    Raise an alert: "In a year it sends more slowly, and two instruments are left"
+ 18  The first time that the distance from the Sun is over second distance:
+ 19    Switch off the plasma-wave receiver.
+ 20    Switch off the ultraviolet photometer.
+ 21    If the distance from the Sun is under third distance:
+ 22      Send at step 3.
+ 23  The first time that the distance from the Sun is over third distance less 3 AU:
+ 24    Raise an alert: "In a year it sends more slowly, and one instrument is left"
+ 25  The first time that the distance from the Sun is over third distance:
+ 26    Switch off the cosmic-ray telescope.
+ 27    Send at step 2.
 ```
 
 - **The three distances** come from what an antenna of 64 m hears at each step (BEN 7.10: 43, 61 and 86 AU), less a twentieth. When the player builds another antenna, the planner offers the new ones.
 - **At 4 bits a second one instrument can speak,** and the supplied orders keep the low-energy ion telescope. It says something all the way, and at the boundary it is the clearest. But near the end two or three thin regions look to it as if the probe were outside. Only the density of the gas tells them from the real thing, and only the plasma-wave receiver hears that. It is silent for decades, so these orders have switched it off long before. Its page on the Bench says what it is for.
-- **So whoever leaves the text as it is** gets a crossing read on one instrument, and perhaps in the wrong year (CAM 2.9). Whoever changes one word in line 18 keeps the other one. The lines about the power, 28 to 33, keep the ions too and want the same change. With one generator they act some seventy years after the launch. What comes after them the power unit does by itself (BEN 9.1): some years later it switches off the last instrument, and the sender only after that.
+- **So whoever leaves the text as it is** gets a crossing read on one instrument, and perhaps in the wrong year (CAM 2.9). Whoever changes one word in line 19 keeps the other one. The lines about the power, 30 to 35, keep the ions too and want the same change. With one generator they act some seventy years after the launch. What comes after them the power unit does by itself (BEN 9.1): some years later it switches off the last instrument, and the sender only after that.
 - **No line of it can harm the probe.** It fires no engine and never switches the sender off. While it waits for a word from Earth it points there, goes on sending, and tries one radio after the other. So a dead second set, or a ground that was only silent for a while, costs it three months and not its life.
-- **It looks at how things stand.** Put aboard a probe that is already 70 AU out, the lines for the first two distances act at once, one after the other and with their alerts, and those for the third wait.
+- **It looks at how things stand.** Put aboard a probe that is already 70 AU out, the lines for the first two distances act at once, one after the other and with their alerts, and those for the third wait. If somebody changes only the first distance there, its lines act once more, and the probe goes on sending at step 3.
 
 **The ten decisions of the Long Shot** (CAM 2.9). Each can be made without the code view, and each has a default that a player accepts by going on. The last column says what brings it before them.
 
@@ -204,7 +209,7 @@ Each has a name for the Watch Bill. "Stops" means that the clock goes back to 1x
 | `reserve` | Something used up falls below what the plan holds back | stops | stops | stops | yes |
 | `new_world` | A world isn't as the agency believed | stops | stops | stops | yes |
 | `hold_point` | A `gate hold` has opened | stops | stops | stops | yes, and it then ends by its `else` |
-| `gate` | Any other gate has opened | stops | only the go gate of a first that waits for the player (11.10) | the same | yes |
+| `gate` | Any other gate has opened | stops | only the go gate of a first that waits for the player (11.10) | only the go gate of a first, which always waits | yes |
 | `ended` | A flight or test has ended without a loss | no | if it was a first | if it was a first | yes |
 | `entry` | An entry into an atmosphere, 15 min ahead | stops | no | no | yes |
 | `maneuver`, `closest_approach`, `sphere_change` | Planned events | stops | no | no | yes |
