@@ -3,7 +3,7 @@
 use std::process::Command;
 use std::time::Instant;
 
-use crate::{advisories, conform, deps, fetch, guard, libraries, licenses, limits, lints, register, report, size, tuned};
+use crate::{advisories, conform, deps, fetch, guard, libraries, licenses, limits, lints, register, report, scripts, size, tuned};
 
 const BARE: &str = "x86_64-unknown-none";
 const WEB: &str = "wasm32-unknown-unknown";
@@ -25,9 +25,10 @@ pub fn run(fast: bool) -> bool {
         step("reference data has checksums", || report(&fetch::check())),
         step("core builds without a standard library", bare_core),
     ];
-    // The plan is a text and the same on every system, and not every machine has Python.
+    // These read texts, which are the same on every system, and not every machine has Python.
     if cfg!(target_os = "linux") {
         results.push(step("the plan of our work fits together", || show("python3", &["-B", "docs/production/checks/plan.py"])));
+        results.push(step("the design documents agree with each other", || report(&scripts::check())));
     }
     if !fast {
         results.push(step("no known vulnerability", || report(&advisories::check(advisories::SERVICE))));
