@@ -1809,6 +1809,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-stand-picture"
+version = "0.1.0"
+dependencies = [
+ "conformance-night-engine",
+ "conformance-register",
+ "helio-audio",
+ "helio-math",
+ "helio-seen",
+ "helio-seen-example",
+ "helio-shape",
+ "helio-time",
+ "toml",
+]
+
+[[package]]
 name = "conformance-views"
 version = "0.1.0"
 dependencies = [
