@@ -75,12 +75,12 @@ These are what the World keeps. What follows from them isn't kept but worked out
 |---|---|---|
 | `waiting` | It is booked | Its first job begins |
 | `getting ready` | Then | The last job before the count is done. On a stand the count is the last job (BEN 5.7), so what follows is the fire |
-| `ready` | Then, only for a flight | The count begins |
+| `ready` | Then, for a flight. For a firing only if it is held by then | The count begins. A firing's fire begins |
 | `under way` | The run's first statement | The test has ended (REC 1.2) |
 | `ended` | Then | It stays so. The jobs behind it run on, and it lets its Site go when the last of them is done |
 | `struck` | The player has struck it (1.11) | |
 
-`held` isn't a state but lies over `waiting`, `getting ready` and `ready`: it could go on, and doesn't (1.6). A crew that is at work on it finishes its jobs.
+`held` isn't a state but lies over `waiting`, `getting ready` and `ready`: it could go on, and doesn't (1.6). A crew that is at work on it finishes its jobs. A firing then stands at the end of its count, and the stand is taken until the player has decided. That is an alert, as on a pad (1.10).
 
 **Where a stand and a pad differ:**
 

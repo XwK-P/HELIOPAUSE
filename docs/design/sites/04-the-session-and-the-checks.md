@@ -132,13 +132,6 @@ What a machine can't measure is what Gate 3 asks people: whether they leave the 
 
 ## 4.6 What this half needs from others
 
-**Procedures**
-
-- **`begins`** as a name of a stop in PAC 12.7: the count of a test that the player wants to attend, and "Tell me" on an entry (2.4). It always stops, like a line of the player's own.
-- **`first_ready` for a firing too,** and a finished unit as a stop only if no open entry has it, in PAC 4.7 and 12.7 (2.4).
-- **The hour of the count** as a row in the starting Commit of a flight (1.4), beside the one for how the player wants to be there (PAC 11.10).
-- **How long a count takes** from its plan, as a figure that the core can ask for before the count (1.7).
-
 **The interface direction**
 
 - **A second row in the clock's part of the frame** (IFC 4.1), for a flight that leaves while the clock runs ahead (2.5).
@@ -147,7 +140,7 @@ What a machine can't measure is what Gate 3 asks people: whether they leave the 
 
 - **`after = "liftoff"`** in document 06, section 7.2, and the schema `work.launch-pad/1`.
 
-**The Record** has all it needs. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
+**The Record** has all it needs. **Procedures** has written in what we asked for: the stops `begins` and `first_ready` (PAC 12.7), a finished unit as a stop only if no open entry has it, the hour of the count in the starting Commit (PAC 11.10), and that document 05 works out from a plan how long its count takes. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
 
 ## 4.7 Open points
 

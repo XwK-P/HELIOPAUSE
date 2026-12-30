@@ -124,7 +124,7 @@ The Watch Bill comes two milestones later. Until then this list is fixed. The na
 | `impact`, `failure`, `alert`, `gave_up`, `no_go`, `attitude`, `reserve`, `hold_point` | stops | stops |
 | `warning`, `caution` | as PAC 4.7 | stops |
 | `trace` | marks it | stops |
-| `gate` | stops | goes by itself. Only the go gate of a first waits, if the player began it with "Fly it" or "Watch it" and isn't there, and it stops the clock (PAC 11.10) |
+| `gate` | stops | goes by itself. Only the go gate of a first waits and stops the clock: always with a crew aboard, and without one if the player began it with "Fly it" or "Watch it" and isn't there (PAC 11.10) |
 | `ended` | no | stops if it was a first |
 | `held` | – | stops |
 | `begins` | stops | stops if "Tell me" is on |

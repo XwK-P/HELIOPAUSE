@@ -132,6 +132,7 @@ class Agency:
         stay = self.on['stand']
         if stay and stay['unit'] == u:
             left = 0
+            if stay['entry'].held and stay['entry'].at is stay['at']: return None          # nobody knows when it goes on
             if stay['entry'].state in ('getting ready', 'ready') and stay['entry'].at is stay['at']: left = FIRE + self.tail(stay['entry'])
             if stay['entry'].state == 'under way' and 'ends' not in stay['at']: left = stay['until'] - self.now + self.tail(stay['entry'])
             for s, _, long, end in self.queue['stand']:
@@ -218,7 +219,7 @@ class Agency:
     def drive(self, stay):
         t, at = stay['entry'], stay['at']
         if t.at is not at or stay.get('leaves'): return False
-        if t.state == 'ready' and t.kind == 'firing': t.state = 'under way'; at['fires'] = at['last start'] = self.now; stay['until'] = self.now + FIRE; return True
+        if t.state == 'ready' and t.kind == 'firing' and not t.held: t.state = 'under way'; at['fires'] = at['last start'] = self.now; stay['until'] = self.now + FIRE; return True
         if t.state == 'ready' and not t.held:
             if 'look' not in stay: stay['look'] = self.liftoff(t, self.now + (0 if t.program else self.waits(t))); return True
             if stay['look'] - COUNT > self.now: return False
@@ -235,7 +236,7 @@ class Agency:
     def ended(self, stay, what):
         t, at = stay['entry'], stay['at']
         if what in ('no go', 'shutdown') and t.kind == 'flight':                   # it stays on its pad, 1.12 and 3.4
-            t.state = 'getting ready'; del stay['look']; del at['count']; t.scrubs = t.scrubs + 1 if what == 'no go' else 0
+            t.state = 'getting ready'; del stay['look'], at['count'], at['ready']; t.scrubs = t.scrubs + 1 if what == 'no go' else 0
             self.book(stay, *(('make_safe', 'load') if what == 'no go' else ('make_safe', 'read_data', 'inspect', 'refit', 'check_out', 'load')), full=True)
             if t.program and (what == 'shutdown' or t.scrubs == 3): t.held = 'shut down' if what == 'shutdown' else 'three no goes'
             return
@@ -391,7 +392,7 @@ def by_hand():
     case('1  one flight', [flight('A', **P)], {('A', 0, 'ready'): at(17, 12), ('A', 0, 'fires'): at(17, 13), ('A', 0, 'ends'): at(17, 13, 17), ('A', 0, 'free'): at(27, 13)})
     case('2  two flights', [flight('A', **P), flight('B', **P)], {('B', 0, 'begins'): at(27, 13), ('B', 0, 'fires'): at(45, 8)})
     first = lambda t: 'no go' if t.scrubs == 0 and t.done == 0 else None
-    case('3  the first count ends in a no go', [flight('A', **P)], {('A', 0, 'fires'): at(19, 14)}, happens=first)
+    case('3  the first count ends in a no go', [flight('A', **P)], {('A', 0, 'ready'): at(19, 13), ('A', 0, 'fires'): at(19, 14)}, happens=first)
     case('4  day 17 is outside', [flight('A', **P)], {('A', 0, 'fires'): at(18, 8)}, weather=lambda t, m: m // DAY != 17)
     a = case('5  a window that ends on day 10', [flight('A', last=at(10), **P), flight('B', **P)], {('A', 0, 'begins'): None, ('B', 0, 'fires'): at(17, 13)}); check('   and A is held', a.named('A').held == 'window')
     case('6  not before day 30, 12:00', [flight('A', first=at(30, 12), **P)], {('A', 0, 'begins'): at(12), ('A', 0, 'ready'): at(29, 12), ('A', 0, 'fires'): at(30, 12)})
@@ -528,9 +529,11 @@ def causes():
     after('order: First hop 2 is struck before it begins', -28, -28, lambda a: a.strike(a.named('First hop 2')))
     a = session(True, weather=lambda t, x: False); a.named('First hop 3').last = f + 2 * DAY; a.look(); a.run(); check('a window that ends without a day inside holds it', a.named('First hop 3').held == 'window' and a.named('First hop 3').state == 'ready')
     a = session(True, happens=lambda t: 'no go' if t.name == 'First hop 3' else None).run(); t = a.named('First hop 3'); check('three no goes in a row hold it', t.held == 'three no goes' and t.scrubs == 3 and t.state == 'ready')
-    a = session(True, happens=lambda t: 'shutdown' if t.name == 'First hop 3' and not t.done and not t.called else None).run(); t = a.named('First hop 3'); r = d(t.at['ready'] - f); check('a shutdown on the pad holds it', t.held == 'shut down' and t.state == 'ready')
+    a = session(True, happens=lambda t: 'shutdown' if t.name == 'First hop 3' and not t.done and not t.called else None).run(); t = a.named('First hop 3'); r = d(t.at['ready'] - f); check('a shutdown on the pad holds it', t.held == 'shut down' and t.state == 'ready' and 14 <= r <= 15, f'it is ready again after {r:.1f} days')
     t.held = ''; t.called = True; a.run(); check('and Go on lets it leave', t.state == 'ended', f"{d(t.at['fires'] - f):.2f} days later")
     a = Agency([firing('F', program=True), firing('G', program=True)], happens=lambda t: 'no go' if t.name == 'F' else None).run(); check('a no go on a stand holds the entry and lets the stand go', a.named('F').held == 'no go' and a.named('G').state == 'ended')
+    a = Agency([firing('F', 'u', program=True), flight('A', 'u', program=True), firing('G', program=True)]); a.run(until=DAY); t = a.named('F'); t.held = 'question'; a.run(); check('a firing that is held while the crew gets it ready goes no further, and what needs its unit or its stand waits', t.state == 'ready' and 'fires' not in t.at and a.named('A').state == a.named('G').state == 'waiting')
+    t.held = ''; a.run(); check('and it goes on when nothing holds it any more', all(x.state == 'ended' for x in a.entries))
     a = Agency([Entry('E', 'firing', 'stand', FINCH, block='b', program=True), build('e1', 5000, 'b'), build('e2', 5000, 'b'), flight('A', 'e1', program=True), flight('B', 'e2', program=True)], happens=lambda t: 'exploded' if t.kind == 'firing' and not t.done else None).run()
     check('the first unit of a series is lost: its flight is held, and the series goes on with the next', a.named('E').done == 2 and a.named('A').held == 'unit lost' and a.named('B').state == 'ended')
 
