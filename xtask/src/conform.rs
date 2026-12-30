@@ -93,6 +93,14 @@ fn conform(only: &[&str], pace: Pace, settle: bool) -> Result<bool, String> {
         broken += 1;
         eprintln!("FAIL  {id}, {quantity}: a test names it, and it has no row in the register");
     }
+    for target in unexplained(&rows, &found, &measured) {
+        if only.is_empty() {
+            broken += 1;
+            eprintln!("FAIL  a test failed though every row of its package holds: cargo test {target}");
+        } else {
+            println!("note  a test failed that none of these rows explains: cargo test {target}");
+        }
+    }
     let (first, not_yet, elsewhere) = (count(FIRST), count(NOT_YET), count(NOT_HERE));
     println!("rows: {}, {broken} broken, {not_yet} not met yet, {first} passed for the first time, {elsewhere} not measured here", rows.len());
     if pace == Pace::Quick && !measured.left_out.is_empty() {
@@ -145,6 +153,20 @@ fn judged(rows: &[&Placed], measured: &Measured, aloud: bool) -> (Vec<Found>, us
     (found, silent)
 }
 
+/// The failed tests of packages none of whose rows is missed. A test that misses its row may panic, so one that failed beside
+/// such a row says nothing new. Any other is about something that has no row, and nobody would see it.
+fn unexplained(rows: &[&Placed], found: &[Found], measured: &Measured) -> Vec<String> {
+    let missed: Vec<&Placed> = rows.iter().zip(found).filter(|(_, f)| [NOT_YET, BROKEN].contains(&f.verdict.as_str())).map(|(p, _)| *p).collect();
+    let explains = |package: &str| measured.calls.iter().any(|c| package_of(c) == package && missed.iter().any(|p| c.is_about(&p.row)));
+    measured.failed.iter().filter(|(package, _)| !explains(package)).map(|(package, target)| format!("--package {package} {target}")).collect()
+}
+
+/// The package and the target of each test program that failed, as Cargo names them at the end: `-p helio --test drive`.
+fn failed(said: &str) -> BTreeSet<(String, String)> {
+    let named = said.split('`').filter_map(|words| words.strip_prefix("-p ")?.split_once(' '));
+    named.map(|(package, target)| (package.into(), target.into())).collect()
+}
+
 fn is_about(calls: &[limits::Call], placed: &Placed) -> bool {
     calls.iter().any(|c| c.is_about(&placed.row))
 }
@@ -152,6 +174,10 @@ fn is_about(calls: &[limits::Call], placed: &Placed) -> bool {
 /// The folder in `conformance/` that a report stands in.
 fn folder(call: &limits::Call) -> &str {
     call.file.split('/').nth(1).unwrap_or_default()
+}
+
+fn package_of(call: &limits::Call) -> String {
+    format!("conformance-{}", folder(call))
 }
 
 fn told(placed: &Placed, values: &[f64], excuse: Option<&str>) -> (&'static str, String) {
@@ -242,6 +268,8 @@ struct Measured {
     left_out: Vec<limits::Call>,
     /// What the tests printed.
     said: String,
+    /// The package and the target of each test program that failed.
+    failed: BTreeSet<(String, String)>,
 }
 
 impl Measured {
@@ -255,19 +283,23 @@ impl Measured {
     }
 }
 
+/// The packages with a test that reports, slow or not.
+pub fn packages() -> Result<BTreeSet<String>, String> {
+    Ok(limits::reports()?.calls.iter().map(package_of).collect())
+}
+
 /// Runs the test crates of that pace that report the wanted ids.
 fn measure(only: &[&str], pace: Pace) -> Result<Measured, String> {
-    let name = |folder: &str| format!("conformance-{folder}");
     let slow: BTreeSet<String> = deps::read()?.into_iter().filter(|c| c.slow).map(|c| c.name).collect();
     let part = if let Pace::Slow(part) = pace { part.share(slow.clone()) } else { BTreeSet::new() };
     let runs = |c: &limits::Call| match pace {
-        Pace::Quick => !slow.contains(&name(folder(c))),
-        Pace::Slow(_) => part.contains(&name(folder(c))),
+        Pace::Quick => !slow.contains(&package_of(c)),
+        Pace::Slow(_) => part.contains(&package_of(c)),
         Pace::All => true,
     };
     let (calls, left_out): (Vec<limits::Call>, Vec<limits::Call>) = limits::reports()?.calls.into_iter().filter(|c| !c.excuse).partition(runs);
     let wanted = calls.iter().filter(|c| only.is_empty() || only.contains(&c.id.as_str()));
-    let crates: BTreeSet<String> = wanted.map(|c| name(folder(c))).collect();
+    let crates: BTreeSet<String> = wanted.map(package_of).collect();
     let mut found = Measured { calls, left_out, ..Measured::default() };
     if let Pace::Slow(Part { number, of }) = pace {
         let whose = if crates.is_empty() { "none".into() } else { Vec::from_iter(crates.iter().map(String::as_str)).join(", ") };
@@ -289,10 +321,11 @@ fn measure(only: &[&str], pace: Pace) -> Result<Measured, String> {
     if !built.status.success() {
         return Err(format!("the acceptance tests don't build:\n{}", String::from_utf8_lossy(&built.stderr)));
     }
-    // A test that panics has measured nothing, which `judge` sees. So the exit code says nothing new.
+    // A test that panics has often measured nothing, which `judge` sees. `unexplained` looks at the others.
     let mut tests = Command::new("cargo");
     tests.args(["test", "--locked", "--quiet", "--no-fail-fast"]).args(&packages).env(REPORTS, &reports);
     found.said = listen(tests.env("XTASK", std::env::current_exe().map_err(|e| e.to_string())?)).map_err(|e| format!("cargo: {e}"))?;
+    found.failed = failed(&found.said);
     let told = files::read(&reports.to_string_lossy())?;
     fs::remove_file(&reports).map_err(|e| format!("{}: {e}", reports.display()))?;
     for r in conformance_register::read_reports(&told)? {
@@ -438,5 +471,26 @@ mod tests {
         // Slow, in both kinds of package, quick, and in none. Then in both, and named in full by the slow or the quick one.
         assert_eq!(["ABC-V1", "ABC-V2", "ABC-V3", "ABC-V4"].map(words), [NOT_HERE, BROKEN, BROKEN, BROKEN]);
         assert_eq!(["ABC-V5", "ABC-V6"].map(words), [NOT_HERE, BROKEN]);
+    }
+
+    #[test]
+    fn a_failed_test_without_a_row_is_named() {
+        let said = "error: 2 targets failed:\n    `-p conformance-a --test a`\n    `-p conformance-b --lib`\nerror: test failed, to rerun pass `-p conformance-a --test a`";
+        let call = |file: &str, id: &str| limits::Call { file: file.into(), line: 1, id: id.into(), quantity: None, excuse: false };
+        let measured = Measured {
+            calls: vec![call("conformance/a/tests/a.rs", "ABC-V1"), call("conformance/b/tests/b.rs", "ABC-V2")],
+            failed: failed(said),
+            ..Measured::default()
+        };
+        let row = |id: &str| {
+            let text = format!("[[check]]\nid='{id}'\nquantity='q'\nat_most=1\nunit=''\nsource='s'\nvenue='component test'\nstate='target'");
+            Placed { file: "a.toml".into(), row: conformance_register::rows(&text).unwrap().remove(0) }
+        };
+        let (one, two) = (row("ABC-V1"), row("ABC-V2"));
+        let found = |id: &str, verdict: &str| Found { id: id.into(), quantity: "q".into(), verdict: verdict.into(), values: Vec::new() };
+        let named = |a: &str, b: &str| unexplained(&[&one, &two], &[found("ABC-V1", a), found("ABC-V2", b)], &measured);
+        assert_eq!(named(HOLDS, FIRST), ["--package conformance-a --test a", "--package conformance-b --lib"]);
+        assert_eq!(named(NOT_YET, NOT_HERE), ["--package conformance-b --lib"]);
+        assert_eq!(named(BROKEN, NOT_YET), [""; 0]);
     }
 }
