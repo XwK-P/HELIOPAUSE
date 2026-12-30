@@ -6,7 +6,7 @@ Nothing is installed, and nothing is sent anywhere.
 1. Unpack the whole zip: click it with the right button and choose "Extract All".
 2. Double click start-speed-test. Windows warns about it, because the program isn't signed:
    click "More info", then "Run anyway".
-3. Wait about six minutes and touch nothing. A text opens when it is done.
+3. Wait about ten minutes and touch nothing. A text opens when it is done.
 4. Send back heliopause-result.txt, or a picture of the text. To remove everything, delete the folder.
 
 HELIOPAUSE is free software under the GNU General Public License, version 3 or later.
