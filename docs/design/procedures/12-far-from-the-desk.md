@@ -88,9 +88,9 @@ runs on board
 
 given turn_interval: time = 30 d
 given longest_silence: time = 90 d
-given first_distance: length = 40 AU
-given second_distance: length = 58 AU
-given third_distance: length = 82 AU
+given first_distance: length = 36 AU
+given second_distance: length = 51 AU
+given third_distance: length = 73 AU
 given power_reserve: power = 3 W
 
 set radio.sender to on
@@ -164,11 +164,11 @@ As sentences (the script prints the whole):
  27    Send at step 2.
 ```
 
-- **The three distances** come from what an antenna of 64 m hears at each step (BEN 7.10: 43, 61 and 86 AU), less a twentieth. When the player builds another antenna, the planner offers the new ones.
+- **The three distances** come from what an antenna of 64 m hears at each step (BEN 7.10: 38, 54 and 77 AU), less a twentieth. When the player builds another antenna, the planner offers the new ones.
 - **At 4 bits a second one instrument can speak,** and the supplied orders keep the low-energy ion telescope. It says something all the way, and at the boundary it is the clearest. But near the end two or three thin regions look to it as if the probe were outside. Only the density of the gas tells them from the real thing, and only the plasma-wave receiver hears that. It is silent for decades, so these orders have switched it off long before. Its page on the Bench says what it is for.
 - **So whoever leaves the text as it is** gets a crossing read on one instrument, and perhaps in the wrong year (CAM 2.9). Whoever changes one word in line 19 keeps the other one. The lines about the power, 30 to 35, keep the ions too and want the same change. With one generator they act some seventy years after the launch. What comes after them the power unit does by itself (BEN 9.1): some years later it switches off the last instrument, and the sender only after that.
 - **No line of it can harm the probe.** It fires no engine and never switches the sender off. While it waits for a word from Earth it points there, goes on sending, and tries one radio after the other. So a dead second set, or a ground that was only silent for a while, costs it three months and not its life.
-- **It looks at how things stand.** Put aboard a probe that is already 70 AU out, the lines for the first two distances act at once, one after the other and with their alerts, and those for the third wait. If somebody changes only the first distance there, its lines act once more, and the probe goes on sending at step 3.
+- **It looks at how things stand.** Put aboard a probe that is already 60 AU out, the lines for the first two distances act at once, one after the other and with their alerts, and those for the third wait. If somebody changes only the first distance there, its lines act once more, and the probe goes on sending at step 3.
 
 **The ten decisions of the Long Shot** (CAM 2.9). Each can be made without the code view, and each has a default that a player accepts by going on. The last column says what brings it before them.
 
@@ -178,7 +178,7 @@ As sentences (the script prints the whole):
 | The distance of the pass | The aim point in the planner, sent as new orders | The distance that was planned at the start | The escape text alerts 150 days before Jupiter, 30 days before the second correction flies there |
 | At Jupiter | Nowhere. There is nothing to decide | It runs | Nothing planned. A caution does |
 | Turning the dish | The field "Turn interval" | Every 30 days | Nothing |
-| The data rate | The three fields "First distance" to "Third distance" | At 40, 58 and 82 AU | Its own alert, a year before each |
+| The data rate | The three fields "First distance" to "Third distance" | At 36, 51 and 73 AU | Its own alert, a year before each |
 | The antenna that can hear it | The Manifest (interface direction, 4.4) | Nothing. Nobody builds it by itself | The stop `out_of_reach`, 5 years before (12.7) |
 | Spares | The field "Longest silence", or the other radio set as new orders | The other set after 90 silent days, and again every 90 days until something is heard. The brain changes over by itself (BEN 9.3) | Its own alert, or the stop `silence` |
 | Which instruments stay on | The sentences "Switch off …" under the power | When 3 W are left over, all go off but the ions | Its own alert, at 6 W, a few years before |
@@ -186,6 +186,7 @@ As sentences (the script prints the whole):
 | The crossing year once more, and "Is this it?" | The Call "Crosses the edge", offered again with each warning (REC 2.1, 2.2) | It stands at the date that the estimate has then | The warning at the termination shock, and the one at each edge |
 
 - **A word from Earth** is whatever the receiver can hold on to: an order, or only the carrier of a station. The ground sends one by itself at every pass that is planned, so a probe that nobody tends hears the Earth as long as a station can reach it.
+- **Far out, a probe that hears nothing can't be heard either.** Its signal then comes from its own oscillator, which wanders too much for a narrow loop. From about 75 AU on an antenna of 64 m loses it, and from 104 AU on one of 70 m (BEN 7.10). So there the stop `silence` tells the player that something is wrong, and not the probe's own alert. It comes back when its other radio hears the Earth.
 - **An alert from the probe is as old as its light.** At 118 AU it is 16 h 21 min old, and what the player answers arrives as late again. So a decision of the late years is made in the orders beforehand and not in the hour.
 - **The sentences can be edited** from the Handover on (1.1), so in release 1 every row above is a field, a word in a sentence, or a mark in the planner.
 - **What the years will bring** is shown before the launch: the planner's strip of time has each of these lines at the date when it is expected to act, with its band.
