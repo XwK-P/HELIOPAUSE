@@ -597,7 +597,7 @@ def supplied(burn, heavier=1., D=1.10):
 
 
 # ---------------------------------------------------------------- base.longshot: the reference probe of CAM 2.9
-STATION = {'26 m, 1958': (46., 1000., 6.), '26 m, 1961': (53.7, 16., 6.), '64 m, 1975': (61.4, 20., .5), '70 m, 1995': (63.3, 20., .2)}   # [S] GNC-M16: gain dBi, noise K, carrier loop Hz
+STATION = {'26 m, 1964': (53.7, 55., 6.), '64 m, 1975': (61.4, 25., .5), '70 m, 1995': (63.3, 20., .2)}   # [S] GNC-M16: gain dBi, noise K, carrier loop Hz. The last two loops need a station that also sends
 
 
 def probe(generators=1, dish=2.74, wall=11., share=.25):
@@ -637,7 +637,7 @@ def firings(s, one=.215, limit=.8): return int(limit/(one*math.exp(2.576*s/100))
 def prices():
     """BEN-35 and the checks that copy it. For each kind a design with nothing switched off, and what counts as worse: figures that are better when small, then those that are better when large.
     Every number is moved by a tenth or by one step, up and down, every choice to each other name. Returns the number of moves and those that make nothing worse by 0.1%."""
-    far0 = lambda o, step: o.far(STATION['26 m, 1961'][0]-20*math.log10(2.295e9/BAND[o.d['band']]), 16., 6., step*o.d['slowest_rate'])/AU      # the station's dish loses with the band too
+    far0 = lambda o, step: o.far(STATION['26 m, 1964'][0]-20*math.log10(2.295e9/BAND[o.d['band']]), *STATION['26 m, 1964'][1:], step*o.d['slowest_rate'])/AU      # the station's dish loses with the band too
     lead = lambda d: {'free-gyros': 1, 'platform': 2, 'none': 0}[d['inertial_unit']]; rank = ['none', 'clock', 'speed-cutoff', 'computer']
     heat = {'al-2219': 420., 'steel-304l': 1150., 'ti-6al-4v': 670.}; ways = {'spinner': 1, 'six': 2, 'twelve': 3, 'sixteen': 4}
     lift = lambda d: math.radians(d['steering_angle'])*(d['vane_area']*20 if d['steering'] == 'jet-vanes' else 1.) if d['steering'] != 'none' else 0.
@@ -720,9 +720,9 @@ def tables():
             [('**Default**: an early satellite that spins', {}), ('Cells on `paddles`, vehicle on three axes', dict(mounting='paddles', pointing='three-axis')), ('`thick` cover glass', dict(cover_glass=500.)), ('3.0 m² of cells', dict(cell_area=3.)), ('Battery 300 Wh', dict(battery_energy=300.)), ('`silver-zinc`, 300 Wh', dict(battery='silver-zinc', battery_energy=300.)), ('No spare control box', dict(spares=0)),
              ('Four `lead-telluride`, no cells, no battery, 160 W', dict(cells='none', battery='none', generator='lead-telluride', generators=4, rated_power=160.)), ('One `silicon-germanium`, no cells, no battery, 160 W', dict(cells='none', battery='none', generator='silicon-germanium', generators=1, rated_power=160.)),
              ('Two `silicon-germanium`, 320 W', dict(cells='none', battery='none', generator='silicon-germanium', generators=2, rated_power=320.))])
-    far_ = lambda o: [n(o.far(*STATION['26 m, 1961'][:2], 6., None, 0.)/AU, 2) if o.d['band'] == '2300-mhz' else 'none', n(o.far(*STATION['70 m, 1995'], None, 0.)/AU, 1) if o.d['band'] == '2300-mhz' else 'none']
+    far_ = lambda o: [n(o.far(*STATION['26 m, 1964'][:2], 6., None, 0.)/AU, 2) if o.d['band'] == '2300-mhz' else 'none', n(o.far(*STATION['70 m, 1995'], None, 0.)/AU, 1) if o.d['band'] == '2300-mhz' else 'none']
     P = dict(band='2300-mhz', transmit_power=8., dish_diameter=2.74, carrier_share=.25, slowest_rate=2., coding='convolutional', transponder='fitted', spares=1)
-    changes('radio', radio, ['Gain, dBi', 'Beam, °', 'Reaches into 26 m of 1961, au', 'Into 70 m of 1995, au', 'Power, W', 'Mass, kg'], lambda o: [n(o.gain, 1), n(o.beam, 1)]+far_(o)+[n(o.pin, 1), n(o.mass, 1)],
+    changes('radio', radio, ['Gain, dBi', 'Beam, °', 'Reaches into 26 m of 1964, au', 'Into 70 m of 1995, au', 'Power, W', 'Mass, kg'], lambda o: [n(o.gain, 1), n(o.beam, 1)]+far_(o)+[n(o.pin, 1), n(o.mass, 1)],
             [('**Default**: a beacon of 1957', {}), ('Radio of the reference probe', P), ('Its carrier share 0.10', {**P, 'carrier_share': .1}), ('Its slowest step 16 bit/s', {**P, 'slowest_rate': 16.}), ('Its dish 1.20 m', {**P, 'dish_diameter': 1.2}), ('Its sender 20 W', {**P, 'transmit_power': 20.}), ('Without coding', {**P, 'coding': 'none'}), ('Without a spare', {**P, 'spares': 0})])
     changes('bus', bus, ['Frame, kg', 'Box walls, kg', 'Parts stand, krad', 'Inside, in sunlight and in long darkness, K', 'Power, W', 'Mass, kg'], lambda o: [n(o.frame, 1), n(o.box, 1), n(o.dose), n(o.warm)+' and '+n(o.dark), n(o.pin), n(o.mass, 1)],
             [('**Default**: a small satellite that spins', {}), ('`three-axis`', dict(pointing='three-axis')), ('Built for 250 kg', dict(rated_mass=250.)), ('`white-paint`', dict(finish='white-paint')), ('`polished-aluminum`', dict(finish='polished-aluminum')), ('`blankets`', dict(finish='blankets')), ('`blankets-shutters`', dict(finish='blankets-shutters')), ('Heaters 40 W', dict(heaters=40.)), ('Box walls 5 mm', dict(box_wall=5.)), ('Box walls 11 mm', dict(box_wall=11.)), ('`tolerant` parts', dict(electronics='tolerant')), ('`hardened` parts', dict(electronics='hardened')), ('Recorder for 4 Mbit', dict(data_store=4e6)), ('A cold spare of the logic', dict(spares=1))])

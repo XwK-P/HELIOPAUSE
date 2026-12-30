@@ -103,16 +103,16 @@ assembly   = "= 40 h + 8 h * sensor_count"
 | `transponder` | Answers for ranging | `none`, `fitted` | `none` | receiver | Sends back what it hears, so the ground can measure distance and speed (GNC-M15). 2 kg and 2 W |
 | `spares` | Spare | `none`, `cold` | `none` | sender, receiver | A second set, switched off |
 
-| Change | Gain, dBi | Beam, ° | Reaches into 26 m of 1961, au | Into 70 m of 1995, au | Power, W | Mass, kg | Work, h |
+| Change | Gain, dBi | Beam, ° | Reaches into 26 m of 1964, au | Into 70 m of 1995, au | Power, W | Mass, kg | Work, h |
 |---|---|---|---|---|---|---|---|
 | **Default**: a beacon of 1957 | 0.0 | 360.0 | none | none | 9.1 | 10.1 | 296 |
-| Radio of the reference probe | 34.2 | 3.3 | 14.02 | 207.4 | 42.7 | 34.7 | 1,659 |
-| Its carrier share 0.10 | 34.2 | 3.3 | 8.87 | 131.2 | 42.7 | 34.7 | 1,659 |
-| Its slowest step 16 bit/s | 34.2 | 3.3 | 14.02 | 75.3 | 42.7 | 34.7 | 1,659 |
-| Its dish 1.20 m | 27.0 | 7.6 | 6.14 | 90.8 | 42.7 | 23.2 | 1,113 |
-| Its sender 20 W | 34.2 | 3.3 | 22.16 | 327.9 | 90.7 | 42.8 | 1,725 |
-| Without coding | 34.2 | 3.3 | 14.02 | 99.6 | 42.7 | 34.3 | 1,599 |
-| Without a spare | 34.2 | 3.3 | 14.02 | 207.4 | 42.7 | 28.9 | 1,232 |
+| Radio of the reference probe | 34.2 | 3.3 | 7.56 | 207.4 | 42.7 | 34.7 | 1,659 |
+| Its carrier share 0.10 | 34.2 | 3.3 | 4.78 | 131.2 | 42.7 | 34.7 | 1,659 |
+| Its slowest step 16 bit/s | 34.2 | 3.3 | 7.56 | 75.3 | 42.7 | 34.7 | 1,659 |
+| Its dish 1.20 m | 27.0 | 7.6 | 3.31 | 90.8 | 42.7 | 23.2 | 1,113 |
+| Its sender 20 W | 34.2 | 3.3 | 11.95 | 327.9 | 90.7 | 42.8 | 1,725 |
+| Without coding | 34.2 | 3.3 | 7.56 | 99.6 | 42.7 | 34.3 | 1,599 |
+| Without a spare | 34.2 | 3.3 | 7.56 | 207.4 | 42.7 | 28.9 | 1,232 |
 
 | Figure | Formula |
 |---|---|
