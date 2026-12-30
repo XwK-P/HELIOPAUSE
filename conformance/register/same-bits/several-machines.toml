@@ -73,7 +73,18 @@ unit     = ""
 source   = "docs/tech/07, acceptance checks"
 venue    = "component test"
 state    = "passing"
-note     = "A recorded hash stops nothing yet, so somebody has to be told that a flight is no longer as recorded."
+note     = "At night and by hand a recorded hash stops nothing, so somebody has to be told that a flight is no longer as recorded."
+
+[[check]]
+id       = "TST-07"
+quantity = "changes that the merge job judges wrongly by the recorded results, or whose new ones it records wrongly"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/07, section 3"
+venue    = "component test"
+state    = "target"
+note     = "The merge job refuses a change that alters a recorded result without saying so. What it records then goes into a protected file unread, so names and hashes that are none, a flight in two pieces, and a new flight from a change that can't have one are refused too."
 
 [[check]]
 id       = "TST-07"

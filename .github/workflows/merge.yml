@@ -3,6 +3,7 @@
 #     -f 'inputs[change]=41' -f 'inputs[commit]=<the full id of the commit that was reviewed>'
 # and, for a protected path, -f 'inputs[technical-director]=<where the technical director agreed, as a link>',
 # and, if a commit carries somebody's own address, -f 'inputs[owner]=<where that person agreed to it, as a link>'.
+# A change that alters recorded results on purpose has the label "alters results" on its pull request.
 name: Merge
 run-name: "Merge #${{ inputs.change }}"
 on:
@@ -49,6 +50,7 @@ jobs:
       main: ${{ steps.make.outputs.main }}
       commit: ${{ steps.make.outputs.commit }}
       checks: ${{ steps.make.outputs.checks }}
+      alters: ${{ steps.make.outputs.alters }}
       state: ${{ steps.make.outputs.state }}
       why: ${{ steps.make.outputs.why }}
     steps:
@@ -80,10 +82,13 @@ jobs:
           [[ $AGREED =~ $link && $OWNER =~ $link ]] || refuse error "Name a link to where somebody agreed, and nothing else"
           now=$(jq -r '[.state, .base.ref, .head.sha] | join(" ")' pull.json)
           [[ $now == "open $ONTO $HEAD" ]] || refuse error "Asked for one that is open $ONTO ${HEAD:0:7}, and #$CHANGE is ${now::-33}"
+          alters=$(jq -r '[.labels[].name] | index("alters results") // empty | "yes"' pull.json)
+          echo "alters=$alters" >> "$GITHUB_OUTPUT"
           {
             jq -r '"\(.title) (#\(.number))\n"' pull.json
             echo "Reviewed: $HEAD"
             echo "Tested with main at: $(git rev-parse HEAD)"
+            [[ -z $alters ]] || echo "It is labeled as altering results"
             [[ -z $AGREED ]] || echo "The technical director agreed: $AGREED"
             [[ -z $OWNER ]] || echo "The owner of an address in it agreed: $OWNER"
             echo "Run: $RUN"
@@ -200,7 +205,7 @@ jobs:
     needs: [make, linux, arm, slow]
     if: always() && needs.make.result == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
     outputs:
@@ -220,6 +225,7 @@ jobs:
         env:
           MAIN: ${{ needs.make.outputs.main }}
           COMMIT: ${{ needs.make.outputs.commit }}
+          ALTERS: ${{ needs.make.outputs.alters }}
           TESTED: ${{ needs.linux.result }} ${{ needs.arm.result }} ${{ needs.slow.result }}
         run: |
           refuse() { printf 'state=%s\nwhy=%s\n' "$1" "$(head -n 1 <<< "$2" | cut -c 1-130)" >> "$GITHUB_OUTPUT"; sed 's/^/| /' <<< "$2"; exit 1; }
@@ -255,10 +261,24 @@ jobs:
               [[ -z $failed ]] || refuse failure "$failed"
               refuse error "The flights of Linux and ARM couldn't be compared. Ask again"
             fi
+            recorded=0
+            says=(${ALTERS:+--alters-results})
+            git diff --quiet "$MAIN" "$COMMIT" -- conformance/same-bits || says+=(--new-flights)
+            cargo run --quiet --locked --package conformance-same-bits -- settle sheets "$RUNNER_TEMP/next" "${says[@]}" linux arm > recorded.txt 2>&1 || recorded=$?
+            sed 's/^/| /' recorded.txt
+            if grep -q '^Alters ' recorded.txt; then
+              # How far each one moved, for whoever reads the change: main flies them here too.
+              .github/moved.sh 2>&1 | sed 's/^/| /' || echo "Nobody could work out how far they moved"
+            fi
+            case $recorded in
+              0) ;;
+              1) refuse failure "$(cat recorded.txt)" ;;
+              *) refuse error "The flights couldn't be held against the recorded results. Ask again" ;;
+            esac
             results+=("$PWD/out/conformance/results.json")
             cargo xtask --in "$RUNNER_TEMP/next" settle "${results[@]}" 2> problems.txt || refuse failure "$(cat problems.txt)"
           fi
-          git -C "$RUNNER_TEMP/next" diff --no-ext-diff --no-color "$COMMIT" -- conformance/register | tee settled.diff
+          git -C "$RUNNER_TEMP/next" diff --no-ext-diff --no-color "$COMMIT" -- conformance/register baselines/flights.toml | tee settled.diff
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: settled
@@ -304,29 +324,42 @@ jobs:
         env:
           MAIN: ${{ needs.make.outputs.main }}
           COMMIT: ${{ needs.make.outputs.commit }}
+          ALTERS: ${{ needs.make.outputs.alters }}
+          LC_ALL: C # or grep passes over a line with a byte that is no text
         run: |
           say() { .github/say.sh "$HEAD" "$1" "$2"; exit 1; }
           [[ $(git rev-parse "refs/remotes/origin/$ONTO") == "$MAIN" ]] || say error "$ONTO moved meanwhile. Ask again"
           git fetch handed/candidate/candidate.bundle refs/heads/candidate
-          # Whatever another job says, main gets the merge of the two and new states of checks, and nothing else.
+          # Whatever another job says, main gets the merge of the two, new states of checks and new recorded results, and
+          # nothing else.
           made=$(git log -1 --format='%P %T' "$COMMIT")
           [[ $made == "$MAIN $HEAD $(git merge-tree --write-tree "$MAIN" "$HEAD")" ]] || say error "What was tested isn't the merge that was asked for"
           next=$COMMIT
           if [[ -s handed/settled/settled.diff ]]; then
             git read-tree "$COMMIT"
             git apply --cached handed/settled/settled.diff
-            others=$(git diff --cached --raw "$COMMIT" | grep -vP '^:100644 100644 \w+ \w+ M\tconformance/register/(?!(.*/)?Cargo\.)[\w/-]+\.toml$' || true)
-            lines=$(git diff --cached --text --no-ext-diff --no-color --unified=0 "$COMMIT" | tr '\0' '?' | grep '^[-+]' | grep -vE '^(--- a|\+\+\+ b)/' || true)
+            others=$(git diff --cached --raw "$COMMIT" | grep -vP '^:100644 100644 \w+ \w+ M\t(baselines/flights\.toml|conformance/register/(?!(.*/)?Cargo\.)[\w/-]+\.toml)$' || true)
+            # The head of each file ends where its first piece begins, whatever the lines in it say.
+            changed() { git diff --cached --text --no-ext-diff --no-color --unified=0 "$COMMIT" -- "$1" | tr '\0' '?' | awk '/^diff /{head=1} /^@@ /{head=0} !head' | grep "^[$2]" || true; }
+            lines=$(changed conformance/register -+)
             # A new line is an old one with another state, and only an error goes for good.
             state='(state *= *)"[a-z]+"( *(#.*)?)'
             others+=$(grep -vE "^(\+|-$state\$|-error *=)" <<< "$lines" || true)
             [[ -z $others && $(sed -nE "s/^-$state\$/+\1\"passing\"\2/p" <<< "$lines") == "$(grep '^+' <<< "$lines")" ]] ||
               say error "The new states of checks change something else too"
-            next=$(git commit-tree "$(git write-tree)" -p "$COMMIT" -m "Set to passing what passed for the first time with #$CHANGE")
+            # Of a flight its name and its fingerprints, and one line that says who flew them.
+            print='(all|content|hash) = "[0-9a-f]{16}"'
+            flights=$(changed baselines + | grep -vE "^\+(\"[A-Za-z0-9 ,:_-]{1,80}\" = \{ $print(, $print)* \}|# From arm, linux at commit [0-9a-f]{40}\.)\$" || true)
+            [[ -z $flights ]] || say error "The recorded results hold something else too"
+            words=()
+            git diff --cached --quiet "$COMMIT" -- conformance/register || words+=(-m "Set to passing what passed for the first time with #$CHANGE")
+            git diff --cached --quiet "$COMMIT" -- baselines || words+=(-m "Record the results of #$CHANGE")
+            next=$(git commit-tree "$(git write-tree)" -p "$COMMIT" "${words[@]}")
             git show --stat "$next"
           fi
-          now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] | join(" ")')
-          [[ $now == "open $ONTO $HEAD" ]] || say error "The pull request was closed or changed during the test"
+          now=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$CHANGE" --jq '[.state, .base.ref, .head.sha] + [.labels[].name | select(. == "alters results")] | join(" ")')
+          [[ $now == "open $ONTO $HEAD"* ]] || say error "The pull request was closed or changed during the test"
+          [[ -z $ALTERS || $now == *" alters results" ]] || say error "The label was taken away during the test. Ask again"
           # GitHub takes a status only for a commit that it has.
           git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID" || say error "GitHub refused the merge. The run says why"
           trap 'git push origin --delete "refs/heads/merge-job/$GITHUB_RUN_ID" || true' EXIT

@@ -50,8 +50,14 @@ Without `SAME_BITS` the check says that this machine alone can't measure it, and
 
 ## Recorded hashes
 
-[`baselines/flights.toml`](../../baselines/README.md) has what all machines agreed on. If a hash isn't as recorded, the check says so and passes all the same: how many, and the first five by name. `record` writes them again and wants the sheets of all four machines.
+[`baselines/flights.toml`](../../baselines/README.md) has what the machines agreed on. If a hash isn't as recorded, TST-07 says so and passes all the same: how many, and the first five by name. The merge job is stricter (`settle`): it refuses a change that alters a recorded result, unless its pull request has the label "alters results", and then records the new one. New flights it records without a label, if the change touches this package, because they can come from nowhere else. `record` does it by hand and wants the sheets of all four machines.
+
+Three things need the label though nobody would think of it:
+
+- **A new or renamed field** of the World or of what is shown. The sheets of the firings hold every number by its name.
+- **Another question about the sky, a firing or a function.** Only the probe's flights record what was asked (`content`).
+- **The first change after one to `fingerprint` or `of`,** which make the recorded hashes. The merge job judges a change with the program of `main`, so such a change goes in as if nothing had happened, and the next one finds nothing as recorded. Follow it at once with a small change outside `docs/` that has the label.
 
 ## Adding a flight
 
-Put its scenario into `flights/`, with its start in numbers and a `[[check]]`, and a line into the table in `src/flights.rs`. A new function of `helio-math` gets a line in `src/maths.rs`. Until then every sheet names it as one that nobody tries, if it stands in the `lib.rs` of `helio-math`. Nobody looks for new ones in its other files.
+Put its scenario into `flights/`, with its start in numbers and a `[[check]]`, and a line into the table in `src/flights.rs`. Its name has at most 80 letters, digits, spaces and the signs `,`, `:`, `_` and `-`, because it is recorded. A new function of `helio-math` gets a line in `src/maths.rs`. Until then every sheet names it as one that nobody tries, if it stands in the `lib.rs` of `helio-math`. Nobody looks for new ones in its other files.

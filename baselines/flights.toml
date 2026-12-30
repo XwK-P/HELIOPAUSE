@@ -1,4 +1,4 @@
-# What every machine agreed on, written by: cargo run --release --package conformance-same-bits -- record <folder>
+# What the machines agreed on, written by the merge job, or by: cargo run --release --package conformance-same-bits -- record <folder>
 # hash is that of the World at the end of a flight, as `helio run` prints it, and all is the fingerprint of every answer of
 # the flight. content is that of its file and of what was asked, so with another content the flight itself is another one.
 # From arm, linux, mac, windows at commit 27fb691da928ccc56a312a7f0c389e1be7fcf4cd.
