@@ -75,6 +75,11 @@ branch = "claude/project-thread-835q00"
 since = 2026-12-30
 
 [[running]]
+id = "ground/doc-crew"  # in a thread of its own
+branch = "claude/project-thread-a35dt2"
+since = 2026-12-30
+
+[[running]]
 id = "orbit/inputs"  # in the simulation thread, begun because nothing for the Stand can start yet
 branch = "claude/project-thread-uu4ci9"
 since = 2026-12-30
