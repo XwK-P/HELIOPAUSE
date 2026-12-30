@@ -85,7 +85,7 @@ AGAINST = {
     # Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook.
     # Or by us, with one of our own models.
     "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V30.4, PRP-V32, "
-             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
+             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V33.9, PRP-V33.10, PRP-V34, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
              "AER-V21.3, AER-V37, AER-V49, GNC-V10a, GNC-V25, GNC-V30, THP-V14, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
              "SWX-V8 to V11, SWX-V14, SWX-V16, SRF-V5d, SRF-V5e, SRF-V7, SRF-V10a, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, "
              "FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14, MBR-V1, MBR-V3, MBR-V4.7, MBR-V5.7, MBR-V7, APO-V3e, FIR-V4",
@@ -119,6 +119,7 @@ ROW_WORDS = {
     "PRP-V13.2": "Nuclear engine, NERVA flight design", "PRP-V13.4": "Nuclear engine start", "PRP-V24.3": "Mach disk position",
     "PRP-V30.4": "Air absorption", "PRP-V33.2": "RP-1 file against reference models", "PRP-V33.3": "90% peroxide file",
     "PRP-V33.5": "Peroxide files", "PRP-V33.7": "Latent heat", "PRP-V33.8": "Files of oxygen",
+    "PRP-V33.9": "Files of nitrogen tetroxide", "PRP-V33.10": "Latent heat of nitrogen tetroxide",
     "PRP-V35.4": "Turbopump mass", "PRP-V35.5": "The same rule", "PRP-V35.6": "Share of the turbopumps", "STR-V10.1": "Bending mode 3",
     "AER-V20.1": "Stardust: peak load", "AER-V21.2": "Apollo 11: peak heating", "AER-V21.3": "Apollo 11: total heat",
     "SUB-V5.5": "Mercury-Redstone 2", "SUB-V5.6": "Mercury-Redstone 2", "MBR-V2.2": "CRS-12 speed", "MBR-V2.3": "CRS-11, CRS-12 altitude",

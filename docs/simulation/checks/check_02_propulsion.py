@@ -225,13 +225,25 @@ class Table:
         return bool(np.all((np.asarray(mr) >= s.lo[0]) & (np.asarray(mr) <= s.hi[0])))
 
 
+ORACLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'oracles')
+
+
+def orbit_rows(name):
+    """Rows of a comparison table in oracles/orbit, numbers as numbers."""
+    with open(os.path.join(ORACLES, 'orbit', name), encoding='utf-8') as f: rows = [l.strip().split(',') for l in f if l[0] != '#']
+    def value(x):
+        try: return float(x)
+        except ValueError: return x
+    return [{k: value(x) for k, x in zip(rows[0], w)} for w in rows[1:]]
+
+
 class File:
-    """A table the game reads, in oracles/stand: evenly spaced axes, blocks of columns, last axis fastest. Read with the same cubic."""
+    """A table the game reads, in oracles/: evenly spaced axes, blocks of columns, last axis fastest. Read with the same cubic."""
     LOG = ('vapor_pressure_Pa', 'viscosity_Pa_s')             # read through their logarithms
 
-    def __init__(s, name):
+    def __init__(s, name, folder='stand'):
         s.ax, s.col, s.v = [], {}, {}; k = None
-        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'oracles', 'stand')
+        root = os.path.join(ORACLES, folder)
         for l in open(os.path.join(root, name), encoding='utf-8'):
             w = l.strip().split(',')
             if l[0] == '#': continue
@@ -471,8 +483,14 @@ def bates(Do, Di, L, N, At, rho, a, n, cs, dt=.05, steps=6000):
 
 
 SEQ = {  # cycle: main valve open time, turbine valve start, turbine ramp, starter power, starter duration, spool time (s, fractions)
-    'gas generator': (.4, .3, .5, .25, 1.0, .35), 'expander': (.5, .2, 2.0, .06, 3.0, .40), 'oxidizer-rich staged': (.5, .5, 1.5, .25, 1.0, .90),
+    'gas generator': (.4, .3, .5, .25, 1.0, .35), 'expander': (.5, 1.4, .2, .02, 3.0, .25), 'oxidizer-rich staged': (.5, .5, 1.5, .25, 1.0, .90),
     'fuel-rich staged': (.7, .7, 3.0, .20, 1.5, .90), 'full flow': (.5, .5, 1.5, .25, 1.0, .60)}
+STOP = {'expander': (.05, .11)}                               # main valve starts to close, and is shut; .3 and .7 s for the others. The turbine valve takes .25 s
+
+
+def stopping(cycle):
+    a, b = STOP.get(cycle, (.3, .7))
+    return lambda t: (max(0., 1-max(0., t-a)/(b-a)) if t < b else 0., max(0., 1-t/.25))
 
 
 # ---------------------------------------------------------------- PRP-M19: nuclear engine start and decay heat
@@ -506,7 +524,7 @@ def ntr_start(dt, TT, HH, Tr=2700., ramp=80., t_end=60., Mc=3.6e-3, dTf=200.):
 RHE, CPHE, BHE = 2077.1, 5193., 2.95e-3     # helium: gas constant, heat capacity, co-volume m3/kg (CoolProp gives 0.00284 to 0.00300 from 100 to 350 K, up to 400 bar)
 O2 = dict(rho=1141., cl=1699., cpv=920., Rv=259.8, Z=.968, hfg=213.05e3, T0=90.19, Tsat=lambda p: 1/(1/90.19-259.8/213053.8*np.log(p/101325)), psat=lambda T: psat_o2(T))
 H2 = dict(rho=70.8, cl=9700., cpv=12000., Rv=4124.2, Z=.905, hfg=446.1e3, T0=20.27, Tsat=lambda p: float(np.interp(np.log(p), np.log(PH2[:, 1]), PH2[:, 0])), psat=lambda T: float(np.exp(np.interp(T, PH2[:, 0], np.log(PH2[:, 1])))))
-FREE, THRUST = (5., 20., 2., .2), (30., 100., 10., .5)      # surface coefficients h_i, h_s, h_b in W/m2/K and wall-heat share f_s
+FREE, REST, THRUST = (5., 20., 2., .2), (30., 100., 2., .3), (30., 100., 10., .5)      # surface coefficients h_i, h_s, h_b in W/m2/K and wall-heat share f_s
 
 
 class Tank:
@@ -1290,6 +1308,14 @@ def file_checks(gp):
     for n, rows in SURVEY.items():
         for t, *v in rows:
             for c, x, lim in zip(COL, v, (.005, .02, .005, .05, .09, .07)): check('PRP-V33', f"{n} at {t:g} K, {c.split('_')[0]} {c.split('_')[1] if c[0] in 'vlh' and c[:3] != 'vis' else ''}".strip()+', survey', q(n, c, t), x, lim, 'C')
+    st = {k: File(f'liquids/{k}.csv', 'orbit') for k in ('tetroxide', 'hydrazine', 'mmh', 'udmh', 'aerozine50')}
+    for (n, t), v in STORABLE.items():
+        f_ = st[n]('liquid', t)
+        for c, x, lim in zip(COL, v, (.005, .10, .05, .05, .02, .07)):
+            if x: check('PRP-V33', f"{n} at {t:g} K, {c.split('_')[0]} {c.split('_')[1] if c[0] in 'vlh' and c[:3] != 'vis' else ''}".strip()+', RocketProps', f_[c][0], x, lim, 'C', fit=True)
+    # latent heat of nitrogen tetroxide from heats of formation, kJ/mol: N2O4 gas, NO2, N2O4 liquid; and the equilibrium constant, bar (JANAF tables)
+    for t, g1, g2, l1, kp in ((300., 9.060, 33.083, -19.463, 10**(2*8.944*-1+17.122)), (350., 8.673, 32.768, (-19.463-13.139)/2, 10**(2*8.125*-1+16.902))):
+        f_ = st['tetroxide']('liquid', t); a_ = np.sqrt(kp/(kp+4*f_['vapor_pressure_Pa'][0]/1e5)); check('PRP-V33', f'tetroxide at {t:g} K, latent heat from heats of formation, {100*a_:.0f}% split', f_['latent_heat_J_kg'][0]/1e3, ((1-a_)*g1+2*a_*g2-l1)/.092011, .05, 'C', 'kJ/kg', fit=True)
     F5 = (('oxygen', 90.188, (9.445, -.637, .226), 154.60, 213.1, .316), ('hydrogen', 20.271, (6.006, 1.054, .929), 32.938, 446.1, .230), ('methane', 111.667, (9.178, -.502, 1.036), 190.564, 510.8, .332), ('nitrogen', 77.355, (9.1, -.681, 1.206), 126.192, 199.2, .354))
     for n, t1, c, tc, h1, m in F5:
         ax = L[n].ax[0]; t = np.linspace(ax[2], ax[3], 4*ax[0]); v = L[n]('liquid', t); p = 101325*np.exp(np.dot(c, [(1-t1/t)**k for k in (1, 2, 3)]))
@@ -1309,6 +1335,12 @@ def file_checks(gp):
     check('PRP-V34', 'file, worst c* of 13 strengths against a gas that keeps its composition', np.abs(v['cstar_m_s']/c_-1).max(), 0, .005, 'A')
 
 
+STORABLE = {  # RocketProps 0.1.10 [64]: density, vapor pressure, latent heat, heat capacity, conductivity, viscosity. None: README.md of the tables says why the two differ
+    ('tetroxide', 280.): (1471.8, 49341, None, 1529.2, .13832, 4.9583e-4), ('tetroxide', 340.): (1326.3, 7.0321e5, None, 1786.4, .10111, 2.3450e-4),
+    ('hydrazine', 280.): (1021.4, 585.5, 1.3749e6, 3058.0, None, 1.2811e-3), ('hydrazine', 340.): (968.23, 16203, 1.2854e6, 3209.5, None, 5.1397e-4),
+    ('mmh', 280.): (892.08, 2247.2, 8.9184e5, 2911.9, .2513, 1.1151e-3), ('mmh', 340.): (834.31, 47087, 8.2007e5, 2996.3, .23669, 4.0966e-4),
+    ('udmh', 280.): (803.3, 9009.2, 5.9551e5, 2736.0, .16461, 6.9795e-4), ('udmh', 340.): (741.56, 1.1838e5, 5.3344e5, 2959.2, .13833, 3.0503e-4),
+    ('aerozine50', 280.): (915.28, 9090.9, None, 3008.8, .28884, 1.1401e-3), ('aerozine50', 340.): (860.11, 91684, None, 3189.1, .2743, 4.6894e-4)}
 MIXED = lambda c: 4184*np.interp(100*c, (70, 75, 90, 95, 98, 100), (9., 8.15, 4.3, 2.4, 1., 0))
 
 
@@ -1529,9 +1561,9 @@ def main():
         sch = lambda t: (min(1., max(0., t/tm)), min(1., max(0., (t-t0)/tr))); o_ = {}
         for dt in (.01, .001):
             t, m = engine_run(sch, 12., dt, tau, start=(ps_, td), mmin=.05); o_[dt] = (t[np.argmax(m > .9)], m[-1], m.sum()*dt)
-        off = lambda t: (max(0., 1-max(0., t-.3)/.4) if t < .7 else 0., max(0., 1-t/.25)); t, m = engine_run(off, 4., .01, tau, y0=1.)
+        t, m = engine_run(stopping(nm), 4., .001, tau, y0=1.); stop = m.sum()*.001
         dry = engine_run(sch, 12., .01, tau, mmin=.05)[1][-1]; tall = engine_run(sch, 12., .01, tau, mmin=.05, pin_now=.06)[1][-1]; print(f"  {nm}: thrust after 12 s without the starter {dry:.2f}, and with 6% of rated pc at the inlet {tall:.2f}")
-        print(f"  {nm}: time to 90% {o_[.01][0]:.2f} s, steady {o_[.01][1]:.4f}, shutdown impulse {m.sum()*.01:.2f} s of full thrust")
+        print(f"  {nm}: time to 90% {o_[.01][0]:.2f} s, steady {o_[.01][1]:.4f}, shutdown impulse {stop:.3f} s of full thrust")
         check('PRP-V8', f'12 s impulse, 10 ms vs 1 ms, {nm}'[:46], o_[.01][2], o_[.001][2], .005, 'A')
     for ut in (.7, .5, .3):
         t, m = engine_run(lambda t: (1., 1. if t < 2 else ut), 12., .01, .35, y0=1.); print(f"  turbine valve 100->{100*ut:.0f}%: steady flow {m[-1]:.3f}, 63% of the change in {t[np.argmax(m < 1-.63*(1-m[-1]))]-2:.2f} s")
@@ -1541,6 +1573,24 @@ def main():
             st, over = throttle_step(tau, a_, b_); r_.append(f"{100*a_:.0f}->{100*b_:.0f}% settles to 5% of the step in {st:.1f} s, overshoot {100*over:.0f}%")
         print(f"  throttle controller, spool time {tau} s: "+'; '.join(r_))
     t, m = engine_run(lambda t: (1., 1.), 12., .01, .35, y0=1., pin_now=.08); print(f"  inlet pressure up by 5% of rated pc: flow {m[-1]:.4f}")
+
+    head('PRP-V16 RL10A-3-3A: start and shutdown')
+    tm, t0, tr, ps_, td, tau = SEQ['expander']; T_ = np.arange(0, 4.0005, .01); runs = {}
+    t, m = engine_run(lambda t: (min(1., t/tm), min(1., max(0., (t-t0)/tr))), 4., .001, tau, start=(ps_, td), mmin=.05); m = np.interp(T_-.3, t, m, left=0.)      # first thrust .3 s after the command
+    for w in orbit_rows('rl10_transients.csv'): runs.setdefault(w['run'], []).append((w['time_s'], w['chamber_pressure_kPa']))
+    for nm, pts in runs.items():
+        q, p = np.array(pts).T; p = p/p[-1] if nm[:5] == 'start' else p/p[0]
+        if nm[:5] == 'start':
+            seen = np.interp(T_, q, p); t90 = [T_[np.argmax(v > .9)] for v in (m, seen)]; end = q[-1]; imp = [np.trapezoid(v[T_ <= end+1e-9], T_[T_ <= end+1e-9]) for v in (m, seen)]; fit = nm != 'start / in space / again'      # all six curves were in view when the times were chosen
+            print(f"  {nm}: 42% of the pressure after {T_[np.argmax(m > .42)]:.2f} s, measured {T_[np.argmax(seen > .42)]:.2f}; impulse to {end:.0f} s {imp[0]:.2f}, measured {imp[1]:.2f} s of full thrust")
+            check('PRP-V16', f'{nm}, time to 90%', *t90, .10, 'C', 's', fit=fit); check('PRP-V16', f'{nm}, impulse', *imp, .10, 'C', 's', fit=fit)
+        else:
+            t, g_ = engine_run(stopping('expander'), 2., .001, tau, y0=1.); check('PRP-V16', f'{nm}, impulse after cutoff', g_.sum()*.001, np.trapezoid(p, q), .10, 'C', 's', fit=True)
+            print(f"  {nm}: half the pressure after {t[np.argmax(g_ < .5)]:.3f} s, measured {np.interp(-.5, -p, q):.3f}; 10% after {t[np.argmax(g_ < .1)]:.3f} s, measured {np.interp(-.1, -p, q):.3f}")
+
+    nine = orbit_rows('rl10_start_times.csv'); t42 = T_[np.argmax(m > .42)]; seen = np.array([w['measured_s'] for w in nine])
+    check('PRP-V16', 'nine starts, mean time to 42%', t42, seen.mean(), .10, 'C', 's', fit=True)
+    print('  each of them: '+', '.join(f"{w['start']} {100*(t42/w['measured_s']-1):+.0f}%" for w in nine))
 
     head('PRP-V15 chug limit against the RocketIsp curve fit; acoustics; pump suction')
     for z in (.5, 1., 2., 4.):
@@ -1624,6 +1674,23 @@ def main():
     # stratified and well mixed hydrogen
     for fill, c_, nm in ((.9, FREE, 'free fall'), (.9, (30., 500., 500., 0.), 'mixer on'), (.25, FREE, 'free fall')):
         t_ = Tank(100., 10., H2, fill*100*70.8, 20.36, 1.0e5); p0_ = t_.look(t_.y)[2]; a_ = t_.coast(60*86400., c_, 20., 180., pstop=1.72e5); print(f"  LH2 tank 100 m3, fill {fill}, 200 W, {nm}: {p0_/1e5:.2f} to 1.72 bar in {a_[0]/86400:.2f} days, layer {t_.y[3]-t_.y[5]:.2f} K above the bulk, {a_[2]} steps")
+    head('PRP-V18 closed hydrogen tank at rest, NASA 1991 and 1992')
+    def oblate(a, b, f):
+        """Ellipsoid with two half axes a and an upright one b, share f of it liquid: free surface, and the share of the wall that is wet."""
+        s = [x.real for x in np.roots((-2, 3, 0, -f)) if abs(x.imag) < 1e-9 and -1e-9 <= x.real <= 1+1e-9][0]; z = np.linspace(-1, 1, 20001); w = np.sqrt((1-z*z)*b*b+a*a*z*z)
+        return np.pi*a*a*(1-(2*s-1)**2), np.trapezoid(np.where(z <= 2*s-1, w, 0), z)/np.trapezoid(w, z)
+
+    def closed(q, fill, p0):
+        A, wet = oblate(1.1, 1.1/1.2, fill/100); return Tank(4.89, A, H2, fill/100*4.89*70.6, H2['Tsat'](p0), p0), dict(Qu=(1-wet)*q*14., Ql=wet*q*14.)
+    for w in orbit_rows('hydrogen_tank_rates.csv'):
+        q, fill, a_, b_ = (w[k] for k in ('heat_W_m2', 'liquid_percent', 'from_kPa', 'to_kPa')); r_ = []
+        for c_ in (REST, THRUST):
+            t_, Q_ = closed(q, fill, 103.4e3); t_.coast(1e7, c_, pstop=1e3*a_, **Q_); r_.append((b_-a_)/(t_.coast(1e7, c_, pstop=1e3*b_, **Q_)[0]/3600))
+        check('PRP-V18', f'{fill:.0f}% full, {q} W/m2, steady rise', r_[0], w['measured_kPa_h'], .20, 'C', 'kPa/h', fit=True); print(f"    with the coefficients under thrust {r_[1]:.3f} kPa/h, {100*(r_[1]/w['measured_kPa_h']-1):+.0f}%; one temperature for all {100*(w['uniform_kPa_h']/w['measured_kPa_h']-1):+.0f}%")
+    seen = {}
+    for w in orbit_rows('hydrogen_tank.csv'): seen.setdefault((w['heat_W_m2'], w['liquid_percent']), []).append((w['time_h'], w['pressure_kPa']))
+    for (q, fill), pts in seen.items():
+        t_, Q_ = closed(q, fill, 1e3*pts[0][1]); t_.coast(3600*pts[-1][0], REST, **Q_); p = t_.look(t_.y)[2]/1e3; print(f"  {fill:.0f}% full, {q} W/m2: after {pts[-1][0]:g} h {p:.1f} kPa, measured {pts[-1][1]:.1f}; the rise is {100*((p-pts[0][1])/(pts[-1][1]-pts[0][1])-1):+.0f}%")
     head('PRP-V22 helium bottle and blowdown')
     for hA, mw, nm in ((0., 0., 'no heat from the wall'), (200., 150., 'wall 150 kg, 200 W/K')):
         u_, m_, T_ = bottle(1.2, 300e5, 293., 20e5, mw, hA=hA); print(f"  bottle 1.2 m3, 300 to 20 bar at 0.4 kg/s, {nm}: {u_:.1f} of {u_+m_:.1f} kg usable ({100*u_/(u_+m_):.0f}%), gas ends at {T_:.0f} K")
