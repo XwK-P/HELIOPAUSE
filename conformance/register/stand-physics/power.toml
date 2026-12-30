@@ -1,0 +1,209 @@
+# PRP-M5, M6 and M9: pumps, turbine, the pressures between them and the least injector drop, against engines that ran.
+# Measured by conformance/stand-physics, engine/power.rs.
+
+[[check]]
+id       = "PRP-V37"
+quantity = "power of an oxygen pump over flow by pressure rise by efficiency"
+expected = 1
+within_percent = 0.1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "power of a fuel pump over flow by pressure rise by efficiency"
+expected = 1
+within_percent = 0.1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V6"
+quantity = "pump power of the F-1"
+expected = 52300
+within_percent = 10
+unit     = "hp"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "NASA SP-8107, table II: 30,200 for the oxygen pump and 22,100 for the fuel pump."
+
+[[check]]
+id       = "PRP-V6"
+quantity = "turbine flow of the F-1"
+expected = 171.8
+within_percent = 15
+unit     = "lb/s"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "From NASA SP-8107, table III."
+
+[[check]]
+id       = "PRP-V6"
+quantity = "power of the J-2's fuel pump"
+expected = 7977
+within_percent = 10
+unit     = "hp"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "From NASA SP-8107, table III."
+
+[[check]]
+id       = "PRP-V6"
+quantity = "power of the J-2's oxygen pump"
+expected = 2358
+within_percent = 10
+unit     = "hp"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "From NASA SP-8107, table III."
+
+[[check]]
+id       = "PRP-V6"
+quantity = "pump power of the Redstone A-7"
+expected = 738
+within_percent = 10
+unit     = "hp"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "NASA SP-8107, table II: 320 for the oxygen pump and 418 for the fuel pump."
+
+[[check]]
+id       = "PRP-V6"
+quantity = "turbine flow of the Redstone A-7 at its published power"
+expected = 6.68
+within_percent = 15
+unit     = "lb/s"
+source   = "docs/simulation/02, section 8, [42]"
+venue    = "component test"
+state    = "target"
+note     = "From NASA SP-8107, table III."
+
+[[check]]
+id       = "PRP-V6"
+quantity = "turbine power over pump power of the RD-180"
+expected = 1
+within_percent = 10
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The shaft neither gains nor loses speed, so the ratio is 1. The inputs are from memory: no source was found for them."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "pressure lost by heated gas against heated flow, worst of 60 cases"
+expected = 0
+within   = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The worst difference between two shares of the chamber pressure, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "friction in the cooling jacket with 75% alcohol against a sum along the wall, worst of 12 cases"
+expected = 0
+within   = 20
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "friction in the cooling jacket with RP-1 against a sum along the wall, worst of 12 cases"
+expected = 0
+within   = 20
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "friction in the cooling jacket with storables against a sum along the wall, worst of 12 cases"
+expected = 0
+within   = 20
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "friction in the cooling jacket with methane against a sum along the wall, worst of 12 cases"
+expected = 0
+within   = 20
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V35"
+quantity = "friction in the cooling jacket with hydrogen against a sum along the wall, worst of 12 cases"
+expected = 0
+within   = 20
+unit     = "%"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V15"
+quantity = "least injector drop at a filling time of 0.5 combustion delays, over the curve fit"
+expected = 1
+within_percent = 15
+unit     = ""
+source   = "docs/simulation/02, section 8, [3]"
+venue    = "component test"
+state    = "target"
+note     = "1 is agreement with the curve fit."
+
+[[check]]
+id       = "PRP-V15"
+quantity = "least injector drop at a filling time of 1 combustion delays, over the curve fit"
+expected = 1
+within_percent = 15
+unit     = ""
+source   = "docs/simulation/02, section 8, [3]"
+venue    = "component test"
+state    = "target"
+note     = "1 is agreement with the curve fit."
+
+[[check]]
+id       = "PRP-V15"
+quantity = "least injector drop at a filling time of 2 combustion delays, over the curve fit"
+expected = 1
+within_percent = 15
+unit     = ""
+source   = "docs/simulation/02, section 8, [3]"
+venue    = "component test"
+state    = "target"
+note     = "1 is agreement with the curve fit."
+
+[[check]]
+id       = "PRP-V15"
+quantity = "least injector drop at a filling time of 4 combustion delays, over the curve fit"
+expected = 1
+within_percent = 15
+unit     = ""
+source   = "docs/simulation/02, section 8, [3]"
+venue    = "component test"
+state    = "target"
+note     = "1 is agreement with the curve fit. A known miss: the document is off by 18%."

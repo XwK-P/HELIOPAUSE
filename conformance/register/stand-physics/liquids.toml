@@ -1,0 +1,639 @@
+# PRP-M17: the liquids of the Stand, against measurements and surveys that their files were not made from. Measured by
+# conformance/stand-physics, engine/liquids.rs.
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of RP-1 at 296 K"
+expected = 799.04
+within_percent = 1
+unit     = "kg/m³"
+source   = "docs/simulation/02, section 8, [54]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "kinematic viscosity of RP-1 at 313 K, the sample of the file"
+expected = 1.475
+within_percent = 5
+unit     = "mm²/s"
+source   = "docs/simulation/02, section 8, [54]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "kinematic viscosity of RP-1 at 313 K, a second sample"
+expected = 1.5768
+within_percent = 5
+unit     = "mm²/s"
+source   = "docs/simulation/02, section 8, [54]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "kinematic viscosity of RP-1 at 313 K, a sample with little sulfur"
+expected = 1.5968
+within_percent = 5
+unit     = "mm²/s"
+source   = "docs/simulation/02, section 8, [54]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "kinematic viscosity of RP-1 at 313 K, the sample TS-5"
+expected = 1.6021
+within_percent = 5
+unit     = "mm²/s"
+source   = "docs/simulation/02, section 8, [54]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "conductivity of RP-1 at 289 K"
+expected = 0.11276
+within_percent = 5
+unit     = "W/(m K)"
+source   = "docs/simulation/02, section 8, [65]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "heat capacity of RP-1 at 293 K"
+expected = 1941
+within_percent = 5
+unit     = "J/(kg K)"
+source   = "docs/simulation/02, section 8, [56]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of 98% peroxide at 293 K"
+expected = 1438.03
+within_percent = 0.5
+unit     = "kg/m³"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "viscosity of 98% peroxide at 293 K"
+expected = 1.24867
+within_percent = 2
+unit     = "mPa s"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "heat capacity of 98% peroxide at 298 K"
+expected = 2633.3
+within_percent = 2
+unit     = "J/(kg K)"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "latent heat of 98% peroxide at 298 K"
+expected = 1.535963
+within_percent = 2
+unit     = "MJ/kg"
+source   = "docs/simulation/02, section 8, [5]"
+venue    = "component test"
+state    = "target"
+note     = "From the heats of formation of the liquids and their vapors."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of 90% peroxide at 293 K"
+expected = 1392.04
+within_percent = 0.5
+unit     = "kg/m³"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "viscosity of 90% peroxide at 293 K"
+expected = 1.24333
+within_percent = 2
+unit     = "mPa s"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "heat capacity of 90% peroxide at 298 K"
+expected = 2766.7
+within_percent = 2
+unit     = "J/(kg K)"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "latent heat of 90% peroxide at 298 K"
+expected = 1.624127
+within_percent = 2
+unit     = "MJ/kg"
+source   = "docs/simulation/02, section 8, [5]"
+venue    = "component test"
+state    = "target"
+note     = "From the heats of formation of the liquids and their vapors."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of 76% peroxide at 293 K"
+expected = 1318.27
+within_percent = 0.5
+unit     = "kg/m³"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "viscosity of 76% peroxide at 293 K"
+expected = 1.234
+within_percent = 2
+unit     = "mPa s"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "heat capacity of 76% peroxide at 298 K"
+expected = 3000
+within_percent = 2
+unit     = "J/(kg K)"
+source   = "docs/simulation/02, section 8, [75]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated by mass between the strengths that the source lists."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "latent heat of 76% peroxide at 298 K"
+expected = 1.769286
+within_percent = 2
+unit     = "MJ/kg"
+source   = "docs/simulation/02, section 8, [5]"
+venue    = "component test"
+state    = "target"
+note     = "From the heats of formation of the liquids and their vapors."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "vapor pressure of 90% peroxide at 448 K"
+expected = 257.86
+within_percent = 10
+unit     = "kPa"
+source   = "docs/simulation/02, section 8, [52]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of 75% alcohol at 283.15 K"
+expected = 864.08
+within_percent = 0.5
+unit     = "kg/m³"
+source   = "docs/simulation/02, section 8, [74]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of 75% alcohol at 293.15 K"
+expected = 855.64
+within_percent = 0.5
+unit     = "kg/m³"
+source   = "docs/simulation/02, section 8, [74]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of 75% alcohol at 303.15 K"
+expected = 846.98
+within_percent = 0.5
+unit     = "kg/m³"
+source   = "docs/simulation/02, section 8, [74]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of 75% alcohol at 313.15 K"
+expected = 838.09
+within_percent = 0.5
+unit     = "kg/m³"
+source   = "docs/simulation/02, section 8, [74]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "conductivity of 75% alcohol at 299.4 K"
+expected = 0.226678
+within_percent = 5
+unit     = "W/(m K)"
+source   = "docs/simulation/02, section 8, [77]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated between the strengths of 70% and 80% that the source measured."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "conductivity of 75% alcohol at 338.4 K"
+expected = 0.223702
+within_percent = 5
+unit     = "W/(m K)"
+source   = "docs/simulation/02, section 8, [77]"
+venue    = "component test"
+state    = "target"
+note     = "Interpolated between the strengths of 70% and 80% that the source measured."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "vapor pressure of 75% alcohol at 316.2 K"
+expected = 19.71
+within_percent = 5
+unit     = "kPa"
+source   = "docs/simulation/02, section 8, [57]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "vapor pressure of 75% alcohol at 381.4 K"
+expected = 283
+within_percent = 5
+unit     = "kPa"
+source   = "docs/simulation/02, section 8, [57]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "vapor pressure of 75% alcohol at 423.7 K"
+expected = 941
+within_percent = 5
+unit     = "kPa"
+source   = "docs/simulation/02, section 8, [57]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "viscosity of 75% alcohol at 343 K"
+expected = 0.6725
+within_percent = 5
+unit     = "mPa s"
+source   = "docs/simulation/02, section 8, [47]"
+venue    = "component test"
+state    = "target"
+note     = "The value is the source's, in the units of the row."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "latent heat of 75% alcohol at 298 K"
+expected = 1.299313
+within_percent = 2
+unit     = "MJ/kg"
+source   = "docs/simulation/02, section 8, [76]"
+venue    = "component test"
+state    = "target"
+note     = "From the two pure liquids and the heat of mixing them."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of oxygen against the survey, worst temperature"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [68]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "vapor pressure of oxygen against the survey, worst temperature"
+expected = 0
+within   = 2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [68]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "latent heat of oxygen against the survey, worst temperature"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [68]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "heat capacity of oxygen against the survey, worst temperature"
+expected = 0
+within   = 5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [68]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "conductivity of oxygen against the survey, worst temperature"
+expected = 0
+within   = 9
+unit     = "%"
+source   = "docs/simulation/02, section 8, [68]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "viscosity of oxygen against the survey, worst temperature"
+expected = 0
+within   = 7
+unit     = "%"
+source   = "docs/simulation/02, section 8, [68]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of hydrogen against the survey, worst temperature"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [69]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "vapor pressure of hydrogen against the survey, worst temperature"
+expected = 0
+within   = 2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [69]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "latent heat of hydrogen against the survey, worst temperature"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [69]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "heat capacity of hydrogen against the survey, worst temperature"
+expected = 0
+within   = 5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [69]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "conductivity of hydrogen against the survey, worst temperature"
+expected = 0
+within   = 9
+unit     = "%"
+source   = "docs/simulation/02, section 8, [69]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "viscosity of hydrogen against the survey, worst temperature"
+expected = 0
+within   = 7
+unit     = "%"
+source   = "docs/simulation/02, section 8, [69]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of methane against the survey, worst temperature"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [70], [73]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "vapor pressure of methane against the survey, worst temperature"
+expected = 0
+within   = 2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [70], [73]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "latent heat of methane against the survey, worst temperature"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [70], [73]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "heat capacity of methane against the survey, worst temperature"
+expected = 0
+within   = 5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [70], [73]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "conductivity of methane against the survey, worst temperature"
+expected = 0
+within   = 9
+unit     = "%"
+source   = "docs/simulation/02, section 8, [70], [73]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "viscosity of methane against the survey, worst temperature"
+expected = 0
+within   = 7
+unit     = "%"
+source   = "docs/simulation/02, section 8, [70], [73]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "density of nitrogen against the survey, worst temperature"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [71], [72]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "vapor pressure of nitrogen against the survey, worst temperature"
+expected = 0
+within   = 2
+unit     = "%"
+source   = "docs/simulation/02, section 8, [71], [72]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "latent heat of nitrogen against the survey, worst temperature"
+expected = 0
+within   = 0.5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [71], [72]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "heat capacity of nitrogen against the survey, worst temperature"
+expected = 0
+within   = 5
+unit     = "%"
+source   = "docs/simulation/02, section 8, [71], [72]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "conductivity of nitrogen against the survey, worst temperature"
+expected = 0
+within   = 9
+unit     = "%"
+source   = "docs/simulation/02, section 8, [71], [72]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V33"
+quantity = "viscosity of nitrogen against the survey, worst temperature"
+expected = 0
+within   = 7
+unit     = "%"
+source   = "docs/simulation/02, section 8, [71], [72]"
+venue    = "component test"
+state    = "target"
+note     = "The document gives the difference as a share. The test reports the worst one in percent, so 0 is wanted."
+
+[[check]]
+id       = "PRP-V38"
+quantity = "a temperature inside the alcohol's file is told as inside"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the model says so, 0 if it says the other."
+
+[[check]]
+id       = "PRP-V38"
+quantity = "a temperature past the alcohol's file is told as outside"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the model says so, 0 if it says the other."
+
+[[check]]
+id       = "PRP-V38"
+quantity = "density of the alcohol past the end of its file over that at the end"
+expected = 1
+within_percent = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"

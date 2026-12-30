@@ -1,0 +1,341 @@
+# PRP-M7: a late flame, a missing starter, a pump without liquid and a warm pump. Measured by conformance/stand-physics,
+# engine/trouble.rs.
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest pressure with a flame 0.05 s late, over the rated one"
+expected = 1.32
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest pressure with a flame 0.07 s late, over the rated one"
+expected = 1.71
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest pressure with a flame 0.08 s late, over the rated one"
+expected = 1.88
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest pressure with a flame 0.10 s late, over the rated one"
+expected = 2.19
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest pressure with a flame 0.12 s late, over the rated one"
+expected = 2.45
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "propellant gathered in 0.08 s"
+expected = 0.13
+within_percent = 2
+unit     = "kg"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "propellant gathered in 0.9 s"
+expected = 0.27
+within_percent = 2
+unit     = "kg"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "propellant gathered with the flame there first"
+expected = 0
+within   = 0
+unit     = "kg"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest pressure of the whole run with a flame 0.12 s late"
+expected = 2.45
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest pressure of the whole run with the flame there first"
+expected = 1.09
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest pressure of a chamber that never lights"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "oxygen valve 3 s after the start command, never lit"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "alcohol valve 3 s after the start command, never lit"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "turbine valve 3 s after the start command, never lit"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "flow without a starter"
+expected = 0.03
+within   = 0.003
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "flow without a starter, inlets 1.5% of the chamber pressure higher"
+at_most  = 0.05
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "flow without a starter, inlets 3% of the chamber pressure higher"
+expected = 1.01
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "time to 1.2 times rated speed without oxygen"
+expected = 0.22
+within   = 0.01
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "pressure in the chamber a hundredth of a second after losing oxygen"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest speed without oxygen, turbine valve shut in 0.25 s from then on"
+expected = 1.05
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest speed without oxygen, turbine valve shut in 1.2 s from then on"
+expected = 1.17
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "time to 1.2 times rated speed without alcohol"
+expected = 0.14
+within   = 0.01
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "pressure in the chamber a hundredth of a second after losing alcohol"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest speed without alcohol, turbine valve shut in 0.25 s from then on"
+expected = 1.1
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest speed without alcohol, turbine valve shut in 1.2 s from then on"
+expected = 1.3
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "time to 1.2 times rated speed without both"
+expected = 0.07
+within   = 0.01
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "pressure in the chamber a hundredth of a second after losing both"
+expected = 0
+within   = 0
+unit     = "Pa"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest speed without both, turbine valve shut in 0.25 s from then on"
+expected = 1.35
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "highest speed without both, turbine valve shut in 1.2 s from then on"
+expected = 2.6
+within_percent = 1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V35"
+quantity = "time to 1.2 times rated speed without a load over the closed form"
+expected = 1
+within_percent = 2
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 is agreement with the closed form."
+
+[[check]]
+id       = "PRP-V47"
+quantity = "time to cool the pump from 285 K"
+expected = 66
+within_percent = 2
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "oxygen to cool the pump from 285 K"
+expected = 10
+within_percent = 2
+unit     = "kg"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V47"
+quantity = "time to cool a pump that is cold already"
+expected = 0
+within   = 0
+unit     = "s"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "The document asks for exactly 0."

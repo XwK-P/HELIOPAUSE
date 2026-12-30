@@ -24,7 +24,7 @@ COLUMNS = ["id", "row", "quantity", "expected", "tolerance", "unit", "source", "
 # letter goes with its number unless the letter is listed itself.
 MILESTONES = {
     "probe": "ORB-V1, ORB-V3, ORB-V11, ORB-V18, ORB-V24, ORB-V38, ORB-V45 to V48, ESC-T3",
-    "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V35, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
+    "stand": "FIR-V1 to V20, PRP-V1 to V8, PRP-V12, PRP-V15, PRP-V22 to V35, PRP-V37 to V49, STR-V8, FLR-V1, FLR-V2, FLR-V4, "
              "FLR-V8, PRE-V1, PRE-V2, PRE-V6, PRE-V13 to V15, PRE-V19, PRE-V20, PRE-V24, PRE-V25, THP-V26",
     "seat": "SUB-V1 to V9, ORB-V1c, ORB-V2, ORB-V27, ORB-V33, ORB-V37, ORB-V39 to V41, PRP-V10, PRP-V11, STR-V3, STR-V4, "
             "STR-V14, STR-V20, STR-V27, STR-V29 to V31, AER-V1, AER-V6 to V8, AER-V11, AER-V12, AER-V15, AER-V42 to V52, "
@@ -60,7 +60,7 @@ MILESTONES = {
 AGAINST = {
     # An exact solution, a law of conservation, or our own equations solved another way or more finely.
     # It tests the arithmetic and not the world.
-    "exact": "ORB-V8c, ORB-V12, ORB-V48, PRP-V2, PRP-V8, PRP-V10, PRP-V12, PRP-V13.4, PRP-V21, PRP-V22, PRP-V24, PRP-V26, PRP-V35, "
+    "exact": "ORB-V8c, ORB-V12, ORB-V48, PRP-V2, PRP-V8, PRP-V10, PRP-V12, PRP-V13.4, PRP-V21, PRP-V22, PRP-V24, PRP-V26, PRP-V35, PRP-V37, PRP-V38, "
              "STR-V10.1, STR-V26, STR-V27, AER-V6 to V11, AER-V40, GNC-V1, GNC-V2, GNC-V3a, GNC-V4 to V6, GNC-V7a, GNC-V12, GNC-V13, "
              "GNC-V26 to V28, GNC-V31, GNC-V33, THP-V1 to V5, THP-V15, THP-V17 to V19, THP-V23, THP-V25, CRW-V6, CRW-V8, "
              "CRW-V9, CRW-V11, SWX-V21, FLR-V1 to V5, FLR-V8, FLR-V9, FLR-V11a, FLR-V13a, IND-V1, IND-V4 to V10, IND-V20, IND-V26, "
@@ -85,7 +85,7 @@ AGAINST = {
     # Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook.
     # Or by us, with one of our own models.
     "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V30.4, PRP-V32, "
-             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, PRP-V36, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
+             "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, PRP-V36, PRP-V39 to V49, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
              "AER-V21.3, AER-V37, AER-V49, GNC-V10a, GNC-V25, GNC-V30, THP-V14, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
              "SWX-V8 to V11, SWX-V14, SWX-V16, SRF-V5d, SRF-V5e, SRF-V7, SRF-V10a, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, "
              "FLR-F4, IND-V3, IND-V17, ADV-V3i, ADV-V14, MBR-V1, MBR-V3, MBR-V4.7, MBR-V5.7, MBR-V7, APO-V3e, FIR-V4",

@@ -1101,7 +1101,7 @@ def price_checks():
         print(f'  {nm}, rule over summed friction, four sizes at three speeds: '+', '.join(f'{q/p:.2f}' for p, q in w)); wj += [q/p-1 for p, q in w]
     check('PRP-V35', f'jacket friction, five liquids, four sizes, three speeds, worst of {len(wj)}', max(wj, key=abs), 0, .20, 'A', '', True)
 
-    # NASA SP-8107, tables I and II: weight in lb, power in hp and speed in rpm of each pump. Where the table gives only the sum, it is split by flow times head
+    # NASA SP-8107, tables I to III: weight in lb, power in hp and speed in rpm of each pump. Where the table gives only the sum, it is split by flow times head
     TP = {'A-7': (332, (320, 4718), (418, 4718)), 'MB-3': (562, (1830, 6303), (1210, 6303)), 'LR87-AJ-3': (720, (1991, 7949), (1688, 8780)), 'LR91-AJ-3': (204, (825, 8945), (654, 25207)), 'H-1': (520, (2340, 6680), (1670, 6680)),
           'MA-5 sustainer': (229, (1018, 10160), (620, 10160)), 'F-1': (3150, (30200, 5488), (22100, 5488)), 'Agena': (60.5, (219, 25389), (133, 14410)), 'LR87-AJ-7': (484, (2560, 8382), (2480, 9209)), 'LR91-AJ-7': (256, (960, 8405), (1090, 23685)),
           'RL10A-3-3': (76.1, (94, 12100), (592, 30250)), 'J-2 oxygen': (305, (2358, 8753)), 'J-2 hydrogen': (369, (7977, 27130)), 'SSME oxygen': (555, (27400, 31000)), 'SSME hydrogen': (701, (76400, 37400))}
@@ -1110,7 +1110,7 @@ def price_checks():
     print(f"  turbopump mass against torque, free fit to {len(old)}: {np.exp(p[1]):.2f} x torque^{p[0]:.2f}; with exponent 0.6: {k_:.2f}. Rule over real: "+', '.join(f"{n} {mtp(tq[n])/kg[n]:.2f}" for n in TP))
     check('PRP-V35', f'turbopump mass from torque, rms of {len(old)}', np.sqrt(np.mean([np.log(mtp(tq[n])/kg[n])**2 for n in old])), 0, .25, 'C', '', True)
     print(f"  left out, Atlas MA-5 booster: rule {mtp((1800+1151)*745.7/(6314*np.pi/30)):.0f} kg; the table gives {875*.45359237:.0f} kg without saying whether for one pump or for both engines")
-    KG = {'F-1': 8444, 'H-1': 990, 'J-2': 1788, 'RL10A-3-3': 141, 'SSME': 3177, 'A-7': 1479*.45359237}     # engines, from the regression in main()
+    KG = {'F-1': 8444, 'H-1': 895, 'J-2': 1788, 'RL10A-3-3': 135, 'SSME': 3177, 'A-7': 1479*.45359237}     # engines, as in the regression in main(). H-1: middle of the inboard engine's 881 kg and the outboard one's 909
     sh = {n: sum(v for k_, v in kg.items() if k_ == n or k_[:len(n)+1] == n+' ')/m_ for n, m_ in KG.items()}; print('  share of the turbopumps in the mass of the engine: '+', '.join(f'{n} {v:.2f}' for n, v in sh.items())+f"; mean {np.mean(list(sh.values())):.2f}")
     check('PRP-V35', f'share of the turbopumps in {len(sh)} engines, worst difference', max((v-.20 for v in sh.values()), key=abs), 0, .06, 'C', '', True)
     # specific speed omega sqrt(Q)/(dp/rho)^0.75 of the pumps in the same tables, with 70% efficiency: flow kg/s and density
@@ -1398,11 +1398,11 @@ def main():
            ('RD-180', 'LOX/RP-1', 2.72, 267, 36.87, 2.075e6, 'HC', .99, .1, 338, 311, '', 'C', 'C', 1),
            ('Raptor 2', 'LOX/CH4', 3.6, 300, 34.34, 2.53e6, 'HC', .99, .1, 347, 327, '', 'C', 'C', 1),
            ('RD-253', 'NTO/UDMH', 2.67, 147, 26.2, 1.63e6, 'ST', .99, .1, 316, 285, '', 'C', 'C', 1),
-           ('LM descent', 'NTO/A-50', 1.6, 7.6, 47.5, 45.0e3, 'ST', .98, .15, 311, 0, '', 'C', '', 1),
+           ('LM descent', 'NTO/A-50', 1.6, 7.6, 47.5, 45.0e3, 'ST', .98, .15, 305, 0, '', 'C', '', 1),
            ('AJ10-137', 'NTO/A-50', 1.6, 6.7, 62.5, 91.2e3, 'ST', .98, .15, 314.5, 0, '', 'U', '', 1),
            ('RS-25', 'LOX/LH2', 6.03, 206.4, 69, 2.279e6, 'H2', .99, 0, 452.3, 366, '', 'C', 'C', 1),
            ('RL10A-3-3', 'LOX/LH2', 5.0, 26.56, 57.1, 66.72e3, 'H2', .986, 0, 444, 0, '', 'C', '', 1),
-           ('RL10A-3-3A', 'LOX/LH2', 5.0, 32.785, 61, 73.00e3, 'H2', .986, 0, 445.6, 0, '', 'C', '', 0),
+           ('RL10A-3-3A', 'LOX/LH2', 5.0, 32.785, 61, 73.00e3, 'H2', .986, 0, 444.4, 0, '', 'C', '', 0),
            ('RL10B-2', 'LOX/LH2', 5.88, 43.6, 280, 110.1e3, 'H2', .986, 0, 465.5, 0, '', 'C', '', 0),
            ('Vinci', 'LOX/LH2', 6.1, 60.0, 240, 180e3, 'H2', .986, 0, 457.2, 0, '', 'C', '', 0),
            ('J-2', 'LOX/LH2', 5.5, 52.6, 27.5, 1.033e6, 'H2', .986, 0, 421, 0, 'H', 'C', '', 0),
@@ -1428,7 +1428,7 @@ def main():
         if Ips:
             check('PRP-V4', f'{n} Isp sea level', Is, Ips, .025, ss, 's', ft); esl[ft].append(Is/Ips-1)
     At_ = (93565-82977)*4.4482216/PA/3.61; print(f"  Redstone A-7: published thrusts, area ratio, chamber pressure and flow imply c* {21.925e5*At_/(355*.45359237):.0f} m/s; ideal value {rocket(*Table.PAIRS['LOX/ethanol 75%'][:2], 1.324, 21.93, 3.61)['cstar'][0]:.0f} m/s")
-    hy = np.array([res[n]['Ie']/I_-1 for n, I_ in (('RL10A-3-3A', 445.6), ('RL10B-2', 465.5), ('Vinci', 457.2), ('J-2', 421), ('HM7B', 444.6), ('Vulcain 1', 431), ('Vulcain 2', 429), ('RD-0120', 455), ('LE-7', 446), ('LE-7A', 440))])
+    hy = np.array([res[n]['Ie']/I_-1 for n, I_ in (('RL10A-3-3A', 444.4), ('RL10B-2', 465.5), ('Vinci', 457.2), ('J-2', 421), ('HM7B', 444.6), ('Vulcain 1', 431), ('Vulcain 2', 429), ('RD-0120', 455), ('LE-7', 446), ('LE-7A', 440))])
     print(f"ten checked hydrogen engines, vacuum: mean {100*hy.mean():+.2f}% rms {100*np.sqrt((hy**2).mean()):.2f}% worst {100*max(hy, key=abs):+.2f}%")
     for ft, nm in ((0, 'checked'), (1, 'fit')):
         a_, b_ = np.array(ev[ft]), np.array(esl[ft]); print(f"{nm}: vacuum n={len(a_)} mean {100*a_.mean():+.2f}% rms {100*np.sqrt((a_**2).mean()):.2f}% worst {100*max(a_, key=abs):+.2f}% | sea level n={len(b_)} mean {100*b_.mean():+.2f}% rms {100*np.sqrt((b_**2).mean()):.2f}% worst {100*max(b_, key=abs):+.2f}%")
@@ -1477,11 +1477,11 @@ def main():
     head('PRP-V6 pump power and gas-generator flow')
     hp, psi, lb, gpm = 745.7, 6894.757, .45359237, 6.30902e-5
     P1 = 25200*gpm*(1600-65)*psi/.746; P2 = 15250*gpm*(1856-45)*psi/.726        # NASA SP-8107, tables II and III
-    check('PRP-V6', 'F-1 turbopump power', (P1+P2)/1e6, 52900*hp/1e6, .10, 'C', 'MW')
+    check('PRP-V6', 'F-1 turbopump power', (P1+P2)/1e6, 52300*hp/1e6, .10, 'C', 'MW')
     check('PRP-V6', 'F-1 gas-generator flow', (P1+P2)/tw(.605, 2734, 1061, 1.124, 16.4), 171.8*lb, .15, 'C', 'kg/s')
     P1 = 8530*gpm*(1238-30)*psi/.73; P2 = 2920*gpm*(1114-39)*psi/.80
     check('PRP-V6', 'J-2 fuel pump power', P1/1e6, 7977*hp/1e6, .10, 'C', 'MW'); check('PRP-V6', 'J-2 oxidizer pump power', P2/1e6, 2358*hp/1e6, .10, 'C', 'MW')
-    P1 = 1290*gpm*(356-49.8)*psi/.72+1190*gpm*(464-42.5)*psi/.70; check('PRP-V6', 'Redstone A-7 turbopump power', P1/1e3, 758*hp/1e3, .10, 'C', 'kW')
+    P1 = 1290*gpm*(356-49.8)*psi/.72+1190*gpm*(464-42.5)*psi/.70; check('PRP-V6', 'Redstone A-7 turbopump power', P1/1e3, 738*hp/1e3, .10, 'C', 'kW')
     check('PRP-V6', 'Redstone A-7 peroxide flow, turbine efficiency 0.372', 758*hp/tw(.372, 1700, 666.5, 1.297, 21.2), 6.68*lb, .15, 'C', 'kg/s')
     print(f"  A-7 pump flows of 205 and 150 lb/s and 6.68 lb/s of peroxide at 78,000 lbf: sea-level I {78000/361.68:.1f} s")
     P1 = 914*60.2e6/(1141*.67)+336*50.6e6/(810*.74); Pt = 930*tw(.79, 1100, 772, 1.313, 1.94)

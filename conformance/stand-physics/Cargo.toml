@@ -1,0 +1,20 @@
+[package]
+name = "conformance-stand-physics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+helio-record.workspace = true
+sim-atmosphere.workspace = true
+sim-failure.workspace = true
+sim-propulsion.workspace = true
+sim-structure.workspace = true
+
+[dev-dependencies]
+conformance-register.workspace = true

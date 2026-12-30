@@ -1,0 +1,599 @@
+# PRP-M2 and M3: impulse, thrust and the jet that leaves the wall, against real engines. Measured by conformance/stand-physics,
+# engine/thrust.rs.
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, H-1"
+expected = 289
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, H-1"
+expected = 263
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, NK-33"
+expected = 331
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, NK-33"
+expected = 297
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, F-1"
+expected = 304.1
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, F-1"
+expected = 265
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, Merlin 1D"
+expected = 311
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, Merlin 1D"
+expected = 282
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, RD-180"
+expected = 338
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, RD-180"
+expected = 311
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, Raptor 2"
+expected = 347
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, Raptor 2"
+expected = 327
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, RD-253"
+expected = 316
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, RD-253"
+expected = 285
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, Apollo descent engine"
+expected = 305
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, Apollo service engine"
+expected = 314.5
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, RS-25"
+expected = 452.3
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, RS-25"
+expected = 366
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, RL10A-3-3"
+expected = 444
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, RL10A-3-3A"
+expected = 444.4
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, RL10B-2"
+expected = 465.5
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, Vinci"
+expected = 457.2
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, J-2"
+expected = 421
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, HM7B"
+expected = 444.6
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, Vulcain 1"
+expected = 431
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, Vulcain 2"
+expected = 429
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, RD-0120"
+expected = 455
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, RD-0120"
+expected = 354
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, LE-7"
+expected = 446
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, LE-7"
+expected = 349
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, LE-7A"
+expected = 440
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, LE-7A"
+expected = 338
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "specific impulse in vacuum, Redstone A-7"
+expected = 265
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse. A known miss: the document is off by 5.6% and says why the published value must be wrong."
+
+[[check]]
+id       = "PRP-V4"
+quantity = "specific impulse at sea level, Redstone A-7"
+expected = 235
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, specific impulse by engine"
+venue    = "component test"
+state    = "target"
+note     = "The published value of this engine, in the table of specific impulse. A known miss: the document is off by 5.2% and says why the published value must be wrong."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "throat diameter, RL10A-3-3A"
+expected = 0.1256
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8, [3]"
+venue    = "component test"
+state    = "target"
+note     = "A radius of 2.4724 inches."
+
+[[check]]
+id       = "PRP-V3"
+quantity = "throat diameter, RL10A-3-3"
+expected = 0.13056
+within_percent = 3
+unit     = "m"
+source   = "docs/simulation/02, section 8, [3]"
+venue    = "component test"
+state    = "target"
+note     = "An area of 20.75 square inches."
+
+[[check]]
+id       = "PRP-V31"
+quantity = "specific impulse at sea level of the Redstone A-7 against four flights"
+expected = 216.4
+within_percent = 2.5
+unit     = "s"
+source   = "docs/simulation/02, section 8, [41]"
+venue    = "component test"
+state    = "target"
+note     = "A known miss: the document is off by 3.0%."
+
+[[check]]
+id       = "FIR-V1"
+quantity = "specific impulse at sea level of the V-2's engine"
+expected = 203
+within_percent = 5
+unit     = "s"
+source   = "docs/simulation/missions/first-static-firing, section 7, [3]"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "FIR-V1"
+quantity = "exit diameter of the first engine against the Viking's"
+expected = 0.473
+within_percent = 5
+unit     = "m"
+source   = "docs/simulation/missions/first-static-firing, section 7, [2]"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V5"
+quantity = "the RS-25 at 67% power flows full at sea level"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the jet stays on the wall to the exit, 0 if it leaves it. All eight have to come out as they did."
+
+[[check]]
+id       = "PRP-V5"
+quantity = "the J-2 at full thrust flows full at sea level"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8, [16]"
+venue    = "component test"
+state    = "target"
+note     = "1 if the jet stays on the wall to the exit, 0 if it leaves it. All eight have to come out as they did."
+
+[[check]]
+id       = "PRP-V5"
+quantity = "the J-2 at 39 atm flows full at sea level"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8, [16]"
+venue    = "component test"
+state    = "target"
+note     = "1 if the jet stays on the wall to the exit, 0 if it leaves it. All eight have to come out as they did."
+
+[[check]]
+id       = "PRP-V5"
+quantity = "the F-1 flows full at sea level"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the jet stays on the wall to the exit, 0 if it leaves it. All eight have to come out as they did."
+
+[[check]]
+id       = "PRP-V5"
+quantity = "the RL10B-2 flows full at sea level"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the jet stays on the wall to the exit, 0 if it leaves it. All eight have to come out as they did."
+
+[[check]]
+id       = "PRP-V5"
+quantity = "the RD-180 at 47% power flows full at sea level"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the jet stays on the wall to the exit, 0 if it leaves it. All eight have to come out as they did."
+
+[[check]]
+id       = "PRP-V5"
+quantity = "the Merlin 1D at 57% power flows full at sea level"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the jet stays on the wall to the exit, 0 if it leaves it. All eight have to come out as they did."
+
+[[check]]
+id       = "PRP-V5"
+quantity = "the Merlin with its vacuum nozzle flows full at sea level"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the jet stays on the wall to the exit, 0 if it leaves it. All eight have to come out as they did."
+
+[[check]]
+id       = "PRP-V37"
+quantity = "thrust at sea level over that in vacuum less pressure times exit area"
+expected = 1
+within_percent = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "thrust at half an atmosphere over that in vacuum less pressure times exit area"
+expected = 1
+within_percent = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "thrust at a tenth of an atmosphere over that in vacuum less pressure times exit area"
+expected = 1
+within_percent = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "thrust of the nozzle in vacuum"
+expected = 111.4
+within_percent = 1
+unit     = "kN"
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "flow at sea level over flow in vacuum"
+expected = 1
+within_percent = 0.01
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "hold on the nozzle's wall at half an atmosphere over that at sea level"
+expected = 2
+within_percent = 0.1
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "PRP-V37"
+quantity = "at 17% of its pressure the nozzle flows full in vacuum"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the model says so, 0 if it says the other."
+
+[[check]]
+id       = "PRP-V37"
+quantity = "at 17% of its pressure the jet leaves the wall at sea level"
+expected = 1
+within   = 0
+unit     = ""
+source   = "docs/simulation/02, section 8"
+venue    = "component test"
+state    = "target"
+note     = "1 if the model says so, 0 if it says the other."

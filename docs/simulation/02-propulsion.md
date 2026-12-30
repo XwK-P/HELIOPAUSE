@@ -424,6 +424,8 @@ $B$ makes a starved gas generator or burner go out. Without a starter, an engine
 
 A tenth of a second of delay adds 0.04 to 0.3. So a cutoff at once can save the shaft while one pump still has liquid, and hardly ever with the slow valve of a 1950s engine. The sure way is a rule that stops the engine while both tanks still hold enough liquid for the shutdown, and enough tank pressure.
 
+**Peroxide** leaves its tank at the turbine's rated flow (PRP-M5) times $u_t$, and the starter's charge adds $P_{start}$ to that for as long as it burns (Tuned). So the exhaust of the turbine begins 0.3 s after the start command and ends when its valve has shut, 1.2 s after the cutoff command, and 30 s of the first engine take 19.7 kg.
+
 Step with the explicit midpoint method at 10 ms. $E$ may not fall below 0. Rated conditions ($u_m=u_t=1$, $p_{in}=p_{in,r}=0.03$) are an exact steady state. Chamber filling is instant.
 
 | Cycle | Main valve opens in | Turbine valve starts, then ramps | $P_{start}$, duration | Spool time $\tau_s$ | Time to 90% | Shutdown impulse, s |
@@ -442,7 +444,7 @@ Shutdown closes the turbine valve over 0.25 s, then the main valve between 0.3 a
 
 **The expander is fitted to a real engine,** the RL10A-3-3A [19]. Its chamber lights at a tenth of rated pressure or less and stays there while the cooling jacket warms the turbine's gas. Full thrust then comes within about 0.3 s. Its main valve closes between 0.05 and 0.11 s, so hardly any impulse follows a cutoff. The model has one start, and the real engine never starts twice alike. Nine starts took 1.43 to 2.56 s to reach 42% of the pressure [19]. The model takes 1.92 s, which is their mean. Single starts came up to 0.5 s earlier and 0.6 s later. A second start in space took 0.8 s longer than the first one of another flight, and the model doesn't have that (PRP-V16). NASA's own model of the engine gets it from a colder jacket, which the report calls a guess.
 
-**Peroxide-turbine engines of the 1950s stop slowly.** Close their turbine valve over 1.2 s and the main valve between 0.3 and 3.2 s. Thrust falls to half after 0.9 s, to 10% after 2.1 s and to nothing after 3.2 s, which decides how a night firing ends. This is a fit to one flight. A Redstone gained 43 m/s after cutoff, which takes about 1.0 s of full thrust, and its report expected zero thrust 3.2 s after cutoff ([reconstruction](missions/suborbital-mercury-redstone-3.md)). The shorter schedule gives 13 m/s.
+**Peroxide-turbine engines of the 1950s stop slowly.** Close their turbine valve over 1.2 s and the main valve between 0.3 and 3.2 s. Thrust falls to half after 0.9 s, to 10% after 2.1 s and to nothing after 3.2 s, which decides how a night firing ends. This is a fit to one flight. A Redstone gained 43 m/s after cutoff, which takes about 1.0 s of full thrust, and its report expected zero thrust 3.2 s after cutoff ([reconstruction](missions/suborbital-mercury-redstone-3.md)). The 43 m/s are weak evidence: they are the difference between the speeds in two reports, which agree to the foot for the other four flights. The shorter schedule gives 13 m/s.
 
 **Two main valves.** The table and these times count one. Where the oxygen valve and the fuel valve move at different times, $u_m$ is the smaller opening at a start and the mean of the two at a shutdown. In the first engine the alcohol leads by 0.03 s at the start, because it has to fill the cooling jacket. After the cutoff command the oxygen valve closes from 0.2 to 3.1 s and the alcohol valve from 0.3 to 3.2 s, so $u_m$ falls from 0.25 to 3.15 s and the shutdown impulse is 1.04 s ([first static firing](missions/first-static-firing.md)).
 
@@ -454,7 +456,7 @@ Pressure-fed engines have no shaft and follow $\dot p_c=(p_{c,cmd}-p_c)/\tau$ wi
 
 **Readings between tank and chamber.** An injector manifold shows $p_c$ plus the rated drop times $m^2$. A pump's outlet shows its inlet pressure plus $1.25E-0.25m^2$ times its own rated rise, so each side has its own. The turbine inlet goes to the $T_t$ of PRP-M5 with a lag of 0.3 s (Tuned), 666 K on 76% peroxide.
 
-**Throttle and mixture.** The controller drives $u_t$ toward $\epsilon_c+J$ at up to 100% per second, where $\epsilon_c$ is commanded minus actual $p_c/p_{c,r}$ and $\dot J=2\epsilon_c$ per second, starting from the current $u_t$. $u_t$ stays between 0.05 and 1.1, and $J$ stops integrating while $\epsilon_c$ pushes past either limit. At $u_t$ = 1.1 the pressure settles at 1.07 of rated, the highest an engine can be asked for. Steps between 40% and 100% settle within 5% in 1.1 to 3.3 s, with at most 9% overshoot. A second valve trims mixture ratio within ±10%. Without trim, $MR$ follows $\sqrt{\rho_o\Delta p_o/(\rho_f\Delta p_f)}$.
+**Throttle and mixture.** The controller drives $u_t$ toward $\epsilon_c+J$ at up to 100% per second, where $\epsilon_c$ is commanded minus actual $p_c/p_{c,r}$ and $\dot J=2\epsilon_c$ per second, starting from the current $u_t$. $u_t$ stays between 0.05 and 1.1, and $J$ stops integrating while $\epsilon_c$ pushes past either limit. Until Mainstage the valve follows the table of start sequences, and there the controller takes over once the engine is asked for another pressure than the rated one. An engine that is never asked for one keeps its valve at 1, and its pressure follows its inlets. From a flame-out or a stop command on, the controller moves nothing: the valve stays where it is until something closes it. At a stop it closes from where it stands, at the rate that takes a full one from 1 to 0 in its time (Tuned). At $u_t$ = 1.1 the pressure settles at 1.07 of rated, the highest an engine can be asked for. Steps between 40% and 100% settle within 5% in 1.1 to 3.3 s, with at most 9% overshoot. A second valve trims mixture ratio within ±10%. Without trim, $MR$ follows $\sqrt{\rho_o\Delta p_o/(\rho_f\Delta p_f)}$.
 
 ```mermaid
 stateDiagram-v2
@@ -516,7 +518,7 @@ $$\omega=\min\left[\left(\frac{p_{in}-p_v}{1.3\,\rho}\right)^{3/4}\frac{S/2733}{
 
 Pumps on one shaft take the lowest of their speeds. On separate shafts, or with a gear between them, each takes its own. By these limits the J-2's pumps may turn at 11,300 and 29,400 rpm. The real hydrogen pump turned at 27,130 [42]. For a small hydrogen engine or one of high pressure the limits are too generous. They allow 70,000 to 90,000 rpm where the RL10 has 30,250, and twice the speed of the RS-25, because real pumps there have several wheels, each held back by the speed of its rim. The model leaves this out. The mass hardly notices, since the reference pump turns just as fast. An inducer costs work and no mass, since its few percent are inside the error of PRP-M4's rule. At 10,000 rpm the first engine needs 1.57 bar of oxygen and 1.54 bar of alcohol. With 1.5, 2, 2.5 and 3 bar at both inlets it may turn at 9,000, 12,200, 14,500 and 15,300 rpm. Low pressure makes a light tank and a heavy, slow turbopump (PRP-M4).
 
-$a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\Delta p_{line}=5\dot m^2/(2\rho A_{line}^2)$ for a line of cross-section $A_{line}$ (Tuned). Below the requirement, pump head is multiplied by $1-1.7(1-Y/Y_{req})$, reaching zero near 40% of the requirement, and wear rises tenfold (Tuned). $Y_{req}$ takes the present speed and flow. More flow means a higher requirement and less head, so exactly one flow fits. Find it with 30 halvings between 0 and the flow at full head. If both pumps are short, the lower of the two head factors counts. A slower pump needs less, so the first engine loses its pressure gently: at 80, 60, 40 and 20% of the rated need it settles at 88, 73, 55 and 33% of rated pressure. The flame goes out only when almost nothing is left. Swallowed gas above 2% by volume also stops the pump.
+$a$ is acceleration along the tank, $h$ the liquid depth above the pump, and $\Delta p_{line}=5\dot m^2/(2\rho A_{line}^2)$ for a line of cross-section $A_{line}$ (Tuned). Below the requirement, pump head is multiplied by $1-1.7(1-Y/Y_{req})$, reaching zero near 40% of the requirement, and wear rises tenfold (Tuned). $Y_{req}$ takes the present speed and flow. More flow means a higher requirement and less head, so exactly one flow fits. Find it with 30 halvings between 0 and the flow at full head. If both pumps are short, the lower of the two head factors counts. A slower pump needs less, so the first engine loses its pressure gently: at 80, 60, 40 and 20% of the rated need it settles at 88, 73, 55 and 33% of rated pressure, if only the vapor pressure has risen. Where the tanks have lost their pressure, $p_{in}$ in PRP-M7 is lower too, and it settles at 86, 71, 53 and 31%. The flame goes out only when almost nothing is left. Swallowed gas above 2% by volume also stops the pump.
 
 **Boost pumps** cut the main pump's requirement by 75%, so in the first limit above $S$ counts 2.83 times. They weigh 45% of the reference pump (Tuned), which is the 0.45 in PRP-M4. They pay where the lowest inlet pressure is low. For an engine of 1 MN at 100 bar they save 11% of its mass at 1.3 bar, 7% at 1.5 and 3% at 2, break even near 3 bar and cost 4% at 4. Pumps as small as the first engine's reach the second limit sooner. There they save 13 kg at 1.3 bar, cost 2 kg at 1.5 and 12 kg at 2.
 
@@ -1274,7 +1276,7 @@ A 33-engine booster with two tanks takes about 15,000 operations per 10 ms step,
 
 ## 8. Validation
 
-Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and miss, and 113 are fits, where a setting or a tolerance was chosen with the case in view. Two of the fits lie outside their tolerance, and the table calls them misses (PRP-V16 and V18). The script runs in one to two minutes. Another 3 are targets for the real implementation: a component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
+Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and miss, and 113 are fits, where a setting or a tolerance was chosen with the case in view. Three of the fits lie outside their tolerance, and the table calls them misses (PRP-V16, V18 and V35). The script runs in one to two minutes. The rest are targets for the real implementation: V37 to V49, most of them component tests, whose results come from the scripts, another component test (V17) and headless missions (V19, V20). A source marked "memory" was not found and is unconfirmed.
 
 | Case | What | Tolerance | Result | Source | Status |
 |---|---|---|---|---|---|
@@ -1283,7 +1285,7 @@ Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and mi
 | PRP-V3, V4 | Specific impulse, vacuum and sea level, 22 engines | 2.5% | next table | Next table | 13 pass, **2 miss**, 19 fit |
 | PRP-V3 | Throat diameter, RL10A-3-3A and -3-3 | 3% | −0.5%, +1.8% | [3] | Pass |
 | PRP-V5 | Eight nozzles, full or separated at sea level | all | 8 of 8, two trivial | Memory, J-2 [16] | Pass |
-| PRP-V6 | Pump power: F-1; J-2 fuel, oxidizer; Redstone A-7; RD-180 balance. Turbine flow: F-1, A-7 | 10%; flow 15% | −0.9%; +3.2%, −2.9%; −2.6%; −9.1%. +7.7%, −12% | [42], RD-180 memory | Pass |
+| PRP-V6 | Pump power: F-1; J-2 fuel, oxidizer; Redstone A-7; RD-180 balance. Turbine flow: F-1, A-7 | 10%; flow 15% | +0.3%; +3.2%, −2.9%; 0.0%; −9.1%. +7.7%, −12% | [42], RD-180 memory | Pass |
 | PRP-V7 | RS-25 throat, 144 against 163 MW/m²; RL10A-3-3A jacket heat | 20%; 10% | −11.8%; +1.6% | Memory; [3] | Pass; fit |
 | PRP-V8 | Engine transient, 10 ms against 1 ms, 5 cycles | 0.5% | 0.05% | Analytic | Pass |
 | PRP-V9 | Shuttle motor: mean pressure, web burn time, vacuum $I$ | 10%, 5%, 2.5% | +5.0%, −4.2%, −1.7% | [11], throat and web memory | Pass |
@@ -1325,19 +1327,82 @@ Of the script's 502 comparisons, 372 are checked and pass, 17 are checked and mi
 | PRP-V33 | 75% alcohol file: density at 283, 293, 303 and 313 K; conductivity at 299 and 338 K | 0.5%; 5% | worst −0.08%; −2.6% | [74]; [77] | Pass |
 | PRP-V33 | Latent heat at 298 K: three peroxide files, from heats of formation; 75% alcohol file, from the pure liquids | 2% | worst +0.4%; +0.1% | [5], memory; [76] | Pass |
 | PRP-V33 | Files of oxygen at 70, 90 and 110 K, hydrogen at 16, 20 and 26 K, methane at 100, 120 and 150 K and nitrogen at 80 and 100 K, against surveys by NASA and the National Bureau of Standards: density and latent heat; vapor pressure; heat capacity; viscosity; conductivity | 0.5%; 2%; 5%; 7%; 9% | worst −0.3%; +1.3%; +4.1%; +4.5%; +6.3%. Nothing judges colder liquid, where the sources differ by up to 21% ([README of the tables](../../oracles/stand/README.md#liquids)) | [68] to [73] | Pass |
-| PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition | 2%; 0.5%; 0.5% | −0.1%; 0.01%; 0.18% | [9]; [1]; Analytic | Pass |
+| PRP-V34 | Turbine inlet of the Redstone A-7 from 76% peroxide; files of 76%, 90% and 98% against the check solver; $c^{\ast}$ of 13 strengths against a gas that keeps its composition | 2%; 0.5%; 0.5% | −0.1%; 0.01%; 0.18% | [42]; [1]; Analytic | Pass |
 | PRP-V34 | The same file at 13 strengths against the check solver: molar mass, $\gamma$, heat capacity, sound speed, share of steam; viscosity against simple kinetic theory | 0.5%; 25% | worst 0.07%; +9% | [1]; [67] | Pass |
 | PRP-V35 | Pressure lost by gas heated in a narrow chamber, as a share of $p_c$: $0.21/(A_c/A_t)^2$ against heated flow, 60 cases | 0.01 | worst 0.007 | Analytic | Fit |
 | PRP-V35 | Chamber pressure with the turbine valve at 1.1: engine transient against the root of its equations | 0.1% | 1.070, below 0.001% | Analytic | Pass |
 | PRP-V35 | Friction in the cooling jacket: rule against a sum along the wall, 60 cases with five liquids | 20% | worst −16% | Analytic | Fit |
 | PRP-V35 | Turbopump mass from torque: 13 turbopumps | 25% rms | 17% rms | [42] | Fit |
 | PRP-V35 | The same rule for the oxygen and the hydrogen pump of the RS-25, as designed in 1973 | 30% | +28%, **+68%** | [42] | Pass; **miss** |
-| PRP-V35 | Share of the turbopumps in the mass of six engines, against 0.20 | 0.06 | worst +0.045 | [42]; [3] | Fit |
+| PRP-V35 | Share of the turbopumps in the mass of six engines, against 0.20 | 0.06 | worst **+0.064** | [42]; [6], [7], [9], [79], [81] | **Miss** |
 | PRP-V35 | Mass over the fit of 600 engines drawn at random, 5 kN to 8 MN: lightest; heaviest sturdy one or one with tubes; heaviest conventional one with two plain walls | 55%; 80%; 200% | 0.78; 1.62; 2.22 | Analytic | Pass |
 | PRP-V35 | Mass over the fit of 300 default engines; most that one of 3,600 steps toward a price takes off an engine | exact; 0.1% | exact; 0.03% | Analytic | Pass |
 | PRP-V35 | Time for a peroxide turbine without load to pass 1.2 times rated speed: shaft equation against its closed form | 2% | 0.071 s, +1.2% | Analytic | Pass |
 | PRP-V36 | Files of nitrogen tetroxide, hydrazine, MMH, UDMH and Aerozine-50 at 280 and 340 K against RocketProps, which comes in part from the same handbooks: density; vapor pressure; latent heat and heat capacity; conductivity; viscosity. Three columns that differ for a known reason are left out | 0.5%; 10%; 5%; 2%; 7% | worst −0.48%; −7.2%; +3.6%; +0.8%; −6.5% | [64] | Fit |
 | PRP-V36 | Latent heat of nitrogen tetroxide at 300 and 350 K against heats of formation | 5% | −0.01%, −2.3% | JANAF tables | Fit |
+| PRP-V37 | First engine: thrust of the nozzle at sea level, at half an atmosphere and at a tenth, over its thrust in vacuum less outside pressure times exit area; flow at sea level over flow in vacuum: 1 | 0.01% | 1 | Analytic | Target |
+| PRP-V37 | Thrust of the first engine's nozzle in vacuum: 111.4 kN | 1% | 111.45 | [Script of the articles](../design/articles/checks/check_engine_and_tank.py) | Target |
+| PRP-V37 | The same nozzle at half the outside pressure: pressure at its edge over that at which the jet leaves the wall, over the same at sea level, 2 | 0.1% | 2 | Analytic | Target |
+| PRP-V37 | The same nozzle at 17% of its pressure: 1 if the answer says that the jet leaves the wall at sea level and that the nozzle flows full in vacuum | exact | 1 | Analytic | Target |
+| PRP-V37 | A pump of each liquid with its flow, inlet, outlet, density and efficiency given: power over $\dot m(p_{out}-p_{in})/(\rho\eta)$, 1 | 0.1% | 1 | Analytic | Target |
+| PRP-V38 | Gas of the first engine: $c^{\ast}C_F/g_0$ over ideal $I$ in vacuum: 1. The edge of a table holds beyond it: $c^{\ast}$ at a mixture ratio of 2.4 over that at 2, and density of 75% alcohol at 520 K over that at the end of its file, 480 K: 1 | 0.01% | 1 | Analytic | Target |
+| PRP-V38 | The answer says whether a mixture ratio, 1.3 or 2.4, and a temperature, 400 or 520 K, lie outside the table: 1 if it says so rightly | exact | 1 | Analytic | Target |
+| PRP-V39 | Mass over the fit of 300 alcohol engines that close, drawn at random from what the Bench offers: throat 0.1 to 0.9 m, 10 to 40 bar, area ratio 3 to 40. Lightest: at least 0.55. Heaviest sturdy one: at most 2.0. Heaviest of another build: at most 3.0 | at least 0.55; at most 2.0; at most 3.0 | 0.64; 1.84; 2.33 | Analytic | Target |
+| PRP-V39 | Most that one step of 5% toward a price takes off such an engine: at most 0.1% | at most 0.1% | 0.02% | Analytic | Target |
+| PRP-V39 | Mass by the fit at 111 kN, 16 bar and an area ratio of 4, sturdy, conventional and light: 207, 161 and 85 kg | 1% | 206.5; 160.1; 84.8 | PRP-M4 | Target |
+| PRP-V40 | Throat of the first engine at full thrust: heat into the wall, 8.68 MW/m²; heat flux at which the film breaks, 12.99 MW/m² | 2% | 8.681; 12.990 | [Script of the articles](../design/articles/checks/check_engine_and_tank.py) | Target |
+| PRP-V40 | Its cold side over the boiling point of the alcohol: 5 K | 0.5 K | 5.0 | PRP-M6 | Target |
+| PRP-V40 | The whole run on the stand: mixture ratio 1.30 | 1% | 1.300 | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V40 | The same: the hot side of the wall has made 90% of its way 1.65 s after the start command | 0.1 s | 1.65 | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V41 | Peroxide through the first engine's turbine at full thrust, by the balance of its pumps and in the whole run: 0.656 kg/s. The whole run takes 19.7 kg | 2% | 0.6564; 19.69 | [Script of the articles](../design/articles/checks/check_engine_and_tank.py) | Target |
+| PRP-V41 | It begins 0.3 s after the start command, and all but a thousandth of a second's flow has gone 1.15 s after the cutoff command | 0.05 s | 0.30; 1.15 | PRP-M7 | Target |
+| PRP-V42 | Time from the first thrust to 90% of the pressure: peroxide turbine 0.77, expander 1.89, oxygen-rich staged 2.52, fuel-rich staged 3.93, full flow 2.22, gas generator 0.77 s | 0.05 s | as wanted | PRP-M7 | Target |
+| PRP-V42 | Impulse of the pressure after cutoff in the same order: 1.05, 0.085, 0.45, 0.45, 0.42, 0.37 s | 10% | 1.042; 0.090; 0.456; 0.456; 0.425; 0.376 | PRP-M7 | Target |
+| PRP-V42 | First engine, 30 s: first pressure 0.31 s after the start command; highest pressure at 1.3 s; last flow 3.2 s after the cutoff command. Pressure gone after a cutoff 1.2 and 1.9 s into the thrust: 0.70 s; after one 2.1 s into it: 3.07 s | 0.05 s | 0.30; 1.30; 3.19; 0.70, 0.70; 3.07 | [First static firing](missions/first-static-firing.md); PRP-M7 | Target |
+| PRP-V42 | The same: highest pressure over the rated one, 1.09 | 1% | 1.0898 | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V42 | The same: farthest from the rated pressure between 2 s and the cutoff, in percent of it: 0 | 0.5% | 0.21 | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V42 | The same, on the stand: flow of oxygen and of alcohol, chamber pressure and thrust at the start command and 4 s after the cutoff command: 0 | exact | 0 | Analytic | Target |
+| PRP-V42 | First engine asked for 0.7 and for 1.07 of its rated pressure from the start: settles at 0.70 and 1.07 | 0.5% | as wanted | PRP-M7 | Target |
+| PRP-V42 | An RS-25 11 s after its start command: 206.4 bar. First engine, highest speed over the highest of its trace: 1 | 0.5% | as wanted | Analytic | Target |
+| PRP-V42 | First engine on the stand for 20 s: time from the cutoff command to half the pressure and to 10%, and the impulse of the thrust after it, over those of a run of 30 s: 1 | 2% | 1 | Analytic | Target |
+| PRP-V43 | First engine against its [file of 412 moments](reference/first-static-firing.csv), each met within 0.02 s: chamber pressure and speed of the shaft, in percent of the rated ones, and the openings of the three valves | 0.5% | worst 0.04% | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V43 | The whole run on the stand against the same file, each moment met within 0.05 s: chamber pressure; flow of oxygen, flow of alcohol; thrust; hot side of the throat wall | 1%; 0.3 kg/s; 1.5 kN; 10 K | | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V43 | Radius of the jet at the nozzle at 5, 28, 40 and 100% of the pressure of a start and at 31, 17 and 10% of a shutdown: 0.147, 0.216, 0.240, 0.240; 0.234, 0.163, 0.147 m | 3% | worst +1.1% | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V44 | Worked example of PRP-M2, methane with a gas generator: specific impulse in vacuum 322.8 s and at sea level 287.2 s; thrust there 890 kN; flow 315.9 kg/s; throat 0.263 m; exit 1.177 m | 0.5% | 322.8; 287.2; 889.7; 315.9; 0.2632; 1.1772 | PRP-M2 | Target |
+| PRP-V44 | The same: mixture ratio in the core 3.67 and at the wall 1.43; share of the flow in the wall layer 0.093; share through the turbine, with pumps to 145.25 and 165.25 bar, 0.041; impulse of its exhaust 136 s | 1% | 3.667; 1.435; 0.0930; 0.0410; 136.3 | PRP-M2, M5 | Target |
+| PRP-V44 | The same: combustion efficiency 0.975, kinetics 0.9975, boundary layer 0.9908, divergence 0.991 | 0.0005 | as wanted | PRP-M2 | Target |
+| PRP-V44 | First engine at full thrust: exit Mach number 2.51 and temperature 2,196 K; specific impulse with the turbine's exhaust 209.6 s at sea level and 250.6 s in vacuum; thrust with it 93.8 and 112.1 kN; pumps to 20.9 and 26.0 bar with 133 kW; 49.2 kg of peroxide aboard; 0.747 m long | 0.5% | 2.509; 2,194.5; 209.59; 250.58; 93.76; 112.10; 20.85; 26.02; 133.1; 49.23; 0.7469 | [First static firing](missions/first-static-firing.md); [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
+| PRP-V44 | From the injector to its throat 0.389 m; outer wall 1.0 mm; 101 holes in the injector; hot wall above and below the throat 0.490 and 0.438 m²; peroxide aboard for 30 s at full thrust, 19.7 kg | 1% | 0.3891; 1.0; 101; 0.4897; 0.4384; 19.69 | [Table of the Bench](../design/articles/03-liquid-engine.md#35-calculated-figures) | Target |
+| PRP-V44 | Its mass, 234.1 kg, and that with one value changed: wall of 4 mm 269.8, characteristic length of 1.4 m 251.8, lowest inlet of 1.3 bar 252.8, alcohol at 20 m/s 244.4 kg | 0.5% | 234.13; 269.80; 251.78; 252.83; 244.42 | [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
+| PRP-V44 | Push of its turbine's exhaust, 0.65 kN; pressure at the edge of its nozzle over that at which the jet leaves the wall, 3.2 | 1% | 0.651; 3.199 | [First static firing](missions/first-static-firing.md); PRP-M3 | Target |
+| PRP-V44 | Its flow over the sum of its three parts; torque of the pumps over power by speed; side force of a jet off the wall over 0.3 times the outside pressure on the bare ring, and its area ratio over that of its diameter: 1. Diameters of exit and chamber against the throat times the root of their area ratios: 0 | 0.1% | 1; 0 | Analytic | Target |
+| PRP-V44 | Bursting pressure of the chamber over the rated one, sturdy, conventional and light: 1.8, 1.5, 1.35. Bursting speed of the shaft over the rated one: 1.2, 1.15, 1.1 | 0.001 | as wanted | PRP-M4 | Target |
+| PRP-V45 | Pressure that the first engine's pumps need at 10,000 rpm, oxygen and alcohol: 144 and 120 kPa. Speed that a lowest inlet pressure of 1.5, 2, 2.5 and 3 bar allows: 9,000, 12,200, 14,500 and 15,300 rpm | 1% | 144.5; 120.0; 8,991; 12,221; 14,510; 15,245 | PRP-M8 | Target |
+| PRP-V45 | Chamber pressure over the rated one with so little gas pressure in both tanks that the oxygen pump has 90, 80, 70, 60, 50, 40 and 20% of what it needs over the vapor pressure: 0.925, 0.86, 0.79, 0.71, 0.63, 0.53, 0.31; with 3 bar and 1.5 m of liquid over both pumps: 1.016 | 0.01 | 0.925; 0.860; 0.790; 0.712; 0.627; 0.534; 0.310; 1.016 | PRP-M8; [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V45 | Suction margin that the model gives, over the one from its own inlet pressure and need: 1 | 0.5% | 1 | Analytic | Target |
+| PRP-V46 | Cooling jacket of the first engine at 8, 10, 12, 15, 18 and 20 m/s: gap 3.71, 2.97, 2.47, 1.98, 1.65, 1.48 mm; pressure drop over $p_c$ 0.072, 0.121, 0.187, 0.323, 0.511, 0.67 | 1% | as wanted | PRP-M6 | Target |
+| PRP-V46 | The same speeds: heat flux at which the film breaks 9.49, 10.61, 11.62, 12.99, 14.23, 15 MW/m² | 0.5% | as wanted | PRP-M6 | Target |
+| PRP-V46 | Alcohol leaving the jacket: 350 K | 2 K | 350.2 | [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
+| PRP-V46 | Total heat into the walls over what the alcohol takes up: 1. Wall that the throat needs 2.36 mm; load on the wall 16.9 bar; what it holds 25.1 bar | 1% | 1; 2.356; 16.90; 25.11 | PRP-M6; [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
+| PRP-V46 | Highest chamber pressure of the throat with two plain walls and the thinnest that holds: nickel with alcohol at 15 and 20 m/s 23 and 19.5 bar; steel at 15 m/s 16 bar; copper alloy at 15 and 20 m/s 21 and 26 bar | 3% | 22.65; 19.43; 15.97; 20.65; 25.63 | PRP-M6 | Target |
+| PRP-V46 | Hot side of the throat wall in steel of the same thickness 1,161 K; in nickel with 46% of the alcohol 835 K | 10 K | 1,161.4; 835.9 | [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do); [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V46 | With 40% of the alcohol the film breaks: 1,100 K after 0.4 s | 0.1 s | 0.38 | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V46 | The same: 1,728 K, where nickel melts, after 1.6 s | 0.3 s | 1.60 | [First static firing](missions/first-static-firing.md) | Target |
+| PRP-V47 | A flame 0.05, 0.07, 0.08, 0.10 and 0.12 s behind the propellant: highest pressure over the rated one 1.32, 1.71, 1.88, 2.19, 2.45, and 2.45 for the last over the whole run, where a flame that is there first gives 1.09 | 1% | 1.318; 1.710; 1.882; 2.187; 2.445; 1.090 | [Liquid engine](../design/articles/03-liquid-engine.md#38-controls) | Target |
+| PRP-V47 | Propellant gathered in 0.08 s, 0.13 kg, and in 0.9 s, 0.27 kg | 2% | 0.1313; 0.2696 | PRP-M7 | Target |
+| PRP-V47 | Propellant gathered with the flame there first; pressure of a chamber not lit within 1 s, and its three valves 3 s after the start command; pressure in the chamber 0.01 s after a pump has lost its liquid; time to cool a pump that is cold: 0 | exact | 0 | PRP-M7 | Target |
+| PRP-V47 | Without a starter the engine settles at 3% flow, a share of 0.03 | 0.003 | 0.0294 | PRP-M7 | Target |
+| PRP-V47 | The same with inlets 1.5% of $p_c$ above the rated ones: at most 0.05. With 3% it starts, to a share of 1.01 | 1% | 0.044; 1.013 | PRP-M7 | Target |
+| PRP-V47 | Time to 1.2 times rated speed after the oxygen, the alcohol or both are lost: 0.22, 0.14 and 0.07 s | 0.01 s | 0.214; 0.142; 0.071 | PRP-M7 | Target |
+| PRP-V47 | Highest speed over the rated one after the loss of oxygen, alcohol and both, the turbine valve starting to close at once: 1.05, 1.10, 1.35 in 0.25 s and 1.17, 1.30, 2.6 in 1.2 s | 1% | 1.055; 1.096; 1.347; 1.170; 1.294; 2.609 | PRP-M7 | Target |
+| PRP-V47 | Chilldown of the first engine's pump from 285 K: 66 s and 10 kg of oxygen | 2% | 66.3; 9.95 | PRP-M7 | Target |
+| PRP-V48 | Chug at $\Theta/\tau_b$ of 0.5, 1, 2 and 4: needed $\Delta p/p_c$ 0.329, 0.221, 0.131, 0.0721; frequency by $\tau_b$ 0.364, 0.323, 0.292, 0.273 | 0.5% | as wanted | PRP-M9 | Target |
+| PRP-V48 | Worked example: needed $\Delta p/p_c$ 0.104; lowest throttle 0.63; first tone 1,976 Hz; index 0.788 plain, 0.263 with baffles and cavities. First engine: no chug above 0.83 of rated pressure, there 231 Hz; first tone 1,562 Hz; index 0.313 | 1% | 0.1039; 0.6308; 1,975.9; 0.7884; 0.2628; 0.8297; 230.9; 1,562.1; 0.3131 | PRP-M9, M10; [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
+| PRP-V48 | Engines that become unstable in 150 s at an index of 0.3, 0.4, 0.5 and 0.6: 0.414, 4.9, 43.4 and 97.6%. At 0.6 after one series of tests 31.3%, after two and after three 3.68% | 1% | 0.4137; 4.896; 43.39; 97.65; 31.27; 3.681 | PRP-M10 | Target |
+| PRP-V48 | Damage of the first engine after 1 start and 30 s, 3 starts and 300 s at 107% pressure, 1 start and 60 s with the turbine 25 K hotter: 0.215, 0.858, 0.2815. Losses at $D$ = 1: 0.01 in combustion, 0.05 in the pumps | 0.5% | 0.2150; 0.8577; 0.2815; 0.01; 0.05 | PRP-M11 | Target |
+| PRP-V48 | Vibration at full and half flow 10 and 5 $g_0$ rms, and at full flow in the middle and at the end of the last tenth of the bearing's life 30 and 50 $g_0$ rms | 0.5% | as wanted | PRP-M11 | Target |
+| PRP-V49 | First engine with one value changed at a time, each of the 41 lines of the table: thrust, specific impulse at sea level and in vacuum, dry mass, throat wall, pump speed. Largest difference: 0 | 0.5% | 0.07% | [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
+| PRP-V49 | The same: peroxide flow, wall needed, flux over burnout, lowest pressure without chug, tone index. Largest difference: 0 | 1.5% | 0.8% | [Table of the Bench](../design/articles/03-liquid-engine.md#34-what-single-changes-do) | Target |
 | PRP-V31 | Redstone A-7 sea-level $I$ against the mean of four flights, 216.4 s | 2.5% | **+3.0%** | [41] | **Miss** |
 | PRP-V31 | A-7 shutdown impulse against 1.0 s, longer schedule | 10% | +5.3% | [41] | Fit |
 | PRP-V31 | A-7 cut off on its pad, time until chamber pressure is gone, 0.73 s: shorter schedule; longer | 10% | −4.5%; **+326%** | [41] | Pass; **miss** |
@@ -1357,13 +1422,13 @@ PRP-V23 (exit pressure from published thrust) and V29 (deflector water) are calc
 
 Jet vanes, alcohol engine and peroxide thrusters fly in the [Mercury-Redstone reconstruction](missions/suborbital-mercury-redstone-3.md).
 
-**Specific impulse by engine**, model / published, in seconds. Published values come from [2], [3], [6], [7], [8] and [9]; "m" marks memory.
+**Specific impulse by engine**, model / published, in seconds. Published values come from [2], [3], [6], [7], [8], [9] and [79] to [84]; "m" marks memory.
 
 | Engine | $p_c$ bar, $\varepsilon$, $MR$ | Vacuum | Sea level |
 |---|---|---|---|
 | **Checked** | | | |
-| RL10A-3-3A | 32.8, 61, 5.0 | 442.7 / 445.6 (−0.6%) | |
-| RL10B-2 | 43.6m, 280m, 5.88 | 457.6 / 465.5 (−1.7%) | |
+| RL10A-3-3A | 32.8, 61, 5.0 | 442.7 / 444.4 (−0.4%) | |
+| RL10B-2 | 43.6, 280, 5.88 | 457.6 / 465.5 (−1.7%) | |
 | Vinci | 60, 240, 6.1 | 457.6 / 457.2 (+0.1%) | |
 | HM7B | 37, 83.1, 5.0 | 444.7 / 444.6 (0.0%) | |
 | J-2 | 52.6, 27.5, 5.5 | 428.2 / 421 (+1.7%) | |
@@ -1376,19 +1441,19 @@ Jet vanes, alcohol engine and peroxide thrusters fly in the [Mercury-Redstone re
 | **Fit** | | | |
 | RL10A-3-3 | 26.6, 57.1, 5.0 | 441.2 / 444 (−0.6%) | |
 | RS-25 | 206.4, 69, 6.03 | 448.9 / 452.3 (−0.7%) | 367.5 / 366 (+0.4%) |
-| F-1 | 67.7, 16, 2.27 | 309.2 / 304.1m (+1.7%) | 267.6 / 265 (+1.0%) |
-| H-1 | 48.6m, 8m, 2.23m | 293.0 / 289m (+1.4%) | 263.9 / 263m (+0.3%) |
-| Merlin 1D | 97, 16m, 2.34m | 307.8 / 311 (−1.0%) | 279.0 / 282 (−1.1%) |
-| NK-33 | 145.7m, 27.7m, 2.60m | 333.6 / 331m (+0.8%) | 298.7 / 297m (+0.6%) |
+| F-1 | 67.7, 16, 2.27 | 309.2 / 304.1 (+1.7%) | 267.6 / 265 (+1.0%) |
+| H-1 | 48.6, 8, 2.23 | 293.0 / 289 (+1.4%) | 263.9 / 263 (+0.3%) |
+| Merlin 1D | 97, 16, 2.34m | 307.8 / 311 (−1.0%) | 279.0 / 282 (−1.1%) |
+| NK-33 | 145.7, 27.7, 2.60 | 333.6 / 331 (+0.8%) | 298.7 / 297 (+0.6%) |
 | RD-180 | 267, 36.9, 2.72 | 340.6 / 338 (+0.8%) | 315.1 / 311 (+1.3%) |
-| Raptor 2 | 300m, 34.3, 3.6 | 347.5 / 347 (+0.1%) | 326.0 / 327 (−0.3%) |
+| Raptor 2 | 300, 34.3, 3.6 | 347.5 / 347 (+0.1%) | 326.0 / 327 (−0.3%) |
 | RD-253 | 147, 26.2, 2.67 | 317.8 / 316 (+0.6%) | 286.1 / 285 (+0.4%) |
-| Apollo descent engine | 7.6, 47.5, 1.6 | 310.6 / 311 (−0.1%) | |
-| Apollo service engine | 6.7m, 62.5m, 1.6m | 313.5 / 314.5m (−0.3%) | |
+| Apollo descent engine | 7.6, 47.5, 1.6 | 310.6 / 305 (+1.8%) | |
+| Apollo service engine | 6.7, 62.5, 1.6 | 313.5 / 314.5 (−0.3%) | |
 
-The Apollo service engine's rating of 20,500 lbf and 314.5 s is unconfirmed. On Apollo 11 it ran at about 21,130 lbf.
+The Apollo service engine is rated at 20,500 lbf, and the flight of Apollo 7 gave 314 s. On Apollo 11 it ran at about 21,130 lbf. The H-1's 289 s belongs to its earlier version, which gave 255 s at sea level. For this one, the thrust at sea level and the exit give about 294 s. The descent engine is rated at 305 s, and one that was fired gave 303.8 s [80]. The often quoted 311 s has no report behind it that we found. The RL10A-3-3A's 444.4 s is its rating [81]. The 445.6 s in [3] is what another program calculated.
 
-The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon and storable engines the only evidence is that one setting fits nine of them, because no modern one was held back as a check. Without film cooling they would read 0.8 to 3.5% high.
+The ten checked hydrogen engines average +0.27%, with 1.1% rms. For hydrocarbon and storable engines the only evidence is that one setting fits nine of them, because no modern one was held back as a check. Without film cooling they would read 0.8 to 3.5% high.
 
 **Misses.**
 
@@ -1398,6 +1463,7 @@ The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon 
 - **SPT-100D.** The coefficients come from the older SPT-100B.
 - **Chug.** The model asks for more pressure drop than the reference at every point, so it is conservative.
 - **Turbopumps of the RS-25.** The rule comes from pumps for chamber pressures up to 77 bar. The RS-25's run at far higher power for their weight. PRP-M4 uses only the exponent, so a miss in the size of the rule doesn't reach the mass of an engine.
+- **Share of the turbopumps.** The H-1 weighed 881 kg as an inboard engine and 909 as an outboard one [79], not 990, and the RL10A-3-3 135 kg, not 141. The six shares now run from 0.17 to 0.26 with a mean of 0.21, and the H-1's is 0.064 above 0.20.
 - **Shock cells.** At $q$ = 1.25 the flow solution's second cell is 10% shorter than the formula, which is why PRP-M21 shortens later cells. The V-2's report counted eight or nine cells 10 feet apart, and the model's core holds 3.4. Counting on to where the axis turns subsonic gives 5. Real cells outlast the core, so draw at least five in flight.
 - **Core length.** The 80,000 lbf engine exits at a fifth of an atmosphere, below the range of $q$ in PRP-M21, where the formula shouldn't be used.
 - **Axis temperature at 95 ft.** The published curve is itself an estimate that seems to leave out afterburning. Without afterburning the model gives 998 K, with it 1,995 K, and the source 1,366 K.
@@ -1405,7 +1471,7 @@ The ten checked hydrogen engines average +0.25%, with 1.1% rms. For hydrocarbon 
 
 ## 9. What is uncertain or speculative
 
-- **Values from memory.** H-1, NK-33 and Apollo service engine data, RD-180 pump data, RS-25 heat flux, the wall limits of copper, methane and radiating nozzles, and the coefficient of the pull-through depth should be checked against sources first.
+- **Values from memory.** RD-180 pump data, for which no source was found, RS-25 heat flux (a NASA paper names the same value as an order of magnitude), the wall limits of copper, methane and radiating nozzles, and the coefficient of the pull-through depth should be checked against sources first.
 - **Tuned with no data behind it:** side-load size, wear exponents, start timings, alcohol burnout flux, start exposures, reactor feedback, tank surface coefficients, vane wear, the efficiency lost in a short chamber, the prices of injector parts, tubes and boost pumps, the share of the walls in an engine's mass, the margins of sturdy engines and the vibration reading. The instability hazard rests on one engine family.
 - **Fuel-rich hydrocarbon turbine gas** is not in chemical equilibrium. The methane values are the weakest.
 - **Light.** The soot and sodium in each class of exhaust are chosen to look right against descriptions, not measured. A photograph with a known exposure, or one lux reading, would settle more than any calculation.
@@ -1503,6 +1569,15 @@ Read for the liquids and for limits of walls and tanks:
 76. NIST Chemistry WebBook, [ethanol](https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&Mask=4): latent heat of 42.3 kJ/mol at 298 K, the average of 12 values.
 77. Zhou, Che, Wu, Shen and He, *Thermal conductivity of DMSO + C2H5OH, DMSO + H2O, and DMSO + C2H5OH + H2O mixtures*, Journal of Chemical and Engineering Data 58, 663, 2013, in [NIST's ThermoML archive](https://trc.nist.gov/ThermoML/10.1021/je301171y.html). Values for 75% are interpolated between 70% and 80%.
 78. Special Metals, [Nickel 200 and 201](https://www.specialmetals.com/documents/technical-bulletins/nickel-200.pdf). Yield strength of annealed Nickel 200 read from figure 3.
+
+Read for the figures of real engines:
+
+79. *Skylab Saturn IB Flight Manual*, 1972, [NTRS 19740021163](https://ntrs.nasa.gov/citations/19740021163). Section 4: the H-1's mass, impulse, mixture and pressure.
+80. Boeing, *LM descent engine performance* and that of the service engine, D2-117060-1 for NASA, 1968, [NTRS 19700026467](https://ntrs.nasa.gov/citations/19700026467). Pages 6, 12 and 15. For the service engine in flight: [Apollo 7 evaluation](https://ntrs.nasa.gov/citations/19700025288).
+81. NASA, tables of Centaur engines, [NTRS 20140011176](https://ntrs.nasa.gov/citations/20140011176), and Purdue University, [RL10](https://engineering.purdue.edu/AAE/research/propulsion/Info/rockets/liquids/rl10).
+82. Aerojet, *NK-33 features and performance*, slides for the National Research Council, 2012, [copy](https://sites.nationalacademies.org/cs/groups/depssite/documents/webpage/deps_068011.pdf).
+83. Aircraft Engine Historical Society, [F-1 engine](https://enginehistory.org/Rockets/RPE08.11/RPE08.11.shtml) and [RL10 engine](https://enginehistory.org/Rockets/RPE08.21/RPE08.21.shtml).
+84. Everyday Astronaut, [Raptor 1 against Raptor 2](https://everydayastronaut.com/spacex-raptor-engine-comparison/).
 
 Opened later, so their numbers are out of order:
 
