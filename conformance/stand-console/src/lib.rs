@@ -1,0 +1,8 @@
+//! What the tests of the shapes, the Console, the Bench and the Why page need. How they measure is in README.md.
+
+pub mod articles;
+pub mod contour;
+pub mod dice;
+pub mod outline;
+pub mod skin;
+pub mod solid;

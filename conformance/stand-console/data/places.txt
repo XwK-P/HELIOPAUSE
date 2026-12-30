@@ -1,0 +1,1543 @@
+# Where everything on the Console stands, as this command lists it (docs/design/procedures/05, section 5.6):
+#   python3 docs/design/procedures/checks/check_procedures.py rects
+# The supplied article, one with the fewest sensors and one with the most, at eight sizes, with a gate of three limits.
+# Of a title that stands in two columns the script prints both with the same name.
+
+supplied sensors, 1920 × 1080, text 0.75: name, x, y, width, height
+  title oxygen 0 3 17 1
+  oxygen.gas_setting 0 4 6 2
+  oxygen.gas_supply 0 6 5 2
+  oxygen.vent 6 4 5 2
+  oxygen.vent_position 6 6 5 2
+  oxygen.gas_pressure 11 4 6 4
+  stand.oxygen_load 0 8 6 2
+  stand.oxygen_fill 0 10 5 2
+  stand.oxygen_drain 6 8 5 2
+  oxygen.level 11 8 3 4
+  title alcohol 0 12 17 1
+  alcohol.gas_setting 0 13 6 2
+  alcohol.gas_supply 0 15 5 2
+  alcohol.vent 6 13 5 2
+  alcohol.vent_position 6 15 5 2
+  alcohol.gas_pressure 11 13 6 4
+  stand.alcohol_load 0 17 6 2
+  stand.alcohol_fill 0 19 5 2
+  stand.alcohol_drain 6 17 5 2
+  alcohol.level 11 17 3 4
+  title engine 17 3 26 1
+  oxygen.feed_valve 17 4 5 2
+  engine.oxygen_inlet 22 4 5 2
+  engine.pump_temp 27 4 5 2
+  alcohol.feed_valve 32 4 5 2
+  engine.fuel_inlet 37 4 5 2
+  engine.pump_speed 17 6 5 2
+  engine.turbine_temp 22 6 5 2
+  engine.peroxide_level 27 6 5 2
+  engine.turbine_valve 32 6 5 2
+  engine.mixture_trim 17 8 6 2
+  engine.oxygen_flow 23 8 5 2
+  engine.fuel_flow 28 8 5 2
+  engine.oxygen_valve 33 8 5 2
+  engine.fuel_valve 38 8 5 2
+  engine.start 17 10 4 2
+  engine.shutdown 17 12 4 2
+  engine.igniter_delay 21 10 6 2
+  engine.throttle 21 12 6 2
+  engine.chamber_pc 27 10 6 4
+  engine.vibration 33 10 5 2
+  engine.throat_wall_temp 17 14 5 2
+  engine.coolant_temp 22 14 5 2
+  title stand 43 3 11 1
+  stand.deluge 43 4 5 2
+  stand.deluge_flow 48 4 5 2
+  stand.thrust 43 6 6 4
+  stand.power 49 6 5 2
+  strip engine.chamber_pc 0 21 69 5
+  strip stand.thrust 0 26 69 5
+  strip engine.throat_wall_temp 0 31 69 5
+  strip oxygen.level 0 36 69 5
+  strip alcohol.level 0 41 69 5
+  panel gate 69 37 22 12
+  panel steps 69 3 22 34
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator alcohol.vent_position 15 1 5 1
+  annunciator alcohol.gas_pressure 20 1 5 1
+  annunciator alcohol.level 25 1 5 1
+  annunciator engine.oxygen_inlet 30 1 5 1
+  annunciator engine.fuel_inlet 35 1 5 1
+  annunciator engine.pump_speed 40 1 5 1
+  annunciator engine.turbine_temp 45 1 5 1
+  annunciator engine.peroxide_level 50 1 5 1
+  annunciator engine.turbine_valve 55 1 5 1
+  annunciator engine.oxygen_valve 60 1 5 1
+  annunciator engine.fuel_valve 65 1 5 1
+  annunciator engine.chamber_pc 70 1 5 1
+  annunciator engine.vibration 75 1 5 1
+  annunciator engine.throat_wall_temp 80 1 5 1
+  annunciator engine.coolant_temp 85 1 5 1
+  annunciator stand.deluge_flow 0 2 5 1
+  annunciator stand.thrust 5 2 5 1
+  frame top 0 0 91 1
+  frame captions 0 49 91 2
+  control fold oxygen 16 3 1 1
+  control Gauge oxygen 14 3 2 1
+  control fold alcohol 16 12 1 1
+  control Gauge alcohol 14 12 2 1
+  control fold engine 42 3 1 1
+  control fold stand 53 3 1 1
+  control Air stand 51 3 2 1
+  control Bottles stand 48 3 3 1
+
+supplied sensors, 1920 × 1080, text 1: name, x, y, width, height
+  title oxygen 0 3 17 1
+  oxygen.gas_setting 0 4 6 2
+  oxygen.gas_supply 0 6 5 2
+  oxygen.vent 6 4 5 2
+  oxygen.vent_position 6 6 5 2
+  oxygen.gas_pressure 11 4 6 4
+  stand.oxygen_load 0 8 6 2
+  stand.oxygen_fill 0 10 5 2
+  stand.oxygen_drain 6 8 5 2
+  oxygen.level 11 8 3 4
+  title alcohol 0 12 17 1
+  alcohol.gas_setting 0 13 6 2
+  alcohol.gas_supply 0 15 5 2
+  alcohol.vent 6 13 5 2
+  alcohol.vent_position 6 15 5 2
+  alcohol.gas_pressure 11 13 6 4
+  stand.alcohol_load 0 17 6 2
+  stand.alcohol_fill 0 19 5 2
+  stand.alcohol_drain 6 17 5 2
+  alcohol.level 11 17 3 4
+  title engine 17 3 26 1
+  oxygen.feed_valve 17 4 5 2
+  engine.oxygen_inlet 22 4 5 2
+  engine.pump_temp 27 4 5 2
+  alcohol.feed_valve 32 4 5 2
+  engine.fuel_inlet 37 4 5 2
+  engine.pump_speed 17 6 5 2
+  engine.turbine_temp 22 6 5 2
+  engine.peroxide_level 27 6 5 2
+  engine.turbine_valve 32 6 5 2
+  engine.mixture_trim 17 8 6 2
+  engine.oxygen_flow 23 8 5 2
+  engine.fuel_flow 28 8 5 2
+  engine.oxygen_valve 33 8 5 2
+  engine.fuel_valve 38 8 5 2
+  engine.start 17 10 4 2
+  engine.shutdown 17 12 4 2
+  engine.igniter_delay 21 10 6 2
+  engine.throttle 21 12 6 2
+  engine.chamber_pc 27 10 6 4
+  engine.vibration 33 10 5 2
+  engine.throat_wall_temp 17 14 5 2
+  engine.coolant_temp 22 14 5 2
+  title stand 17 16 11 1
+  stand.deluge 17 17 5 2
+  stand.deluge_flow 22 17 5 2
+  stand.thrust 17 19 6 4
+  stand.power 23 19 5 2
+  strip engine.chamber_pc 0 23 51 3
+  strip stand.thrust 0 26 51 3
+  strip engine.throat_wall_temp 0 29 51 3
+  strip oxygen.level 0 32 51 3
+  panel gate 51 24 17 12
+  panel steps 51 3 17 21
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator alcohol.vent_position 15 1 5 1
+  annunciator alcohol.gas_pressure 20 1 5 1
+  annunciator alcohol.level 25 1 5 1
+  annunciator engine.oxygen_inlet 30 1 5 1
+  annunciator engine.fuel_inlet 35 1 5 1
+  annunciator engine.pump_speed 40 1 5 1
+  annunciator engine.turbine_temp 45 1 5 1
+  annunciator engine.peroxide_level 50 1 5 1
+  annunciator engine.turbine_valve 55 1 5 1
+  annunciator engine.oxygen_valve 60 1 5 1
+  annunciator engine.fuel_valve 0 2 5 1
+  annunciator engine.chamber_pc 5 2 5 1
+  annunciator engine.vibration 10 2 5 1
+  annunciator engine.throat_wall_temp 15 2 5 1
+  annunciator engine.coolant_temp 20 2 5 1
+  annunciator stand.deluge_flow 25 2 5 1
+  annunciator stand.thrust 30 2 5 1
+  frame top 0 0 68 1
+  frame captions 0 36 68 2
+  control fold oxygen 16 3 1 1
+  control Gauge oxygen 14 3 2 1
+  control fold alcohol 16 12 1 1
+  control Gauge alcohol 14 12 2 1
+  control fold engine 42 3 1 1
+  control fold stand 27 16 1 1
+  control Air stand 25 16 2 1
+  control Bottles stand 22 16 3 1
+
+supplied sensors, 1920 × 1080, text 1.5: name, x, y, width, height
+  title oxygen 0 4 11 1
+  oxygen.gas_setting 0 5 11 1
+  oxygen.gas_supply 0 6 11 1
+  oxygen.vent 0 7 11 1
+  oxygen.gas_pressure 0 8 11 1
+  stand.oxygen_fill 0 9 11 1
+  oxygen.level 0 10 11 1
+  title alcohol 0 11 11 1
+  alcohol.gas_setting 0 12 11 1
+  alcohol.gas_supply 0 13 11 1
+  alcohol.vent 0 14 11 1
+  alcohol.gas_pressure 0 15 11 1
+  stand.alcohol_fill 0 16 11 1
+  alcohol.level 0 17 11 1
+  title engine 11 4 11 1
+  oxygen.feed_valve 11 5 11 1
+  alcohol.feed_valve 11 6 11 1
+  engine.start 11 7 11 1
+  engine.shutdown 11 8 11 1
+  engine.chamber_pc 11 9 11 1
+  title stand 22 4 11 1
+  stand.deluge 22 5 11 1
+  stand.thrust 22 6 11 1
+  strip engine.chamber_pc 0 18 33 5
+  panel gate 33 11 12 12
+  panel steps 33 4 12 7
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator alcohol.vent_position 15 1 5 1
+  annunciator alcohol.gas_pressure 20 1 5 1
+  annunciator alcohol.level 25 1 5 1
+  annunciator engine.oxygen_inlet 30 1 5 1
+  annunciator engine.fuel_inlet 35 1 5 1
+  annunciator engine.pump_speed 40 1 5 1
+  annunciator engine.turbine_temp 0 2 5 1
+  annunciator engine.peroxide_level 5 2 5 1
+  annunciator engine.turbine_valve 10 2 5 1
+  annunciator engine.oxygen_valve 15 2 5 1
+  annunciator engine.fuel_valve 20 2 5 1
+  annunciator engine.chamber_pc 25 2 5 1
+  annunciator engine.vibration 30 2 5 1
+  annunciator engine.throat_wall_temp 35 2 5 1
+  annunciator engine.coolant_temp 40 2 5 1
+  annunciator stand.deluge_flow 0 3 5 1
+  annunciator stand.thrust 5 3 5 1
+  frame top 0 0 45 1
+  frame captions 0 23 45 2
+  control fold oxygen 10 4 1 1
+  control Gauge oxygen 8 4 2 1
+  control fold alcohol 10 11 1 1
+  control Gauge alcohol 8 11 2 1
+  control fold engine 21 4 1 1
+  control fold stand 32 4 1 1
+  control Air stand 30 4 2 1
+  control Bottles stand 27 4 3 1
+
+supplied sensors, 1920 × 1080, text 2: name, x, y, width, height
+  title oxygen 0 5 11 1
+  oxygen.gas_setting 0 6 11 1
+  oxygen.gas_supply 0 7 11 1
+  oxygen.vent 0 8 11 1
+  oxygen.gas_pressure 0 9 11 1
+  stand.oxygen_fill 0 10 11 1
+  oxygen.level 0 11 11 1
+  title alcohol 0 12 11 1
+  alcohol.gas_setting 0 13 11 1
+  alcohol.gas_supply 0 14 11 1
+  alcohol.vent 0 15 11 1
+  alcohol.gas_pressure 0 16 11 1
+  title alcohol 11 5 11 1
+  stand.alcohol_fill 11 6 11 1
+  alcohol.level 11 7 11 1
+  title engine 11 8 11 1
+  oxygen.feed_valve 11 9 11 1
+  alcohol.feed_valve 11 10 11 1
+  engine.start 11 11 11 1
+  engine.shutdown 11 12 11 1
+  engine.chamber_pc 11 13 11 1
+  title stand 11 14 11 1
+  stand.deluge 11 15 11 1
+  stand.thrust 11 16 11 1
+  panel gate 22 8 12 9
+  panel steps 22 5 12 3
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator alcohol.vent_position 15 1 5 1
+  annunciator alcohol.gas_pressure 20 1 5 1
+  annunciator alcohol.level 25 1 5 1
+  annunciator engine.oxygen_inlet 0 2 5 1
+  annunciator engine.fuel_inlet 5 2 5 1
+  annunciator engine.pump_speed 10 2 5 1
+  annunciator engine.turbine_temp 15 2 5 1
+  annunciator engine.peroxide_level 20 2 5 1
+  annunciator engine.turbine_valve 25 2 5 1
+  annunciator engine.oxygen_valve 0 3 5 1
+  annunciator engine.fuel_valve 5 3 5 1
+  annunciator engine.chamber_pc 10 3 5 1
+  annunciator engine.vibration 15 3 5 1
+  annunciator engine.throat_wall_temp 20 3 5 1
+  annunciator engine.coolant_temp 25 3 5 1
+  annunciator stand.deluge_flow 0 4 5 1
+  annunciator stand.thrust 5 4 5 1
+  frame top 0 0 34 1
+  frame captions 0 17 34 2
+  control fold oxygen 10 5 1 1
+  control Gauge oxygen 8 5 2 1
+  control fold alcohol 10 12 1 1
+  control Gauge alcohol 8 12 2 1
+  control fold alcohol 21 5 1 1
+  control fold engine 21 8 1 1
+  control fold stand 21 14 1 1
+  control Air stand 19 14 2 1
+  control Bottles stand 16 14 3 1
+
+supplied sensors, 1280 × 720, text 1: name, x, y, width, height
+  title oxygen 0 3 17 1
+  oxygen.gas_setting 0 4 6 2
+  oxygen.gas_supply 0 6 5 2
+  oxygen.vent 6 4 5 2
+  oxygen.vent_position 6 6 5 2
+  oxygen.gas_pressure 11 4 6 4
+  stand.oxygen_load 0 8 6 2
+  stand.oxygen_fill 0 10 5 2
+  stand.oxygen_drain 6 8 5 2
+  oxygen.level 11 8 3 4
+  title alcohol 0 12 17 1
+  alcohol.gas_setting 0 13 6 2
+  alcohol.gas_supply 0 15 5 2
+  alcohol.vent 6 13 5 2
+  alcohol.vent_position 6 15 5 2
+  alcohol.gas_pressure 11 13 6 4
+  stand.alcohol_load 0 17 6 2
+  stand.alcohol_fill 0 19 5 2
+  stand.alcohol_drain 6 17 5 2
+  alcohol.level 11 17 3 4
+  title engine 17 3 26 1
+  oxygen.feed_valve 17 4 5 2
+  engine.oxygen_inlet 22 4 5 2
+  engine.pump_temp 27 4 5 2
+  alcohol.feed_valve 32 4 5 2
+  engine.fuel_inlet 37 4 5 2
+  engine.pump_speed 17 6 5 2
+  engine.turbine_temp 22 6 5 2
+  engine.peroxide_level 27 6 5 2
+  engine.turbine_valve 32 6 5 2
+  engine.mixture_trim 17 8 6 2
+  engine.oxygen_flow 23 8 5 2
+  engine.fuel_flow 28 8 5 2
+  engine.oxygen_valve 33 8 5 2
+  engine.fuel_valve 38 8 5 2
+  engine.start 17 10 4 2
+  engine.shutdown 17 12 4 2
+  engine.igniter_delay 21 10 6 2
+  engine.throttle 21 12 6 2
+  engine.chamber_pc 27 10 6 4
+  engine.vibration 33 10 5 2
+  engine.throat_wall_temp 17 14 5 2
+  engine.coolant_temp 22 14 5 2
+  title stand 17 16 11 1
+  stand.deluge 17 17 5 2
+  stand.deluge_flow 22 17 5 2
+  stand.thrust 17 19 6 4
+  stand.power 23 19 5 2
+  strip engine.chamber_pc 0 23 45 3
+  strip stand.thrust 0 26 45 3
+  strip engine.throat_wall_temp 0 29 45 3
+  panel gate 45 20 15 12
+  panel steps 45 3 15 17
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator alcohol.vent_position 15 1 5 1
+  annunciator alcohol.gas_pressure 20 1 5 1
+  annunciator alcohol.level 25 1 5 1
+  annunciator engine.oxygen_inlet 30 1 5 1
+  annunciator engine.fuel_inlet 35 1 5 1
+  annunciator engine.pump_speed 40 1 5 1
+  annunciator engine.turbine_temp 45 1 5 1
+  annunciator engine.peroxide_level 50 1 5 1
+  annunciator engine.turbine_valve 55 1 5 1
+  annunciator engine.oxygen_valve 0 2 5 1
+  annunciator engine.fuel_valve 5 2 5 1
+  annunciator engine.chamber_pc 10 2 5 1
+  annunciator engine.vibration 15 2 5 1
+  annunciator engine.throat_wall_temp 20 2 5 1
+  annunciator engine.coolant_temp 25 2 5 1
+  annunciator stand.deluge_flow 30 2 5 1
+  annunciator stand.thrust 35 2 5 1
+  frame top 0 0 60 1
+  frame captions 0 32 60 2
+  control fold oxygen 16 3 1 1
+  control Gauge oxygen 14 3 2 1
+  control fold alcohol 16 12 1 1
+  control Gauge alcohol 14 12 2 1
+  control fold engine 42 3 1 1
+  control fold stand 27 16 1 1
+  control Air stand 25 16 2 1
+  control Bottles stand 22 16 3 1
+
+supplied sensors, 1280 × 720, text 2: name, x, y, width, height
+  title oxygen 0 5 11 1
+  oxygen.gas_setting 0 6 11 1
+  oxygen.gas_supply 0 7 11 1
+  oxygen.vent 0 8 11 1
+  oxygen.gas_pressure 0 9 11 1
+  stand.oxygen_fill 0 10 11 1
+  oxygen.level 0 11 11 1
+  title alcohol 0 12 11 1
+  alcohol.gas_setting 0 13 11 1
+  alcohol.gas_supply 0 14 11 1
+  alcohol.vent 0 15 11 1
+  alcohol.gas_pressure 0 16 11 1
+  title alcohol 11 5 11 1
+  stand.alcohol_fill 11 6 11 1
+  alcohol.level 11 7 11 1
+  title engine 11 8 11 1
+  oxygen.feed_valve 11 9 11 1
+  alcohol.feed_valve 11 10 11 1
+  engine.start 11 11 11 1
+  engine.shutdown 11 12 11 1
+  engine.chamber_pc 11 13 11 1
+  title stand 11 14 11 1
+  stand.deluge 11 15 11 1
+  stand.thrust 11 16 11 1
+  panel gate 22 8 12 9
+  panel steps 22 5 12 3
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator alcohol.vent_position 15 1 5 1
+  annunciator alcohol.gas_pressure 20 1 5 1
+  annunciator alcohol.level 25 1 5 1
+  annunciator engine.oxygen_inlet 0 2 5 1
+  annunciator engine.fuel_inlet 5 2 5 1
+  annunciator engine.pump_speed 10 2 5 1
+  annunciator engine.turbine_temp 15 2 5 1
+  annunciator engine.peroxide_level 20 2 5 1
+  annunciator engine.turbine_valve 25 2 5 1
+  annunciator engine.oxygen_valve 0 3 5 1
+  annunciator engine.fuel_valve 5 3 5 1
+  annunciator engine.chamber_pc 10 3 5 1
+  annunciator engine.vibration 15 3 5 1
+  annunciator engine.throat_wall_temp 20 3 5 1
+  annunciator engine.coolant_temp 25 3 5 1
+  annunciator stand.deluge_flow 0 4 5 1
+  annunciator stand.thrust 5 4 5 1
+  frame top 0 0 34 1
+  frame captions 0 17 34 2
+  control fold oxygen 10 5 1 1
+  control Gauge oxygen 8 5 2 1
+  control fold alcohol 10 12 1 1
+  control Gauge alcohol 8 12 2 1
+  control fold alcohol 21 5 1 1
+  control fold engine 21 8 1 1
+  control fold stand 21 14 1 1
+  control Air stand 19 14 2 1
+  control Bottles stand 16 14 3 1
+
+supplied sensors, 1280 × 800, text 2: name, x, y, width, height
+  title oxygen 0 5 9 1
+  oxygen.gas_setting 0 6 9 1
+  oxygen.gas_supply 0 7 9 1
+  oxygen.vent 0 8 9 1
+  oxygen.gas_pressure 0 9 9 1
+  stand.oxygen_fill 0 10 9 1
+  oxygen.level 0 11 9 1
+  title alcohol 0 12 9 1
+  alcohol.gas_setting 0 13 9 1
+  alcohol.gas_supply 0 14 9 1
+  alcohol.vent 0 15 9 1
+  alcohol.gas_pressure 0 16 9 1
+  title alcohol 9 5 9 1
+  stand.alcohol_fill 9 6 9 1
+  alcohol.level 9 7 9 1
+  title engine 9 8 9 1
+  oxygen.feed_valve 9 9 9 1
+  alcohol.feed_valve 9 10 9 1
+  engine.start 9 11 9 1
+  engine.shutdown 9 12 9 1
+  engine.chamber_pc 9 13 9 1
+  title stand 9 14 9 1
+  stand.deluge 9 15 9 1
+  stand.thrust 9 16 9 1
+  panel gate 18 8 12 9
+  panel steps 18 5 12 3
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator alcohol.vent_position 15 1 5 1
+  annunciator alcohol.gas_pressure 20 1 5 1
+  annunciator alcohol.level 25 1 5 1
+  annunciator engine.oxygen_inlet 0 2 5 1
+  annunciator engine.fuel_inlet 5 2 5 1
+  annunciator engine.pump_speed 10 2 5 1
+  annunciator engine.turbine_temp 15 2 5 1
+  annunciator engine.peroxide_level 20 2 5 1
+  annunciator engine.turbine_valve 25 2 5 1
+  annunciator engine.oxygen_valve 0 3 5 1
+  annunciator engine.fuel_valve 5 3 5 1
+  annunciator engine.chamber_pc 10 3 5 1
+  annunciator engine.vibration 15 3 5 1
+  annunciator engine.throat_wall_temp 20 3 5 1
+  annunciator engine.coolant_temp 25 3 5 1
+  annunciator stand.deluge_flow 0 4 5 1
+  annunciator stand.thrust 5 4 5 1
+  frame top 0 0 30 1
+  frame captions 0 17 30 2
+  control fold oxygen 8 5 1 1
+  control Gauge oxygen 6 5 2 1
+  control fold alcohol 8 12 1 1
+  control Gauge alcohol 6 12 2 1
+  control fold alcohol 17 5 1 1
+  control fold engine 17 8 1 1
+  control fold stand 17 14 1 1
+  control Air stand 15 14 2 1
+  control Bottles stand 12 14 3 1
+
+supplied sensors, 1280 × 1080, text 2: name, x, y, width, height
+  title oxygen 0 5 9 1
+  oxygen.gas_setting 0 6 9 1
+  oxygen.gas_supply 0 7 9 1
+  oxygen.vent 0 8 9 1
+  oxygen.gas_pressure 0 9 9 1
+  stand.oxygen_fill 0 10 9 1
+  oxygen.level 0 11 9 1
+  title alcohol 0 12 9 1
+  alcohol.gas_setting 0 13 9 1
+  alcohol.gas_supply 0 14 9 1
+  alcohol.vent 0 15 9 1
+  alcohol.gas_pressure 0 16 9 1
+  title alcohol 9 5 9 1
+  stand.alcohol_fill 9 6 9 1
+  alcohol.level 9 7 9 1
+  title engine 9 8 9 1
+  oxygen.feed_valve 9 9 9 1
+  alcohol.feed_valve 9 10 9 1
+  engine.start 9 11 9 1
+  engine.shutdown 9 12 9 1
+  engine.chamber_pc 9 13 9 1
+  title stand 9 14 9 1
+  stand.deluge 9 15 9 1
+  stand.thrust 9 16 9 1
+  strip engine.chamber_pc 0 17 18 3
+  strip stand.thrust 0 20 18 3
+  panel gate 18 11 12 12
+  panel steps 18 5 12 6
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator alcohol.vent_position 15 1 5 1
+  annunciator alcohol.gas_pressure 20 1 5 1
+  annunciator alcohol.level 25 1 5 1
+  annunciator engine.oxygen_inlet 0 2 5 1
+  annunciator engine.fuel_inlet 5 2 5 1
+  annunciator engine.pump_speed 10 2 5 1
+  annunciator engine.turbine_temp 15 2 5 1
+  annunciator engine.peroxide_level 20 2 5 1
+  annunciator engine.turbine_valve 25 2 5 1
+  annunciator engine.oxygen_valve 0 3 5 1
+  annunciator engine.fuel_valve 5 3 5 1
+  annunciator engine.chamber_pc 10 3 5 1
+  annunciator engine.vibration 15 3 5 1
+  annunciator engine.throat_wall_temp 20 3 5 1
+  annunciator engine.coolant_temp 25 3 5 1
+  annunciator stand.deluge_flow 0 4 5 1
+  annunciator stand.thrust 5 4 5 1
+  frame top 0 0 30 1
+  frame captions 0 23 30 2
+  control fold oxygen 8 5 1 1
+  control Gauge oxygen 6 5 2 1
+  control fold alcohol 8 12 1 1
+  control Gauge alcohol 6 12 2 1
+  control fold alcohol 17 5 1 1
+  control fold engine 17 8 1 1
+  control fold stand 17 14 1 1
+  control Air stand 15 14 2 1
+  control Bottles stand 12 14 3 1
+
+fewest sensors, 1920 × 1080, text 0.75: name, x, y, width, height
+  title oxygen 0 2 17 1
+  oxygen.gas_setting 0 3 6 2
+  oxygen.gas_supply 0 5 5 2
+  oxygen.vent 6 3 5 2
+  oxygen.gas_pressure 11 3 6 4
+  stand.oxygen_load 0 7 6 2
+  stand.oxygen_fill 0 9 5 2
+  stand.oxygen_drain 6 7 5 2
+  oxygen.level 11 7 3 4
+  title alcohol 0 11 17 1
+  alcohol.gas_setting 0 12 6 2
+  alcohol.gas_supply 0 14 5 2
+  alcohol.vent 6 12 5 2
+  alcohol.gas_pressure 11 12 6 4
+  stand.alcohol_load 0 16 6 2
+  stand.alcohol_fill 0 18 5 2
+  stand.alcohol_drain 6 16 5 2
+  alcohol.level 11 16 3 4
+  title engine 17 2 16 1
+  oxygen.feed_valve 17 3 5 2
+  alcohol.feed_valve 22 3 5 2
+  engine.mixture_trim 17 5 6 2
+  engine.start 17 7 4 2
+  engine.shutdown 17 9 4 2
+  engine.igniter_delay 21 7 6 2
+  engine.throttle 21 9 6 2
+  engine.chamber_pc 27 7 6 4
+  title stand 33 2 11 1
+  stand.deluge 33 3 5 2
+  stand.deluge_flow 38 3 5 2
+  stand.thrust 33 5 6 4
+  stand.power 39 5 5 2
+  strip engine.chamber_pc 0 20 69 6
+  strip stand.thrust 0 26 69 6
+  strip oxygen.level 0 32 69 6
+  strip alcohol.level 0 38 69 6
+  panel gate 69 37 22 12
+  panel steps 69 2 22 35
+  annunciator oxygen.gas_pressure 0 1 5 1
+  annunciator oxygen.level 5 1 5 1
+  annunciator alcohol.gas_pressure 10 1 5 1
+  annunciator alcohol.level 15 1 5 1
+  annunciator engine.chamber_pc 20 1 5 1
+  annunciator stand.deluge_flow 25 1 5 1
+  annunciator stand.thrust 30 1 5 1
+  frame top 0 0 91 1
+  frame captions 0 49 91 2
+  control fold oxygen 16 2 1 1
+  control Gauge oxygen 14 2 2 1
+  control fold alcohol 16 11 1 1
+  control Gauge alcohol 14 11 2 1
+  control fold engine 32 2 1 1
+  control fold stand 43 2 1 1
+  control Air stand 41 2 2 1
+  control Bottles stand 38 2 3 1
+
+fewest sensors, 1920 × 1080, text 1: name, x, y, width, height
+  title oxygen 0 2 17 1
+  oxygen.gas_setting 0 3 6 2
+  oxygen.gas_supply 0 5 5 2
+  oxygen.vent 6 3 5 2
+  oxygen.gas_pressure 11 3 6 4
+  stand.oxygen_load 0 7 6 2
+  stand.oxygen_fill 0 9 5 2
+  stand.oxygen_drain 6 7 5 2
+  oxygen.level 11 7 3 4
+  title alcohol 0 11 17 1
+  alcohol.gas_setting 0 12 6 2
+  alcohol.gas_supply 0 14 5 2
+  alcohol.vent 6 12 5 2
+  alcohol.gas_pressure 11 12 6 4
+  stand.alcohol_load 0 16 6 2
+  stand.alcohol_fill 0 18 5 2
+  stand.alcohol_drain 6 16 5 2
+  alcohol.level 11 16 3 4
+  title engine 17 2 16 1
+  oxygen.feed_valve 17 3 5 2
+  alcohol.feed_valve 22 3 5 2
+  engine.mixture_trim 17 5 6 2
+  engine.start 17 7 4 2
+  engine.shutdown 17 9 4 2
+  engine.igniter_delay 21 7 6 2
+  engine.throttle 21 9 6 2
+  engine.chamber_pc 27 7 6 4
+  title stand 33 2 11 1
+  stand.deluge 33 3 5 2
+  stand.deluge_flow 38 3 5 2
+  stand.thrust 33 5 6 4
+  stand.power 39 5 5 2
+  strip engine.chamber_pc 0 20 51 4
+  strip stand.thrust 0 24 51 4
+  strip oxygen.level 0 28 51 4
+  strip alcohol.level 0 32 51 4
+  panel gate 51 24 17 12
+  panel steps 51 2 17 22
+  annunciator oxygen.gas_pressure 0 1 5 1
+  annunciator oxygen.level 5 1 5 1
+  annunciator alcohol.gas_pressure 10 1 5 1
+  annunciator alcohol.level 15 1 5 1
+  annunciator engine.chamber_pc 20 1 5 1
+  annunciator stand.deluge_flow 25 1 5 1
+  annunciator stand.thrust 30 1 5 1
+  frame top 0 0 68 1
+  frame captions 0 36 68 2
+  control fold oxygen 16 2 1 1
+  control Gauge oxygen 14 2 2 1
+  control fold alcohol 16 11 1 1
+  control Gauge alcohol 14 11 2 1
+  control fold engine 32 2 1 1
+  control fold stand 43 2 1 1
+  control Air stand 41 2 2 1
+  control Bottles stand 38 2 3 1
+
+fewest sensors, 1920 × 1080, text 1.5: name, x, y, width, height
+  title oxygen 0 2 17 1
+  oxygen.gas_setting 0 3 6 2
+  oxygen.gas_supply 0 5 5 2
+  oxygen.vent 6 3 5 2
+  oxygen.gas_pressure 11 3 6 4
+  stand.oxygen_load 0 7 6 2
+  stand.oxygen_fill 0 9 5 2
+  stand.oxygen_drain 6 7 5 2
+  oxygen.level 11 7 3 4
+  title alcohol 0 11 17 1
+  alcohol.gas_setting 0 12 6 2
+  alcohol.gas_supply 0 14 5 2
+  alcohol.vent 6 12 5 2
+  alcohol.gas_pressure 11 12 6 4
+  stand.alcohol_load 0 16 6 2
+  stand.alcohol_fill 0 18 5 2
+  stand.alcohol_drain 6 16 5 2
+  alcohol.level 11 16 3 4
+  title engine 17 2 16 1
+  oxygen.feed_valve 17 3 5 2
+  alcohol.feed_valve 22 3 5 2
+  engine.mixture_trim 17 5 6 2
+  engine.start 17 7 4 2
+  engine.shutdown 17 9 4 2
+  engine.igniter_delay 21 7 6 2
+  engine.throttle 21 9 6 2
+  engine.chamber_pc 27 7 6 4
+  title stand 17 11 11 1
+  stand.deluge 17 12 5 2
+  stand.deluge_flow 22 12 5 2
+  stand.thrust 17 14 6 4
+  stand.power 23 14 5 2
+  strip engine.chamber_pc 0 20 33 3
+  panel gate 33 11 12 12
+  panel steps 33 2 12 9
+  annunciator oxygen.gas_pressure 0 1 5 1
+  annunciator oxygen.level 5 1 5 1
+  annunciator alcohol.gas_pressure 10 1 5 1
+  annunciator alcohol.level 15 1 5 1
+  annunciator engine.chamber_pc 20 1 5 1
+  annunciator stand.deluge_flow 25 1 5 1
+  annunciator stand.thrust 30 1 5 1
+  frame top 0 0 45 1
+  frame captions 0 23 45 2
+  control fold oxygen 16 2 1 1
+  control Gauge oxygen 14 2 2 1
+  control fold alcohol 16 11 1 1
+  control Gauge alcohol 14 11 2 1
+  control fold engine 32 2 1 1
+  control fold stand 27 11 1 1
+  control Air stand 25 11 2 1
+  control Bottles stand 22 11 3 1
+
+fewest sensors, 1920 × 1080, text 2: name, x, y, width, height
+  title oxygen 0 3 11 1
+  oxygen.gas_setting 0 4 11 1
+  oxygen.gas_supply 0 5 11 1
+  oxygen.vent 0 6 11 1
+  oxygen.gas_pressure 0 7 11 1
+  stand.oxygen_fill 0 8 11 1
+  oxygen.level 0 9 11 1
+  title alcohol 0 10 11 1
+  alcohol.gas_setting 0 11 11 1
+  alcohol.gas_supply 0 12 11 1
+  alcohol.vent 0 13 11 1
+  alcohol.gas_pressure 0 14 11 1
+  title alcohol 11 3 11 1
+  stand.alcohol_fill 11 4 11 1
+  alcohol.level 11 5 11 1
+  title engine 11 6 11 1
+  oxygen.feed_valve 11 7 11 1
+  alcohol.feed_valve 11 8 11 1
+  engine.start 11 9 11 1
+  engine.shutdown 11 10 11 1
+  engine.chamber_pc 11 11 11 1
+  title stand 11 12 11 1
+  stand.deluge 11 13 11 1
+  stand.thrust 11 14 11 1
+  panel gate 22 6 12 11
+  panel steps 22 3 12 3
+  annunciator oxygen.gas_pressure 0 1 5 1
+  annunciator oxygen.level 5 1 5 1
+  annunciator alcohol.gas_pressure 10 1 5 1
+  annunciator alcohol.level 15 1 5 1
+  annunciator engine.chamber_pc 20 1 5 1
+  annunciator stand.deluge_flow 25 1 5 1
+  annunciator stand.thrust 0 2 5 1
+  frame top 0 0 34 1
+  frame captions 0 17 34 2
+  control fold oxygen 10 3 1 1
+  control Gauge oxygen 8 3 2 1
+  control fold alcohol 10 10 1 1
+  control Gauge alcohol 8 10 2 1
+  control fold alcohol 21 3 1 1
+  control fold engine 21 6 1 1
+  control fold stand 21 12 1 1
+  control Air stand 19 12 2 1
+  control Bottles stand 16 12 3 1
+
+fewest sensors, 1280 × 720, text 1: name, x, y, width, height
+  title oxygen 0 2 17 1
+  oxygen.gas_setting 0 3 6 2
+  oxygen.gas_supply 0 5 5 2
+  oxygen.vent 6 3 5 2
+  oxygen.gas_pressure 11 3 6 4
+  stand.oxygen_load 0 7 6 2
+  stand.oxygen_fill 0 9 5 2
+  stand.oxygen_drain 6 7 5 2
+  oxygen.level 11 7 3 4
+  title alcohol 0 11 17 1
+  alcohol.gas_setting 0 12 6 2
+  alcohol.gas_supply 0 14 5 2
+  alcohol.vent 6 12 5 2
+  alcohol.gas_pressure 11 12 6 4
+  stand.alcohol_load 0 16 6 2
+  stand.alcohol_fill 0 18 5 2
+  stand.alcohol_drain 6 16 5 2
+  alcohol.level 11 16 3 4
+  title engine 17 2 16 1
+  oxygen.feed_valve 17 3 5 2
+  alcohol.feed_valve 22 3 5 2
+  engine.mixture_trim 17 5 6 2
+  engine.start 17 7 4 2
+  engine.shutdown 17 9 4 2
+  engine.igniter_delay 21 7 6 2
+  engine.throttle 21 9 6 2
+  engine.chamber_pc 27 7 6 4
+  title stand 33 2 11 1
+  stand.deluge 33 3 5 2
+  stand.deluge_flow 38 3 5 2
+  stand.thrust 33 5 6 4
+  stand.power 39 5 5 2
+  strip engine.chamber_pc 0 20 45 3
+  strip stand.thrust 0 23 45 3
+  strip oxygen.level 0 26 45 3
+  strip alcohol.level 0 29 45 3
+  panel gate 45 20 15 12
+  panel steps 45 2 15 18
+  annunciator oxygen.gas_pressure 0 1 5 1
+  annunciator oxygen.level 5 1 5 1
+  annunciator alcohol.gas_pressure 10 1 5 1
+  annunciator alcohol.level 15 1 5 1
+  annunciator engine.chamber_pc 20 1 5 1
+  annunciator stand.deluge_flow 25 1 5 1
+  annunciator stand.thrust 30 1 5 1
+  frame top 0 0 60 1
+  frame captions 0 32 60 2
+  control fold oxygen 16 2 1 1
+  control Gauge oxygen 14 2 2 1
+  control fold alcohol 16 11 1 1
+  control Gauge alcohol 14 11 2 1
+  control fold engine 32 2 1 1
+  control fold stand 43 2 1 1
+  control Air stand 41 2 2 1
+  control Bottles stand 38 2 3 1
+
+fewest sensors, 1280 × 720, text 2: name, x, y, width, height
+  title oxygen 0 3 11 1
+  oxygen.gas_setting 0 4 11 1
+  oxygen.gas_supply 0 5 11 1
+  oxygen.vent 0 6 11 1
+  oxygen.gas_pressure 0 7 11 1
+  stand.oxygen_fill 0 8 11 1
+  oxygen.level 0 9 11 1
+  title alcohol 0 10 11 1
+  alcohol.gas_setting 0 11 11 1
+  alcohol.gas_supply 0 12 11 1
+  alcohol.vent 0 13 11 1
+  alcohol.gas_pressure 0 14 11 1
+  title alcohol 11 3 11 1
+  stand.alcohol_fill 11 4 11 1
+  alcohol.level 11 5 11 1
+  title engine 11 6 11 1
+  oxygen.feed_valve 11 7 11 1
+  alcohol.feed_valve 11 8 11 1
+  engine.start 11 9 11 1
+  engine.shutdown 11 10 11 1
+  engine.chamber_pc 11 11 11 1
+  title stand 11 12 11 1
+  stand.deluge 11 13 11 1
+  stand.thrust 11 14 11 1
+  panel gate 22 6 12 11
+  panel steps 22 3 12 3
+  annunciator oxygen.gas_pressure 0 1 5 1
+  annunciator oxygen.level 5 1 5 1
+  annunciator alcohol.gas_pressure 10 1 5 1
+  annunciator alcohol.level 15 1 5 1
+  annunciator engine.chamber_pc 20 1 5 1
+  annunciator stand.deluge_flow 25 1 5 1
+  annunciator stand.thrust 0 2 5 1
+  frame top 0 0 34 1
+  frame captions 0 17 34 2
+  control fold oxygen 10 3 1 1
+  control Gauge oxygen 8 3 2 1
+  control fold alcohol 10 10 1 1
+  control Gauge alcohol 8 10 2 1
+  control fold alcohol 21 3 1 1
+  control fold engine 21 6 1 1
+  control fold stand 21 12 1 1
+  control Air stand 19 12 2 1
+  control Bottles stand 16 12 3 1
+
+fewest sensors, 1280 × 800, text 2: name, x, y, width, height
+  title oxygen 0 3 9 1
+  oxygen.gas_setting 0 4 9 1
+  oxygen.gas_supply 0 5 9 1
+  oxygen.vent 0 6 9 1
+  oxygen.gas_pressure 0 7 9 1
+  stand.oxygen_fill 0 8 9 1
+  oxygen.level 0 9 9 1
+  title alcohol 0 10 9 1
+  alcohol.gas_setting 0 11 9 1
+  alcohol.gas_supply 0 12 9 1
+  alcohol.vent 0 13 9 1
+  alcohol.gas_pressure 0 14 9 1
+  title alcohol 9 3 9 1
+  stand.alcohol_fill 9 4 9 1
+  alcohol.level 9 5 9 1
+  title engine 9 6 9 1
+  oxygen.feed_valve 9 7 9 1
+  alcohol.feed_valve 9 8 9 1
+  engine.start 9 9 9 1
+  engine.shutdown 9 10 9 1
+  engine.chamber_pc 9 11 9 1
+  title stand 9 12 9 1
+  stand.deluge 9 13 9 1
+  stand.thrust 9 14 9 1
+  panel gate 18 6 12 11
+  panel steps 18 3 12 3
+  annunciator oxygen.gas_pressure 0 1 5 1
+  annunciator oxygen.level 5 1 5 1
+  annunciator alcohol.gas_pressure 10 1 5 1
+  annunciator alcohol.level 15 1 5 1
+  annunciator engine.chamber_pc 20 1 5 1
+  annunciator stand.deluge_flow 25 1 5 1
+  annunciator stand.thrust 0 2 5 1
+  frame top 0 0 30 1
+  frame captions 0 17 30 2
+  control fold oxygen 8 3 1 1
+  control Gauge oxygen 6 3 2 1
+  control fold alcohol 8 10 1 1
+  control Gauge alcohol 6 10 2 1
+  control fold alcohol 17 3 1 1
+  control fold engine 17 6 1 1
+  control fold stand 17 12 1 1
+  control Air stand 15 12 2 1
+  control Bottles stand 12 12 3 1
+
+fewest sensors, 1280 × 1080, text 2: name, x, y, width, height
+  title oxygen 0 3 9 1
+  oxygen.gas_setting 0 4 9 1
+  oxygen.gas_supply 0 5 9 1
+  oxygen.vent 0 6 9 1
+  oxygen.gas_pressure 0 7 9 1
+  stand.oxygen_fill 0 8 9 1
+  oxygen.level 0 9 9 1
+  title alcohol 0 10 9 1
+  alcohol.gas_setting 0 11 9 1
+  alcohol.gas_supply 0 12 9 1
+  alcohol.vent 0 13 9 1
+  alcohol.gas_pressure 0 14 9 1
+  title alcohol 9 3 9 1
+  stand.alcohol_fill 9 4 9 1
+  alcohol.level 9 5 9 1
+  title engine 9 6 9 1
+  oxygen.feed_valve 9 7 9 1
+  alcohol.feed_valve 9 8 9 1
+  engine.start 9 9 9 1
+  engine.shutdown 9 10 9 1
+  engine.chamber_pc 9 11 9 1
+  title stand 9 12 9 1
+  stand.deluge 9 13 9 1
+  stand.thrust 9 14 9 1
+  strip engine.chamber_pc 0 15 18 4
+  strip stand.thrust 0 19 18 4
+  panel gate 18 11 12 12
+  panel steps 18 3 12 8
+  annunciator oxygen.gas_pressure 0 1 5 1
+  annunciator oxygen.level 5 1 5 1
+  annunciator alcohol.gas_pressure 10 1 5 1
+  annunciator alcohol.level 15 1 5 1
+  annunciator engine.chamber_pc 20 1 5 1
+  annunciator stand.deluge_flow 25 1 5 1
+  annunciator stand.thrust 0 2 5 1
+  frame top 0 0 30 1
+  frame captions 0 23 30 2
+  control fold oxygen 8 3 1 1
+  control Gauge oxygen 6 3 2 1
+  control fold alcohol 8 10 1 1
+  control Gauge alcohol 6 10 2 1
+  control fold alcohol 17 3 1 1
+  control fold engine 17 6 1 1
+  control fold stand 17 12 1 1
+  control Air stand 15 12 2 1
+  control Bottles stand 12 12 3 1
+
+most sensors, 1920 × 1080, text 0.75: name, x, y, width, height
+  title oxygen 0 3 17 1
+  oxygen.gas_setting 0 4 6 2
+  oxygen.gas_supply 0 6 5 2
+  oxygen.vent 6 4 5 2
+  oxygen.vent_position 6 6 5 2
+  oxygen.gas_pressure 11 4 6 4
+  stand.oxygen_load 0 8 6 2
+  stand.oxygen_fill 0 10 5 2
+  stand.oxygen_drain 6 8 5 2
+  oxygen.level 11 8 3 4
+  oxygen.shell_strain 0 12 5 2
+  title alcohol 0 14 17 1
+  alcohol.gas_setting 0 15 6 2
+  alcohol.gas_supply 0 17 5 2
+  alcohol.vent 6 15 5 2
+  alcohol.vent_position 6 17 5 2
+  alcohol.gas_pressure 11 15 6 4
+  stand.alcohol_load 0 19 6 2
+  stand.alcohol_fill 0 21 5 2
+  stand.alcohol_drain 6 19 5 2
+  alcohol.level 11 19 3 4
+  alcohol.shell_strain 0 23 5 2
+  title engine 17 3 26 1
+  oxygen.feed_valve 17 4 5 2
+  engine.oxygen_inlet 22 4 5 2
+  engine.pump_temp 27 4 5 2
+  alcohol.feed_valve 32 4 5 2
+  engine.fuel_inlet 37 4 5 2
+  engine.pump_speed 17 6 5 2
+  engine.turbine_temp 22 6 5 2
+  engine.peroxide_level 27 6 5 2
+  engine.turbine_valve 32 6 5 2
+  engine.mixture_trim 17 8 6 2
+  engine.oxygen_flow 23 8 5 2
+  engine.fuel_flow 28 8 5 2
+  engine.oxygen_valve 33 8 5 2
+  engine.fuel_valve 38 8 5 2
+  engine.start 17 10 4 2
+  engine.shutdown 17 12 4 2
+  engine.igniter_delay 21 10 6 2
+  engine.throttle 21 12 6 2
+  engine.chamber_pc 27 10 6 4
+  engine.vibration 33 10 5 2
+  engine.throat_wall_temp 17 14 5 2
+  engine.coolant_temp 22 14 5 2
+  title stand 43 3 11 1
+  stand.deluge 43 4 5 2
+  stand.deluge_flow 48 4 5 2
+  stand.thrust 43 6 6 4
+  stand.power 49 6 5 2
+  strip engine.chamber_pc 0 25 69 4
+  strip stand.thrust 0 29 69 4
+  strip engine.throat_wall_temp 0 33 69 4
+  strip oxygen.level 0 37 69 4
+  strip alcohol.level 0 41 69 4
+  panel gate 69 37 22 12
+  panel steps 69 3 22 34
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator oxygen.shell_strain 15 1 5 1
+  annunciator alcohol.vent_position 20 1 5 1
+  annunciator alcohol.gas_pressure 25 1 5 1
+  annunciator alcohol.level 30 1 5 1
+  annunciator alcohol.shell_strain 35 1 5 1
+  annunciator engine.oxygen_inlet 40 1 5 1
+  annunciator engine.fuel_inlet 45 1 5 1
+  annunciator engine.pump_speed 50 1 5 1
+  annunciator engine.turbine_temp 55 1 5 1
+  annunciator engine.peroxide_level 60 1 5 1
+  annunciator engine.turbine_valve 65 1 5 1
+  annunciator engine.oxygen_valve 70 1 5 1
+  annunciator engine.fuel_valve 75 1 5 1
+  annunciator engine.chamber_pc 80 1 5 1
+  annunciator engine.vibration 85 1 5 1
+  annunciator engine.throat_wall_temp 0 2 5 1
+  annunciator engine.coolant_temp 5 2 5 1
+  annunciator stand.deluge_flow 10 2 5 1
+  annunciator stand.thrust 15 2 5 1
+  frame top 0 0 91 1
+  frame captions 0 49 91 2
+  control fold oxygen 16 3 1 1
+  control Gauge oxygen 14 3 2 1
+  control fold alcohol 16 14 1 1
+  control Gauge alcohol 14 14 2 1
+  control fold engine 42 3 1 1
+  control fold stand 53 3 1 1
+  control Air stand 51 3 2 1
+  control Bottles stand 48 3 3 1
+
+most sensors, 1920 × 1080, text 1: name, x, y, width, height
+  title oxygen 0 3 17 1
+  oxygen.gas_setting 0 4 6 2
+  oxygen.gas_supply 0 6 5 2
+  oxygen.vent 6 4 5 2
+  oxygen.vent_position 6 6 5 2
+  oxygen.gas_pressure 11 4 6 4
+  stand.oxygen_load 0 8 6 2
+  stand.oxygen_fill 0 10 5 2
+  stand.oxygen_drain 6 8 5 2
+  oxygen.level 11 8 3 4
+  oxygen.shell_strain 0 12 5 2
+  title alcohol 0 14 17 1
+  alcohol.gas_setting 0 15 6 2
+  alcohol.gas_supply 0 17 5 2
+  alcohol.vent 6 15 5 2
+  alcohol.vent_position 6 17 5 2
+  alcohol.gas_pressure 11 15 6 4
+  stand.alcohol_load 0 19 6 2
+  stand.alcohol_fill 0 21 5 2
+  stand.alcohol_drain 6 19 5 2
+  alcohol.level 11 19 3 4
+  alcohol.shell_strain 0 23 5 2
+  title engine 17 3 26 1
+  oxygen.feed_valve 17 4 5 2
+  engine.oxygen_inlet 22 4 5 2
+  engine.pump_temp 27 4 5 2
+  alcohol.feed_valve 32 4 5 2
+  engine.fuel_inlet 37 4 5 2
+  engine.pump_speed 17 6 5 2
+  engine.turbine_temp 22 6 5 2
+  engine.peroxide_level 27 6 5 2
+  engine.turbine_valve 32 6 5 2
+  engine.mixture_trim 17 8 6 2
+  engine.oxygen_flow 23 8 5 2
+  engine.fuel_flow 28 8 5 2
+  engine.oxygen_valve 33 8 5 2
+  engine.fuel_valve 38 8 5 2
+  engine.start 17 10 4 2
+  engine.shutdown 17 12 4 2
+  engine.igniter_delay 21 10 6 2
+  engine.throttle 21 12 6 2
+  engine.chamber_pc 27 10 6 4
+  engine.vibration 33 10 5 2
+  engine.throat_wall_temp 17 14 5 2
+  engine.coolant_temp 22 14 5 2
+  title stand 17 16 11 1
+  stand.deluge 17 17 5 2
+  stand.deluge_flow 22 17 5 2
+  stand.thrust 17 19 6 4
+  stand.power 23 19 5 2
+  strip engine.chamber_pc 0 25 51 3
+  strip stand.thrust 0 28 51 3
+  strip engine.throat_wall_temp 0 31 51 3
+  panel gate 51 24 17 12
+  panel steps 51 3 17 21
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator oxygen.shell_strain 15 1 5 1
+  annunciator alcohol.vent_position 20 1 5 1
+  annunciator alcohol.gas_pressure 25 1 5 1
+  annunciator alcohol.level 30 1 5 1
+  annunciator alcohol.shell_strain 35 1 5 1
+  annunciator engine.oxygen_inlet 40 1 5 1
+  annunciator engine.fuel_inlet 45 1 5 1
+  annunciator engine.pump_speed 50 1 5 1
+  annunciator engine.turbine_temp 55 1 5 1
+  annunciator engine.peroxide_level 60 1 5 1
+  annunciator engine.turbine_valve 0 2 5 1
+  annunciator engine.oxygen_valve 5 2 5 1
+  annunciator engine.fuel_valve 10 2 5 1
+  annunciator engine.chamber_pc 15 2 5 1
+  annunciator engine.vibration 20 2 5 1
+  annunciator engine.throat_wall_temp 25 2 5 1
+  annunciator engine.coolant_temp 30 2 5 1
+  annunciator stand.deluge_flow 35 2 5 1
+  annunciator stand.thrust 40 2 5 1
+  frame top 0 0 68 1
+  frame captions 0 36 68 2
+  control fold oxygen 16 3 1 1
+  control Gauge oxygen 14 3 2 1
+  control fold alcohol 16 14 1 1
+  control Gauge alcohol 14 14 2 1
+  control fold engine 42 3 1 1
+  control fold stand 27 16 1 1
+  control Air stand 25 16 2 1
+  control Bottles stand 22 16 3 1
+
+most sensors, 1920 × 1080, text 1.5: name, x, y, width, height
+  title oxygen 0 4 11 1
+  oxygen.gas_setting 0 5 11 1
+  oxygen.gas_supply 0 6 11 1
+  oxygen.vent 0 7 11 1
+  oxygen.gas_pressure 0 8 11 1
+  stand.oxygen_fill 0 9 11 1
+  oxygen.level 0 10 11 1
+  title alcohol 0 11 11 1
+  alcohol.gas_setting 0 12 11 1
+  alcohol.gas_supply 0 13 11 1
+  alcohol.vent 0 14 11 1
+  alcohol.gas_pressure 0 15 11 1
+  stand.alcohol_fill 0 16 11 1
+  alcohol.level 0 17 11 1
+  title engine 11 4 11 1
+  oxygen.feed_valve 11 5 11 1
+  alcohol.feed_valve 11 6 11 1
+  engine.start 11 7 11 1
+  engine.shutdown 11 8 11 1
+  engine.chamber_pc 11 9 11 1
+  title stand 22 4 11 1
+  stand.deluge 22 5 11 1
+  stand.thrust 22 6 11 1
+  strip engine.chamber_pc 0 18 33 5
+  panel gate 33 11 12 12
+  panel steps 33 4 12 7
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator oxygen.shell_strain 15 1 5 1
+  annunciator alcohol.vent_position 20 1 5 1
+  annunciator alcohol.gas_pressure 25 1 5 1
+  annunciator alcohol.level 30 1 5 1
+  annunciator alcohol.shell_strain 35 1 5 1
+  annunciator engine.oxygen_inlet 40 1 5 1
+  annunciator engine.fuel_inlet 0 2 5 1
+  annunciator engine.pump_speed 5 2 5 1
+  annunciator engine.turbine_temp 10 2 5 1
+  annunciator engine.peroxide_level 15 2 5 1
+  annunciator engine.turbine_valve 20 2 5 1
+  annunciator engine.oxygen_valve 25 2 5 1
+  annunciator engine.fuel_valve 30 2 5 1
+  annunciator engine.chamber_pc 35 2 5 1
+  annunciator engine.vibration 40 2 5 1
+  annunciator engine.throat_wall_temp 0 3 5 1
+  annunciator engine.coolant_temp 5 3 5 1
+  annunciator stand.deluge_flow 10 3 5 1
+  annunciator stand.thrust 15 3 5 1
+  frame top 0 0 45 1
+  frame captions 0 23 45 2
+  control fold oxygen 10 4 1 1
+  control Gauge oxygen 8 4 2 1
+  control fold alcohol 10 11 1 1
+  control Gauge alcohol 8 11 2 1
+  control fold engine 21 4 1 1
+  control fold stand 32 4 1 1
+  control Air stand 30 4 2 1
+  control Bottles stand 27 4 3 1
+
+most sensors, 1920 × 1080, text 2: name, x, y, width, height
+  title oxygen 0 5 11 1
+  oxygen.gas_setting 0 6 11 1
+  oxygen.gas_supply 0 7 11 1
+  oxygen.vent 0 8 11 1
+  oxygen.gas_pressure 0 9 11 1
+  stand.oxygen_fill 0 10 11 1
+  oxygen.level 0 11 11 1
+  title alcohol 0 12 11 1
+  alcohol.gas_setting 0 13 11 1
+  alcohol.gas_supply 0 14 11 1
+  alcohol.vent 0 15 11 1
+  alcohol.gas_pressure 0 16 11 1
+  title alcohol 11 5 11 1
+  stand.alcohol_fill 11 6 11 1
+  alcohol.level 11 7 11 1
+  title engine 11 8 11 1
+  oxygen.feed_valve 11 9 11 1
+  alcohol.feed_valve 11 10 11 1
+  engine.start 11 11 11 1
+  engine.shutdown 11 12 11 1
+  engine.chamber_pc 11 13 11 1
+  title stand 11 14 11 1
+  stand.deluge 11 15 11 1
+  stand.thrust 11 16 11 1
+  panel gate 22 8 12 9
+  panel steps 22 5 12 3
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator oxygen.shell_strain 15 1 5 1
+  annunciator alcohol.vent_position 20 1 5 1
+  annunciator alcohol.gas_pressure 25 1 5 1
+  annunciator alcohol.level 0 2 5 1
+  annunciator alcohol.shell_strain 5 2 5 1
+  annunciator engine.oxygen_inlet 10 2 5 1
+  annunciator engine.fuel_inlet 15 2 5 1
+  annunciator engine.pump_speed 20 2 5 1
+  annunciator engine.turbine_temp 25 2 5 1
+  annunciator engine.peroxide_level 0 3 5 1
+  annunciator engine.turbine_valve 5 3 5 1
+  annunciator engine.oxygen_valve 10 3 5 1
+  annunciator engine.fuel_valve 15 3 5 1
+  annunciator engine.chamber_pc 20 3 5 1
+  annunciator engine.vibration 25 3 5 1
+  annunciator engine.throat_wall_temp 0 4 5 1
+  annunciator engine.coolant_temp 5 4 5 1
+  annunciator stand.deluge_flow 10 4 5 1
+  annunciator stand.thrust 15 4 5 1
+  frame top 0 0 34 1
+  frame captions 0 17 34 2
+  control fold oxygen 10 5 1 1
+  control Gauge oxygen 8 5 2 1
+  control fold alcohol 10 12 1 1
+  control Gauge alcohol 8 12 2 1
+  control fold alcohol 21 5 1 1
+  control fold engine 21 8 1 1
+  control fold stand 21 14 1 1
+  control Air stand 19 14 2 1
+  control Bottles stand 16 14 3 1
+
+most sensors, 1280 × 720, text 1: name, x, y, width, height
+  title oxygen 0 3 17 1
+  oxygen.gas_setting 0 4 6 2
+  oxygen.gas_supply 0 6 5 2
+  oxygen.vent 6 4 5 2
+  oxygen.vent_position 6 6 5 2
+  oxygen.gas_pressure 11 4 6 4
+  stand.oxygen_load 0 8 6 2
+  stand.oxygen_fill 0 10 5 2
+  stand.oxygen_drain 6 8 5 2
+  oxygen.level 11 8 3 4
+  oxygen.shell_strain 0 12 5 2
+  title alcohol 0 14 17 1
+  alcohol.gas_setting 0 15 6 2
+  alcohol.gas_supply 0 17 5 2
+  alcohol.vent 6 15 5 2
+  alcohol.vent_position 6 17 5 2
+  alcohol.gas_pressure 11 15 6 4
+  stand.alcohol_load 0 19 6 2
+  stand.alcohol_fill 0 21 5 2
+  stand.alcohol_drain 6 19 5 2
+  alcohol.level 11 19 3 4
+  alcohol.shell_strain 0 23 5 2
+  title engine 17 3 26 1
+  oxygen.feed_valve 17 4 5 2
+  engine.oxygen_inlet 22 4 5 2
+  engine.pump_temp 27 4 5 2
+  alcohol.feed_valve 32 4 5 2
+  engine.fuel_inlet 37 4 5 2
+  engine.pump_speed 17 6 5 2
+  engine.turbine_temp 22 6 5 2
+  engine.peroxide_level 27 6 5 2
+  engine.turbine_valve 32 6 5 2
+  engine.mixture_trim 17 8 6 2
+  engine.oxygen_flow 23 8 5 2
+  engine.fuel_flow 28 8 5 2
+  engine.oxygen_valve 33 8 5 2
+  engine.fuel_valve 38 8 5 2
+  engine.start 17 10 4 2
+  engine.shutdown 17 12 4 2
+  engine.igniter_delay 21 10 6 2
+  engine.throttle 21 12 6 2
+  engine.chamber_pc 27 10 6 4
+  engine.vibration 33 10 5 2
+  engine.throat_wall_temp 17 14 5 2
+  engine.coolant_temp 22 14 5 2
+  title stand 17 16 11 1
+  stand.deluge 17 17 5 2
+  stand.deluge_flow 22 17 5 2
+  stand.thrust 17 19 6 4
+  stand.power 23 19 5 2
+  strip engine.chamber_pc 0 25 45 3
+  strip stand.thrust 0 28 45 3
+  panel gate 45 20 15 12
+  panel steps 45 3 15 17
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator oxygen.shell_strain 15 1 5 1
+  annunciator alcohol.vent_position 20 1 5 1
+  annunciator alcohol.gas_pressure 25 1 5 1
+  annunciator alcohol.level 30 1 5 1
+  annunciator alcohol.shell_strain 35 1 5 1
+  annunciator engine.oxygen_inlet 40 1 5 1
+  annunciator engine.fuel_inlet 45 1 5 1
+  annunciator engine.pump_speed 50 1 5 1
+  annunciator engine.turbine_temp 55 1 5 1
+  annunciator engine.peroxide_level 0 2 5 1
+  annunciator engine.turbine_valve 5 2 5 1
+  annunciator engine.oxygen_valve 10 2 5 1
+  annunciator engine.fuel_valve 15 2 5 1
+  annunciator engine.chamber_pc 20 2 5 1
+  annunciator engine.vibration 25 2 5 1
+  annunciator engine.throat_wall_temp 30 2 5 1
+  annunciator engine.coolant_temp 35 2 5 1
+  annunciator stand.deluge_flow 40 2 5 1
+  annunciator stand.thrust 45 2 5 1
+  frame top 0 0 60 1
+  frame captions 0 32 60 2
+  control fold oxygen 16 3 1 1
+  control Gauge oxygen 14 3 2 1
+  control fold alcohol 16 14 1 1
+  control Gauge alcohol 14 14 2 1
+  control fold engine 42 3 1 1
+  control fold stand 27 16 1 1
+  control Air stand 25 16 2 1
+  control Bottles stand 22 16 3 1
+
+most sensors, 1280 × 720, text 2: name, x, y, width, height
+  title oxygen 0 5 11 1
+  oxygen.gas_setting 0 6 11 1
+  oxygen.gas_supply 0 7 11 1
+  oxygen.vent 0 8 11 1
+  oxygen.gas_pressure 0 9 11 1
+  stand.oxygen_fill 0 10 11 1
+  oxygen.level 0 11 11 1
+  title alcohol 0 12 11 1
+  alcohol.gas_setting 0 13 11 1
+  alcohol.gas_supply 0 14 11 1
+  alcohol.vent 0 15 11 1
+  alcohol.gas_pressure 0 16 11 1
+  title alcohol 11 5 11 1
+  stand.alcohol_fill 11 6 11 1
+  alcohol.level 11 7 11 1
+  title engine 11 8 11 1
+  oxygen.feed_valve 11 9 11 1
+  alcohol.feed_valve 11 10 11 1
+  engine.start 11 11 11 1
+  engine.shutdown 11 12 11 1
+  engine.chamber_pc 11 13 11 1
+  title stand 11 14 11 1
+  stand.deluge 11 15 11 1
+  stand.thrust 11 16 11 1
+  panel gate 22 8 12 9
+  panel steps 22 5 12 3
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator oxygen.shell_strain 15 1 5 1
+  annunciator alcohol.vent_position 20 1 5 1
+  annunciator alcohol.gas_pressure 25 1 5 1
+  annunciator alcohol.level 0 2 5 1
+  annunciator alcohol.shell_strain 5 2 5 1
+  annunciator engine.oxygen_inlet 10 2 5 1
+  annunciator engine.fuel_inlet 15 2 5 1
+  annunciator engine.pump_speed 20 2 5 1
+  annunciator engine.turbine_temp 25 2 5 1
+  annunciator engine.peroxide_level 0 3 5 1
+  annunciator engine.turbine_valve 5 3 5 1
+  annunciator engine.oxygen_valve 10 3 5 1
+  annunciator engine.fuel_valve 15 3 5 1
+  annunciator engine.chamber_pc 20 3 5 1
+  annunciator engine.vibration 25 3 5 1
+  annunciator engine.throat_wall_temp 0 4 5 1
+  annunciator engine.coolant_temp 5 4 5 1
+  annunciator stand.deluge_flow 10 4 5 1
+  annunciator stand.thrust 15 4 5 1
+  frame top 0 0 34 1
+  frame captions 0 17 34 2
+  control fold oxygen 10 5 1 1
+  control Gauge oxygen 8 5 2 1
+  control fold alcohol 10 12 1 1
+  control Gauge alcohol 8 12 2 1
+  control fold alcohol 21 5 1 1
+  control fold engine 21 8 1 1
+  control fold stand 21 14 1 1
+  control Air stand 19 14 2 1
+  control Bottles stand 16 14 3 1
+
+most sensors, 1280 × 800, text 2: name, x, y, width, height
+  title oxygen 0 5 9 1
+  oxygen.gas_setting 0 6 9 1
+  oxygen.gas_supply 0 7 9 1
+  oxygen.vent 0 8 9 1
+  oxygen.gas_pressure 0 9 9 1
+  stand.oxygen_fill 0 10 9 1
+  oxygen.level 0 11 9 1
+  title alcohol 0 12 9 1
+  alcohol.gas_setting 0 13 9 1
+  alcohol.gas_supply 0 14 9 1
+  alcohol.vent 0 15 9 1
+  alcohol.gas_pressure 0 16 9 1
+  title alcohol 9 5 9 1
+  stand.alcohol_fill 9 6 9 1
+  alcohol.level 9 7 9 1
+  title engine 9 8 9 1
+  oxygen.feed_valve 9 9 9 1
+  alcohol.feed_valve 9 10 9 1
+  engine.start 9 11 9 1
+  engine.shutdown 9 12 9 1
+  engine.chamber_pc 9 13 9 1
+  title stand 9 14 9 1
+  stand.deluge 9 15 9 1
+  stand.thrust 9 16 9 1
+  panel gate 18 8 12 9
+  panel steps 18 5 12 3
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator oxygen.shell_strain 15 1 5 1
+  annunciator alcohol.vent_position 20 1 5 1
+  annunciator alcohol.gas_pressure 25 1 5 1
+  annunciator alcohol.level 0 2 5 1
+  annunciator alcohol.shell_strain 5 2 5 1
+  annunciator engine.oxygen_inlet 10 2 5 1
+  annunciator engine.fuel_inlet 15 2 5 1
+  annunciator engine.pump_speed 20 2 5 1
+  annunciator engine.turbine_temp 25 2 5 1
+  annunciator engine.peroxide_level 0 3 5 1
+  annunciator engine.turbine_valve 5 3 5 1
+  annunciator engine.oxygen_valve 10 3 5 1
+  annunciator engine.fuel_valve 15 3 5 1
+  annunciator engine.chamber_pc 20 3 5 1
+  annunciator engine.vibration 25 3 5 1
+  annunciator engine.throat_wall_temp 0 4 5 1
+  annunciator engine.coolant_temp 5 4 5 1
+  annunciator stand.deluge_flow 10 4 5 1
+  annunciator stand.thrust 15 4 5 1
+  frame top 0 0 30 1
+  frame captions 0 17 30 2
+  control fold oxygen 8 5 1 1
+  control Gauge oxygen 6 5 2 1
+  control fold alcohol 8 12 1 1
+  control Gauge alcohol 6 12 2 1
+  control fold alcohol 17 5 1 1
+  control fold engine 17 8 1 1
+  control fold stand 17 14 1 1
+  control Air stand 15 14 2 1
+  control Bottles stand 12 14 3 1
+
+most sensors, 1280 × 1080, text 2: name, x, y, width, height
+  title oxygen 0 5 9 1
+  oxygen.gas_setting 0 6 9 1
+  oxygen.gas_supply 0 7 9 1
+  oxygen.vent 0 8 9 1
+  oxygen.gas_pressure 0 9 9 1
+  stand.oxygen_fill 0 10 9 1
+  oxygen.level 0 11 9 1
+  title alcohol 0 12 9 1
+  alcohol.gas_setting 0 13 9 1
+  alcohol.gas_supply 0 14 9 1
+  alcohol.vent 0 15 9 1
+  alcohol.gas_pressure 0 16 9 1
+  title alcohol 9 5 9 1
+  stand.alcohol_fill 9 6 9 1
+  alcohol.level 9 7 9 1
+  title engine 9 8 9 1
+  oxygen.feed_valve 9 9 9 1
+  alcohol.feed_valve 9 10 9 1
+  engine.start 9 11 9 1
+  engine.shutdown 9 12 9 1
+  engine.chamber_pc 9 13 9 1
+  title stand 9 14 9 1
+  stand.deluge 9 15 9 1
+  stand.thrust 9 16 9 1
+  strip engine.chamber_pc 0 17 18 3
+  strip stand.thrust 0 20 18 3
+  panel gate 18 11 12 12
+  panel steps 18 5 12 6
+  annunciator oxygen.vent_position 0 1 5 1
+  annunciator oxygen.gas_pressure 5 1 5 1
+  annunciator oxygen.level 10 1 5 1
+  annunciator oxygen.shell_strain 15 1 5 1
+  annunciator alcohol.vent_position 20 1 5 1
+  annunciator alcohol.gas_pressure 25 1 5 1
+  annunciator alcohol.level 0 2 5 1
+  annunciator alcohol.shell_strain 5 2 5 1
+  annunciator engine.oxygen_inlet 10 2 5 1
+  annunciator engine.fuel_inlet 15 2 5 1
+  annunciator engine.pump_speed 20 2 5 1
+  annunciator engine.turbine_temp 25 2 5 1
+  annunciator engine.peroxide_level 0 3 5 1
+  annunciator engine.turbine_valve 5 3 5 1
+  annunciator engine.oxygen_valve 10 3 5 1
+  annunciator engine.fuel_valve 15 3 5 1
+  annunciator engine.chamber_pc 20 3 5 1
+  annunciator engine.vibration 25 3 5 1
+  annunciator engine.throat_wall_temp 0 4 5 1
+  annunciator engine.coolant_temp 5 4 5 1
+  annunciator stand.deluge_flow 10 4 5 1
+  annunciator stand.thrust 15 4 5 1
+  frame top 0 0 30 1
+  frame captions 0 23 30 2
+  control fold oxygen 8 5 1 1
+  control Gauge oxygen 6 5 2 1
+  control fold alcohol 8 12 1 1
+  control Gauge alcohol 6 12 2 1
+  control fold alcohol 17 5 1 1
+  control fold engine 17 8 1 1
+  control fold stand 17 14 1 1
+  control Air stand 15 14 2 1
+  control Bottles stand 12 14 3 1
