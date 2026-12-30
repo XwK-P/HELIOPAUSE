@@ -43,7 +43,7 @@ Its panel stands at the foot of the right column, where every gate's panel stand
 
 | Reason | Words |
 |---|---|
-| A test runs here already, or is being got ready | "Firing 8 is under way." |
+| A test of the player's own runs here already, or is being got ready | "Firing 8 is under way." |
 | A result isn't kept yet, with a loss or without one (REC 1.2) | "Firing 7 waits for your choice." |
 | The text has no `gate`, and an inspection of the last firing is still to come | "No gate here. Wait for the inspection." |
 | A part has no unit | "No engine of this design has been built." |
@@ -53,7 +53,7 @@ Its panel stands at the foot of the right column, where every gate's panel stand
 | The text has an error | "Line 63 of the Procedure has an error." |
 | Bands are still open (BEN 2.2) | "Bands are being computed." |
 
-**It doesn't wait for a free stand.** The crew may still be at work on the last firing. The jobs of the new test then queue behind the ones that are booked, and the fire comes on the same day as if the player had waited (BEN 5.7). What the inspection of the last firing finds may then come after the start. Where the player sees it is in 3.4, and what it can end is in 4.4. Only a text without a `gate` has to wait for that inspection: its starting Commit is its go, and a finding after it would come too late.
+**It doesn't wait for a free stand.** The crew may still be at work on the last firing, or on one that the program has started (11.5). That one is no reason to refuse. The player's then stands in line behind it, ahead of every test that hasn't begun. The jobs of the new test then queue behind the ones that are booked, and the fire comes on the same day as if the player had waited (BEN 5.7). What the inspection of the last firing finds may then come after the start. Where the player sees it is in 3.4, and what it can end is in 4.4. Only a text without a `gate` has to wait for that inspection: its starting Commit is its go, and a finding after it would come too late.
 
 **What the Commit does,** in this order and at one moment:
 
