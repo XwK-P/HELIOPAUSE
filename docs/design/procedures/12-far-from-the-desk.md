@@ -218,6 +218,7 @@ Each has a name for the Watch Bill. "Stops" means that the clock goes back to 1x
 - **A line of the player's own** in the Watch Bill always stops the clock. Who doesn't want it takes the line away.
 - **From a vehicle without a crew** the clock stops when the signal arrives. While the link is down nothing from the vehicle can stop it, and the entry on the Manifest shows an older and older report. The stop `silence` is the ground's own: "Nothing heard for 41 days".
 - **From a vehicle with a crew** it stops at once, because the seat is aboard. The cabin's caution reaches the player with the time that is left to act.
+- **A crew that is flying when its block is grounded** goes on (GDD 7.6), and each gate of that flight stops the clock, whatever the Watch Bill says. The gates themselves go or run their `else` as always.
 - **What nobody has detected stops nothing.** The stop would tell it (foundations, 4.2).
 - **Several at once** are one stop. The list has the one first that leaves the least time (interface direction, 6.1).
 

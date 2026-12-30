@@ -47,6 +47,8 @@ Its panel stands at the foot of the right column, where every gate's panel stand
 | A result isn't kept yet, with a loss or without one (REC 1.2) | "Firing 7 waits for your choice." |
 | The text has no `gate`, and an inspection of the last firing is still to come | "No gate here. Wait for the inspection." |
 | A part has no unit | "No engine of this design has been built." |
+| Somebody is aboard, and a part is of a grounded block (GDD 7.6) | "Block 2 is grounded for crews." |
+| Nobody aboard is qualified for a seat (GDD 7.6) | "The commander isn't qualified." |
 | It doesn't go on the stand (BEN 5.2) | The sentence of the Bench |
 | The text has an error | "Line 63 of the Procedure has an error." |
 | Bands are still open (BEN 2.2) | "Bands are being computed." |

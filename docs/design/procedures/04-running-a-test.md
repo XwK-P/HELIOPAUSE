@@ -203,7 +203,7 @@ At the Stand the loop has one speaker, TEST CONDUCTOR. Those of a flight are in 
 | 4 s after it was observed that the engine did not light | "The engine did not light. All channels recorded." |
 
 - **The seconds** are those of the order that stopped the engine, counted from the start command and rounded. If none did, they are those at which the stop was observed.
-- **"Good test." is said of a loss too.** It means that the test gave its data, and nothing else (GDD 9.2). If the power was off at any time since the start, both "All channels recorded." and "Good test." are left out.
+- **"Good test." is said of a loss too.** It means that the test gave its data, and nothing else (GDD 9.2). If the power was off at any time since the start, both "All channels recorded." and "Good test." are left out. And "Good test." is never said when somebody was hurt or has died.
 - **A gate with more than six rows** is called in at most six lines: the rows that read no go, at most five of them in the order of the text, and then "All other limits are go." or, if there are more, "3 more are no go."
 - **Each line is said once for a start.** When the text comes to its own order to stop after the player has stopped the engine, nothing is said.
 - **Cautions and warnings are not spoken** at the Stand. They have their own sounds (6.5).
