@@ -1,8 +1,6 @@
 //! The cases that can't be planted on every system, each with the reason. Such a case is tried there all the same, and judged
 //! if it could be planted. An entry that fits no case is a failure everywhere.
 
-use std::env::consts::OS;
-
 use Among::{Candidate, Guard, OwnEdit, Register, Touched};
 
 /// Which cases an entry is among, because two tests may have a case of the same name.
@@ -21,20 +19,22 @@ pub enum Among {
 }
 
 pub struct Reason {
-    systems: &'static [&'static str],
+    pub systems: &'static [&'static str],
     pub why: &'static str,
     /// What the error of planting has to hold. Another one is a failure there too.
-    error: &'static str,
+    pub error: &'static str,
 }
 
 /// The error for a name that came out in other letters.
 pub const OTHER_LETTERS: &str = "stands there in other letters";
+/// The error for a link that came out as a plain file or leads elsewhere. No reason takes it, so it always counts.
+pub const NO_LINK: &str = "is no link to";
 
 const CAPITALS: Reason = Reason { systems: &["macos", "windows"], why: "names that differ only in capitals are one name there", error: OTHER_LETTERS };
 const SIGNS: Reason = Reason { systems: &["windows"], why: "no name can hold a line feed, a quote or a star there", error: "(os error 123)" };
 
 /// Linux can hold them all, so no entry may name it.
-const LIST: &[(Among, &str, &Reason)] = &[
+pub const LIST: &[(Among, &str, &Reason)] = &[
     (Guard, "code, and Goldens/earth.txt", &CAPITALS),
     (Guard, "code, and crates/pump/.Cargo/config.toml", &CAPITALS),
     (Guard, "code, and crates/pump/Rust-Toolchain.toml", &CAPITALS),
@@ -78,9 +78,9 @@ pub fn names(among: Among) -> impl Iterator<Item = &'static str> {
     LIST.iter().filter(move |entry| entry.0 == among).map(|entry| entry.1)
 }
 
-/// Why this case is left out here, after `error` when it was planted. None means that the error counts.
-pub fn left_out(among: Among, name: &str, error: &str) -> Option<&'static str> {
+/// Why this case is left out on this system, after `error` when it was planted. None means that the error counts.
+pub fn left_out(system: &str, among: Among, name: &str, error: &str) -> Option<&'static str> {
     let entry = LIST.iter().find(|entry| entry.0 == among && entry.1 == name)?;
-    let here = OS != "linux" && entry.2.systems.contains(&OS);
+    let here = system != "linux" && entry.2.systems.contains(&system);
     (here && error.contains(entry.2.error)).then_some(entry.2.why)
 }
