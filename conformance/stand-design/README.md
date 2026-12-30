@@ -38,7 +38,7 @@ Every test prints what it measured before it reports, so `--nocapture` shows whi
 
 **Sensors.** A part that names some of its sensors, or none, has the counts of its family for the others. `gas_gauge` is among them, but it counts as no sensor in masses, hours and power ([04, section 4.8](../../docs/design/articles/04-tank.md)).
 
-**Figures** come in SI units, under the ids of the documents, each once and with no others beside them. `helio_record::Unit` has no square and no cubic meter yet. So the unit of `chamber_area`, `nozzle_area`, `surface_area` and `volume` isn't looked at.
+**Figures** come in SI units, under the ids of the documents, each once and with no others beside them.
 
 **Hours.** `Hours.hours` and `Work.hours` count in hours. The jobs in the files of a Site count in seconds.
 
@@ -68,6 +68,9 @@ Every test prints what it measured before it reports, so `--nocapture` shows whi
 - **Which limit is called the closest.** No door of `helio-design` says it. The test works it out from the shares and from `may_be_named`.
 - **Small errors.** A wrong step in the calculation that moves every figure by less than the limit of its row passes. It would show up as a figure close to its limit, which `--nocapture` prints.
 - **A value offered far from the typed one.** `nearest` is held to the edge that it finds. Between that edge and the typed value there might be a second one. None is known.
+- **More than one reason from `settle`.** Where two parts of an article can't be settled, one reason is enough here. For `design` all of them have to come.
+- **Values of the whole.** `Draft.values` is for vehicles, and the drafts here have none.
+- **Fatigue of a tank.** The line `cycles` is read, but no plan here takes a tank past it.
 - **Speed.** How long an edit may take is BEN-10, which belongs to the Bench.
 
 ## Where the numbers come from
@@ -76,4 +79,4 @@ The tables in `tables/` are copied from the documents word for word. The documen
 
 **Changing a table** in the documents means changing it here too, and the lists in the tests stop if a row was added or taken away. A copy that is only out of date in its numbers isn't noticed here.
 
-**Whether the tests can fail** was tried on a stand-in that asks the documents' script. As it is, it passes every row. Then one mistake at a time was planted, 28 in all, such as foam that weighs nothing, a wall one step too thick, a line that names the wrong part, solving that stops too early, or a hash that changes on the way through text. Each was noticed by at least one row.
+**Whether the tests can fail** was tried on a stand-in that asks the documents' script. As it is, it passes every row, with all 1,000 drafts. So do four others that read the documents in another way that they allow, such as one that gives no time before the start for a line that is past its limit all along. Then 120 mistakes were planted, one at a time: foam that weighs nothing, a wall one step too thick, a sheet that ignores the throttle, jobs that wait in the wrong order, a hash that changes on the way through text. Two readers who hadn't written the tests had come up with most of them. All but four were noticed by at least one row. Three of the four stand in the list above, and the last one rounds a throat before it is used for the exit, which moves nothing by more than a step.

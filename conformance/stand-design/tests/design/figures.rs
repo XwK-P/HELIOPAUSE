@@ -102,52 +102,52 @@ impl Asks {
 }
 
 /// The figures of docs/design/articles/03, section 3.5, with their units. Areas have none yet in `helio_record::Unit`.
-const FIGURES: [(&str, Option<Unit>); 37] = [
-    ("thrust", Some(Unit::Newton)),
-    ("thrust_vacuum", Some(Unit::Newton)),
-    ("specific_impulse", Some(Unit::Second)),
-    ("specific_impulse_vacuum", Some(Unit::Second)),
-    ("total_flow", Some(Unit::KilogramPerSecond)),
-    ("oxygen_flow", Some(Unit::KilogramPerSecond)),
-    ("fuel_flow", Some(Unit::KilogramPerSecond)),
-    ("turbine_flow", Some(Unit::KilogramPerSecond)),
-    ("dry_mass", Some(Unit::Kilogram)),
-    ("peroxide_mass", Some(Unit::Kilogram)),
-    ("length", Some(Unit::Meter)),
-    ("chamber_length", Some(Unit::Meter)),
-    ("chamber_diameter", Some(Unit::Meter)),
-    ("exit_diameter", Some(Unit::Meter)),
-    ("chamber_area", None),
-    ("nozzle_area", None),
-    ("coolant_gap", Some(Unit::Meter)),
-    ("wall_temperature", Some(Unit::Kelvin)),
-    ("wall_needed", Some(Unit::Meter)),
-    ("wall_load", Some(Unit::Pascal)),
-    ("wall_holds", Some(Unit::Pascal)),
-    ("outer_wall", Some(Unit::Meter)),
-    ("heat_flux", Some(Unit::WattPerSquareMeter)),
-    ("burnout_flux", Some(Unit::WattPerSquareMeter)),
-    ("coolant_temperature", Some(Unit::Kelvin)),
-    ("coolant_boiling", Some(Unit::Kelvin)),
-    ("oxygen_pump_pressure", Some(Unit::Pascal)),
-    ("fuel_pump_pressure", Some(Unit::Pascal)),
-    ("pump_power", Some(Unit::Watt)),
-    ("pump_speed", Some(Unit::RadianPerSecond)),
-    ("oxygen_inlet_needed", Some(Unit::Pascal)),
-    ("fuel_inlet_needed", Some(Unit::Pascal)),
-    ("chug_limit", Some(Unit::Fraction)),
-    ("tone_frequency", Some(Unit::Hertz)),
-    ("tone_index", Some(Unit::Number)),
-    ("separation_margin", Some(Unit::Number)),
-    ("injector_holes", Some(Unit::Number)),
+const FIGURES: [(&str, Unit); 37] = [
+    ("thrust", Unit::Newton),
+    ("thrust_vacuum", Unit::Newton),
+    ("specific_impulse", Unit::Second),
+    ("specific_impulse_vacuum", Unit::Second),
+    ("total_flow", Unit::KilogramPerSecond),
+    ("oxygen_flow", Unit::KilogramPerSecond),
+    ("fuel_flow", Unit::KilogramPerSecond),
+    ("turbine_flow", Unit::KilogramPerSecond),
+    ("dry_mass", Unit::Kilogram),
+    ("peroxide_mass", Unit::Kilogram),
+    ("length", Unit::Meter),
+    ("chamber_length", Unit::Meter),
+    ("chamber_diameter", Unit::Meter),
+    ("exit_diameter", Unit::Meter),
+    ("chamber_area", Unit::SquareMeter),
+    ("nozzle_area", Unit::SquareMeter),
+    ("coolant_gap", Unit::Meter),
+    ("wall_temperature", Unit::Kelvin),
+    ("wall_needed", Unit::Meter),
+    ("wall_load", Unit::Pascal),
+    ("wall_holds", Unit::Pascal),
+    ("outer_wall", Unit::Meter),
+    ("heat_flux", Unit::WattPerSquareMeter),
+    ("burnout_flux", Unit::WattPerSquareMeter),
+    ("coolant_temperature", Unit::Kelvin),
+    ("coolant_boiling", Unit::Kelvin),
+    ("oxygen_pump_pressure", Unit::Pascal),
+    ("fuel_pump_pressure", Unit::Pascal),
+    ("pump_power", Unit::Watt),
+    ("pump_speed", Unit::RadianPerSecond),
+    ("oxygen_inlet_needed", Unit::Pascal),
+    ("fuel_inlet_needed", Unit::Pascal),
+    ("chug_limit", Unit::Fraction),
+    ("tone_frequency", Unit::Hertz),
+    ("tone_index", Unit::Number),
+    ("separation_margin", Unit::Number),
+    ("injector_holes", Unit::Number),
 ];
 
 /// The figures that a part has too few or too many, or in another unit.
-pub fn misnamed(design: &Design, name: &str, wanted: &[(&str, Option<Unit>)]) -> usize {
+pub fn misnamed(design: &Design, name: &str, wanted: &[(&str, Unit)]) -> usize {
     let figures = &part(design, name).expect("the design has the part").figures;
-    let wrong = |(id, unit): &&(&str, Option<Unit>)| {
+    let wrong = |(id, unit): &&(&str, Unit)| {
         let its: Vec<Unit> = figures.iter().filter(|figure| figure.id == *id).map(|figure| figure.unit).collect();
-        !matches!(its[..], [only] if unit.is_none_or(|unit| unit == only))
+        !matches!(its[..], [only] if *unit == only)
     };
     let missing: Vec<_> = wanted.iter().filter(wrong).collect();
     let unknown: Vec<_> = figures.iter().filter(|figure| !wanted.iter().any(|(id, _)| figure.id == *id)).map(|figure| &figure.id).collect();
@@ -176,7 +176,7 @@ fn twelve_engines_have_the_figures_of_the_table() {
 #[test]
 fn an_engine_has_exactly_the_figures_that_the_document_names() {
     let worked = work_out(&article::engine(&[]), None).expect("the supplied engine closes");
-    let wanted: Vec<_> = FIGURES.into_iter().chain([("sensor_count", Some(Unit::Number))]).collect();
+    let wanted: Vec<_> = FIGURES.into_iter().chain([("sensor_count", Unit::Number)]).collect();
     report(
         "BEN-01",
         "figures of the supplied engine that are missing, stand twice, have another unit or are in no table",

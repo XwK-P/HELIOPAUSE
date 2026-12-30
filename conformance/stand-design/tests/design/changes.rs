@@ -188,19 +188,18 @@ fn all_of_a_tank(worked: &Worked) -> [f64; 11] {
     ]
 }
 
-/// Areas and volumes have no unit yet in `helio_record::Unit`.
-const FIGURES: [(&str, Option<Unit>); 11] = [
-    ("volume", None),
-    ("capacity", Some(Unit::Kilogram)),
-    ("surface_area", None),
-    ("length", Some(Unit::Meter)),
-    ("dry_mass", Some(Unit::Kilogram)),
-    ("skin_needed", Some(Unit::Meter)),
-    ("burst_pressure", Some(Unit::Pascal)),
-    ("crush_pressure", Some(Unit::Pascal)),
-    ("rated_cycles", Some(Unit::Number)),
-    ("boil_off", Some(Unit::KilogramPerSecond)),
-    ("sensor_count", Some(Unit::Number)),
+const FIGURES: [(&str, Unit); 11] = [
+    ("volume", Unit::CubicMeter),
+    ("capacity", Unit::Kilogram),
+    ("surface_area", Unit::SquareMeter),
+    ("length", Unit::Meter),
+    ("dry_mass", Unit::Kilogram),
+    ("skin_needed", Unit::Meter),
+    ("burst_pressure", Unit::Pascal),
+    ("crush_pressure", Unit::Pascal),
+    ("rated_cycles", Unit::Number),
+    ("boil_off", Unit::KilogramPerSecond),
+    ("sensor_count", Unit::Number),
 ];
 
 #[test]
@@ -223,7 +222,7 @@ fn the_supplied_tanks_have_the_figures_of_their_table() {
 #[test]
 fn a_tank_with_an_engine_and_a_plan_has_three_figures_more() {
     let worked = work_out(&supplied(), Some(&firing(&[]))).expect("the supplied article closes");
-    let more = [("burn_time", Some(Unit::Second)), ("inlet_pressure", Some(Unit::Pascal)), ("loaded_mass", Some(Unit::Kilogram))];
+    let more = [("burn_time", Unit::Second), ("inlet_pressure", Unit::Pascal), ("loaded_mass", Unit::Kilogram)];
     let wanted: Vec<_> = FIGURES.into_iter().chain(more).collect();
     for (tank, printed) in [("oxygen", [65.8, 2.60, 1560.0]), ("alcohol", [66.2, 2.35, 1200.0])] {
         let its = |id: &str| figure(&worked.design, tank, id);
