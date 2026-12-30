@@ -2,5 +2,6 @@
 //! what the documents list for the article of the Stand.
 
 pub mod listed;
+pub mod made;
 pub mod steps;
 pub mod supplied;

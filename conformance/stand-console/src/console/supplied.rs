@@ -189,3 +189,81 @@ pub fn without_rows(mut of: ConsoleOf, part: &str) -> ConsoleOf {
     of.channels.iter_mut().filter(|channel| channel.part == part).for_each(|channel| channel.row = None);
     of
 }
+
+/// 5.5: what stands on the face of a channel, and with a setting the longest figure of its unit.
+const NAMES: [(&str, &str, &str); 48] = [
+    ("oxygen.gas_setting", "Gas setting", "16.5 bar"),
+    ("oxygen.gas_supply", "Gas supply", ""),
+    ("oxygen.vent", "Vent", ""),
+    ("oxygen.vent_position", "Vent position", ""),
+    ("oxygen.gas_pressure", "Gas pressure", ""),
+    ("oxygen.liquid_temp", "Liquid temp.", ""),
+    ("oxygen.level", "Level", ""),
+    ("oxygen.shell_strain", "Barrel strain", ""),
+    ("oxygen.feed_valve", "Oxygen feed", ""),
+    ("alcohol.feed_valve", "Alcohol feed", ""),
+    ("stand.oxygen_load", "Load", "1,723 kg"),
+    ("stand.alcohol_load", "Load", "1,723 kg"),
+    ("stand.oxygen_fill", "Fill", ""),
+    ("stand.alcohol_fill", "Fill", ""),
+    ("stand.oxygen_drain", "Drain", ""),
+    ("stand.alcohol_drain", "Drain", ""),
+    ("engine.oxygen_inlet", "Oxygen inlet", ""),
+    ("engine.fuel_inlet", "Alcohol inlet", ""),
+    ("engine.pump_temp", "Pump metal", ""),
+    ("engine.pump_speed", "Pump speed", ""),
+    ("engine.turbine_temp", "Turbine inlet", ""),
+    ("engine.peroxide_level", "Peroxide", ""),
+    ("engine.turbine_valve", "Turbine valve", ""),
+    ("engine.oxygen_pump_outlet", "Oxygen outlet", ""),
+    ("engine.fuel_pump_outlet", "Alcohol outlet", ""),
+    ("engine.mixture_trim", "Mixture", "−0.10"),
+    ("engine.oxygen_flow", "Oxygen flow", ""),
+    ("engine.fuel_flow", "Alcohol flow", ""),
+    ("engine.oxygen_valve", "Oxygen valve", ""),
+    ("engine.fuel_valve", "Alcohol valve", ""),
+    ("engine.oxygen_manifold", "Oxygen injector", ""),
+    ("engine.fuel_manifold", "Alcohol injector", ""),
+    ("engine.start", "Start", ""),
+    ("engine.shutdown", "Stop", ""),
+    ("engine.igniter_delay", "Igniter", "−0.20 s"),
+    ("engine.throttle", "Throttle", "−0.10"),
+    ("engine.chamber_pc", "Chamber", ""),
+    ("engine.vibration", "Vibration", ""),
+    ("engine.throat_wall_temp", "Throat wall", ""),
+    ("engine.coolant_temp", "Coolant", ""),
+    ("engine.nozzle_wall_temp", "Nozzle wall", ""),
+    ("stand.deluge", "Water", ""),
+    ("stand.deluge_flow", "Water flow", ""),
+    ("stand.thrust", "Thrust", ""),
+    ("stand.power", "Power", ""),
+    ("stand.nitrogen_pressure", "Nitrogen", ""),
+    ("stand.outside_pressure", "Air pressure", ""),
+    ("stand.outside_temp", "Air temp.", ""),
+];
+
+/// The name on the face of a channel and the longest figure beside it, which only a setting has. The two tanks have the same.
+pub fn on_its_face(address: &str) -> (&'static str, &'static str) {
+    let same = match address.strip_prefix("alcohol.") {
+        Some(name) if name != "feed_valve" => format!("oxygen.{name}"),
+        _ => address.into(),
+    };
+    let (_, name, figure) = NAMES.iter().find(|(channel, ..)| *channel == same).unwrap_or_else(|| panic!("{address} has no short name"));
+    (name, figure)
+}
+
+/// What stands on an annunciator (4.6).
+pub fn on_its_annunciator(address: &str) -> &'static str {
+    match address {
+        "oxygen.gas_pressure" => "Oxygen gas",
+        "alcohol.gas_pressure" => "Alcohol gas",
+        "oxygen.level" => "Oxygen level",
+        "alcohol.level" => "Alcohol level",
+        "oxygen.vent_position" => "Oxygen vent",
+        "alcohol.vent_position" => "Alcohol vent",
+        "oxygen.shell_strain" => "Oxygen skin",
+        "alcohol.shell_strain" => "Alcohol skin",
+        "stand.deluge_flow" => "Water",
+        _ => on_its_face(address).0,
+    }
+}
