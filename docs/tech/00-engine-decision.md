@@ -38,7 +38,7 @@ Others we ruled out:
 
 *Drawn by our test program on a cloud machine without a graphics card. The spacecraft is a placeholder and the ground is empty. It proves the scale and the working loop, not the look.*
 
-**When Puyang chose, we had run nothing on a real graphics card or a Mac, and we have never run Unreal.** The loop above proves correctness only. The first speed measured since then is that of the night engine on Puyang's Mac mini: 115 frames a second on average, at the lowest settings ([measured](x01-night-engine.md#what-it-costs)).
+**When Puyang chose, we had run nothing on a real graphics card or a Mac, and we have never run Unreal.** The loop above proves correctness only. The first speed measured since then is that of the night engine on Puyang's Mac mini: 211 frames a second on average, at the lowest settings ([measured](x01-night-engine.md#what-it-costs)).
 
 **Everything is text.** Code, shaders, scenes and content can be compared, reviewed and merged line by line, which is how many agents work on one project without damaging each other's work.
 

@@ -28,11 +28,11 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 ## One frame
 
 1. The exposure follows what the meter read from the last frame. The light sources take the engine's state.
-2. The steam's air moves in steps of a thirtieth of a second: carry, push, make it free of divergence, thicken and thin. The work of a step is spread over the pictures until it is due, and a picture between two steps shows the cloud carried on by its own flow. So the same moment looks the same at any rate of pictures.
+2. The steam's air moves in steps of a thirtieth of a second: carry, push, make it free of divergence, thicken and thin. The work of a step is spread over the pictures until it is due, and a picture between two steps shows the cloud carried on by its own flow. So the same moment looks the same at any rate of pictures from 20 a second up. Below that the cloud falls behind. Clear, even air has nothing to sharpen and no small eddies, so that work is done in three tenths of the box.
 3. Two layers of fine billows, each a second old at most, are carried along by the air. Where it has drawn them out of shape, brief ones take their place.
-4. Light is worked out through the steam from each source, on a coarse grid with many scatterings.
-5. Everything is drawn twice: as the wet ground mirrors it, at half size, and then from the camera.
-   Each time: solids (position, material), steam (marched with few rays, see below), surfaces (10 fire lights with shadows, 8 lamps, bounced light, starlight), steam behind the jet, the jet, steam in front of it.
+4. Light is worked out through the steam from each source, on a coarse grid with many scatterings, at most 70 times a second. In the first second of a fire, this and the reflection (step 5) are worked out for every picture.
+5. Everything is drawn twice: as the wet ground mirrors it, at half size and at most 70 times a second, and then from the camera.
+   Each time: solids (position, material), steam (marched with few rays, see below) and surfaces (10 fire lights with shadows, 8 lamps, bounced light, starlight). Then the fire and the steam in front of it and behind it are laid over the picture in one go.
 6. The meter reads the picture. Averaging over frames smooths edges and noise.
 7. The veil of glare is made. The last pass adds shimmer, glare, the eye's local adaptation, night vision and the film curve.
 
@@ -40,9 +40,11 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 **The air** is clear enough to see 20 km through (`HAZE`), which still leaves a faint glow around the fire. It lights up only where the fire or a lamp reaches it. What the fire gives to a stretch of air is worked out exactly. How much of that stretch lies in shadow comes from a few rays, one in sixteen, that look closely. The rays between them take over what those found, so the first pictures of a fire show clean shafts of shadow and no specks.
 
-**Few rays.** Below High, a view ray through the steam stands for 2 × 2 pixels, and each picture follows only one ray in four. They take turns by a fixed pattern of 16 pictures, and averaging over pictures fills in the rest. Every ray is followed in the first second after a fire starts, again after the jet does, and in the first picture after a cut, when there is nothing to fill in from. The pattern depends on the picture's number alone. Between pictures, `taa.wgsl` pulls the old color toward what the new one shows around a pixel. In a cloud drawn with few rays that look has to reach past the pixels that share a ray, or each picture's rays stand alone as grain. Where steam is so fast that no earlier picture helps, a ray that stands out from all its neighbors is first held to them (`steam_air_smooth.wgsl`), and `taa.wgsl` shows what lies around a pixel instead of the pixel's own ray.
+**Few rays.** Below High, a view ray through the steam stands for 2 × 2 pixels, and each picture follows only one ray in four. They take turns by a fixed pattern of 16 pictures, and averaging over pictures fills in the rest. Every ray is followed in the first second after a fire starts, again after the jet does, and in the first picture after a cut, when there is nothing to fill in from. The pattern depends on the picture's number alone. Between pictures, `taa.wgsl` pulls the old color toward what the new one shows around a pixel. In a cloud drawn with few rays that look has to reach past the pixels that share a ray, or each picture's rays stand alone as grain. Where steam is so fast that no earlier picture helps, every ray is first held near to what the rays beside it found (`steam_air_smooth.wgsl`), and `taa.wgsl` shows what lies around a pixel instead of the pixel's own ray.
 
-**The start.** The exhaust's front needs time to cross the pad: it gets as far as the root of time and flow lets it (Hill and Ouellette, 1999), and no water boils ahead of it. The fire's light also jumps by more than ten times within a few pictures, which would leave dark rings and doubled edges in everything that remembers earlier ones. So light spreading through the steam, and the picture averaged over frames, are first scaled by how much the light has changed since the last picture (`kindled`), the picture only where it shows that change, and there it forgets faster.
+**Where steam meets steel.** Beside the edge of a post, the ray for 2 × 2 pixels ended on the post for some of them and went past it for others. So each ray says how far it got, and a pixel takes those that ended near its own surface (`steam_composite.wgsl`). Where none of the four nearest did, it asks the twelve around them. The average over pictures remembers how much of a pixel was steam. Where a cloud comes out from behind a post or drifts over one, its edge starts anew and doesn't drag the post's old color along. Against the sky there is nothing to drag, so its edge is averaged there and stays soft. The jet doesn't drift with the steam around it, so what shines like fire in line with it is averaged where it is.
+
+**The start.** The exhaust's front needs time to cross the pad: it gets as far as the root of time and flow lets it (Hill and Ouellette, 1999), and no water boils ahead of it. The fire's light also jumps by more than ten times within a few pictures, which would leave dark rings and doubled edges in everything that remembers earlier ones. So light spreading through the steam, and the picture averaged over frames, are first scaled by how much the light has changed since (`steam_kindled` and `kindled`), the picture only where it shows that change, and there it forgets faster.
 
 **The cloud's shaded side.** The coarse grid knows how much light seeps through the cloud, but not its billows. Two short looks toward the light shape them. Each look asks how deep it ends up under the surface and not only whether it hits steam, so the shade turns softly around a billow and leaves no flat patches. Where a billow hides the light, the second look goes along the cloud's surface instead, because what reaches the shade comes past the billows beside it.
 
@@ -54,23 +56,25 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 ## What it costs
 
-The Mac mini (M6, 12 graphics cores), the whole game through one firing, five runs for each setting, 29 December 2026:
+The Mac mini (M6, 12 graphics cores), the whole game through one firing, five runs for each setting, 30 December 2026:
 
 | What | Recommended, 2560 × 1440 | Minimum, 1920 × 1080 | Allowed at Minimum |
 |---|---|---|---|
-| Frames a second, average | 91 | 164 | 20 at least, 30 wanted |
-| Slowest 1% of frames | 50 a second | 99 a second | |
-| Longest frame | 24 ms | 13 ms | 50 ms |
-| Memory | 1.28 GB | 0.97 GB | 10 GB |
-| Fire and steam | 7.7 ms | 4.0 ms | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
-| Of that, drawing the steam | 4.5 ms | 2.6 ms | |
-| Moving its air | 1.9 ms | 0.5 ms | |
-| The light in it | 0.3 ms | 0.3 ms | |
-| The jet | 1.0 ms | 0.6 ms | |
+| Frames a second, average | 118 | 211 | 20 at least, 30 wanted |
+| Slowest 1% of frames | 58 a second | 118 a second | |
+| Longest frame | 20 ms | 11 ms | 50 ms |
+| Memory | 1.20 GB | 0.88 GB | 10 GB |
+| Fire and steam | 5.7 ms | 2.9 ms | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
+| Of that, drawing the steam | 3.6 ms | 2.0 ms | |
+| Moving its air | 0.9 ms | 0.2 ms | |
+| The light in it | 0.6 ms | 0.3 ms | |
+| The jet | 0.6 ms | 0.4 ms | |
 
-The seven cameras of the benchmark average 75 (the stand from 34 m) to 109 frames a second (C, the observation point) at Recommended, and 137 to 196 at Minimum. The cloud moves 30 times a second at any rate of pictures, so a picture that carries no part of a step takes less time than one that does. On this Mac the rows overlap: with fire, steam and the reflection left out altogether, a picture is 5.1 ms shorter at Recommended and 2.4 ms at Minimum.
+The seven cameras of the benchmark average 96 (the stand from 34 m) to 157 frames a second (C, the observation point) at Recommended, and 172 to 276 at Minimum. On this Mac the rows overlap. Surfaces are lit while the rays through the steam are still on their way, so most of that light counts as steam: leaving it out made a picture 2.5 ms shorter at Recommended and 1.0 ms at Minimum, and its own row shows 0.2 and 0.1.
 
-X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060, which public tests put at 1.1 to 1.6 times the speed of this Mac. The work to get there goes on.
+The benchmark draws as fast as it can. The cloud's air moves 30 times a second at any rate of pictures, and its light and the reflection follow at most 70 times a second. So at a steady 60 pictures a second each of them carries more of that work. A picture then takes 10.6 ms at Recommended, 7.7 of them for fire and steam, and 6.0 and 4.1 at Minimum. The slowest 1% would be 57 a second at Recommended, just short of 60.
+
+X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060. Public tests put such a card at 1.1 to 1.6 times the speed of this Mac. By the same count it would need 3.5 to 5.2 ms, so only a run there can tell.
 
 High follows one view ray for every pixel in every picture. Recommended and Minimum follow one ray in 16 pixels, and four times as many while a fire is new. High takes shorter steps through the cloud as well, which finds the thinnest wisps. Within 8 m of the camera the others do so too, or their cloud would have grainy holes there. At full size their cloud is a little softer than High's. The 24-second take was recorded live at High at 40 frames a second on average and 33 at the lowest, before the cloud's work was spread evenly.
 
@@ -78,7 +82,7 @@ The whole frame, with the time of each pass, comes from the game's own benchmark
 
 ## What to know before changing it
 
-- Look at every picture you make: `cargo run --release -p helio-shot -- --out out/a.png --camera A --firing 14 --from -1 --at 8`. `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild.
+- Look at every picture you make: `cargo run --release -p helio-shot -- --out out/a.png --camera A --firing 14 --from -1 --at 8`. Add `--quality minimum --settle 16` for a picture as the game shows it at Minimum, where the rays take 16 pictures to go around. `HELIO_SHADERS=crates/helio-render/shaders` reads shaders from disk, so a change needs no rebuild.
 - Thin bright things, such as a bulb or the far jet, are smaller than a pixel. Averaging over frames would lose their light, so the glare is made from the newest frame before averaging.
 - Wires strung through open air (`Mesh::wire`) are drawn at least a pixel wide and darker by as much, or they would break into dashes when the camera moves.
 - The fire is as large as what it lights is near, so a soft shadow looks its samples up beside the lit point. On a surface they have to stay on that surface (`surface_visibility` in `light.wgsl`), or half of them lie behind it and steel beside the engine shades itself.
