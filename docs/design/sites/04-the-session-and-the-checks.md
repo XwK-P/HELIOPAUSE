@@ -100,7 +100,7 @@ The names are ours, and the package that freezes the interfaces has the last wor
 | `handover/schedule` | SIT-06, 11, 12, 13 |
 | `handover/game` | SIT-08 |
 
-PAC-42 to 47 check the words of the hand-over itself, RUN-21 that looking changes nothing, IFC-12 that a flight can be scheduled with no field filled in, and IFC-13 that the Commit stands apart.
+The checks of the Procedures document for its section 11 are about the words of the hand-over itself. RUN-21 checks that looking changes nothing, IFC-12 that a flight can be scheduled with no field filled in, and IFC-13 that the Commit stands apart.
 
 What a machine can't measure is what Gate 3 asks people: whether they leave the flight alone, and what they say about it (production plan, section 6).
 
