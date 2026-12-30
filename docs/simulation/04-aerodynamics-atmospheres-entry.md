@@ -724,7 +724,7 @@ Material values are textbook figures (unconfirmed). Two titanium pressure sphere
 
 $$\Delta p=2K_p\sqrt{p_vp_g}\,(Ma^2-1)^{1/8}h_e^{-3/4}\,G,\qquad \Delta t=K_t\,\frac{3.42}{a_v}\,\frac{Ma}{(Ma^2-1)^{3/8}}\,h_e^{1/4}\,G,\qquad h_e=D_s\frac{\sqrt{Ma^2-1}}{Ma}$$
 
-$p_v$ and $p_g$ are the pressures at the body and at the ground, and $D_s$ is the straight distance to the listener (m). The factor 2 is the reflection from the ground. It is 1 for a listener more than 50 m up. The body enters through $G=k\sqrt A/l_e^{1/4}$, with $A$ its largest cross-section (m²) and $l_e$ the length over which that area builds up (m).
+$p_v$ and $p_g$ are the pressures at the body and at the ground, and $D_s$ is the straight distance to the listener (m). The factor 2 is the reflection from the ground. It is 1 for a listener more than 50 m up. Strength and time hold for a listener at rest in the air. A camera that keeps its place beside the body flies along with it, so the cone never crosses it and it hears no boom. The body enters through $G=k\sqrt A/l_e^{1/4}$, with $A$ its largest cross-section (m²) and $l_e$ the length over which that area builds up (m).
 
 | Body | $A$ | $l_e$ | $k$ |
 |---|---|---|---|
