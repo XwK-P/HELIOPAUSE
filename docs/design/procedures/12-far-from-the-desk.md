@@ -74,7 +74,7 @@ A running text can't be edited. What can be done is to send another version in i
 - **Any other line** acts when the run comes to it. So a changed or a new one before the place does nothing.
 - **If the text has ended** by the time its new orders arrive, they do nothing. Whatever runs then goes on, and the next report says so.
 - So a new aim point for a probe under way doesn't order its departure a second time, and no correction is left out.
-- **A new version is a changed text** (11.8). A vehicle that had been handed over is the player's own from the "Send" on, and flies on like a first that is left to run. If the new version ends well, this flight certifies it only if every line that had run before goes on in it. Otherwise it stays uncertified until somebody flies it from the start.
+- **A new version is a changed text** (11.8). A vehicle that had been handed over is the player's own from the change of places on, and flies on like a first that is left to run. If the orders arrive before the go, the program's go falls away, because it was for the old text, and the go gate waits for the player. A go by "Let it run" (11.10) stands. If the new version has no gate left for a go that is still to come, the vehicle keeps the old one. If the new version ends well, this flight certifies it only if every line that had run before goes on in it. Otherwise it stays uncertified until somebody flies it from the start.
 - **Standing orders go by the same rule.** There the place is the `repeat` at the end, so every `when` stands before it, and whichever is changed is armed anew. The supplied ones look at how things stand and not at how often something has happened, so that does no harm.
 
 ## 12.6 Standing orders, and the Long Shot's
