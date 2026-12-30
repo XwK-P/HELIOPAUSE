@@ -17,7 +17,7 @@ BEN 5.3 leaves the place of the stand to this document. All three first Sites st
 
 ## 3.2 Its file
 
-The type is `base.launch-pad`, in `packs/base/sites/pad/launch-pad.work.toml` with the schema `work.launch-pad/1`. It has every value and channel of `work.test-stand/1` (BEN 5.3), under `pad`, without `thrust`, `engine_length`, `engine_diameter`, `tank_length` and `tank_diameter`, and besides:
+The type is `base.launch-pad`, in `packs/base/sites/pad/launch-pad.work.toml` with the schema `work.launch-pad/1`. It has every value and channel of `work.test-stand/1` (BEN 5.3), under `pad`, without the values `thrust`, `engine_length`, `engine_diameter`, `tank_length` and `tank_diameter` and without the reading `thrust`, because nothing on a pad weighs the push of the engine. Besides it has:
 
 | Value | Shown as | Range | Step | The first pad |
 |---|---|---|---|---|
@@ -150,12 +150,15 @@ So people help up to 120. From there on the shortest times hold, 12.5 days, and 
 |---|---|---|
 | A no go before the engine was ordered to start | `make_safe` with the 222 h of the vehicle's full tanks, `load`. The vehicle stays | 2.0, the same one |
 | A shutdown on the pad: the engine was ordered to start, and it didn't leave | `make_safe`, `read_data`, `inspect`, `refit`, `check_out`, `load`. The vehicle stays, and its engine has one start more. Its parts add 222, 108, 628 and 60 h to the first four | 14.5, the same one |
+| The same, and its engine is lost, as when it burns through at its start | `make_safe`, `read_data`, `inspect`, and there the entry is held. Then "Take {next unit}" books `clear`, `mount` and the others, and "Strike it" books `clear` | 4.0 until it is held, then 21.3 for another one |
 | It left, and was lost on the way | as after any flight | 27.5 |
 | It exploded on the pad, or fell back on it within 10 s of the liftoff (F) | `make_safe`, `read_data`, `rebuild`, then `mount` and the others for the next | 59.0 |
 | It is struck, or taken down | `clear` | 3.8 until the pad is free |
 
 - **59 days** for an explosion: a rocket fell back on its pad on [6 December 1957](https://en.wikipedia.org/wiki/Vanguard_TV-3) and damaged it severely, and the next one left [the same pad on 5 February 1958](https://en.wikipedia.org/wiki/Vanguard_TV-3BU), 61 days later.
 - **After a shutdown on the pad** a flight that was handed over is held (1.12). "Go on" lets the program try again.
+- **`refit` on the pad is the engine's alone,** 60 hours for each. The parachutes, the capsule and the guidance units have hours of that name too (BEN 10.4), but nothing of theirs is used up when the vehicle hasn't left.
+- **When a part is lost on the pad,** the others are whole. After `clear` they are in the assembly building and can fly again.
 - **The jobs of the first row** stand in front of all that waits, and the others behind each other in this order, as on the stand (BEN 5.7).
 
 ## 3.5 What comes back

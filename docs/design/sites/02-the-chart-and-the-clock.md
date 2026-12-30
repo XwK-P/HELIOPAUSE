@@ -28,7 +28,7 @@ Cells are those of the interface direction, 28 pixels at 1080p. When the Manifes
 | Solid tick | The liftoff or the fire, as it was |
 | Outlined bar before the tick | The jobs that lead to it. It fills as they are done |
 | Outlined bar behind the tick | The jobs behind it, until the Site is free |
-| Bracket under the row | A window, `from` to `until`. Its edges are hatched as wide as they are uncertain |
+| Thin bar under the row | A window, `from` to `until`. Its edges are hatched as wide as they are uncertain. An end that is open runs to the edge of the chart |
 | Small hollow tick over the row, with a line to the new one | Where it stood when the player last looked, if it has moved (1.8) |
 | The sign of its word | Beside the name: outlined, hatched, filled or none, as in 1.5 |
 | "Both are firsts. You can be in one." | Where two firsts overlap (PAC 11.10) |
@@ -50,6 +50,7 @@ From top to bottom. A part that has nothing to say is left out.
 | What has moved | "2 days later: First hop 2 didn't go. Wind on the pad." |
 | What | "Count, version 3. Certified. Payload as last time" |
 | For which units | "First hop, unit 3" |
+| Who is aboard | "Nobody", or each seat with its name |
 | When | "As soon as it can be. Between 08:00 and 16:00 at the Site" |
 | Its jobs | One row for each: name, hours, from, to. "Set on the pad  2,400 h  8 April to 16 April" |
 | Gates kept | For a flight that is under way or has ended: the gates to which the campaign can go back, "Go for launch, 26 April", and "2 of 4 kept" if there were more (GDD 5.9) |
@@ -57,7 +58,7 @@ From top to bottom. A part that has nothing to say is left out.
 | Controls | Those of its line first (1.6). Then "Hand it over" or "Take it back", "Another", "Strike it" |
 | Start | Only after "Start it": the panel of the starting Commit |
 
-- **What, units and when** are the three that PAC 11.5 lets the player change here. Each opens its choice in its own place, and the chart shows what would come of it before it is let go.
+- **What, units, who is aboard and when** can be changed here (1.2). Each opens its choice in its own place, and the chart shows what would come of it before it is let go.
 - **"Start it"** opens the panel of the starting Commit at the lower right of this part. It is the panel of PAC 3.2 with the row of PAC 11.10, the same as at the stand and on the Console: the Call, the lines of the Margin Sheet that it spends, what it costs, how the player wants to be there, for a flight the hour (1.4), and the guarded Commit (IFC 5). It never has the first focus.
 - **After the Commit** the player stays at the Manifest. If they have said that they want to be there, the clock stops when the count begins (2.4), and "Go there" leads to the Seat, the Console or the stand.
 - **"Look"** opens the Console of a flight that is under way, with nobody in the seat. **"Take over"** is a second control beside it (PAC 11.9).
@@ -71,8 +72,8 @@ The next stops of the clock that are known, with date and reason, the nearest fi
 | `job_done`, a unit | A `build` ends, and no open entry has its unit | "Engine 9 is finished" |
 | `job_done`, a Site | A Site is let go, and no entry waits for it | "The stand is free" |
 | `first_ready` | Only the player's Commit is missing: a flight is ready on its pad, or a firing has its unit and a free stand | "First hop 2 is ready on its pad", "Firing 12 can be started" |
-| `begins` | A count begins that the player wants to attend, or an entry for which "Tell me" is on | "First hop 2 begins its count" |
-| `gate` | A test that the player attends reaches a gate that asks | "Firing 12 asks for its go" |
+| `begins` | A count begins that the player wants to attend, or one of an entry for which "Tell me" is on. For a firing that is the first statement of its run | "First hop 2 begins its count", "Firing 12 begins" |
+| `gate` | A test that the player attends reaches a gate that asks, or a first reaches its go gate, which waits though nobody attends it (2.6) | "Firing 12 asks for its go" |
 | `ended` | A first ends that was left to run | "First hop 2 is down" |
 | `to_sign`, from release 1 | The last moment for the signature is near (PAC 11.6) | "Sign for First hop 4 before 3 March" |
 | `entry`, `maneuver`, `closest_approach`, `sphere_change`, `out_of_reach` | From the plan of a vehicle, as PAC 12.7 has it | as there |
@@ -83,7 +84,7 @@ The next stops of the clock that are known, with date and reason, the nearest fi
 
 **In the Handover** the list has the first six kinds. Their names are fixed now, so that the Watch Bill finds them when it comes (PAC 12.8).
 
-**Two things for the Procedures document.** PAC 4.7 stops Run Ahead for each unit that is finished. With six parts to a rocket that is six stops, of which five are for nothing. So a unit counts only if no open entry has it, like the stand, which counts only if "no test waits for it". And `first_ready` has to hold for a firing too: otherwise a firing of the player's behind another would never say that its turn has come.
+**Why a unit counts only if no open entry has it** (PAC 12.7): a rocket has six parts, and five of six stops would be for nothing. And `first_ready` holds for a firing too, because a firing of the player's behind another would otherwise never say that its turn has come.
 
 ## 2.5 Run Ahead along it
 
@@ -130,8 +131,9 @@ The Watch Bill comes two milestones later. Until then this list is fixed. The na
 | `begins` | stops | stops if "Tell me" is on |
 | `first_ready`, `job_done` | – | stops Run Ahead alone, by the rules of 2.4 |
 
+- **`first_ready` stops only Run Ahead** until the Watch Bill comes, by the fixed list of PAC 4.7. PAC 12.7 then lets it stop the clock at every speed.
 - **`job_done` has an inspection too** that has found something. If it concerns a test that is being got ready, it brings the clock back to 1x, whatever ran (PAC 4.7).
-- **The rest has nothing to stop for yet:** `storm`, `new_world`, `contact`, `silence`, `out_of_reach`, `entry` and the planned events of a path. Both flights of the gate are uncrewed, last 16 minutes and stay in sight of the ground.
+- **The rest has nothing to stop for yet:** `storm`, `new_world`, `contact`, `silence`, `out_of_reach`, `entry` and the planned events of a path. Both flights of the gate are uncrewed and last 16 minutes. The ground loses sight of them only for the last minutes under the parachute (PAC 8.7), and `silence` counts from a day on.
 
 **A stop that comes while the player works at the Bench** changes nothing there. The clock stands, the line of the alert is in the frame, the draft stays as it is, and "Go there" waits.
 

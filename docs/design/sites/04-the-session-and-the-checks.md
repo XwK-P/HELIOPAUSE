@@ -8,17 +8,17 @@ Gate 3 (GDD 12.4) from a prepared state, which stands in for the flight of gate 
 
 | When | What the player does | What the game says |
 |---|---|---|
-| 1 March, 13:39 | Makes a draft of the flight, changes one line, and reads that it has to be flown once (PAC 11.8). Then "To the pad" for units 2 and 3, with nobody aboard | The bill on the Bench: "First hop 2 is ready on its pad on 29 March. Liftoff 29 March, 13:22 UTC. The pad is free on 8 April." The clock: "Next known stop: First hop 2 is ready on its pad, 29 March" |
+| 1 March, 13:39 | Makes a draft of the flight, changes one line, and reads that it has to be flown once (PAC 11.8). Then "To the pad" for units 2 and 3, with nobody aboard | The bill on the Bench, and from then on the entry's line there (1.1): "First hop 2 is ready on its pad on 29 March. Liftoff 29 March, 13:22 UTC. The pad is free on 8 April." The clock: "Next known stop: First hop 2 is ready on its pad, 29 March" |
 | | Run Ahead, 4 s | The clock stops on 29 March, 01:22 |
-| 29 March, 01:22 | "Start it". In the panel "Watch it", from the Console, and the hour as it stands: "Count from 12:52 UTC, liftoff at 13:22". Commits | "Leaves on 29 March, 13:22 UTC." |
+| 29 March, 01:22 | "Start it", on the entry at the Bench. In the panel "Watch it", from the Console, and the hour as it stands: "Count from 12:52 UTC, liftoff at 13:22". Commits | "Leaves on 29 March, 13:22 UTC." |
 | | Run Ahead, 2 s | "First hop 2 begins its count", and the clock stops at 12:52 |
 | 29 March, 12:52 | Is at the Console, and gives the go | It leaves at 13:22 and is down at 13:39 |
 | 29 March, 13:40 | The flight was clean. Under the verdict stands "First hop 3 needs the same flight. Let it run without you?" The player hands it over | The Manifest appears. First hop 3 · Delegated. "Waits for the pad until 8 April." Its tick stands on 26 April, 13:22, and its last day is 27 April |
 | | Goes to the Bench and orders an engine with another chamber, 6,447 hours | Engine 9. "Being built. Ready on 18 April." |
 | | Run Ahead, 4 s. The next known stop is "Engine 9 is finished" | The pad's crew sets First hop 3 on the pad on the way |
 | 18 April, 17:12 | Goes to the stand and starts the count of Firing 12 | "The crew sets it on the stand. Fires on 22 April." Mounting it takes a day more than usual, because it is new there |
-| | Run Ahead, 3 s | "Firing 12 asks for its go", and the clock stops on 22 April, 07:37 |
-| 22 April | Gives the go, sees the fire, and keeps the result | "Reached its end on 22 April. The stand is free on 24 April." |
+| | Run Ahead, 3 s | "Firing 12 begins", and the clock stops on 22 April, 07:37 |
+| 22 April, 07:40 | The tanks are full after 155 s, and the gate opens. Gives the go, sees the fire, and keeps the result | "Reached its end on 22 April. The stand is free on 24 April." |
 | | Is at the Bench again, with what the firing has shown. Run Ahead twice: to the free stand on 24 April, then on | The next known stop is "The pad is free", 6 May |
 | 26 April, 12:52 | Nothing | "On plan. Liftoff at 13:22 UTC." The clock runs slowly here: the flight takes 4 s |
 | 13:22 and 13:39 | Nothing | The clock: "First hop 3 has left." Then "First hop 3 is down. On plan." |
@@ -31,7 +31,7 @@ Gate 3 (GDD 12.4) from a prepared state, which stands in for the flight of gate 
 
 ## 4.2 For whoever builds it
 
-**What the World keeps** for each entry are the fields of 1.2, its state, the tests that are under way and the last one, how often it has been carried out, how many counts in a row have ended in a no go, and the reason if it is held by one of rows 4 to 6 of 1.6. For each Site it keeps the crew's booked jobs in their order, with the end of the one that runs. Times are `SimTime`. They are whole minutes where a rule of this document sets them.
+**What the World keeps** for each entry are the fields of 1.2, its state, the tests that are under way and the last one, how often it has been carried out, how many counts in a row have ended in a no go, and the reason if it is held by one of rows 4 to 6 of 1.6. For each Site it keeps the crew's booked jobs in their order, with the end of the one that runs. For all of them together it keeps the next last call of 1.10. Times are `SimTime`. Where a rule of this document sets one, it is a whole minute of UTC.
 
 **What is worked out** and never kept in the World: word, line, dates, the list of next stops. The list of causes stands beside it (1.8). One function of the core gives them for a World, the plan of `forecast`: twice the rules of 1.4 and 1.9 on a copy, without physics. So the chart, the frame, a headless run and a test all read the same dates.
 
@@ -39,9 +39,9 @@ Gate 3 (GDD 12.4) from a prepared state, which stands in for the flight of gate 
 
 | Command | Holds | From |
 |---|---|---|
-| `BookEntry` | The fields of 1.2 | "To the pad", the order of a unit, "Another", "Hand it over" where nothing waited |
+| `BookEntry` | The fields of 1.2, with who is aboard | "To the pad", the order of a unit, "Another", "Hand it over" where nothing waited |
 | `HandOver`, `TakeBack` | – | PAC 11.5 |
-| `ChangeEntry` | The fields that change | Units, window, hours, plan, `times`, `gap`, `tell` |
+| `ChangeEntry` | The fields that change | Units, who is aboard, window, hours, plan, `times`, `gap`, `tell` |
 | `UseVersion` | The version of the text | "Use the new one" (PAC 11.8) |
 | `MoveInLine` | The entry that it goes before | "Let it go first", and later any move in the line (1.9) |
 | `StrikeEntry` | – | 1.11 |
@@ -50,9 +50,9 @@ Gate 3 (GDD 12.4) from a prepared state, which stands in for the flight of gate 
 
 The names are ours, and the package that freezes the interfaces has the last word on them. The World gives its own starting Commit at the grid time on which the rule becomes true. So a headless run needs no driver for it.
 
-**The rules as a program.** The class `Agency` in [checks/check_schedule.py](checks/check_schedule.py) plays 1.4 and 1.7 to 1.12 in about 300 lines, without words and without drawing. Whoever is unsure what a sentence means can play it there. If the two disagree, the text is right, and we want to hear of it. It leaves out the questions of PAC 11.6, for which it takes a hold from outside, changes to an entry that is booked, `fit_sensor` and the other jobs for one unit, the inspection that finds a loss, two flights of one entry at once, and the player's "Now".
+**The rules as a program.** The class `Agency` in [checks/check_schedule.py](checks/check_schedule.py) plays 1.4 and 1.7 to 1.12 in about 330 lines, without words and without drawing. Whoever is unsure what a sentence means can play it there. If the two disagree, the text is right, and we want to hear of it. It leaves out the questions of PAC 11.6, for which it takes a hold from outside, changes to an entry that is booked, `fit_sensor` and the other jobs for one unit, the inspection that finds a loss, two flights of one entry at once, and the player's "Now".
 
-**Schedules worked out by hand.** The forecast is the rules themselves, played ahead. So a comparison of the two can't show that a rule was built wrongly. These cases can. Nobody has to run anything for them: a flight of `base.first-hop` needs 17.5 days until it is ready (3.3) and 30 minutes of count, and holds the pad for 10 days from its liftoff. A firing of the supplied article needs 2.6 days and 12 minutes, and holds the stand for 2.5 days more. All cases begin at 00:00 of day 0 by the Sun at the Site, with everything free, all units there and all entries handed over, if nothing else is said.
+**Schedules worked out by hand.** The forecast is the rules themselves, played ahead. So a comparison of the two can't show that a rule was built wrongly. These cases can. Nobody has to run anything for them: a flight of `base.first-hop` needs 17.5 days until it is ready (3.3) and 30 minutes of count, and holds the pad for 10 days from its liftoff. A firing of the supplied article with the supplied plan needs 2.6 days, runs for 209 s, which are 4 minutes here (PAC 2.2), and holds the stand for 2.5 days more. "Fires" is the first statement of its run. All cases begin at 00:00 of day 0 by the Sun at the Site, with everything free, all units there and all entries handed over, if nothing else is said.
 
 | | What is booked | What comes of it (day, time by the Sun) |
 |---|---|---|
@@ -66,11 +66,13 @@ The names are ours, and the package that freezes the interfaces has the last wor
 | 8 | The same, and the unit comes on day 26 | B goes first and leaves 17, 13:00. A begins 27, 13:00 and leaves 45, 08:00 |
 | 9 | As 7, and the player lets B go first | As 8 |
 | 10 | A for two units, with a gap of 40 days | The first leaves 17, 13:00. The second begins 39, 01:00 and leaves 57, 13:00 |
-| 11 | Firing 1, the player's own and started on day 3. Behind it firing 2 | Firing 2 begins 0, 00:01 and fires 2, 14:25. The stand is free 5, 02:37, and firing 1 begins |
-| 12 | The same, and the player starts firing 1 at once | Firing 1 begins 0, 00:00 and fires 2, 14:24. The stand is free 5, 02:36, and firing 2 begins 02:37 |
-| 13 | Flight A, and the acceptance firing of its engine | The firing begins 0, 00:01. A begins 5, 02:37 and leaves 22, 16:00 |
+| 11 | Firing 1, the player's own and started on day 3. Behind it firing 2 | Firing 2 begins 0, 00:01 and fires 2, 14:25. The stand is free 5, 02:29, and firing 1 begins |
+| 12 | The same, and the player starts firing 1 at once | Firing 1 begins 0, 00:00 and fires 2, 14:24. The stand is free 5, 02:28, and firing 2 begins 02:29 |
+| 13 | Flight A, and the acceptance firing of its engine, which is new on the stand, so that `mount` adds a day | The firing begins 0, 00:01. A begins 6, 02:29 and leaves 23, 15:00 |
 | 14 | A and B, with 80 people on the pad | A leaves 9, 08:00. Pad free 15, 02:00. B leaves 24, 09:00 |
 | 15 | A and B, and A is struck on day 5, 00:00 | The crew finishes `mount` on 7, 12:00 and clears the pad. B begins 11, 06:00 |
+| 16 | A, the player's own, who never starts it. Behind it B with a window that ends on day 60, 00:00 | B is held 31, 15:31. Until 15:30 A could still leave 31, 16:00, and B 59, 08:00 |
+| 17 | A, of which each count ends in a no go. Behind it B with the same window | A is held 21, 15:00. B is held 42, 03:31. Until 03:30 it could still leave 59, 16:00, if the pad came free |
 
 **How long it may take.** A forecast of 100 entries takes under 1 ms on one core (F): it is a few events for each job. It may be played for each frame while a mark is dragged.
 
@@ -79,8 +81,8 @@ The names are ours, and the package that freezes the interfaces has the last wor
 | Check | What is measured | Pass | Source of the pass value | Where it runs |
 |---|---|---|---|---|
 | SIT-01 | The rules and numbers of documents 1, 3 and 4: `checks/check_schedule.py` | It ends with 0, and the dates of 4.1 are the ones it prints | The script | Design script |
-| SIT-02 | The forecast against what happens: the 15 cases of 4.2, then 200 schedules drawn by seed, with 2 to 7 tests on pad and stand, windows, gaps and units that are still being built, where all seven things of 1.7 are so | The 15 cases have the times of 4.2. In all 215 each begin, liftoff or fire, end and free Site is the minute of the forecast: 0 differences | 4.2, 1.7 | Component test |
-| SIT-03 | The pad: `base.first-hop` twice in a row, both handed over and all days inside, the first leaving at 08:00 by the Sun. The same with a no go of the first count, a shutdown, an explosion on the pad. And 40, 80 and 200 people | 28 days from liftoff to liftoff. Then 2.0, 14.5 and 59.0 days until the next can stand ready, and 27.5, 15.0 and 12.5 days, each to 0.1 | SIM 11 (IND-M5), 3.3, 3.4 | Component test |
+| SIT-02 | The forecast against what happens: the 17 cases of 4.2, then 200 schedules drawn by seed, with 2 to 7 tests on pad and stand, windows, gaps and units that are still being built, where all seven things of 1.7 are so | The 17 cases have the times of 4.2. In all 217 each begin, liftoff or fire, end and free Site is the minute of the forecast: 0 differences | 4.2, 1.7 | Component test |
+| SIT-03 | The pad: `base.first-hop` twice in a row, both handed over and all days inside, the first leaving at 08:00 by the Sun. The same with a no go of the first count, a shutdown, one that costs the engine, an explosion on the pad. And 40, 80 and 200 people | 28 days from liftoff to liftoff. Then 2.0, 14.5, 25.2 and 59.0 days until the next can stand ready, and 27.5, 15.0 and 12.5 days, each to 0.1 | SIM 11 (IND-M5), 3.3, 3.4 | Component test |
 | SIT-04 | What moves a date: the session of 4.1 with each of the 11 causes of 1.8 brought about once, and 200 schedules of SIT-02 with one to three of them at random | Each date that differs by an hour or more names the cause that was brought about, with its days: 0 others. Without a cause 0 dates move | 1.8 | Component test |
 | SIT-05 | The line: the schedules of SIT-02, each entry that has a date with those behind it and without them | 0 entries begin more than 3 days later because of those behind. In at least 50 of the 200 one goes first | 1.9. The script has 1.3 days and 123 | Component test |
 | SIT-06 | Words and lines: each row of 1.6 brought about once, and the four rows of the table in PAC 11.6 with and without a hand-over, the first of them once for the text and once for the crew | Row, words and figures are those of 1.6 and 1.5: 0 differences. In the Handover no control "Sign" | 1.5, 1.6, PAC 11.6 | Headless mission |
@@ -136,16 +138,21 @@ What a machine can't measure is what Gate 3 asks people: whether they leave the 
 
 - **A second row in the clock's part of the frame** (IFC 4.1), for a flight that leaves while the clock runs ahead (2.5).
 
+**Procedures**
+
+- **The starting Commit while the program's test is being got ready** (PAC 3.2). It is refused there with "Firing 8 is under way." That was right while all firings were the player's. Now it should be refused only if a test of the player's own runs there or waits there, and otherwise stand in line behind the crew's work (1.9).
+- **The stop `no_go`** (PAC 12.7) also for a count that its text gives up by itself, such as with "The tanks don't fill". Today no stop names that.
+
 **Technical design**
 
 - **`after = "liftoff"`** in document 06, section 7.2, and the schema `work.launch-pad/1`.
 
-**The Record** has all it needs. **Procedures** has written in what we asked for: the stops `begins` and `first_ready` (PAC 12.7), a finished unit as a stop only if no open entry has it, the hour of the count in the starting Commit (PAC 11.10), and that document 05 works out from a plan how long its count takes. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
+**The Record** has all it needs. **Procedures** has written in the rest of what we asked for: the stops `begins` and `first_ready` (PAC 12.7), a finished unit as a stop only if no open entry has it, the hour of the count in the starting Commit (PAC 11.10), and that document 05 works out from a plan how long its count takes. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
 
 ## 4.7 Open points
 
 - **What the sessions say about the four seconds.** If players miss the moment, it gets longer, and if they feel pushed to act, the line gets quieter.
 - **Whether 28 days feel long** when two flights follow each other with nothing between them. The clock makes them four seconds, but the date on the screen jumps a month.
 - **Whether the row in the clock's part** draws players to the flight or lets them go on. If it draws them, it says only that the flight is down.
-- **A forecast of the weather** comes with release 1. Then row 20 of 1.6 can say which day looks good.
+- **A forecast of the weather** comes with release 1. Then row 21 of 1.6 can say which day looks good.
 - **Two pads and one crew,** or a crew for each: second half.
