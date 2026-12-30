@@ -7,6 +7,7 @@ pub const FOUNDATIONS: &[&str] = &[
     "helio-time",
     "helio-frames",
     "helio-packets",
+    "helio-record",
     "helio-ephemeris",
     "helio-terrain",
     "helio-shape",
@@ -28,7 +29,7 @@ pub const PHYSICS: &[&str] = &[
     "sim-industry",
     "sim-deepspace",
 ];
-pub const CAMPAIGN: &[&str] = &["helio-command", "helio-procedure", "helio-belief", "helio-world", "helio-view", "helio-seen", "helio-sched", "helio-core"];
+pub const CAMPAIGN: &[&str] = &["helio-command", "helio-procedure", "helio-belief", "helio-world", "helio-view", "helio-seen", "helio-design", "helio-sched", "helio-core"];
 /// Around the core, in order. They see the whole core, except as `ONLY` says.
 pub const OUTSIDE: &[&str] = &["helio-content-load", "helio-save", "helio-tiles", "helio-driver"];
 pub const SHELL: &[&str] = &["helio-render", "helio-audio", "helio-ui", "helio-session"];

@@ -50,7 +50,7 @@ Without `SAME_BITS` the check says that this machine alone can't measure it, and
 
 ## Recorded hashes
 
-[`baselines/flights.toml`](../../baselines/README.md) has what all machines agreed on. If a hash isn't as recorded, the check says so and passes all the same: how many, and the first five by name. `record` writes them again and wants the sheets of all four machines.
+[`baselines/flights.toml`](../../baselines/README.md) has what all machines agreed on. If a hash isn't as recorded, TST-07 says so and passes all the same: how many, and the first five by name. The merge job is stricter (`settle`): it refuses a change that alters a recorded result, unless its pull request has the label "alters results", and then records the new one. New flights it records without a word. `record` does it by hand and wants the sheets of all four machines.
 
 ## Adding a flight
 
