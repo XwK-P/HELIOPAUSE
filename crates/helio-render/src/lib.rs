@@ -83,12 +83,13 @@ impl Quality {
 /// The choices for players, by name.
 pub const QUALITIES: [(&str, Quality); 3] = [("Minimum", Quality::MINIMUM), ("Recommended", Quality::RECOMMENDED), ("High", Quality::HIGH)];
 
-/// What stands on the site and never changes.
+/// What stands on the site and never changes. It may be another stand than the night firing's, with another engine and at another
+/// outside pressure: the exhaust gets the room between `nozzle_exit` and `impact`, and is that of `rated`.
 #[derive(Clone, Copy, Debug)]
 pub struct Site {
     pub layout: StandLayout,
     pub engine: EngineShape,
-    /// The engine's exhaust at rated chamber pressure.
+    /// The engine's exhaust at rated chamber pressure, in the air that stands here.
     pub rated: Plume,
 }
 
@@ -123,6 +124,9 @@ pub struct Renderer {
     pub exposure: Exposure,
     /// The night sky's light: 1, or 0 for a check in the dark.
     pub night: f32,
+    /// The light of every flame and spark: 1, or 0 for a check with the exhaust dark. Its smoke still hides what is behind it, and
+    /// hot metal still glows.
+    pub fire: f32,
     /// Lets brightness on the screen rise only slowly (game design, 8.7).
     pub reduced_flash: bool,
     /// How far each part of the eye adapts to the light near it: 0 not at all, 1 all the way to middle gray.
@@ -181,6 +185,7 @@ impl Renderer {
         Renderer {
             exposure: Exposure::Eye(0.0),
             night: 1.0,
+            fire: 1.0,
             reduced_flash: false,
             local_eye: LOCAL_EYE,
             flicker: None,
@@ -244,8 +249,8 @@ impl Renderer {
         // pictures if it were read at one moment (direction sheet, 4.4).
         let level = jet_strength(&engine) as f32;
         f.engine_level = 0.5 * (level + self.level_before.replace(level).unwrap_or(level));
-        f.fire_dial = FIRE_DIAL * self.flicker.map_or(1.0, |flicker| flicker.mean(seen.time.seconds(), f64::from(dt))) as f32;
-        f.igniter = engine.igniter as f32;
+        f.fire_dial = FIRE_DIAL * self.fire * self.flicker.map_or(1.0, |flicker| flicker.mean(seen.time.seconds(), f64::from(dt))) as f32;
+        f.igniter = engine.igniter as f32 * self.fire;
         // The flame of a dying jet falls back to the lip, where what is left in the engine then burns on.
         self.burned = level > 0.2 || self.burned && level > 0.0;
         let dying = if self.burned { 1.0 - smoothstep(0.012, 0.035, f.engine_level) } else { 0.0 };

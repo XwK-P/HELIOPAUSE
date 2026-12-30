@@ -5,9 +5,9 @@ use glam::{DQuat, DVec3};
 use helio_seen::{DefinitionHash, Pose};
 use helio_shape::{LampSpec, Mesh};
 
-use crate::Renderer;
 use crate::frame::Camera;
 use crate::gpu::Gpu;
+use crate::{Exposure, Renderer};
 
 /// An eye that may be turned any way, as it is about a part in a dark room, or about a craft in flight.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -49,7 +49,49 @@ impl Studio<'_> {
     }
 }
 
+/// The tone curve by itself: what the screen sends out for each light that reaches the curve, both in linear Rec. 709. The light is
+/// counted after exposure, so 0.18 is middle gray. What comes back lies between 0 and 1 and isn't rounded to the screen's steps.
+pub fn film(gpu: &Gpu, light: &[[f32; 3]]) -> Vec<[f32; 3]> {
+    let _ = (gpu, light);
+    unimplemented!("stand/picture")
+}
+
+/// The eye and the film without a scene, for light given by hand. It runs the passes that end every picture of the `Renderer`: the
+/// glare, the meter, the eye's local part and the tone curve. So for the light that `Inside::averaged` holds of such a picture it
+/// shows the same, save where hot air bends the view.
+pub struct Sight {
+    pub exposure: Exposure,
+    /// As that of the `Renderer`. `Exposure::Fixed` switches it off there too.
+    pub local_eye: f32,
+}
+
+impl Sight {
+    /// With the settings that a `Renderer` starts with.
+    pub fn new(gpu: Gpu, size: [u32; 2]) -> Sight {
+        let _ = (gpu, size);
+        unimplemented!("stand/picture")
+    }
+
+    /// Looks at this light for `dt` seconds more. It is in cd/m² of red, green and blue as Rec. 709 has them, row by row from the
+    /// top. What comes back is what the screen sends out then, as from `film`.
+    pub fn look(&mut self, light: &[[f32; 3]], dt: f32) -> Vec<[f32; 3]> {
+        let _ = (light, dt);
+        unimplemented!("stand/picture")
+    }
+
+    /// As that of the `Renderer`.
+    pub fn exposure_now(&self) -> f32 {
+        unimplemented!("stand/picture")
+    }
+}
+
 impl Renderer {
+    /// Each pass that made the last picture, in order, by the name of its file in `passes`, however many steps it took. One whose
+    /// work was kept from an earlier picture isn't among them.
+    pub fn ran(&self) -> Vec<&'static str> {
+        unimplemented!("stand/picture")
+    }
+
     /// The shapes of blocks from the next picture on. Each unit of `Seen` is drawn with that of its block, in its place, and one
     /// whose block has no shape yet isn't drawn.
     pub fn shapes(&mut self, shapes: &[(DefinitionHash, &Mesh)]) {

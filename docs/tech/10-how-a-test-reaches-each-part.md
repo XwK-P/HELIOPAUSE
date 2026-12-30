@@ -64,7 +64,8 @@ Each row is a part, the package that builds it, and its door. "Whole" in the las
 | The pages of the Record | `stand/why-view` | `helio_ui_record::Record`, a `Screen` | The same | The same |
 | The frame around every place, with the guided steps | `stand/console` | `helio_ui::frame::Frame`, a `Screen`; `teach` says which step is due, what stands over it, whether the steps are hidden, and what the keys are called | The same, and what the screen below has drawn | The same |
 | Which guided step is due | `stand/game` | `helio_session::steps::Steps` | The texts, moments with facts, an Ask | The step, the term or the answer over it, what is kept |
-| The picture | `stand/picture` | `helio_render::Renderer`, or `helio-shot` for the finished image | A `Seen` for each picture, a camera, a quality | The image, the light in cd/m², the time of each pass |
+| The picture | `stand/picture` | `helio_render::Renderer`, or `helio-shot` for the finished image | A `Seen` for each picture, a camera, a quality; `night` and `fire`, which put out the sky and every flame | The image, the light in cd/m², the time of each pass, and with `ran` the passes themselves |
+| The eye and the tone curve by themselves | `stand/picture` | `helio_render::stage::{Sight, film}` | Light by hand: in cd/m² for the eye, after exposure for the curve | What the screen sends out, not yet rounded to its steps |
 | Parts by themselves, and where a point falls | `stand/picture` | `helio_render::stage::{Studio, on_screen}`; `Renderer::shapes` for the blocks that stand on the stand | Meshes, lamps and an eye turned any way; a point as far off as one likes | The light of each pixel; pixels with their fractions |
 | The sound | `stand/sound` | `helio_audio::Synth` | A `Seen` for each picture, a listener | Samples, or pressure in pascals |
 | One sitting with the whole game, without a window | `stand/game` | `helio_session::sitting::Sitting` | What the hand does, and real seconds | Everything drawn, the picture's input, the campaign, the log of the sitting |
@@ -225,7 +226,7 @@ A name that isn't in the table is refused with `UnknownName`, one that is missin
 - **PRE-V19, PRE-V20 and FIR-V15, row 2**, are whole campaigns (section 3).
 - **FIR-V1, row 2**, needs a combustion file for 95% alcohol, **PRP-V28** in part a solid motor, and **THP-V26** a model of frost. None of them comes with the Stand.
 - **The combustion files and the formulas of the jet** (PRP-V1, V2, V24, V32, V34 and FIR-V3) are judged against `oracles/stand` and the flow solution in `docs/simulation/checks/check_02_propulsion.py`. A test takes the solution's numbers from there and asks PRP-M21 for the formula's.
-- **The table along the axis in FIR-V9** comes from the flow solution behind the jet that is drawn, before air mixes with it: `helio_render_plume::inviscid::march`, with a `Plume` of `helio-packets` and `Wear::NONE`. The drawn jet itself takes `Wear::JET`, which wears the pattern down. The first cell of each `Slice` is the one on the axis. A `Gas` has no temperature of its own: that is pressure over density and the `Plume`'s gas constant.
+- **The table along the axis in FIR-V9** comes from the flow solution behind the jet that is drawn, before air mixes with it: `helio_render_plume::inviscid::march`, with a `Plume` of `helio-packets` and `Wear::NONE`. The `Plume` needs its `mass_flow`, because without one there is no jet. The drawn jet itself takes `Wear::JET`, which wears the pattern down. The first cell of each `Slice` is the one on the axis. A `Gas` has no temperature of its own: that is pressure over density and the `Plume`'s gas constant.
 
 ## 5. The sentences by key
 

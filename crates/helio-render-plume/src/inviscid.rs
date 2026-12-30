@@ -51,7 +51,17 @@ type Flux = [f64; 4];
 /// March from the nozzle to `length`, keeping one slice every `length / slices`. The gas leaves straight and even, as
 /// in the simulation's own flow solution, whatever the angle of the bell's wall. Gas that spread with the wall would
 /// swell the jet at the lip and put every spot 0.2 to 0.3 m too low.
+///
+/// Without `mass_flow` there is no jet, and every `edge` is 0. With no outside pressure the gas spreads on into nothing, and `edge`
+/// is where the outermost of it is. Whatever the pressure, every number is finite.
 pub fn march(plume: &Plume, length: f64, slices: usize, wear: Wear) -> Vec<Slice> {
+    if plume.mass_flow <= 0.0 {
+        let nothing = |i| Slice { x: length * i as f64 / slices as f64, edge: 0.0, cells: vec![Gas::default(); CELLS] };
+        return (0..=slices).map(nothing).collect();
+    }
+    if plume.ambient_pressure <= 0.0 {
+        unimplemented!("stand/picture")
+    }
     let gas = plume.gamma;
     let mut edge = plume.separation_radius;
     let mut cells = vec![start(plume); CELLS];
@@ -253,6 +263,7 @@ mod tests {
             exit_mach: 2.4,
             gamma: 1.22,
             gas_constant: 360.0,
+            mass_flow: 45.0,
             ambient_pressure: 101_325.0,
             ..Default::default()
         }
@@ -265,6 +276,13 @@ mod tests {
                 assert!((c.p / 101_325.0 - 1.0).abs() < 0.12, "x {} p {}", s.x, c.p);
             }
         }
+    }
+
+    #[test]
+    fn no_gas_makes_no_jet() {
+        let slices = march(&Plume { mass_flow: 0.0, ..jet(1.0) }, 3.0, 60, Wear::NONE);
+        assert_eq!((slices.len(), slices[60].x), (61, 3.0));
+        assert!(slices.iter().all(|s| s.edge == 0.0 && s.cells.len() == CELLS));
     }
 
     /// Spacing of the diamonds of a slightly underexpanded jet: 1.31 sqrt(Mj^2 - 1) Dj (Prandtl, Pack).
