@@ -1791,6 +1791,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-stand-physics"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "helio-record",
+ "sim-atmosphere",
+ "sim-failure",
+ "sim-propulsion",
+ "sim-structure",
+]
+
+[[package]]
 name = "conformance-views"
 version = "0.1.0"
 dependencies = [
