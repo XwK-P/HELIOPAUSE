@@ -194,7 +194,7 @@ unit     = ""
 source   = "docs/design/procedures/06, section 6.1"
 venue    = "component test"
 state    = "target"
-note     = "Each bank at 1920 × 1080 with all sensors. Every channel has a face of its own size, nothing overlaps, the guarded controls have the first row alone, and the rest of the Console stands where it stood. Which face stands where isn't compared."
+note     = "Each bank with all sensors, in windows of 68, 45 and 30 cells across. Every channel has a face of its own size, nothing overlaps, the guarded controls have the first row alone, and the rest of the Console stands where it stood. Which face stands where isn't compared."
 
 [[check]]
 id       = "PAC-17"

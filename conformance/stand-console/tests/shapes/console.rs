@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use conformance_register::{report, smallest};
 use conformance_stand_console::console::{listed, made, steps, supplied};
 use conformance_stand_console::dice::Dice;
-use helio_shape::console::{Cells, Closer, ConsoleDef, ConsoleOf, ConsoleRules, Face, Spot, layout_console};
+use helio_shape::console::{BankOf, Cells, ChannelAnchor, Closer, ConsoleDef, ConsoleOf, ConsoleRules, Face, Spot, layout_console};
 use helio_ui::draw;
 
 /// The steps of 5.6, as this crate works them out, against the script that comes with the document. It says nothing about the
@@ -203,59 +203,77 @@ fn a_family_of_forty_channels() {
     report("PAC-20", "20 families of 40 channels with 5 in a row: places unlike those of the steps", places(&named));
 }
 
-/// The last paragraphs of 5.6. At 1920 × 1080 and text 1 every bank has room for all of its readings.
+/// Either everything but what a player steps closer to, or how many cells the space for it has.
+fn stays(spot: &Spot) -> bool {
+    matches!(spot, Spot::Top | Spot::Captions | Spot::Gate | Spot::Steps | Spot::Annunciator(_))
+}
+
+/// What stands as always and the space beside it.
+struct Whole(steps::Stands);
+
+impl Whole {
+    fn space(&self) -> Cells {
+        let [steps, gate] = [Spot::Steps, Spot::Gate].map(|panel| self.0.places[&panel]);
+        Cells { left: 0, top: steps.top, width: steps.left, height: gate.top + gate.height - steps.top }
+    }
+
+    fn moved(&self, def: &ConsoleDef) -> usize {
+        self.0.places.iter().filter(|(spot, at)| stays(spot) && def.place(spot) != Some(**at)).count()
+    }
+}
+
+/// What isn't as 5.6 has it, one step closer to a bank that has room for all of its rows.
+fn wrong_in_a_bank(of: &ConsoleOf, rules: &ConsoleRules, whole: &Whole, bank: &BankOf) -> usize {
+    let space = whole.space();
+    let def = layout_console(of, &ConsoleRules { closer: Closer::Bank(bank.id.clone()), ..rules.clone() });
+    let channels = steps::rows(of, bank).concat();
+    let mut free = cells(&Cells { top: space.top + 1, height: space.height - 1, ..space });
+    let mut is_wrong = |address: &String, size: [u32; 2]| {
+        let Some(at) = def.place(&Spot::Face(address.clone())) else { return true };
+        let taken_or_outside = cells(&at).iter().filter(|cell| !free.remove(*cell)).count() != 0;
+        taken_or_outside || [at.width, at.height] != size
+    };
+    let mut wrong = whole.moved(&def) + channels.iter().filter(|channel| is_wrong(&channel.address, steps::size(channel))).count();
+    // Its guarded controls stand under the title in a row of their own.
+    let in_the_row = |channel: &ChannelAnchor| def.place(&Spot::Face(channel.address.clone())).is_some_and(|at| at.top == space.top + 1);
+    let a_guard = channels.iter().any(|channel| channel.face == Face::Guarded);
+    wrong += channels.iter().filter(|channel| a_guard && in_the_row(channel) != (channel.face == Face::Guarded)).count();
+    // And nothing else has a place there.
+    let is_of_another = |spot: &Spot| match spot {
+        Spot::Face(address) => !channels.iter().any(|channel| channel.address == *address),
+        Spot::Title(id, _) | Spot::Fold(id, _) | Spot::Gauge(id, _) => *id != bank.id,
+        Spot::Strip(_) => true,
+        _ => false,
+    };
+    wrong + def.places.iter().filter(|(spot, _)| is_of_another(spot)).count() + usize::from(def.place(&Spot::Title(bank.id.clone(), 0)).is_none())
+}
+
+/// The same two steps closer, to a reading.
+fn wrong_beside_an_instrument(of: &ConsoleOf, rules: &ConsoleRules, whole: &Whole, channel: &ChannelAnchor) -> usize {
+    let space = whole.space();
+    let def = layout_console(of, &ConsoleRules { closer: Closer::Instrument(channel.address.clone()), ..rules.clone() });
+    let [width, height] = steps::size(channel);
+    let face = Cells { width, height, ..space };
+    let strip = Cells { top: space.top + height, height: space.height - height - 3, ..space };
+    let is_its_own = |spot: &Spot| matches!(spot, Spot::Face(address) | Spot::Strip(address) if *address == channel.address);
+    let others = def.places.iter().filter(|(spot, _)| !stays(spot) && !is_its_own(spot)).count();
+    let places = [def.place(&Spot::Face(channel.address.clone())) != Some(face), def.place(&Spot::Strip(channel.address.clone())) != Some(strip)];
+    whole.moved(&def) + others + places.into_iter().filter(|wrong| *wrong).count()
+}
+
+/// The last paragraphs of 5.6. In these windows every bank has room for all of its readings: 68 cells across, where each row fits as
+/// it is, then 45, where one is first put into columns, and 30, where one is broken too.
 #[test]
 fn one_and_two_steps_closer() {
     let of = supplied::article(supplied::Sensors::Most);
-    let mut rules = supplied::rules(supplied::SIZES[1], 3);
-    let whole = steps::stands(&of, &rules);
-    let [steps_panel, gate] = [Spot::Steps, Spot::Gate].map(|panel| whole.places[&panel]);
-    let space = Cells { left: 0, top: steps_panel.top, width: steps_panel.left, height: gate.top + gate.height - steps_panel.top };
-    let stays = |spot: &Spot| matches!(spot, Spot::Top | Spot::Captions | Spot::Gate | Spot::Steps | Spot::Annunciator(_));
-    let frame_differs = |def: &ConsoleDef| whole.places.iter().filter(|(spot, at)| stays(spot) && def.place(spot) != Some(**at)).count();
-
-    let mut banks = 0;
-    for bank in &of.banks {
-        rules.closer = Closer::Bank(bank.id.clone());
-        let def = layout_console(&of, &rules);
-        let channels = steps::rows(&of, bank).concat();
-        let mut free = cells(&Cells { top: space.top + 1, height: space.height - 1, ..space });
-        let mut is_wrong = |address: &String, size: [u32; 2]| {
-            let Some(at) = def.place(&Spot::Face(address.clone())) else { return true };
-            let taken_or_outside = cells(&at).iter().filter(|cell| !free.remove(*cell)).count() != 0;
-            taken_or_outside || [at.width, at.height] != size
-        };
-        banks += frame_differs(&def) + channels.iter().filter(|channel| is_wrong(&channel.address, steps::size(channel))).count();
-        // Its guarded controls stand under the title in a row of their own.
-        let in_the_row =
-            |channel: &helio_shape::console::ChannelAnchor| def.place(&Spot::Face(channel.address.clone())).is_some_and(|at| at.top == space.top + 1);
-        let a_guard = channels.iter().any(|channel| channel.face == Face::Guarded);
-        banks += channels.iter().filter(|channel| a_guard && in_the_row(channel) != (channel.face == Face::Guarded)).count();
-        // And nothing else has a place there.
-        let is_of_another = |spot: &Spot| match spot {
-            Spot::Face(address) => !channels.iter().any(|channel| channel.address == *address),
-            Spot::Title(id, _) | Spot::Fold(id, _) | Spot::Gauge(id, _) => *id != bank.id,
-            Spot::Strip(_) => true,
-            _ => false,
-        };
-        banks += def.places.iter().filter(|(spot, _)| is_of_another(spot)).count() + usize::from(def.place(&Spot::Title(bank.id.clone(), 0)).is_none());
+    let (mut banks, mut instruments) = (0, 0);
+    for size in [supplied::SIZES[1], supplied::SIZES[2], ([1280.0, 1400.0], 2.0)] {
+        let rules = supplied::rules(size, 3);
+        let whole = Whole(steps::stands(&of, &rules));
+        banks += of.banks.iter().map(|bank| wrong_in_a_bank(&of, &rules, &whole, bank)).sum::<usize>();
+        let readings = of.channels.iter().filter(|channel| !steps::is_control(channel));
+        instruments += readings.map(|channel| wrong_beside_an_instrument(&of, &rules, &whole, channel)).sum::<usize>();
     }
     report("PAC-17", "one step closer: things in a bank alone that aren't as 5.6 has them", banks as f64);
-
-    let mut instruments = 0;
-    for channel in of.channels.iter().filter(|channel| !steps::is_control(channel)) {
-        rules.closer = Closer::Instrument(channel.address.clone());
-        let def = layout_console(&of, &rules);
-        let [width, height] = steps::size(channel);
-        let face = Cells { width, height, ..space };
-        let strip = Cells { top: space.top + height, height: space.height - height - 3, ..space };
-        let others = def
-            .places
-            .iter()
-            .filter(|(spot, _)| !stays(spot) && !matches!(spot, Spot::Face(address) | Spot::Strip(address) if *address == channel.address))
-            .count();
-        let places = [def.place(&Spot::Face(channel.address.clone())) != Some(face), def.place(&Spot::Strip(channel.address.clone())) != Some(strip)];
-        instruments += frame_differs(&def) + others + places.into_iter().filter(|wrong| *wrong).count();
-    }
     report("PAC-17", "two steps closer: things beside an instrument alone that aren't as 5.6 has them", instruments as f64);
 }

@@ -105,7 +105,7 @@ fn rearranged(of: &ConsoleOf) -> Vec<Rows<'_>> {
     let mut banks: Vec<Rows> = of.banks.iter().map(|bank| rows(of, bank)).collect();
     for change in &of.changes.instruments {
         // not a limit: a change without its instrument does nothing
-        let Some(channel) = of.channels.iter().find(|channel| channel.address == change.channel && (channel.fitted || is_control(channel))) else { continue };
+        let Some(channel) = of.channels.iter().find(|channel| channel.address == change.channel && channel.fitted) else { continue };
         let (Some(bank), Some(row), Some(place)) = (&change.bank, change.row, change.place) else { continue };
         let Some(bank) = of.banks.iter().position(|known| known.id == *bank) else { continue };
         // not a limit: a change that moves nothing

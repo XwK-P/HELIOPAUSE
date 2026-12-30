@@ -62,7 +62,7 @@ fn article_by_chance(dice: &mut Dice) -> ConsoleOf {
         of.channels.extend(channels);
     }
     for channel in &mut of.channels {
-        channel.fitted &= channel.critical || dice.whole(1, 4) != 1;
+        channel.fitted &= channel.critical || steps::is_control(channel) || dice.whole(1, 4) != 1;
         channel.wider |= dice.whole(1, 20) == 1;
     }
     if let Some(part) = dice.one_of(&[None, None, Some("engine"), Some("stand"), Some("oxygen")]) {

@@ -36,7 +36,7 @@ What a test compares with is worked out in `src/` from the documents alone: the 
 - **`stations`** may lie anywhere. A test only judges those that cut one wall between its two ends, and wants at least one.
 - **`is_real_mark`** gets the words as they stand on a part, a whole sentence too. `data/real-marks.txt` is a sample and no blocklist.
 - **What the player changes** (procedures 5.8) is kept in the order in which it was done. `Moved.row` and `Moved.place` count from 1, as in the file, and `ChannelAnchor.row` from 0. The annunciators keep the order of 5.4 without the changes.
-- **A place on the Console is only asked by its name.** The order of `places` is free. Nothing may stand there twice.
+- **A place on the Console is only asked by its name.** The order of `places` and of `folded` is free. Nothing may stand there twice.
 
 **The family files** are judged through the shape that comes out of them. `base.liquid-engine` and `base.tank` need the parameters and the names of the parts of docs/design/articles/03 and 04, and the points to attach to. `data/finch.family.toml` has to be read as well.
 
@@ -57,6 +57,6 @@ Whoever reviews the code reads it for these.
 - **Between the ends, a wall that is up to 0.1 mm too thick or too thin.** BEN-21 measures it at both ends and where its two sides are closest.
 - **A digit that is high enough and hard to read,** because its strokes are thin or its ground has the same color. The test knows only where paint is. That digits differ is a rough measure.
 - **Words other than digits** on a part, and marks that only look like a real one.
-- **The Console:** a list that scrolls (step 10), the order of the faces one step closer, and the sentences for the player.
+- **The Console:** anything that scrolls (step 10, and a bank one step closer that is too high), the order of the faces one step closer, a control two steps closer, and the sentences for the player. Nor what happens to a control whose first answer the article doesn't have.
 - **Of the player's changes:** an instrument that is moved twice, a row that has lost its last instrument, and strips of a channel that isn't there. The document doesn't say what happens to the numbers of the rows then.
 - **What is random in a run** only shows by chance: CON-01 asks for each part four times.

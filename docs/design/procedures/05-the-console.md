@@ -182,20 +182,20 @@ A program does this, in this order. The numbers of the steps are used by the che
 **In a bank that is open:**
 
 1. **It shows** every control, every reading that is always there, every answer (5.3) and every reading with a caution or warning (4.6), as far as a sensor is fitted. All other readings are put away and can be brought back (5.8).
-2. **The title** takes the first row of cells. Under it follow the rows of 5.4. A row with nothing to show is left out.
-3. **A row is as high as its highest face.** Its faces stand from left to right in order. In a row that is 4 high, the faces of height 2 are taken in pairs from the left: two that follow each other share a column, the first above the second, as wide as the wider one. One that is left over stands alone at the top of its column.
+2. **The title** takes the first row of cells, over the width of its bank. Under it follow the rows of 5.4. A row with nothing to show is left out.
+3. **A row is as high as its highest face.** Its faces stand from left to right in order. In a row that is 4 high, the faces of height 2 are taken in pairs from the left: two that follow each other share a column, the first above the second. The column is as wide as the wider one, and each face keeps its own size. One that is left over stands alone at the top of its column.
 4. **The bank is as wide as its widest row,** and at least 9 cells.
 
 **The banks:**
 
-5. **Banks of one family make one group:** the two tanks, the engine, the stand. The order of the groups is that in which the text first moves a control of theirs, `on abort` left out. What it never moves comes last. For the supplied firing: tanks, engine, stand. Each group gets a column, from left to right, with its banks one above the other in the same order.
+5. **Banks of one family make one group:** the two tanks, the engine, the stand. The order of the groups is that in which the text first moves a control that stands in them, `on abort` left out. What it never moves comes last. For the supplied firing: tanks, engine, stand. Each group gets a column, from left to right, with its banks one above the other in the same order.
 6. **If the columns are together wider than the space,** the last one goes under the shortest other one, the leftmost among equals. That is repeated until they fit or one is left.
 7. **They fit** if together they are no wider than the space, and if the highest leaves 3 rows for a strip. If they don't, one group is folded, and step 6 starts again from one column for each group. Folded is first a group that wouldn't fit even alone, then one without a guarded control, then the others, always from left to right.
 8. **A folded bank** has its title and one line for each guarded control and each channel that is always on the Console. It is 11 cells wide.
-9. **If all are folded and it still doesn't fit,** the titles and lines of all banks become one list, in the same order. It has as many columns as the space holds with 9 cells each, and each is as wide as the space allows, up to 11. They are filled from the left, all to the same height, which is the least that holds the list. The last one takes the rest. Where a bank goes on in the next column, its title stands there again. The strips go if there is no room for them.
+9. **If all are folded and it still doesn't fit,** the titles and lines of all banks become one list, in the same order. It has as many columns as the space holds with 9 cells each, and each is as wide as the space allows, up to 11. They are filled from the left, all to the same height, which is the least that holds the list. The last one takes the rest. Where a bank goes on in the next column, its title stands there again, also if it was the last thing in the column before. The strips go if there is no room for them.
 10. **If the list is too high too,** it scrolls by whole rows, and its guarded controls stay in view at its head, each with its title. No article that goes on the first stand needs this.
 
-**The strips** take the rows that are left: as many of the list as fit with 3 rows each, all equally high and at most 6.
+**The strips** take the rows that are left under the highest column of banks: as many of the list as fit with 3 rows each, all equally high and at most 6.
 
 The supplied article, by the script:
 
@@ -274,7 +274,7 @@ wording = "plain"
 
 A gauge that hangs on a tank has no wire (BEN 1.8). So the Console can't show it, and it isn't left out silently either:
 
-- **In the title row of its bank** stands one control for each, at the right. On the first stand there are four: "Gauge" with each tank, and with the stand "Bottles" for the nitrogen and "Air" for the thermometer on the wall. "Gauge" and "Air" are 2 cells wide, "Bottles" is 3. In the list of step 9 they stand only at the first title of their bank.
+- **In the title row of its bank** stands one control for each, at the right. On the first stand there are four: "Gauge" with each tank, and with the stand "Bottles" for the nitrogen and "Air" for the thermometer on the wall. They stand in this order, and the last one touches the cell that folds the bank. "Gauge" and "Air" are 2 cells wide, "Bottles" is 3. In the list of step 9 they stand only at the first title of their bank.
 - **It moves the view** out to the stand and up to the gauge, and one action leads back. The Console goes on meanwhile. What the hand has taken stays taken (4.3), and an alert says if something needs the player.
 - **There it can be held up** like any instrument: flat on the screen, at the text size of the player, in three wordings. The figure is what an eye reads: a whole division, and a scale has 50 of them. Its error is that of BEN 1.8, 1.5% of the full scale.
 - **It has no Line, no strip and no annunciator,** and no Procedure can read it. When the Record cites it, it counts as seen (REC 4.4).
