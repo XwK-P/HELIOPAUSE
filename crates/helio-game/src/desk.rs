@@ -18,14 +18,15 @@ use crate::options::{Options, TakeChoice};
 use crate::picture::{Drawn, Shown};
 use crate::recording::{self, Beat, Recording};
 
-/// The scene doesn't try to keep up below this rate, s.
+/// The scene doesn't try to keep up below this rate, s. A benchmark that only checks whether all works takes larger steps:
+/// without a graphics card a picture takes a second or two, and four hundred of them for each firing would take an hour.
 const LONGEST_STEP: f32 = 0.1;
+const LONGEST_CHECK: f32 = 0.5;
 /// In the background (docs/tech/08, section 5), s.
 const RESTING_FRAME: f32 = 1.0 / 30.0;
-/// The benchmark's second column: what a picture costs at the rate that Recommended aims for. The check without a graphics
-/// card has no hours to draw so many, and says nothing about speed anyway.
+/// The benchmark's second column: what a picture costs at the rate that Recommended aims for. For the check the same holds.
 const STEADY: Pace = Pace::Steady(60.0);
-const STEADY_CHECK: Pace = Pace::Steady(10.0);
+const STEADY_CHECK: Pace = Pace::Steady(1.0 / LONGEST_CHECK);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Settings {
@@ -244,7 +245,8 @@ fn step(
         return;
     }
     let controls = if desk.session.is_playing() { asked.controls } else { Controls::default() };
-    let passed = frame.min(LONGEST_STEP);
+    let checking = desk.options.quick && desk.session.benchmark().is_some();
+    let passed = frame.min(if checking { LONGEST_CHECK } else { LONGEST_STEP });
     let step = match (desk.session.benchmark(), desk.session.take()) {
         (Some(_), _) => desk.pace.step(passed),
         (_, Some(_)) if desk.options.record.is_some() => desk.beat.step(passed),
