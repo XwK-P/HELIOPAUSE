@@ -331,7 +331,15 @@ jobs:
           git push origin "$next:refs/heads/merge-job/$GITHUB_RUN_ID" || say error "GitHub refused the merge. The run says why"
           trap 'git push origin --delete "refs/heads/merge-job/$GITHUB_RUN_ID" || true' EXIT
           .github/say.sh "$next" success "Tested on GitHub's machines"
-          git push origin "$next:refs/heads/$ONTO" || say error "$ONTO moved meanwhile, or refused it. Ask again"
+          # The rule on $ONTO sometimes sees that status only a moment later, so a refusal counts when it lasts.
+          for pause in 5 15 45 0; do
+            git push origin "$next:refs/heads/$ONTO" && break
+            now=$(git ls-remote origin "refs/heads/$ONTO" | cut -f 1 || true)
+            [[ $now != "$next" ]] || break
+            [[ -z $now || $now == "$MAIN" ]] || say error "$ONTO moved meanwhile. Ask again"
+            (( pause )) || say error "GitHub refused the merge four times, though $ONTO hasn't moved. The run says why"
+            sleep "$pause"
+          done
           # An answer to an earlier try would stay there otherwise.
           .github/say.sh "$HEAD" success "On $ONTO as ${next:0:7}" || true
       - name: Say that the job itself broke, if nothing else was said
