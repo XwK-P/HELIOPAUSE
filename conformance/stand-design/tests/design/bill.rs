@@ -208,8 +208,9 @@ fn drawings_start_from_the_nearest_block() {
         "hours of drawings for holes of 2.5 mm, with design B built before and after the first engine",
         largest([hours_for(&fine, &[&b, &first]), hours_for(&fine, &[&first, &b])]),
     );
-    // One block has other pumps, which is a single subsystem and more hours. The other has another nozzle, which takes its cooling along.
-    let (pumps, nozzle) = (engine(&[("pump_inlet_pressure", Set::To(1.6 * BAR))]), engine(&[("area_ratio", Set::To(5.0))]));
+    // One block has other pumps, which is a single value, a single subsystem and more hours. The other has another nozzle, which takes its
+    // cooling along.
+    let (pumps, nozzle) = (engine(&[("pump_inlet_pressure", Set::To(1.6 * BAR))]), engine(&[("area_ratio", Set::To(5.0)), ("bell_length", Set::To(0.75))]));
     report(
         "BEN-17",
         "hours of drawings for the supplied engine, with one with other pumps and one with another nozzle built",
