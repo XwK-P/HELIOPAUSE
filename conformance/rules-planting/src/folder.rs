@@ -45,6 +45,12 @@ impl Folder {
         &self.0
     }
 
+    /// Copies files and folders of another place to the same paths here, such as crates of our own repository. What stood at
+    /// these paths goes first, also if the other place has nothing there. So this undoes what a case has planted.
+    pub fn take(&self, from: &Path, paths: &[&str]) -> Planted {
+        paths.iter().try_for_each(|path| take(&from.join(path), &self.0.join(path)).map_err(|e| format!("{path}: {e}")))
+    }
+
     pub fn read(&self, path: &str) -> Result<String, String> {
         fs::read_to_string(self.0.join(path)).map_err(|e| format!("{path}: {e}"))
     }
@@ -242,6 +248,23 @@ fn read_into(folder: &Path, place: &str, all: &mut BTreeMap<String, Vec<u8>>) ->
         }
     }
     Ok(())
+}
+
+fn take(from: &Path, to: &Path) -> io::Result<()> {
+    if to.is_dir() {
+        fs::remove_dir_all(to)?;
+    } else if to.exists() {
+        fs::remove_file(to)?;
+    }
+    if from.is_dir() {
+        fs::create_dir_all(to)?;
+        copy_into(from, to)
+    } else if from.exists() {
+        to.parent().map_or(Ok(()), fs::create_dir_all)?;
+        fs::copy(from, to).map(|_| ())
+    } else {
+        Ok(())
+    }
 }
 
 fn copy_into(from: &Path, to: &Path) -> io::Result<()> {
