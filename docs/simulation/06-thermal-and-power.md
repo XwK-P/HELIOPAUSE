@@ -244,13 +244,13 @@ A bypass valve holds the supply temperature: the fraction of flow sent around th
 | Water and propylene glycol, half each | 245 to 380 | 3,500 | 1,040 | 0.37 | 240 | 200 | Crew vehicles |
 | Ammonia | 200 to 330 | 4,600 | 640 | 0.50 | 195 | 332 | Outside loops |
 | Sodium-potassium alloy | 270 to 1,000 | 900 | 800 | 25 | 261 | 100 | Reactor loops |
-| Lithium | 460 to 1,500 | 4,200 | 490 | 48 | 454 | 432 | Hot reactors |
+| Lithium | 460 to 1,500 | 4,200 | 490 | 48 | 454 | 455 | Hot reactors |
 
-(Fluid values unconfirmed.) Each outside loop of the space station carries 35 kW with 1.03 kg/s of ammonia, a supply held at 2.8 °C, three radiators of eight panels, and a radiator outlet no colder than −40 °C [3].
+Single values for the whole range. Ammonia and water agree with NIST's tables [54], the glycol mixture with a published fit [55], sodium-potassium with a survey by Argonne National Laboratory [56] and lithium with one by NASA [57]: heat capacity within 12% anywhere in the range, density within 20% and conductivity within 26%. The worst places are the hot and cold ends of ammonia and lithium. Two latent heats are not from those sources: the 200 of the glycol mixture and the 100 of sodium-potassium are Tuned. Each outside loop of the space station carries 35 kW with 1.03 kg/s of ammonia, a supply held at 2.8 °C, three radiators of eight panels, and a radiator outlet no colder than −40 °C [3].
 
-**Heat pipes** are a conductance with a ceiling. Default limits as heat times distance: ammonia-aluminum 150 W m per pipe at 200 to 340 K; water-copper 100 at 300 to 500 K; sodium 3,000 at 800 to 1,200 K; lithium 10,000 at 1,200 to 1,700 K (all Tuned). Above the ceiling the pipe dries out, its conductance falls to 1% and it recovers only after the load drops below half. Under gravity or thrust, a pipe with its hot end up loses its capacity in proportion to height, reaching zero at 0.02 m of rise for axial grooves and 0.3 m for sintered wicks per g₀ (Tuned).
+**Heat pipes** are a conductance with a ceiling. Default limits as heat times distance: ammonia-aluminum 150 W m per pipe at 200 to 340 K; water-copper 100 at 300 to 500 K; sodium 3,000 at 800 to 1,200 K; lithium 10,000 at 1,200 to 1,700 K (all Tuned). Ammonia pipes with a better wick than plain grooves reached 254 W m in a radiator panel that NASA tested in the 1970s [58]. Above the ceiling the pipe dries out, its conductance falls to 1% and it recovers only after the load drops below half. Under gravity or thrust, a pipe with its hot end up loses its capacity in proportion to height, reaching zero at 0.02 m of rise for axial grooves and 0.3 m for sintered wicks per g₀ (Tuned).
 
-**Evaporators** cool when radiators are stowed, during ascent, entry and landing. Heat removed is $\dot m L$, with $L$ = 2.45 MJ/kg for water below 600 Pa ambient and 1.26 MJ/kg for ammonia at any altitude (unconfirmed). One kilowatt costs 1.5 kg of water an hour.
+**Evaporators** cool when radiators are stowed, during ascent, entry and landing. Heat removed is $\dot m L$, with $L$ = 2.45 MJ/kg for water below 600 Pa ambient and 1.26 MJ/kg for ammonia at any altitude, their latent heats near 293 K and 273 K [54]. One kilowatt costs 1.5 kg of water an hour.
 
 **Heaters** switch on below the lower setpoint and off above the upper one (defaults 5 K apart). In Coast they supply whatever power holds the lower setpoint, up to their rating.
 
@@ -288,13 +288,13 @@ In low Earth orbit the sink is far from zero, and a 280 K panel against a 220 K 
 | Radiator type | Temperature, K | Mass, kg per m² of panel | Status |
 |---|---|---|---|
 | Body-mounted, honeycomb with heat pipes | 200 to 330 | 6 | Flown |
-| Deployed, pumped ammonia | 220 to 320 | 10 | Flown |
+| Deployed, pumped ammonia | 220 to 320 | 14 | Flown |
 | Titanium-water heat pipes | 370 to 550 | 7 | Ground-tested |
 | Carbon composite with liquid-metal heat pipes | 700 to 1,100 | 5 | Studied |
 | Refractory metal, lithium heat pipes | 1,100 to 1,500 | 12 | Studied |
 | Liquid droplet sheet | 300 to 1,000 | 1.5 | **Studied** |
 
-The masses are Tuned to keep relative sizes sensible (THP-Q7). Panels above 1,500 K belong to [document 12](12-advanced-propulsion-and-deep-space.md), which uses the same equation.
+The 14 is the space station's radiator with everything that unfolds it: 1,123 kg for 23.3 by 3.4 m [3]. The smaller ones beside its solar wings have 17 kg/m². NASA puts panels of current spacecraft at 6 to 10 kg/m² [59], and the first row is the light end of that. Titanium panels with water heat pipes weighed 3.5 kg/m² in a test at 400 K without pumps and supports, and mature systems have about 12 [60], so our 7 lies between. For carbon panels 5 kg/m² was the goal of a NASA program [61], also without pumps. The other two are Tuned guesses, and nothing like them has been built. Panels above 1,500 K belong to [document 12](12-advanced-propulsion-and-deep-space.md), which uses the same equation.
 
 **Liquid droplet radiator (Studied).** Droplets fly from a generator to a collector and radiate on the way. We treat the sheet as a panel with $\varepsilon$ = 0.6 and the low mass above. It loses fluid by evaporation at a rate set by the fluid's vapor pressure at the hot end, and it stops working when sideways acceleration exceeds $2w/t_f^2$, where $w$ is the collector's half-width margin and $t_f$ the flight time.
 
@@ -795,7 +795,7 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 
 | ID | To | Request |
 |---|---|---|
-| THP-Q7 | Reference data | Before tuning starts we need sourced values for radiator masses, solar-cell efficiency below 200 K, and how surfaces age. |
+| THP-Q7 | Reference data | Before tuning starts we need sourced values for the masses of lithium and droplet radiators, solar-cell efficiency below 200 K, and how surfaces age. |
 
 ## 11. Sources
 
@@ -852,3 +852,11 @@ Four 96-node vehicles cost about 6 million operations per second of simulation. 
 51. J. Zakrajsek, D. Cairns-Gallimore, [Radioisotope Power Systems](https://newfrontiers.larc.nasa.gov/NF4/PDF_FILES/02-Zakrajsek.pdf), New Frontiers 4 Technology Workshop, 2016. The chart "eMMRTG Power Predictions".
 52. [ASRG User Interface Control Document](https://discovery.larc.nasa.gov/PDF_FILES/16ASRG_User_ICD.pdf), 912IC002085, revision 3, May 2010. Sections 4.2 and 5.1.2.
 53. R. Ambrosi et al., [European Radioisotope Thermoelectric Generators and Radioisotope Heater Units for Space Science and Exploration](https://link.springer.com/content/pdf/10.1007/s11214-019-0623-9.pdf), *Space Science Reviews* 215:55, 2019. Table 6 and section 4.
+54. NIST, [Thermophysical Properties of Fluid Systems](https://webbook.nist.gov/chemistry/fluid/). Ammonia and water along the saturation line, read December 2026.
+55. Å. Melinder, *Properties of Secondary Working Fluids for Indirect Systems*, 2010, as given by the program [CoolProp](https://www.coolprop.org/fluid_properties/Incompressibles.html). Not opened itself. Propylene glycol, half by mass.
+56. W. O'Donnell, P. Papanikolaou, C. Reed, [The Thermophysical and Transport Properties of Eutectic NaK near Room Temperature](https://www.osti.gov/servlets/purl/5935241), ANL/FPP/TM-237, 1989.
+57. H. Davison, [Compilation of Thermophysical Properties of Liquid Lithium](https://ntrs.nasa.gov/citations/19680018893), NASA TN D-4650, 1968.
+58. W. Ellis, NASA Johnson Space Center, [Spacecraft Active Thermal Control Technology Status](https://ntrs.nasa.gov/citations/19790001965), 1978.
+59. A. Juhasz, [High Conductivity Carbon-Carbon Heat Pipes for Light Weight Space Power System Radiators](https://ntrs.nasa.gov/citations/20080045532), NASA TM-2008-215420, 2008.
+60. T. El Dannaoui et al., [Production and Characterization of Additively Manufactured Radiator Panels](https://ntrs.nasa.gov/citations/20240009793), Thermal and Fluids Analysis Workshop, 2024. Its introduction, which quotes Mason 2007 and Mason et al. 2008.
+61. A. Juhasz, G. Peterson, [Review of Advanced Radiator Technologies for Spacecraft Power Systems and Space Thermal Control](https://ntrs.nasa.gov/citations/19940032314), NASA TM-4555, 1994.
