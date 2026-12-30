@@ -19,8 +19,13 @@ There is no fourth. Whether something will fail isn't a Call of its own: "it sto
 | 1 | `runs-at` | value, Pa | Runs at | The average of `chamber_pc` over the steady part of the run (2.3) | the Stand |
 | 2 | `stops-after` | time, s | Stops after | From the start command to the last moment at which `chamber_pc` read at least half of the pressure asked for (4.4) | the Stand |
 | 3 | `next-gate-after` | time, s | Next gate after | From this gate to the passing of the next, or to the end of the Procedure if there is none | the Seat |
+| 4 | `highest-point` | value, m | Highest point | The greatest height above the sea that tracking, or if it saw none the vehicle's own unit, had between this gate and the end of the flight | the Seat |
+| 5 | `comes-down-at` | place | Comes down at | Where the recovery crew found it, or where tracking last had it if it wasn't found | the Seat |
+| 6 | `crosses-on` | time, a date | Crosses the edge | The date that the Record gives for the crossing (10.4, fact 23) | the first release |
 
-Later stages add the peak height, the burnout, the landing point, an arrival and the year of a crossing. Each names its measure in one sentence like these, taken from a reading and never from the truth.
+**A place** has two numbers, its coordinates on the ground. It is shown as it lies from the middle of the zone that the plan aims at: "12 km west of the middle of the zone". Its gap is the distance between the two places, and has no sign: "Gap 9 km".
+
+Later stages add the burnout and an arrival. Each names its measure in one sentence like these, taken from a reading and never from the truth.
 
 ## 2.2 Where and when it is made
 
@@ -37,7 +42,9 @@ Later stages add the peak height, the burnout, the landing point, an arrival and
 
 **In flight** each Commit Gate carries its Call on the gate's panel (interface direction, 5), at the plan, and moving it is never needed to go. A gate that commits itself, and every gate of a delegated flight, keeps the default.
 
-**Some Calls wait for years.** The crossing year of an escape probe is called at its Commit and again at the termination shock, and both are kept (CAM 2.9). An open Call stands on the page of its flight and nowhere else asks for attention.
+**Some Calls wait for years.** The crossing of an escape probe is called at its Commit and again at the termination shock, and both are kept (CAM 2.9). An open Call stands on the page of its flight and nowhere else asks for attention.
+
+**"Is this it?"** is the same Call, offered once more with each warning near the edge. Its default is the date that the estimate has then. Whoever says yes puts it on that day. It can be moved until the next warning comes or the crossing counts as read (10.4), and each is kept. A crew that crosses has the same Call, and the last one before the crossing counted as read is the date that the Chronicle prints (10.5).
 
 ## 2.3 How the outcome is measured
 
@@ -64,7 +71,7 @@ It is kept, and that is all.
 
 - **No rule reads a Call.** Not certification, not an Envelope, not a band, not a Study, not a capstone, not the clock and not the choice between keeping and going back.
 - **No page counts, averages, sorts or ranks Calls,** and none says how many lay inside the band. The game can't export them as a table either, though a program that reads the save can do as it likes.
-- **Two campaigns that differ only in a moved Call** differ in the rows of their Calls and in the event of the gate's command, and in nothing else: they have the same blocks, tests, belief, Heritage and certifications.
+- **Two campaigns that differ only in a moved Call** differ in the rows of their Calls and in the event of the gate's command, and in nothing else, but for the date in the Chronicle's line of a crewed crossing (10.5): they have the same blocks, tests, belief, Heritage and certifications.
 - **It travels with a shared recording** if the player includes it, which the export asks. The default is not to.
 
 **One use is welcome:** the page of a test can be opened years later, and there stands what the player thought that evening.
@@ -75,7 +82,7 @@ An open Call stands in the World. When its outcome is known, it is written once 
 
 | Field | Holds |
 |---|---|
-| `gate` | The event of the gate it belongs to |
+| `gate` | The event of the gate it belongs to, or of the warning with which it was offered again (2.2) |
 | `quantity` | The number of 2.1 |
 | `value` | One number, or two for a place: the coordinates on the ground |
 | `moved` | Whether the player moved it |
