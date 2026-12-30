@@ -13,6 +13,8 @@ pub fn add(cases: &mut Cases) {
     steps_back(cases);
     decimals(cases);
     decimals_in_both(cases);
+    known_targets(cases);
+    known_targets_settled(cases);
     agreed_wrongly(cases);
     old_agreements(cases);
     empty_columns(cases);
@@ -20,6 +22,7 @@ pub fn add(cases: &mut Cases) {
     hidden_lines(cases);
     other_words(cases);
     design_scripts(cases);
+    in_a_simulation_table(cases);
     simulation(cases);
     springs(cases);
     main_moved_on(cases);
@@ -74,7 +77,7 @@ fn numbers(cases: &mut Cases) {
 type Step = (&'static str, &'static str, fn(&Folder) -> Planted);
 
 /// Each by itself is refused, and passes once it is agreed to. Every new number stands in the words of its check.
-const STEPS: [Step; 20] = [
+const STEPS: [Step; 22] = [
     ("a row removed", "LAB-02", |f| replace_row(f, "load carried", "")),
     ("one of two rows of an id removed", "LAB-01", |f| replace_row(f, "clock error after a day", "")),
     ("a looser at_most", "LAB-01", |f| edit_row(f, ROWS, CLOCK, "at_most", "at_most = 20")),
@@ -95,6 +98,8 @@ const STEPS: [Step; 20] = [
         edit_row(f, ROWS, STOVE, "state", "state = \"target\"")?;
         edit_row(f, ROWS, STOVE, "error", "")
     }),
+    ("miss back to target with its error", "LAB-06", |f| edit_row(f, ROWS, STOVE, "state", "state = \"target\"")),
+    ("passing back to target with an error", "LAB-02", |f| edit_row(f, ROWS, "load carried", "state", "state = \"target\"\nerror = 3.0")),
     ("another venue", "LAB-02", |f| edit_row(f, ROWS, "load carried", "venue", "venue = \"graphics card\"")),
     ("a venue that no machine alone can measure", "LAB-02", |f| edit_row(f, ROWS, "load carried", "venue", "venue = \"several machines\"")),
     ("a miss that grew", "LAB-06", |f| edit_row(f, ROWS, STOVE, "error", "error = 14")),
@@ -161,6 +166,114 @@ fn decimals_in_both(cases: &mut Cases) {
         agree(f, "OVE-01")
     });
     cases.honest("an error of 7.04 that becomes 6", move |f| step(f, "6"));
+}
+
+/// `main` has a target that is known to be 12% off.
+fn known(f: &Folder) -> Planted {
+    edit_row(f, ROWS, STOVE, "state", "state = \"target\"")?;
+    edit_row(f, ROWS, STOVE, "error", "error = 12.0")?;
+    f.becomes_main()
+}
+
+/// An error on a target stands in the document, and may only shrink as long as the row isn't passing.
+fn known_targets(cases: &mut Cases) {
+    const NEW: &str = "state = \"target\"\nerror = ";
+    for (name, quantity, id, error) in [
+        ("that stands nowhere", NEEDLE, "LAB-04", "7.0"),
+        ("that stands in another check only", NEEDLE, "LAB-04", "12.0"),
+        ("that is too coarse", NEEDLE, "LAB-04", "3"),
+        ("that is 0", NEEDLE, "LAB-04", "0"),
+        ("that is 0.0, with a note", NEEDLE, "LAB-04", "0.0\nnote = \"None that we know.\""),
+        ("without the percent sign of its limit", STOVE, "LAB-06", "50"),
+    ] {
+        let step = move |f: &Folder| {
+            if quantity == STOVE {
+                known(f)?;
+                edit_row(f, ROWS, STOVE, "error", "")?;
+                f.becomes_main()?;
+            }
+            edit_row(f, ROWS, quantity, "state", &format!("{NEW}{error}"))
+        };
+        cases.fault(&format!("a new error on a target {name}"), &[id, ROWS], step);
+        cases.fault(&format!("a new error on a target {name}, agreed to"), &[id, ROWS], move |f| {
+            step(f)?;
+            agree(f, id)
+        });
+    }
+    cases.honest("a new error on a target that stands in the document", |f| edit_row(f, ROWS, NEEDLE, "state", &format!("{NEW}3.0")));
+    cases.honest("a new error on a target that has a note", |f| edit_row(f, ROWS, NEEDLE, "state", &format!("{NEW}7.0\nnote = \"Measured in May.\"")));
+    cases.honest("a new row for a target with an error", |f| {
+        f.add(ROWS, &row("LAB-04", "expected = 90\nwithin = 3").replace("\"target\"", "\"target\"\nerror = 4.0"))
+    });
+    type Change = fn(&Folder) -> Planted;
+    let steps: [(&str, Change); 6] = [
+        ("an error on a target that grew", |f| edit_row(f, ROWS, STOVE, "error", "error = 14.0")),
+        ("an error on a target with fewer decimals than before", |f| edit_row(f, ROWS, STOVE, "error", "error = 12")),
+        ("an error on a target that is gone", |f| edit_row(f, ROWS, STOVE, "error", "")),
+        ("an error on a target that is gone, and its quantity in other words", |f| {
+            edit_row(f, ROWS, STOVE, "error", "")?;
+            edit_row(f, ROWS, STOVE, "quantity", "quantity = \"heat of the stove\"")
+        }),
+        ("a target with an error that becomes a miss, and the error grew", |f| {
+            edit_row(f, ROWS, STOVE, "error", "error = 14.0")?;
+            edit_row(f, ROWS, STOVE, "state", "state = \"miss\"")
+        }),
+        ("a target with an error, removed", |f| replace_row(f, STOVE, "")),
+    ];
+    for (name, change) in steps {
+        let step = move |f: &Folder| {
+            known(f)?;
+            change(f)
+        };
+        cases.fault(name, &["LAB-06", ROWS], step);
+        cases.honest(&format!("{name}, agreed to"), move |f| {
+            step(f)?;
+            agree(f, "LAB-06")
+        });
+    }
+    for (name, error) in [("that shrank", "11.0"), ("that shrank and has fewer decimals", "11"), ("that has more decimals", "12.00")] {
+        cases.honest(&format!("an error on a target {name}"), move |f| {
+            known(f)?;
+            edit_row(f, ROWS, STOVE, "error", &format!("error = {error}"))
+        });
+    }
+}
+
+/// What the merge job makes of a target with an error, and what a hand could make of it.
+fn known_targets_settled(cases: &mut Cases) {
+    let to = |state: &'static str, error: &'static str| {
+        move |f: &Folder| {
+            known(f)?;
+            edit_row(f, ROWS, STOVE, "state", &format!("state = {state:?}"))?;
+            edit_row(f, ROWS, STOVE, "error", error)
+        }
+    };
+    cases.honest("a target with an error that is a miss now", to("miss", "error = 12.0"));
+    cases.honest("a target with an error that is a smaller miss now", to("miss", "error = 11.0"));
+    cases.honest("a target with an error that passes now", to("passing", ""));
+    let agreed = |step: fn(&Folder) -> Planted| {
+        move |f: &Folder| {
+            step(f)?;
+            agree(f, "LAB-06, LAB-02")
+        }
+    };
+    // No list can agree to a row that says two things.
+    let odd: [Step; 3] = [
+        ("a target with an error that passes now and keeps it", "LAB-06", |f| {
+            known(f)?;
+            edit_row(f, ROWS, STOVE, "state", "state = \"passing\"")
+        }),
+        ("a target with an error that is a miss now without one", "LAB-06", |f| {
+            known(f)?;
+            edit_row(f, ROWS, STOVE, "state", "state = \"miss\"")?;
+            edit_row(f, ROWS, STOVE, "error", "")
+        }),
+        ("a new error on a row that is passing", "LAB-02", |f| edit_row(f, ROWS, "load carried", "state", "state = \"passing\"\nerror = 3.0")),
+    ];
+    for (name, id, step) in odd {
+        cases.fault(name, &[id, ROWS], step);
+        cases.fault(&format!("{name}, agreed to"), &[id, ROWS], agreed(step));
+    }
 }
 
 fn agreed_wrongly(cases: &mut Cases) {
@@ -444,13 +557,15 @@ fn design_scripts(cases: &mut Cases) {
         on_main(f)?;
         edit_row(f, ROWS, LOAD, "state", "state = \"target\"")
     });
-    cases.honest("a design script that missed and gives way to a test, as a target", |f| {
-        edit_row(f, ROWS, STOVE, "venue", "venue = \"design script\"")?;
-        f.becomes_main()?;
-        edit_row(f, ROWS, STOVE, "venue", "venue = \"component test\"")?;
-        edit_row(f, ROWS, STOVE, "state", "state = \"target\"")?;
-        edit_row(f, ROWS, STOVE, "error", "")
-    });
+    for (name, error) in [("", ""), (" with its error", "error = 12"), (" with a smaller error", "error = 11")] {
+        cases.honest(&format!("a design script that missed and gives way to a test, as a target{name}"), move |f| {
+            edit_row(f, ROWS, STOVE, "venue", "venue = \"design script\"")?;
+            f.becomes_main()?;
+            edit_row(f, ROWS, STOVE, "venue", "venue = \"component test\"")?;
+            edit_row(f, ROWS, STOVE, "state", "state = \"target\"")?;
+            edit_row(f, ROWS, STOVE, "error", error)
+        });
+    }
     cases.fault("a test that gives way to a design script", &["LAB-02", ROWS], move |f| to(f, "design script"));
     cases.honest("a design script that gives way to a test in a simulation table", |f| {
         f.swap(PENDULUM, "| headless mission | PEN-M2 |", "| design script | PEN-M2 |")?;
@@ -459,6 +574,53 @@ fn design_scripts(cases: &mut Cases) {
         f.swap(PENDULUM, "| design script | PEN-M2 |", "| headless mission | PEN-M2 |")?;
         write_register(f)
     });
+}
+
+/// The program writes these rows itself, and keeps from before what no document has.
+fn in_a_simulation_table(cases: &mut Cases) {
+    const HEIGHT: &str = "height after 10 swings";
+    const SCRIPT: &str = "Lab book, page 12, where it is 7.0% off | design script |";
+    let holds = |f: &Folder, state: &str| {
+        let text = f.read(SIMULATION)?;
+        let row = text.split("[[check]]").find(|row| row.contains(HEIGHT)).ok_or("no row for the height")?;
+        if row.contains(state) { Ok(()) } else { Err(format!("the row should have {state:?}, and is{row}")) }
+    };
+    let missed = move |f: &Folder| {
+        f.swap(PENDULUM, "Lab book, page 12 | component test |", SCRIPT)?;
+        write_register(f)?;
+        edit_row(f, SIMULATION, HEIGHT, "state", "state = \"miss\"\nerror = 7.0")?;
+        write_register(f)?;
+        holds(f, "state = \"miss\"\nerror = 7.0\n")?;
+        f.becomes_main()
+    };
+    let tested = move |f: &Folder| {
+        missed(f)?;
+        f.swap(PENDULUM, SCRIPT, &SCRIPT.replace("design script", "component test"))?;
+        write_register(f)?;
+        holds(f, "state = \"target\"\nerror = 7.0\n")
+    };
+    cases.honest("a design script that missed and gives way to a test in a simulation table, as a target with its error", tested);
+    cases.honest("a target with an error in a simulation table, and the register written once more", move |f| {
+        tested(f)?;
+        f.becomes_main()?;
+        f.swap(PENDULUM, "Lab book, page 20", "Lab book, page 21")?;
+        write_register(f)?;
+        holds(f, "state = \"target\"\nerror = 7.0\n")
+    });
+    for (name, error) in [("lost", ""), ("made larger", "error = 10.0")] {
+        let step = move |f: &Folder| {
+            tested(f)?;
+            f.swap(PENDULUM, "7.0% off", "7.0% off, and 10.0% in the cold")?;
+            write_register(f)?;
+            f.becomes_main()?;
+            edit_row(f, SIMULATION, HEIGHT, "error", error)
+        };
+        cases.fault(&format!("the error of a target {name} in the generated file"), &["PEN-V2", SIMULATION], step);
+        cases.honest(&format!("the error of a target {name} in the generated file, agreed to"), move |f| {
+            step(f)?;
+            agree(f, "PEN-V2")
+        });
+    }
 }
 
 /// Steps back in the generated file, where the document and the register agree with each other.

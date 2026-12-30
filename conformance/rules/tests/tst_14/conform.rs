@@ -173,6 +173,9 @@ pub fn add(cases: &mut Cases) {
     broken(cases);
     not_broken(cases);
     results(cases);
+    known_targets(cases);
+    known_and_not_measured(cases);
+    told_as_on_the_page(cases);
     slow(cases);
     not_slow(cases);
     quick(cases);
@@ -287,8 +290,8 @@ fn compare((id, verdict, values): &Verdict, list: &[Value]) -> Option<Wrong> {
         _ => false,
     };
     let text = format!("{id} should have the verdict {verdict} and the values {values:?}, but the file says {of_it:?}");
-    let passed = |entry: &&Value| entry["verdict"] == "holds" || entry["verdict"] == "first pass";
-    let hidden = matches!(*verdict, "not yet" | "broken" | "not here") && of_it.iter().any(passed);
+    let better = |entry: &&Value| entry["verdict"] != *verdict && ["holds", "first pass", "first miss"].iter().any(|word| entry["verdict"] == *word);
+    let hidden = matches!(*verdict, "first miss" | "not yet" | "broken" | "not here") && of_it.iter().any(better);
     (!right).then_some(if hidden { Wrong::LetThrough(text) } else { Wrong::Refused(text) })
 }
 
@@ -296,6 +299,131 @@ fn compare((id, verdict, values): &Verdict, list: &[Value]) -> Option<Wrong> {
 pub fn entries(f: &Folder, told: &str) -> Result<Vec<Value>, Wrong> {
     let text = f.read(RESULTS).map_err(|e| Wrong::Refused(format!("{e}\n{told}")))?;
     serde_json::from_str(&text).map_err(|e| Wrong::Refused(format!("{RESULTS}: {e}\n{text}")))
+}
+
+/// The state of a target whose document says that it misses, and by how much.
+fn known(error: &str) -> String {
+    format!("state = \"target\"\nerror = {error}")
+}
+
+/// Runs the command, which nothing may block, and compares what its file says of one row.
+fn unblocked(f: &Folder, words: &[&str], wanted: &Verdict) -> Result<Vec<Wrong>, String> {
+    let words: Vec<String> = words.iter().map(ToString::to_string).collect();
+    let outcome = xtask(f, &words)?;
+    let blocked = (!outcome.passed()).then(|| Wrong::Refused(format!("a target may still fail\n{}", outcome.told())));
+    Ok(match entries(f, &outcome.told()) {
+        Ok(list) => blocked.into_iter().chain(compare(wanted, &list)).collect(),
+        Err(wrong) => vec![wrong],
+    })
+}
+
+/// A row and its limit if that is another one than above, its error, what the test measures, and the verdict on it.
+type Known = ([&'static str; 3], &'static str, &'static str, &'static str, &'static [Option<f64>]);
+
+/// Within its limit, as far off as its document says, and farther, for each kind of limit.
+fn known_targets(cases: &mut Cases) {
+    // 50 to within 5%.
+    const HEAT: [&str; 3] = ["heat", "LAB-04", ""];
+    const LOAD: [&str; 3] = ["load", "LAB-02", ""];
+    const AMOUNT: [&str; 3] = ["load", "LAB-02", "expected = 100\nwithin = 2"];
+    const FACTOR: [&str; 3] = ["load", "LAB-02", "expected = 40\nwithin_factor = 3"];
+    let table: [Known; 26] = [
+        (HEAT, "12.0", "44", "first miss", &[Some(44.0)]),
+        (HEAT, "12.0", "56", "first miss", &[Some(56.0)]),
+        (HEAT, "12.0", "46", "first miss", &[Some(46.0)]),
+        (HEAT, "12.0", "43", "not yet", &[Some(43.0)]),
+        (HEAT, "12.0", "57", "not yet", &[Some(57.0)]),
+        (HEAT, "12.0", "49", "first pass", &[Some(49.0)]),
+        (HEAT, "12.0", "NaN", "not yet", &[None]),
+        (HEAT, "12.0", "inf", "not yet", &[None]),
+        // Rounded to as many decimals as the error has.
+        (HEAT, "12.0", "43.98", "first miss", &[Some(43.98)]),
+        (HEAT, "12.0", "43.97", "not yet", &[Some(43.97)]),
+        (HEAT, "12", "43.8", "first miss", &[Some(43.8)]),
+        (HEAT, "12", "43.7", "not yet", &[Some(43.7)]),
+        // How far past 40, and past 5.
+        (LOAD, "10.0", "30", "first miss", &[Some(30.0)]),
+        (LOAD, "10.0", "29", "not yet", &[Some(29.0)]),
+        (LOAD, "10.0", "40", "first pass", &[Some(40.0)]),
+        (["clock", "LAB-01", ""], "2.0", "7", "first miss", &[Some(7.0)]),
+        (["clock", "LAB-01", ""], "2.0", "8", "not yet", &[Some(8.0)]),
+        // How far from 100, and not from the limit.
+        (AMOUNT, "3.0", "97", "first miss", &[Some(97.0)]),
+        (AMOUNT, "3.0", "104", "not yet", &[Some(104.0)]),
+        (AMOUNT, "3.0", "98", "first pass", &[Some(98.0)]),
+        // How many times too much or too little, or the share.
+        (FACTOR, "5.0", "200", "first miss", &[Some(200.0)]),
+        (FACTOR, "5.0", "8", "first miss", &[Some(8.0)]),
+        (FACTOR, "0.20", "8", "first miss", &[Some(8.0)]),
+        (FACTOR, "0.20", "4", "not yet", &[Some(4.0)]),
+        (FACTOR, "5.0", "400", "not yet", &[Some(400.0)]),
+        (FACTOR, "0.20", "120", "first pass", &[Some(120.0)]),
+    ];
+    for ([row, id, limit], error, value, verdict, values) in table {
+        let change = move |f: &Folder| {
+            write(f, &[(row, value)], &[(row, &known(error))])?;
+            if limit.is_empty() { Ok(()) } else { f.swap(ROWS, "at_least = 40", limit) }
+        };
+        let limit = CHECKS.iter().find(|check| check[0] == row).map(|check| check[3]).filter(|_| limit.is_empty()).unwrap_or(limit);
+        let name = format!("results: a target with the error {error}, whose limit is {}, measures {value}", limit.replace('\n', " and "));
+        cases.asked(&name, true, change, move |f| unblocked(f, &["conform"], &(id, verdict, values)));
+    }
+    let slowly = |f: &Folder| {
+        write(f, &[], &[("rats", &known("3.0"))])?;
+        say(f, "", "", SLOW)
+    };
+    let ask = |f: &Folder| unblocked(f, &["conform", "--slow"], &("BAR-02", "first miss", &[Some(4.0)]));
+    cases.asked("results: a target as far off as its error, in a slow package", true, slowly, ask);
+    let card = |f: &Folder| write(f, &[], &[("pixel", &known("0.020"))]);
+    cases.asked("results: a target with an error for a graphics card, on a machine without one", true, card, |f| {
+        unblocked(f, &["conform"], &("LAB-05", "not here", &[]))
+    });
+}
+
+/// Nobody knows how far off such a target is, so it is neither a pass nor a miss. What the file says of a row that nothing
+/// measured, or whether it has it at all, the documents don't say.
+fn known_and_not_measured(cases: &mut Cases) {
+    for (name, id, change) in [
+        ("whose test can't finish", "LAB-04", (|f| write(f, &[("heat", "stop")], &[("heat", &known("12.0"))])) as fn(&Folder) -> Planted),
+        ("whose test says nothing", "LAB-04", |f| write(f, &[("heat", "")], &[("heat", &known("12.0"))])),
+        ("without a test", "YAR-02", |f| write(f, &[], &[("YAR-02", &known("2.0"))])),
+    ] {
+        cases.asked(&format!("results: a target with an error {name}"), true, change, move |f| {
+            let outcome = xtask(f, &["conform".into()])?;
+            let list = match entries(f, &outcome.told()) {
+                Ok(list) => list,
+                Err(wrong) => return Ok(vec![wrong]),
+            };
+            let of_it = list.iter().filter(|entry| entry["id"] == id && entry["verdict"] != "not yet");
+            let mut wrong: Vec<Wrong> = of_it.map(|entry| Wrong::LetThrough(format!("nothing measured {id}, but the file says {entry}"))).collect();
+            if !outcome.passed() {
+                wrong.push(Wrong::Refused(outcome.told()));
+            }
+            Ok(wrong)
+        });
+    }
+}
+
+/// The page about the register quotes what is said of a miss of 6.9%, for a target and for a row that is a miss already.
+fn told_as_on_the_page(cases: &mut Cases) {
+    const AS_STATED: &str = "a miss of 6.9%, as the document states";
+    const FARTHER: &str = "a miss of 8.1%, and the document states 6.9%";
+    for (state, value, blocks, word, text) in [
+        ("target", "46.55", false, "first miss", AS_STATED),
+        ("target", "45.95", false, "not yet", FARTHER),
+        ("miss", "46.55", false, "miss", AS_STATED),
+        ("miss", "45.95", true, "", FARTHER),
+    ] {
+        let change = move |f: &Folder| write(f, &[("heat", value)], &[("heat", &known("6.9").replace("target", state))]);
+        cases.asked(&format!("what is said of a {state} with the error 6.9 that measures {value}"), !blocks, change, move |f| {
+            let outcome = xtask(f, &["conform".into()])?;
+            let told = outcome.told();
+            let is_told = told.lines().any(|line| line.find(word).is_some_and(|place| line[place + word.len()..].contains(text)));
+            let right = is_told && if blocks { outcome.refused() } else { outcome.passed() };
+            let wrong = format!("it should say {word:?} and then {text:?}\n{told}");
+            Ok(if right { Vec::new() } else { vec![if blocks { Wrong::LetThrough(wrong) } else { Wrong::Refused(wrong) }] })
+        });
+    }
 }
 
 /// The barn says that it is slow. Only `conform --slow` cares.
@@ -443,37 +571,58 @@ fn notes(cases: &mut Cases) {
     });
 }
 
-/// From the measurement to the state, and from then on the check may not fail.
+/// From the measurement to the state, and from then on the check may not fail, or not get worse.
 fn settled(cases: &mut Cases) {
-    let passes = |f: &Folder| write(f, &[("load", "45")], &[]);
-    let judge = |f: &Folder| {
-        let text = f.read(ROWS)?;
-        in_order(f)?;
-        let wanted = f.read(ROWS)?.replace(
-            "state = \"target\"\nnote = \"By judgment.\"\n\n[[check]]\nid = \"LAB-03\"",
-            "state = \"passing\"\nnote = \"By judgment.\"\n\n[[check]]\nid = \"LAB-03\"",
-        );
-        if text != wanted {
-            return Ok(vec![Wrong::Refused(format!("LAB-02 should be passing now and nothing else changed, but the rows are\n{text}"))]);
-        }
-        // Now it fails, and no longer as a target.
-        f.write(ROWS, &text)?;
-        let outcome = xtask(f, &["conform".into()])?;
-        let blocked = outcome.refused() && outcome.complaint().contains("LAB-02");
-        Ok(if blocked { Vec::new() } else { vec![Wrong::LetThrough(outcome.told())] })
+    const TARGET: &str = "state = \"target\"";
+    const KNOWN: &str = "state = \"target\"\nerror = 10.0";
+    // The state before, what the test measures, the state that it earns, and a value that blocks from then on.
+    for (name, state, value, earned, worse) in [
+        ("a target that passes", TARGET, "45", "state = \"passing\"", "30"),
+        ("a target with an error that passes", KNOWN, "45", "state = \"passing\"", "30"),
+        ("a target as far off as its error", KNOWN, "30", "state = \"miss\"\nerror = 10.0", "29"),
+    ] {
+        let judge = move |f: &Folder| {
+            let text = f.read(ROWS)?;
+            write(f, &[("load", worse)], &[("load", earned)])?;
+            if text != f.read(ROWS)? {
+                return Ok(vec![Wrong::Refused(format!("LAB-02 should have {earned:?} now and nothing else changed, but the rows are\n{text}"))]);
+            }
+            let outcome = xtask(f, &["conform".into()])?;
+            let blocked = outcome.refused() && outcome.complaint().contains("LAB-02");
+            Ok(if blocked { Vec::new() } else { vec![Wrong::LetThrough(outcome.told())] })
+        };
+        let change = move |f: &Folder| write(f, &[("load", value)], &[("load", state)]);
+        cases.asked(&format!("{name}, settled by its results, and fails from then on"), true, change, move |f| {
+            let first = xtask(f, &["conform".into()])?;
+            let file = f.path().join(RESULTS).to_string_lossy().into_owned();
+            let second = xtask(f, &["settle".into(), file])?;
+            if !first.passed() || !second.passed() {
+                return Ok(vec![Wrong::Refused(format!("{}\n{}", first.told(), second.told()))]);
+            }
+            judge(f)
+        });
+        cases.asked(&format!("{name}, settled by the same command, and fails from then on"), true, change, move |f| {
+            let outcome = xtask(f, &["conform".into(), "--settle".into()])?;
+            if outcome.passed() { judge(f) } else { Ok(vec![Wrong::Refused(outcome.told())]) }
+        });
+    }
+    // A test that misses its row may panic. What nothing blocked before may not be blocked by the state that it earned.
+    let panics = |f: &Folder| {
+        write(f, &[], &[("load", KNOWN)])?;
+        f.add("values.txt", "load_end:stop\n")
     };
-    cases.asked("a target that passes, settled by its results, and fails from then on", true, passes, move |f| {
-        let first = xtask(f, &["conform".into()])?;
-        let file = f.path().join(RESULTS).to_string_lossy().into_owned();
-        let second = xtask(f, &["settle".into(), file])?;
-        if !first.passed() || !second.passed() {
-            return Ok(vec![Wrong::Refused(format!("{}\n{}", first.told(), second.told()))]);
-        }
-        judge(f)
+    cases.asked("a target as far off as its error, whose test fails after its report, settled and measured again", true, panics, |f| {
+        let first = xtask(f, &["conform".into(), "--settle".into()])?;
+        let second = xtask(f, &["conform".into()])?;
+        let right = first.passed() && second.passed();
+        Ok(if right { Vec::new() } else { vec![Wrong::Refused(format!("{}\n{}", first.told(), second.told()))] })
     });
-    cases.asked("a target that passes, settled by the same command, and fails from then on", true, passes, move |f| {
+    let farther = |f: &Folder| write(f, &[("load", "29")], &[("load", KNOWN)]);
+    cases.asked("a target that is farther off than its error, settled by the same command", false, farther, |f| {
+        let rows = f.read(ROWS)?;
         let outcome = xtask(f, &["conform".into(), "--settle".into()])?;
-        if outcome.passed() { judge(f) } else { Ok(vec![Wrong::Refused(outcome.told())]) }
+        let right = outcome.passed() && f.read(ROWS)? == rows;
+        Ok(if right { Vec::new() } else { vec![Wrong::LetThrough(format!("it should set nothing and block nothing\n{}", outcome.told()))] })
     });
 }
 
