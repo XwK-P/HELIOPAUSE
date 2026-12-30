@@ -56,23 +56,25 @@ Meters, y up, the origin on the ground under the nozzle. The jet points down, st
 
 ## What it costs
 
-The Mac mini (M6, 12 graphics cores), the whole game through one firing, five runs for each setting, 29 December 2026:
+The Mac mini (M6, 12 graphics cores), the whole game through one firing, five runs for each setting, 30 December 2026:
 
 | What | Recommended, 2560 × 1440 | Minimum, 1920 × 1080 | Allowed at Minimum |
 |---|---|---|---|
-| Frames a second, average | 91 | 164 | 20 at least, 30 wanted |
-| Slowest 1% of frames | 50 a second | 99 a second | |
-| Longest frame | 24 ms | 13 ms | 50 ms |
-| Memory | 1.28 GB | 0.97 GB | 10 GB |
-| Fire and steam | 7.7 ms | 4.0 ms | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
-| Of that, drawing the steam | 4.5 ms | 2.6 ms | |
-| Moving its air | 1.9 ms | 0.5 ms | |
-| The light in it | 0.3 ms | 0.3 ms | |
-| The jet | 1.0 ms | 0.6 ms | |
+| Frames a second, average | 119 | 212 | 20 at least, 30 wanted |
+| Slowest 1% of frames | 58 a second | 119 a second | |
+| Longest frame | 21 ms | 11 ms | 50 ms |
+| Memory | 1.20 GB | 0.88 GB | 10 GB |
+| Fire and steam | 5.7 ms | 2.9 ms | 7.0 ms, twice the 3.5 ms row in [03](03-rendering-and-planets.md) |
+| Of that, drawing the steam | 3.6 ms | 2.0 ms | |
+| Moving its air | 0.8 ms | 0.2 ms | |
+| The light in it | 0.6 ms | 0.3 ms | |
+| The jet | 0.6 ms | 0.4 ms | |
 
-The seven cameras of the benchmark average 75 (the stand from 34 m) to 109 frames a second (C, the observation point) at Recommended, and 137 to 196 at Minimum. The cloud moves 30 times a second at any rate of pictures, so a picture that carries no part of a step takes less time than one that does. On this Mac the rows overlap: with fire, steam and the reflection left out altogether, a picture is 5.1 ms shorter at Recommended and 2.4 ms at Minimum.
+The seven cameras of the benchmark average 96 (the stand from 34 m) to 158 frames a second (C, the observation point) at Recommended, and 173 to 277 at Minimum. On this Mac the rows overlap. Surfaces are lit while the rays through the steam are still on their way, so most of that light counts as steam: leaving it out made a picture 2.5 ms shorter at Recommended and 1.0 ms at Minimum, and its own row shows 0.2 and 0.1.
 
-X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060, which public tests put at 1.1 to 1.6 times the speed of this Mac. The work to get there goes on.
+The benchmark draws as fast as it can. The cloud's air moves 30 times a second at any rate of pictures, and its light and the reflection follow at most 70 times a second. So at a steady 60 pictures a second each of them carries more of that work. A picture then takes 10.6 ms at Recommended, 7.7 of them for fire and steam, and 6.0 and 4.1 at Minimum. The slowest 1% would be 57 a second at Recommended, just short of 60.
+
+X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060. Public tests put such a card at 1.1 to 1.6 times the speed of this Mac. By the same count it would need 3.5 to 5.2 ms, so only a run there can tell.
 
 High follows one view ray for every pixel in every picture. Recommended and Minimum follow one ray in 16 pixels, and four times as many while a fire is new. High takes shorter steps through the cloud as well, which finds the thinnest wisps. Within 8 m of the camera the others do so too, or their cloud would have grainy holes there. At full size their cloud is a little softer than High's. The 24-second take was recorded live at High at 40 frames a second on average and 33 at the lowest, before the cloud's work was spread evenly.
 
