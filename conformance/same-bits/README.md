@@ -60,4 +60,4 @@ Three things need the label though nobody would think of it:
 
 ## Adding a flight
 
-Put its scenario into `flights/`, with its start in numbers and a `[[check]]`, and a line into the table in `src/flights.rs`. A new function of `helio-math` gets a line in `src/maths.rs`. Until then every sheet names it as one that nobody tries, if it stands in the `lib.rs` of `helio-math`. Nobody looks for new ones in its other files.
+Put its scenario into `flights/`, with its start in numbers and a `[[check]]`, and a line into the table in `src/flights.rs`. Its name has at most 80 letters, digits, spaces and the signs `,`, `:`, `_` and `-`, because it is recorded. A new function of `helio-math` gets a line in `src/maths.rs`. Until then every sheet names it as one that nobody tries, if it stands in the `lib.rs` of `helio-math`. Nobody looks for new ones in its other files.

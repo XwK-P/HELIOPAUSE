@@ -22,7 +22,7 @@ pub const LABEL: &str = "alters results";
 /// So many flights are named in the one line that is shown even if all is well.
 const NAMED: usize = 5;
 /// The name of a flight stands on `main` for good, so it is short and has only letters, digits and these.
-const SIGNS: &str = " ,:-";
+const SIGNS: &str = " ,:_-";
 const LONGEST: usize = 80;
 
 /// For each flight of ours its content, its last hash and the fingerprint of all its answers, as far as it has them.

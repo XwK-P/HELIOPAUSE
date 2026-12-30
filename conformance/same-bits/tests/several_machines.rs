@@ -320,7 +320,7 @@ fn judges_a_change_by_what_is_recorded() {
         ("nothing", &|_| (), [true, true, true, true]),
         ("one answer", &alter, [false, true, false, true]),
         ("a flight that is gone", &|answers| drop(answers.pop()), [false, true, false, true]),
-        ("a new flight", &|answers| and(answers, "helio-math a third: once, twice"), [false, false, true, true]),
+        ("a new flight", &|answers| and(answers, "helio-math a_third: once, twice"), [false, false, true, true]),
         ("what is flown", &refly, [false, false, true, true]),
         ("a new flight and one answer", &|answers| (alter(answers), and(answers, "a third")).1, [false, false, false, true]),
         ("a flight whose name is a letter", &|answers| and(answers, "Write to a@b.example"), [false; 4]),

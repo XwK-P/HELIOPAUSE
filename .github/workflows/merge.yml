@@ -349,7 +349,7 @@ jobs:
               say error "The new states of checks change something else too"
             # Of a flight its name and its fingerprints, and one line that says who flew them.
             print='(all|content|hash) = "[0-9a-f]{16}"'
-            flights=$(changed baselines + | grep -vE "^\+(\"[A-Za-z0-9 ,:-]{1,80}\" = \{ $print(, $print)* \}|# From arm, linux at commit [0-9a-f]{40}\.)\$" || true)
+            flights=$(changed baselines + | grep -vE "^\+(\"[A-Za-z0-9 ,:_-]{1,80}\" = \{ $print(, $print)* \}|# From arm, linux at commit [0-9a-f]{40}\.)\$" || true)
             [[ -z $flights ]] || say error "The recorded results hold something else too"
             words=()
             git diff --cached --quiet "$COMMIT" -- conformance/register || words+=(-m "Set to passing what passed for the first time with #$CHANGE")
