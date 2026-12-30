@@ -468,17 +468,17 @@ def solve(thrust=None, exit_diameter=None, chamber_length=None, **kw):
     each kept inside its range and rounded once at the end. Also returns how many engines it had to work out."""
     d = {**FIRST, **kw}; q = np.sqrt(d['contraction_ratio']); n = 0; ends = dict(throat_diameter=(.005, 1.5), area_ratio=(1.5, 400.), characteristic_length=(.5, 2.))
     put = lambda k, v: d.update({k: float(np.clip(v, *ends[k]))})
-    def off(ln):
-        """How far the thrust is from the one that is held, for a throat of e to this power, with the other two along. Counted with the air's push on the exit added to both: that is thrust in vacuum. It is never below zero, as the
-        thrust at sea level is where the default throat meets a wide exit, and it grows almost with the square of the throat."""
-        put('throat_diameter', np.exp(ln)); Dt = d['throat_diameter']
+    def off(square):
+        """How far the thrust is from the one that is held, for a throat of the square root of this, with the other two along. Over the square of the throat it is almost a straight line, whether the area ratio or the exit stays as it
+        is: the push of the air on the exit then either grows with the square too, or doesn't change. It can be less than nothing at sea level, as where the default throat meets a wide exit, so there are no logarithms here."""
+        put('throat_diameter', np.sqrt(max(square, 0.))); Dt = d['throat_diameter']
         if exit_diameter: put('area_ratio', (exit_diameter/Dt)**2)
         if chamber_length: Lc = np.sqrt(3)*Dt/2*(q-1); put('characteristic_length', (chamber_length-Lc)*q*q+Lc*(q*q+q+1)/3)
-        e = engine(**d); return np.log(e.Fv/(thrust+PA*e.At*d['area_ratio'])) if thrust else 0.
-    a = np.log(d['throat_diameter']); fa = off(a); b = a-fa/2
+        e = engine(**d); return e.F-(thrust or e.F), e.Fv/Dt**2
+    a = d['throat_diameter']**2; fa, rise = off(a); b = a-fa/rise
     while thrust and n < 60:
-        n += 1; fb = off(b)
-        if abs(b-a) < 1e-10 or fb == fa: break
+        n += 1; fb, _ = off(b); b = d['throat_diameter']**2
+        if abs(b-a) < 1e-10*a or fb == fa: break
         a, fa, b = b, fb, b-fb*(b-a)/(fb-fa)
     out = {k: float(np.round(d[k]/STEPS[k])*STEPS[k]) for k in ends}; return n+1, {k: round(v, 5) for k, v in out.items()}, engine(**{**d, **out})
 

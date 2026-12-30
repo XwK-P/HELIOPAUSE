@@ -203,7 +203,8 @@ fn the_nearest_value_is_where_the_document_puts_the_limit() {
         ("nearest chamber pressure for a wall on auto", ENGINE, &[("wall_thickness", Set::Auto), ("chamber_pressure", Set::To(25.0 * BAR))], |worked| {
             its(worked, "chamber_pressure") / BAR
         }),
-        ("passage of the engine with the nearest throat", ENGINE, &[("throat_diameter", Set::To(0.050))], passage),
+        // With holes of 5 mm the twelfth hole would be what decides.
+        ("passage of the engine with the nearest throat", ENGINE, &[("orifice_diameter", Set::To(3.0 * MM)), ("throat_diameter", Set::To(0.050))], passage),
         ("passage of the engine with the nearest coolant speed", ENGINE, &[("coolant_speed", Set::To(60.0))], passage),
     ];
     for (what, id, typed, read) in edges {

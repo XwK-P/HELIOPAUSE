@@ -485,7 +485,7 @@ fn an_article_with_held_burn_times_is_found_again() {
         [usize::from(found.is_err()), usize::from(found.is_ok_and(|found| found != worked.values)), usize::from(draft.solve.is_empty())]
     });
     let sum = |at: usize| all.iter().map(|odd| odd[at]).sum::<usize>() as f64;
-    println!("{} drafts of {DRAFTS} hold nothing", sum(2));
+    println!("{} of {} drafts hold nothing", sum(2), DRAFTS);
     report("CON-24", "article: held burn times that settle refuses though a tank has them", sum(0));
     report("CON-24", "article: held burn times for which settle finds another step than the nearest", sum(1));
 }
