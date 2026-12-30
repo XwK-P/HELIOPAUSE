@@ -52,6 +52,8 @@ pub fn about() -> BTreeMap<String, String> {
 pub fn helio() -> Result<PathBuf, String> {
     let mut cargo = Command::new(std::env::var_os("CARGO").unwrap_or_else(|| OsString::from("cargo")));
     cargo.current_dir(repository()).args(["build", "--quiet", "--locked", "--package", "helio", "--message-format", "json"]);
+    // The night tells the compiler its commit. `helio run` would write it into each result, and none would be as recorded.
+    cargo.env_remove("HELIO_BUILD");
     if IS_RELEASE {
         cargo.arg("--release");
     }
