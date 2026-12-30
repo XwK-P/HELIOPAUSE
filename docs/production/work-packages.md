@@ -1164,10 +1164,10 @@ Interfaces for orbital flight, coasting fleets, the planner, workforce, Commitme
 
 <a id="orbitearth"></a>**Ship all of Earth** (`orbit/earth`)
 
-Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measured map of night lights that we may use, and ships it with its credit.
+Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measured map of night lights that we may use, and ships it with its credit. Its code says of a point and of an area whether it is sea, and makes the second file of a launch site (docs/design/sites/08, section 8.9).
 
 - builder, data, size M
-- Starts after: [judge/handover](#judgehandover), [seat/earth-data](#seatearth-data)
+- Starts after: [judge/handover](#judgehandover), [seat/earth-data](#seatearth-data), [ground/doc-sites](#grounddoc-sites)
 - Owns: `packs/base/bodies/earth`, `crates/helio-terrain`
 
 <a id="orbittry-agency"></a>**Try release 1's agency roughly** (`orbit/try-agency`)

@@ -57,6 +57,8 @@ Two lists of lines in the part "Studies" of the Manifest (2.1), and nothing else
 | Crew cabin | The Study of the capsule |
 | Generators | The Study of power, which it asks for anyway |
 
+This counts only while the fact itself is missing.
+
 - **On the first day** four lines stand there: separation, reaction control, communications and the capsule. There are never more than six.
 - **A Study that lacks two or more isn't mentioned,** also not as a number.
 - **To begin a Study** needs only what CAM 2.3 asks for.

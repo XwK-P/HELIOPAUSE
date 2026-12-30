@@ -31,7 +31,7 @@ Gate 3 (GDD 12.4) from a prepared state, which stands in for the flight of gate 
 
 ## 4.2 For whoever builds it
 
-**What the World keeps** for each entry are the fields of 1.2, its state, the tests that are under way and the last one, how often it has been carried out, how many counts in a row have ended in a no go, and the reason if it is held by one of rows 4 to 6 of 1.6. For each Site it keeps the crew's booked jobs in their order, with the end of the one that runs. For all of them together it keeps the next last call of 1.10. Times are `SimTime`. Where a rule of this document sets one, it is a whole minute of UTC.
+**What the World keeps** for each entry are the fields of 1.2, its state, the tests that are being got ready or are under way and the last one, how often it has been carried out, how many counts in a row have ended in a no go, and the reason if it is held by one of rows 4 to 6 of 1.6. For each Site it keeps the crew's booked jobs in their order, with the end of the one that runs. For all of them together it keeps the next last call of 1.10. Times are `SimTime`. Where a rule of this document sets one, it is a whole minute of UTC.
 
 **What is worked out** and never kept in the World: word, line, dates, the list of next stops. The list of causes stands beside it (1.8). One function of the core gives them for a World, the plan of `forecast`: twice the rules of 1.4 and 1.9 on a copy, without physics. So the chart, the frame, a headless run and a test all read the same dates.
 
@@ -138,16 +138,11 @@ What a machine can't measure is what Gate 3 asks people: whether they leave the 
 
 - **A second row in the clock's part of the frame** (IFC 4.1), for a flight that leaves while the clock runs ahead (2.5).
 
-**Procedures**
-
-- **The starting Commit while the program's test is being got ready** (PAC 3.2). It is refused there with "Firing 8 is under way." That was right while all firings were the player's. Now it should be refused only if a test of the player's own runs there or waits there, and otherwise stand in line behind the crew's work (1.9).
-- **The stop `no_go`** (PAC 12.7) also for a count that its text gives up by itself, such as with "The tanks don't fill". Today no stop names that.
-
 **Technical design**
 
 - **`after = "liftoff"`** in document 06, section 7.2, and the schema `work.launch-pad/1`.
 
-**The Record** has all it needs. **Procedures** has written in the rest of what we asked for: the stops `begins` and `first_ready` (PAC 12.7), a finished unit as a stop only if no open entry has it, the hour of the count in the starting Commit (PAC 11.10), and that document 05 works out from a plan how long its count takes. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
+**The Record** has all it needs. **Procedures** has written in the rest of what we asked for: the stops `begins` and `first_ready` (PAC 12.7), a finished unit as a stop only if no open entry has it, the stop `no_go` for a count that its text gives up by itself, the starting Commit while the program's test is being got ready (PAC 3.2, for 1.9), the hour of the count in it (PAC 11.10), and that document 05 works out from a plan how long its count takes. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
 
 ## 4.7 Open points
 

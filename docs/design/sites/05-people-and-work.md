@@ -67,7 +67,7 @@ The number changes when a Commitment is kept or missed and when Pace is changed,
 - **A crew does one job at a time.** Jobs overlap only between crews.
 - **A unit goes to the bay that is free first,** and to the one with the lower number if both are. It has to fit: a part goes only to a bay that is high and wide enough for it. If the player has named a bay, it waits for that one.
 - **With two bays a vehicle is built in both.** Its parts are taken in the order of 1.9, each by the bay that is free first. With one bay nothing changes.
-- **A flight names a pad, or "any pad".** With "any" each test takes the pad that bears it and on which it can stand ready first by the forecast, and the one with the lower number if two are equal. That is settled when its first job begins. Until then each forecast settles it anew, so a pad that opens in between is used. An entry with many tests (9.2) is spread over all pads in this way. It stands in the line of each pad that bears it, and leaves the others when its first job begins.
+- **A flight names a pad, or "any pad".** With "any" each test takes the pad that bears it and on which it can stand ready first by the forecast, and the one with the lower number if two are equal. That is settled when its first job begins. Until then the test stands in the line of each pad that bears it, and each forecast settles it anew, so a pad that opens in between is used. Then it leaves the other lines, and the next test of its entry goes into them (1.4). So an entry with many tests (9.2) is spread over all pads, and several of its tests are got ready side by side.
 - **Studies come one after another,** in the order in which they were booked. So do the works of the builders. The player can move both in their lines, as in 1.11, until they have begun.
 
 ## 5.5 What is given back
@@ -126,7 +126,7 @@ The path of CAM 2.5 for a player who takes every offer and publishes nothing, by
 | 10 March, 14:22 | Rocket 2 leaves without the player, at 09:00 by the Sun | |
 
 - **The three lines** of the first Manifest (CAM 2.5) are the firing of each new engine, the building of Rocket 1 and its flight.
-- **The first promise** that the Manifest offers on 10 January is "Two flights of the sounding rocket by 30 April 1951" (6.6). Whoever publishes it has 206 people from the evening of 10 March on. Whoever promises the first flight above 100 km as well has 20 more from that of 6 February on, and all that begins behind it takes a tenth less time.
+- **The first promise** that the Manifest offers on 10 January is "Two flights of the sounding rocket by 30 April 1951" (6.6). Whoever publishes it has 206 people from 10 March on. Whoever promises the first flight above 100 km as well has 20 more from 6 February on, and all that begins behind it takes a tenth less time.
 - **The Study is ready at minute 60** of the player's time (CAM 2.5), because Run Ahead carries the 20 days.
 - **The hours are those of the formulas** in BEN and are not rounded: 382.41 for `mount` of the sounding rocket, 34.55 for `load`.
 
@@ -170,7 +170,14 @@ behind   = ["study.capsule"]        # without which its fact can't come. Only fo
 
 The ids in `opens` are those of BEN 7.1. No other file says what a Study opens.
 
-**What the World keeps:** the number of people `P`, a whole number. The number of the first day, which is the sum over the crews that a new campaign has, times the pace. The Sites with their values and the day each was opened. For each job that runs the part that was done when `P` or `W` last changed, and that moment. For each Study and each Site work that was struck, how much of it is done. The Commitments (6.9).
+**What the World keeps:**
+
+- The number of people `P`, a whole number, and the number of the first day, which is the sum over the crews that a new campaign has, times the pace.
+- The Sites with their values, the sizes that each was last built with (8.1), and the minute in which each was opened (8.10).
+- For each job that runs, the part that was done when `P` or `W` last changed, and that moment.
+- For each Study and each Site work that was struck, how much of it is done.
+- The Commitments (6.9).
+- **What a promise's grade is read from** (6.2), because no rule may read the history (technical design 04, section 2). For each block, the Procedures that one of its tests has brought to its end, by the measure of 6.1. A copy stands there under the Procedure that it was made from (6.2). The days of the last 100 liftoffs. And for each number from 1 to 100, the shortest time in which so many flights left, in days, from the day of the first of them to that of the last, both counted. Every liftoff counts there, also that of a flight that was lost. A new liftoff changes these with the 99 before it. On the first day all of it is empty, because nobody wrote a Procedure for what the agency fired before the campaign (REC 6.7).
 
 **Whole minutes.** The minutes that a job needs are a real number of 64 bits and are never rounded. So is the part that is done: minutes gone over minutes needed, added up from one change to the next. A job ends at the first whole minute at which less than a millionth of a minute is left. In a run without a change that is the needed time rounded up, as in document 1.
 

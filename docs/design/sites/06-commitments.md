@@ -14,9 +14,13 @@ A Commitment is one sentence with a date: "{goal} by {date}". The goal is one of
 | `work` | A unit, a Study or a Site is finished | the job ends |
 | `reading` | A row of the Atlas known to within a width that the player sets, at most half of today's. "The air at 200 km to within 10%" | the band of the row is no wider |
 
-**When a test counts.** The run of the Procedure that the goal names, or for a `series` without one the run in which the vehicle lifted off, has the result 1 or 6 (REC 1.3): it came to its end, with an outcome on the way or without one. And it is on record: the test is kept, or for a flight that goes on that part is taken in (REC 1.2). So a satellite counts when its climb is taken in, and nobody waits for the end of orders that have none.
+**When a test counts.** It has to come to its end, and to be on record.
 
-**Only what begins after the promise counts,** a test by the first gate that it passes, a job by its end. If a fact comes from a flight that was under way already, the promise is dropped, neither kept nor missed: "An echo from Venus: a flight brought it that had left before the promise." So nobody promises what they have seen already and not kept yet.
+- **A firing** has one text. It counts when that run has the result 1 or 6 (REC 1.3), which is an end with an outcome on the way or without one, and the test is kept.
+- **A flight** is one text after another, and the one that its entry names is only the count, which ends at the go. So a flight counts when all texts on its way through (PAC 11.2), up to the first that has no end, have the result 1 or 6, and the last of these is on record: the test is kept, or for a flight that goes on that part is taken in (REC 1.2). A text that new orders have replaced (result 9) is passed over, and the new one stands for it.
+- **What follows from it.** A vehicle that shuts its engine down on the pad after the go counts for nothing, and so does one that gives up on the way. "First hop 3 flies" is kept when it is down, and not when it leaves. A satellite counts when its climb is taken in, and nobody waits for the end of orders that have none.
+
+**Only what begins after the promise counts,** a test by the first gate that it passes, a job by its end. If a fact, or the reading that brings a row to its width, comes from a test that had begun before the promise, the promise is dropped, neither kept nor missed: "An echo from Venus: a flight brought it that had left before the promise." So nobody promises what they have seen already and not kept yet.
 
 **The ten firsts** of Era I, by the facts of REC 10.4 and 10.5, and the words by which 6.6 finds them:
 
@@ -39,22 +43,23 @@ A Commitment is one sentence with a date: "{goal} by {date}". The goal is one of
 - **Its own words.** The sentence is written by the menu, and the player can write another in its place, 80 characters at most: "A weather satellite before the first crew flies." The Chronicle and the Manifest show theirs. What is judged is always the goal, which stands under it in small type, and never the player's words.
 - **The date** is the last day on which it can be kept, a day in UTC like all dates of the game (1.6): at least 30 days and at most 10 years after the day of the promise (F).
 - **Three at a time** (F). Whoever has three open promises can make a fourth when one of them has ended.
-- **The same goal can't be promised twice at once.** It is the same if kind, fact, block, Procedure, values and units are, whatever the number, the width or the date. After it was missed it can be promised again.
+- **The same goal can't be promised twice at once.** It is the same if all that its `goal` holds (6.9) is the same but the number and the width, whatever the date. So a probe past Venus and one past Mars are two goals. After one was missed it can be promised again.
 - **One flight may keep several promises,** each with its own stake: the first flight, "above 100 km" and one of two. That is meant. Whoever stakes more on one flight takes one of three places for it, and loses as much if it fails.
 
 ## 6.2 How new it is
 
-What a promise is worth hangs on what the Record holds on the day it is made, and on nothing else. GDD 7.4 leaves to this document how novelty or risk is measured, and this is the measure:
+What a promise is worth hangs on what the agency has done by the day it is made, and on nothing else. GDD 7.4 leaves to this document how novelty or risk is measured, and this is the measure:
 
 | Grade | When |
 |---|---|
 | **Never reached** | One of the ten firsts, for its fact doesn't hold |
-| **New** | A `test` of a Procedure that no test of this block has brought to its end yet, in any version and with any values. A `series` of more flights than the agency has ever flown in so many days. A `reading`. Any other fact |
+| **New** | A `test` of a Procedure that no test of this block has brought to its end yet, in any version and with any values. "To its end" is measured as in 6.1. A `series` of more flights than have ever left in so many days. A `reading`. Any other fact |
 | **Known** | Any other `test` or `series`. Every `work`, because it needs nothing but time |
 
-- **"In so many days"** are the days from the promise to its last day. They are compared with every stretch of that length in the history, and all flights count, of any block.
+- **"In so many days"** are those from the day of the promise to its last day, both counted. So many flights in the shortest time that the agency ever needed for them is what they are compared with (5.8). All flights that left count for it, of any block, also those that were lost.
 - **The grade is fixed at the promise** and stands beside it. If the test is flown before its day in another way, it is still "New" for this promise.
-- **It is read off the history** (REC 1.3) and not off the word on the schedule (1.5). A line changed in the text takes away the certification (PAC 11.8), but it doesn't make an old thing new. A new block does, and it has to be built.
+- **It is read from the World,** which keeps for it what each block has done and how fast flights have followed each other (5.8), and never from the history, which no rule reads. Nor is it the word on the schedule (1.5). A line changed in the text takes away the certification (PAC 11.8), but it doesn't make an old thing new. A new block does, and it has to be built.
+- **A copy counts as the Procedure it was made from.** The first change to a supplied text makes a copy with an id of its own (PAC 1.6). Without this rule each copy would make the same firing new once more.
 - **No number of ours judges how hard something is.** Not the risk of a loss, and not the width of a band, because then the best promise would be the worst design. A thing never reached is a risk by itself: a new launcher is lost on its first flight in 45 cases of 100 (SIM 10).
 
 ## 6.3 What it is worth
@@ -121,10 +126,12 @@ The same work, done by agencies that differ only in their promises (our script, 
 **What the field offers:**
 
 - **While it is empty:** the entries of the schedule, each as a `test` or a `work`, and every fact that the plan of one of them would bring. For one of the ten that is its goal, for another fact its words are "What {entry} is to show".
-- **While the player writes:** entries, blocks, Studies, Sites and rows of the Atlas by any letters of their names. One of the ten firsts is offered only when a word is there in full that finds it (6.1), three at most. "orb" finds nothing of that kind. "orbit" finds "An orbit around the Earth" on the first day too, because then it is the player who has said it.
+- **While the player writes:** entries, blocks, drafts of the Bench, Studies, Sites and rows of the Atlas by any letters of their names. A draft becomes a block when the promise is published (BEN 1.4). One of the ten firsts is offered only when a word is there in full that finds it (6.1), three at most. "orb" finds nothing of that kind. "orbit" finds "An orbit around the Earth" on the first day too, because then it is the player who has said it.
 - **The words that find** stand beside the goals in the text files, so that each language has its own.
 
-**What a plan would bring.** When an entry gets its plan, the core has a predicted run of it on mean values (GDD 5.8). It judges that run by the rules of REC 10.4 as if it had been flown, and keeps the facts that come out and don't hold yet with the entry. An entry without a predicted run would bring none. Nothing is worked out for the panel alone.
+**What a plan would bring.** When an entry gets its plan, a predicted run of it is made on mean values (GDD 5.8). That run is judged by the rules of REC 10.4 as if it had been flown, and the facts that come out and don't hold yet are what the entry would bring. An entry without a predicted run would bring none, and nothing is worked out for the panel alone.
+
+**None of this is in the World.** A predicted run comes from cores in the background, at a moment that no two computers share. So these facts stand beside the World like a drawn prediction, and only the panel and the suggestions read them. `commitment.publish` carries the fact itself, and the World doesn't ask where it came from.
 
 **Publishing is a Commit** (GDD 7.4) with the two actions of IFC 5, the second of them "Publish". After it the promise can't be taken back, changed or moved. A rewind to a gate before it undoes it (GDD 5.9), like everything else.
 
@@ -147,11 +154,11 @@ The same work, done by agencies that differ only in their promises (our script, 
 | Moment | What happens |
 |---|---|
 | Published | It stands in the World, at the head of the Manifest, "To do: …" with its date and the forecast beside it, and as a mark on the chart (2.2). The Chronicle has its line (REC 10.2, kind 15) |
-| Its goal is reached before midnight behind its last day | It is kept, at the moment of 6.1. The people come, and the Chronicle has its line. The clock doesn't stop for it. If a test has brought it, the end of that test has stopped it already (2.6) |
+| Its goal is reached before midnight behind its last day | It is kept, at the moment of 6.1. The people come, and the Chronicle has its line. The clock doesn't stop for it. A flight that was handed over and has brought it stops the clock at its end only if it was a first (2.6) |
 | It is midnight behind its last day, and the goal isn't reached | It is missed. The same, with the other figure. What ends in that very minute is late |
-| A test that began before that midnight and ends after it | Counts by the moment of its end. Late is late |
-| A test that has ended before that midnight, and whose result isn't kept yet | At midnight the promise waits for the player's choice at the result (REC 1.2), and no other |
-| What the goal names changes | The goal keeps its own copy of block, Procedure, values and units, and a change to the entry doesn't touch it. A later version of the text counts, other values don't. For a `test` any unit of the block counts, unless the player has switched on "This unit" in the panel |
+| A test, or the part of a flight that the goal asks for, begins before that midnight and ends after it | It counts by the moment of its end. Late is late |
+| A test, or the part of a flight that the goal asks for, has ended before that midnight and isn't on record yet | The promise waits until it is, by the player's choice at the result or by itself a minute after the end (REC 1.2), and for nothing else. Then it is kept or missed, as if that had been known at midnight |
+| What the goal names changes | The goal keeps its own copy of block, Procedure, values and units, and a change to the entry doesn't touch it. A later version of the text counts, and so does a copy that was made from it (6.2). Other values don't. For a `test` any unit of the block counts, unless the player has switched on "This unit" in the panel |
 
 - **One sentence says it** in the game, on the Manifest and in the corner where alerts stand, without being one: "Kept: An orbit by the end of 1956. 20 people more, 316 together." and "Missed: … 20 fewer, 276 together."
 - **No sound of failure, no letter, no face.** A missed date is a line and a number.
@@ -180,19 +187,21 @@ What CAM 1.7 asks, and where it is kept:
 | Field | What it is |
 |---|---|
 | `id` | A running number, never used again |
-| `goal` | The kind, and what it names, as a copy: a fact with its world. A block, a Procedure, the values of its plan and, with "This unit", a unit. A number `n` with block, Procedure or units. A work with its entry. A row of the Atlas with a width |
+| `goal` | The kind, and what it names, as a copy: a fact with its world. A block, a Procedure, the values of its plan and, with "This unit", a unit. A number `n` with block, Procedure or units. For a work its unit, its Study or its Site, and not its entry, because "Go on with it" books a new one (5.5). A row of the Atlas with a width |
 | `words` | The player's sentence, empty if the menu's stands |
 | `made`, `last` | The minute of the promise, and midnight behind its last day |
 | `grade`, `worth` | 6.2, and the people of 6.3 after date and rounding |
 | `state`, `when` | open, kept, missed or dropped, and the minute |
 | `count` | For a `series`: how many have counted |
 
-**One command:** `commitment.publish` with goal, words and date. It is refused with a reason if three are open, if the date is out of its limits, if the goal is reached already, or if it is open already. "Not this one" is no command of the World but stands beside it, like a draft.
+**One command:** `commitment.publish` with goal, words and date. If the goal names a draft of the Bench, the command carries the whole block (BEN 1.4). If it is a fact, it carries that and not the entry whose plan would bring it (6.6). It is refused with a reason if three are open, if the date is out of its limits, if the goal is reached already, or if the same goal is open already (6.1). "Not this one" is no command of the World but stands beside it, like a draft.
 
 **In what order things happen** in one minute:
 
 1. A test ends and is kept or taken in, and jobs end.
 2. Facts are set (REC 10.3).
-3. Promises whose `last` is this minute, and whose goal wasn't reached before it, are missed, the older first.
-4. The others are judged, and those whose goal is reached are kept, the older first, with the room by the new facts.
+3. Promises are missed, the older first, whose `last` is this minute or earlier, whose goal wasn't reached in time, and for which no test or part of a flight that ended before `last` still waits to go on record.
+4. The others are judged, and those whose goal was reached in time are kept, the older first, with the room by the new facts.
 5. The number of people changes once for each, and at the end jobs and forecast are worked out again.
+
+**In time** is what a test, a part of a flight or a job has reached that ended before `last`, also if it goes on record only after it. **Which tests a promise waits for:** a `test` and a `series` for those that the goal names, and a `first` and a `reading` for any, because nobody knows what a test has shown until it is on record. If its result then doesn't count, step 3 of that same minute ends the promise.

@@ -864,18 +864,18 @@ SIT-11 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "e
 SIT-12 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "1dc33ad4" }
 SIT-13 = { in = "docs/design/sites/04-the-session-and-the-checks.md", words = "4a91abe7" }
 SIT-14 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "915e48a5" }
-SIT-15 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "1df18181" }
+SIT-15 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "58cc3eda" }
 SIT-16 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "eac92699" }
-SIT-17 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "01c09cb4" }
+SIT-17 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "68d0f626" }
 SIT-18 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "af953772" }
-SIT-19 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "b911cca5" }
-SIT-20 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "5a30aead" }
-SIT-21 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "c35bf135" }
-SIT-22 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "89780e57" }
-SIT-23 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "9b85cf4c" }
-SIT-24 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "42b4cd19" }
-SIT-25 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "7e14d81d" }
-SIT-26 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "cf64e567" }
+SIT-19 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "34d358ff" }
+SIT-20 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "82dd6b9b" }
+SIT-21 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "465c0b57" }
+SIT-22 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "c552e413" }
+SIT-23 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "24ea1c7d" }
+SIT-24 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "0c5ca212" }
+SIT-25 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "c7442cc7" }
+SIT-26 = { in = "docs/design/sites/09-pace-later-eras-and-checks.md", words = "cfad825e" }
 SRF-V10a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "0 kN", words = "5ebfb52f" }
 SRF-V10b = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "10⁻⁶ m", words = "0ada5f31" }
 SRF-V11a = { in = "docs/simulation/09-surface-contact-and-landing.md", limit = "5% of the upper end", words = "0c7a2f9f" }

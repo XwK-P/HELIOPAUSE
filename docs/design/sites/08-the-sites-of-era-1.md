@@ -12,13 +12,13 @@ GDD 7.9 wants all of this on the Manifest, by setting parameters, and paid in wo
 |---|---|---|
 | Found | The hours of 8.3, by the crew `builders` | From the minute the work ends. Its crew comes then, not before (5.1) |
 | Let a size grow by a quarter at most, or change what is fitted | The hours of 8.3 with the new values less those with the old ones, at least 10,000 h and 90 days | From the end of the work, or from the moment when the place is next free |
-| Let a size grow by more | The hours and the least days of 8.3 as for a new one. What is fitted to it isn't paid for again | The new one is built beside the old, which stays in use until then. It is the same Site: name, crew and what is fitted to it go over |
+| Let a size grow by more | The hours and the least days of 8.3 as for a new one. What is fitted to it isn't paid for again (8.3) | The new one is built beside the old, which stays in use until then. It is the same Site: name, crew and what is fitted to it go over |
 | Close | Nothing | When nothing stands there any more, see below |
 | Open again | 10,000 h, at least 90 days | As for founding |
 
 - **Everything can be founded from the first day.** No Site asks for a date, as CAM 2.7 wants it, and none for a fact or a Study either. That is ours. What holds a player back is that a pad for 300 t takes 40 builders 466 days, and that nothing they could fly fills it.
 - **While it is changed it stays in use,** because the new part is built beside the old. An exception would be a gap in the line that nobody planned.
-- **Sizes grow by a quarter at most** over what the place was built with (F): thrust, run time, mass, height, diameter, flows and what a ship lifts. The ground and the towers bear no more. That is why more than that costs a new one. An antenna doesn't grow by quarters at all: every larger one is a new one.
+- **Sizes grow by a quarter at most** over what the place was last built with, by founding or anew (F): thrust, run time, mass, height, diameter, flows and what a ship lifts. The ground and the towers bear no more. That is why more than that costs a new one. An antenna doesn't grow by quarters at all: every larger one is a new one.
 - **What is only fitted** can be anything at any time: a receiver, a loop, a transmitter, access for a crew, storage for hydrogen, a training building.
 - **Values never get worse.** Which way is better stands in the table of 8.3.
 - **A Site that isn't there yet can be booked.** An entry may name a pad that is being built or enlarged. Its line is row 30 of 1.6, "Waits for {Site}. It opens on {date}.", and the forecast has all dates behind it.
@@ -71,7 +71,7 @@ Its output is flights in a year. The Manifest shows where each vehicle waits, an
 
 | Value | Least | At the start | Greatest | Better |
 |---|---|---|---|---|
-| Stand: thrust | 50 kN | 400 kN | 10,000 kN | more |
+| Stand: thrust | 50 kN | 700 kN | 10,000 kN | more |
 | Stand: engine length and width, tank length and width | those of BEN 5.3 | 4 and 2.5 m, 12 and 4 m | 10 and 10 m, 60 and 10 m | more |
 | Stand: run time at full thrust | 60 s | 200 s | 1,000 s | more |
 | Stand and pad: flows and electric power | those of BEN 5.3 and 3.2 | by the ratio of the thrust or the mass to that of the first one | the same | more |
@@ -93,7 +93,7 @@ Its output is flights in a year. The Manifest shows where each vehicle waits, an
 
 | Site | Hours | Days | Outside figure |
 |---|---|---|---|
-| Stand for 400 kN | 64,000 | 200 | [A stand of 1953](https://en.wikipedia.org/wiki/Redstone_Test_Stand) was put together from salvaged metal while the permanent one waited until 1957. Ours of the first day is like the first of them, this one like the second |
+| Stand for 700 kN | 67,000 | 209 | [A stand of 1953](https://en.wikipedia.org/wiki/Redstone_Test_Stand) was put together from salvaged metal while the permanent one waited until 1957. Ours of the first day is like the first of them, this one like the second |
 | Stand for 4,000 kN | 100,000 | 313 | – |
 | Pad for 45 t | 128,600 | 402 | A pair of pads for a rocket of about this size [was built in 1956 and first used in 1957](https://en.wikipedia.org/wiki/Cape_Canaveral_Launch_Complex_17) |
 | Pad for 300 t | 149,000 | 466 | [Work on one for a larger rocket began in 1960. It was dedicated on 5 June 1961, and the first rocket left on 27 October](https://en.wikipedia.org/wiki/Cape_Canaveral_Launch_Complex_34) |
@@ -101,11 +101,13 @@ Its output is flights in a year. The Manifest shows where each vehicle waits, an
 | Station with a dish of 9 m | 24,100 | 135 | – |
 | Station with a dish of 26 m | 83,600 | 390 | In service from 1958 (SIM 05, GNC-M16) |
 | Station with a dish of 64 m | 425,600 | 1,330, and 960 at least | [33 months, 1,004 days, from the start of the contractor's design to the first operations in March 1966](https://ntrs.nasa.gov/api/citations/19740022460/downloads/19740022460.pdf) |
-| … its receiver from 1,000 K to 20 K | 48,569 | 152 | 1,000 K in 1958, 25 K in 1971, 20 K in 1987 (GNC-M16) |
-| … its loop from 6 Hz to 0.2 Hz | 35,818 | 112 | 6 Hz before 1975, 0.2 Hz in 1995 (the same) |
+| … the same in place of a smaller one, whose receiver and loop go over to it | 409,600 | 1,280, and 960 at least | – |
+| … its receiver from 1,000 K to 20 K | 48,569 | 152 | 1,500 K in 1958, 60 K from the middle of 1962, 25 K in 1971, 20 K in 1987 (GNC-M16). The 1,000 K of the start are ours |
+| … its loop from 6 Hz to 0.2 Hz | 35,818 | 112 | 10 Hz in 1958, 6 Hz in 1964, 0.2 Hz in 1995 (the same). The 6 Hz of the start are ours |
 | … a transmitter of 10 kW | 30,000 | 94 | – |
 
 - **Mass and thrust count for little, and the first tonne for much.** The pads of the reference agency, for 45 and for 300 t, are a sixth apart. What makes a pad dear is that there is one: the ground, the trench, the blockhouse, the lines. A steeper price would hold the small launcher back less and the capsule launcher more than the calendar of CAM 1.6 allows.
+- **What is fitted** is paid for once and goes over to a Site that is built anew (8.1): at a pad or a stand access and hydrogen, at a station the receiver and the loop, which are the last two terms of its formula, and the transmitter.
 - **The antenna's price goes with its area,** and the time that it takes with its diameter.
 - **Receiver and loop have no date.** Whoever wants 20 K in 1959 pays the hours. The real years stand in the Almanac (CAM 2.7).
 
@@ -116,13 +118,13 @@ What the reference agency founds, when and why. Which Sites there are and why th
 | Rung (CAM 2.4) | Site | Its values | The reason the player has just met |
 |---|---|---|---|
 | 1 to 4 | On the first day: a stand, the assembly building with one bay, a small pad with its range and a tracking station of 9 m | 250 kN. The bay is 20 m high and takes 2.5 m, as the pad does. 35 t | – |
-| 5 | The stand, built anew and larger | 400 kN | The engine for a longer rocket pushes harder than the first stand holds |
+| 5 | The stand, built anew and larger | 700 kN | The engine for a longer rocket pushes harder than the first stand holds. It also has to bear one engine of the capsule launcher later, which has 660 kN |
 | 6 | Recovery ship | 5 t | The nose came down where nobody was |
 | 6 | Downrange station | 9 m | The signal ended at the horizon |
 | 7 | Second pad | 45 t, 30 m | The launcher is taller than the first pad takes |
 | 7 | Second bay | 45 m, 4 m | It is taller than the first bay too. The player who thinks ahead builds it for the next one as well |
 | 7 | Second downrange station | 9 m | A satellite is over one station for six minutes |
-| 10 | Second stand, for a whole stage | 4,000 kN | Five engines on one frame |
+| 10 | Second stand, for a whole stage | 4,000 kN | Five engines on one frame, 3.3 MN together (BEN 7.11) |
 | 10 | The first pad, built anew and larger | 300 t, 45 m | The capsule launcher weighs 265.7 t (BEN 7.11) |
 | 10 | Training building | – | Pilots can join, and becoming one takes half a year |
 | 11 | Deep-space station | 26 m | The Moon is a thousand times as far as a satellite |
@@ -154,7 +156,7 @@ Our script plays the ladder of CAM 2.4 on the people of document 5, with the fli
 | **Capstone** | **1960** | September 1960 | 438 |
 | First planetary echo | 1961 | December 1960 | 466 |
 | **The Long Shot** can leave | July 1964 | ready in August 1961, and waits for its window | 468 |
-| The big antenna with receiver and loop | before the crossing | May 1964 | 474 |
+| The big antenna with receiver and loop | before the crossing | April 1964 | 474 |
 | **The crossing** | about 2006 | that of the window (CAM 2.9) | |
 
 - **It is a program and never hesitates.** It books each work in the minute in which it can. A person loses weeks here and there, so the script should come out early rather than late.
@@ -166,7 +168,7 @@ Our script plays the ladder of CAM 2.4 on the people of document 5, with the fli
 
 - **Where:** anywhere on land, on the globe of the Atlas. While the player moves the mark, the globe shows which part of the chosen path the station hears and for how many minutes, by its horizon and 10° of elevation (GNC-M17). The game has no borders that would be in the way (GDD 9.7).
 - **What it hears** is worked out by the link budget of GNC-M16 from its antenna, noise and loop. No table of ranges stands here.
-- **The big antenna's line** (CAM 2.7) is on the row of the Long Shot on the chart: the date on which it passes out of the present antenna's reach, the date on which the new one is ready, and the band of the crossing. The stop `out_of_reach` comes five years before (PAC 12.7), and it isn't early for everybody: the 64 m take 2.6 years at least, 3.6 with the 40 builders of the first day, and nearly seven with 200 people and all the Sites of 8.4. So the panel of the Long Shot's Commit has both dates too: when it passes out of the present antenna's reach, and when a larger one would be ready if it were begun that day.
+- **The big antenna's line** (CAM 2.7) is on the row of the Long Shot on the chart: the date on which it passes out of the present antenna's reach, the date on which the new one is ready, and the band of the crossing. The stop `out_of_reach` comes five years before (PAC 12.7), and it isn't early for everybody: the 64 m take 2.6 years at least, 3.5 with the 40 builders of the first day, and 6.4 with 200 people and all the Sites of 8.4. So the panel of the Long Shot's Commit has both dates too: when it passes out of the present antenna's reach, and when a larger one would be ready if it were begun that day.
 - **The band of the antenna's date** (CAM 2.7, IFC 4.4) is what the promises that are open can still move. It begins on the day on which it would be ready if all of them were kept today, and ends on that on which it would be if all were missed. With no promise open the date has no band, because no job is longer or shorter by chance (1.7). This is the only date with such a band: everywhere else the forecast leaves promises out (5.3).
 - **A station has no jobs and no line.** Several vehicles in its sky at once are heard at once, except by an antenna of 18 m and more, which follows one. Which one is the player's order in a list at the station, those with a crew first.
 
@@ -218,11 +220,13 @@ horizon = [0.1, …]                  # 36 angles: how high the land stands, eve
 | What A7 asks for | How it comes about |
 |---|---|
 | Directions in which a launch may leave | `clear[a]` is the distance along the great circle from the site in direction `a` to the first land, beginning 20 km out so that the site's own coast doesn't count. A launch may leave in direction `a` if `clear` is at least 1,000 km there and in the two degrees to both sides |
-| Where stages may fall | Where the whole 99% area of the stage's fall is sea. The plan works the area out, and the map of the Earth says what is sea. No list of zones |
+| Where stages may fall | Where the area in which the stage comes down is sea, by the rule below. The plan works the area out, and the map of the Earth says what is sea. No list of zones |
 | Where a capsule can be recovered | The same for its own area, and a ship in reach (8.7) |
 | Horizon of its tracking station | The highest angle of the land in 50 km around, seen from 10 m above the ground, in each of 36 directions |
 
 - **Land and sea** come from the Earth's own data (SIM 09, SRF-M1), so no file ever says where a coast is. A tile of 1° whose surface class is `sea` is sea, and one of `coast` is sea wherever the height grid has 0 m or less. All others are land, also where they lie under the level of the sea.
+- **An area is sea if 1,000 stated points of it are.** The area is an ellipse around the place where the thing most probably comes down, with the half-axes `a` along the path and `b` across it, in which it comes down 99 times in 100 (F). Point `k`, from 0 to 999, lies `a × r × cos φ` along the path and `b × r × sin φ` across it, with `r = √((k + ½) ÷ 1,000)` and `φ = k × 137.508°`. So the points are spread evenly. Each is laid on the globe along the great circle from the middle.
+- **Whose code it is:** `orbit/earth` writes it in `crates/helio-terrain`: whether a point and whether an area is sea, and the program that makes the second file. The first capsules that come down need the same. `release/sites` makes the files of its three launch sites with it.
 - **To hold it against:** the range at Cape Canaveral [allowed directions from 37° to 114°](https://en.wikipedia.org/wiki/Eastern_Range). By our rule, from Cape Hatteras in the north and the Abacos in the south, it is 33° to 118° (our script). The made file may lie within 8° of the real one.
 - **A launch in a direction that isn't allowed** isn't a warning but a line of the plan past its limit, "Falls on land", like any other (BEN 2.5). The player can go ahead with two actions. The simulation knows nobody on the ground, so the Record says where it fell and no more.
 - **Sites inland** (CAM 2.7, Tyuratam and Woomera) come with `release/more-sites`. There the rule for stages needs land without towns in place of sea, and that is theirs to write.
@@ -239,15 +243,33 @@ id     = "base.founding"
 
 [launch-pad]
 pattern  = "base.pad"
-hours    = "= 125000 h + 80 h * liftoff_mass / 1 t + crew_access * 20000 h + (hydrogen > 0 t) * 30000 h + 100 h * hydrogen / 1 t"
+hours    = "= 125000 h + 80 h * liftoff_mass / 1 t"
 shortest = "300 d"
-fitted   = ["crew_access", "hydrogen"]    # what can be changed by anything. All others are sizes (8.1)
 
 [launch-pad.values]                       # least, at the start, greatest, and which way is better (8.3)
 liftoff_mass = { least = "5 t", start = "45 t", greatest = "500 t", better = "more" }
+
+[launch-pad.fit.crew_access]              # what is fitted has a table each, and costs its hours only if it is fitted
+hours    = "20000 h"
+
+[launch-pad.fit.hydrogen]
+hours    = "= 30000 h + 100 h * hydrogen / 1 t"
+values   = { hydrogen = { least = "0 t", start = "0 t", greatest = "500 t", better = "more" } }
+
+[tracking-station]
+pattern  = "base.tracking-station"
+hours    = "= 100 h * antenna / 1 m * antenna / 1 m"
+shortest = "= 15 d * antenna / 1 m"
+
+[tracking-station.fit.receiver]           # a station always has one, so founding it costs these hours too
+always   = true
+hours    = "= 8000 h * sqrt(1000 K / noise)"
+values   = { noise = { least = "1000 K", start = "1000 K", greatest = "20 K", better = "less" } }
 ```
 
-- **What the player founds** is kept in the World as the pattern's id, the values that differ from it, its place, its name, the minute it was opened and whether it is closed.
+- **What stands under `fit`** can be changed at any time and by anything, and isn't paid for again when the Site is built anew. All other values are sizes, which grow by a quarter at most (8.1). A thing that is fitted later takes 90 days at least, or its own `shortest`, such as the 120 of the training building.
+
+- **What the player founds** is kept in the World as the pattern's id, the values that differ from it, the sizes that it was last built with, its place, its name, the minute it was opened and whether it is closed. Without the sizes it could grow by a quarter again and again.
 - **Founding, changing and opening again are entries** of the schedule, kind `site`, place `builders`, with the states of a `build`.
 - **Two rows more for 1.6,** from the campaign on: 30, `waiting`, "Waits for {Site}. It opens on {date}.", which stands before row 13. And 31, `held`, "Held: {Site} is closed.", which stands before row 7.
 - **Stores:** only nitrogen has a store in Era I (3.2). Propellants are always there, but for liquid hydrogen, which needs the storage of 8.3 at the stand or the pad. Without it the line says "This pad has no storage for liquid hydrogen." Stores that run out begin with depots and stations.

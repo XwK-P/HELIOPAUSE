@@ -2310,8 +2310,8 @@ title = "Ship all of Earth"
 lane = "data"
 who = "builder"
 size = "M"
-what = "Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measured map of night lights that we may use, and ships it with its credit."
-needs = ["judge/handover", "seat/earth-data"]
+what = "Earth at 60 m everywhere, inside the size limit X-09 set. Also finds one measured map of night lights that we may use, and ships it with its credit. Its code says of a point and of an area whether it is sea, and makes the second file of a launch site (docs/design/sites/08, section 8.9)."
+needs = ["judge/handover", "seat/earth-data", "ground/doc-sites"]
 owns = ["packs/base/bodies/earth", "crates/helio-terrain"]
 
 [[package]]

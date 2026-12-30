@@ -2,7 +2,7 @@
 """Plays the agency of Era I by the rules of documents 5 to 8 of this folder, and prints its dates beside those of CAM 1.6 and 2.4.
 
     python3 docs/design/sites/checks/check_agency.py            exit code 0 if every check holds. Python 3.11, nothing to install, a few seconds.
-    python3 docs/design/sites/checks/check_agency.py --table    the order of work of the reference agency as JSON, for SIT-23
+    python3 docs/design/sites/checks/check_agency.py --table    the orders of work, and each row of 6.5 and 9.1 with its promises and the days of its rungs, as JSON: the source of SIT-23
 
 A job is hours of a crew and a shortest time. The crews share the people of the agency by the numbers in the site files, and people come with promises kept.
 It is coarser than check_schedule.py: a flight has one job before it and one behind it, and nobody waits for weather. It also looks into the documents:
@@ -60,16 +60,17 @@ STUDY = {'separation': (3200, 20), 'reaction control': (30000, 90), 'communicati
 def stand(kn): return 60000 + 10 * kn, 180
 def pad(tonnes): return 125000 + 80 * tonnes, 300
 def bay(metres): return 50000 + 500 * metres, 180
-def station(metres): return 100 * metres ** 2 + 16000, 15 * metres                         # with 1,000 K and 6 Hz
+def dish(metres): return 100 * metres ** 2, 15 * metres                                    # built anew for a station that has a receiver and a loop already, which go over to it (8.1)
+def station(metres): return dish(metres)[0] + 16000, dish(metres)[1]                       # with a receiver of 1,000 K and a loop of 6 Hz
 def receiver(kelvin): return 8000 * (math.sqrt(1000 / kelvin) - 1), 90
 def loop(hertz): return 8000 * (math.sqrt(6 / hertz) - 1), 90
 def transmitter(kw): return 20000 + 1000 * kw, 90
 
 
 # 8.4: the Sites of the reference agency, each with the crew that comes with it
-SITE = {'large stand': (*stand(400), {}), 'ship': (8000, 60, {'ship': 20}), 'station 1': (*station(9), {'station 1': 10}), 'station 2': (*station(9), {'station 2': 10}), 'orbital pad': (*pad(45), {'pad 2': 40}),
+SITE = {'large stand': (*stand(700), {}), 'ship': (8000, 60, {'ship': 20}), 'station 1': (*station(9), {'station 1': 10}), 'station 2': (*station(9), {'station 2': 10}), 'orbital pad': (*pad(45), {'pad 2': 40}),
         'stand of 4 MN': (*stand(4000), {'stand 2': 20}), 'capsule pad': (*pad(300), {'pad 3': 40}), 'second bay': (*bay(45), {'assembly 2': 40}), 'deep-space station': (*station(26), {'deep space': 20}),
-        'crew access': (20000, 90, {}), 'training building': (20000, 120, {'trainers': 6}), 'transmitter': (*transmitter(10), {}), 'big antenna': (*station(64), {}), 'cold receiver': (*receiver(20), {}), 'narrow loop': (*loop(.2), {})}
+        'crew access': (20000, 90, {}), 'training building': (20000, 120, {'trainers': 6}), 'transmitter': (*transmitter(10), {}), 'big antenna': (*dish(64), {}), 'cold receiver': (*receiver(20), {}), 'narrow loop': (*loop(.2), {})}
 
 # hours to build one, from the tables of BEN: the first three printed by its scripts, the others by the same formulas on the masses of BEN 7.11
 BUILD = {'engine': 5061, 'sounding': 9890, 'two-stage': 17900, 'large engine': 8885, 'upper engine': 4400, 'guided': 19500, 'upper stage': 8000, 'small launcher': 32300, 'satellite': 6300, 'main engine': 12400, 'second engine': 10000,
@@ -83,7 +84,7 @@ PAD = {'pad': (5600, 7, 3200, 5.5), 'pad 2': (5900, 7, 3300, 5.5), 'pad 3': (180
 class Play:
     def __init__(self, pace='standard', promises=None):
         self.day = 0.; self.first = FIRST * PACE[pace]; self.people = self.first
-        self.share = dict(SHARE); self.jobs = []; self.done = {}; self.facts = {}; self.promises = promises; self.track = [(0., self.people)]
+        self.share = dict(SHARE); self.jobs = []; self.done = {}; self.facts = {}; self.promises = promises; self.track = [(0., self.people)]; self.judged = []; self.name = None
 
     def job(self, name, crew, hours, shortest=0., after=(), fact=None, frm=0, brings=None, promise=None, close=()):
         """crew None: time that passes and nobody's work, such as a flight."""
@@ -97,7 +98,7 @@ class Play:
 
     def change(self, kept, grade):
         """6.3 and 6.4. Whole people, and at least one."""
-        n = max(1, math.floor(WORTH[grade] * self.first + .5))
+        n = max(1, math.floor(WORTH[grade] * self.first + .5)); self.judged.append(dict(job=self.name, grade=grade, kept=kept))
         self.people = max(self.people, min(self.room(), self.people + n)) if kept else min(self.people, max(FLOOR * self.first, self.people - n)); self.track.append((self.day, self.people))
 
     def play(self, until=60 * 365.):
@@ -119,7 +120,7 @@ class Play:
                     for c in j['close']: self.share.pop(c, None)
                     new = j['fact'] and j['fact'] not in self.facts
                     if new: self.facts[j['fact']] = self.day
-                    if j['promise'] and self.promises: self.promises(self, 'never' if new and j['fact'] in FIRSTS else j['promise'])
+                    if j['promise'] and self.promises: self.name = j['name']; self.promises(self, 'never' if new and j['fact'] in FIRSTS else j['promise'])
         return self
 
 
@@ -215,6 +216,22 @@ NEAR = 90                                                                       
 def go(again=1., **kw): return reference(Play(**kw), again).play()
 
 
+# 6.5 and 9.1: the same work with other promises and paces
+RUNS = (('all kept', '06', 'keeps all', lambda: dict(promises=always)), ('every fourth missed', '06', 'misses every fourth', lambda: dict(promises=each(4))), ('every second missed', '06', 'misses every second', lambda: dict(promises=each(2))), ('nothing published', '06', 'publishes nothing', lambda: {}),
+        ('missed until 1960, then kept', '06', 'misses all until 1960, then keeps all', lambda: dict(promises=later(day_of(1960)))), ('every promise missed', '06', 'misses all', lambda: dict(promises=never)),
+        ('generous, all kept', '09', 'Generous | keeps all', lambda: dict(pace='generous', promises=always)), ('generous, half more work, every fourth missed', '09', 'Generous | is new to this: half more work, misses every fourth', lambda: dict(pace='generous', promises=each(4), again=1.5)),
+        ('generous, nothing published', '09', 'Generous | publishes nothing', lambda: dict(pace='generous')), ('lean, all kept', '09', 'Lean | keeps all', lambda: dict(pace='lean', promises=always)), ('lean, every fourth missed', '09', 'Lean | misses every fourth', lambda: dict(pace='lean', promises=each(4))), ('lean, nothing published', '09', 'Lean | publishes nothing', lambda: dict(pace='lean')))
+
+
+def table():
+    """What SIT-23 holds the core to. Days are counted from 1 January 1951, 00:00. A promise that isn't named was never made."""
+    order = lambda again: [{k: j[k] for k in ('name', 'crew', 'hours', 'shortest', 'after', 'fact', 'brings', 'close')} for j in reference(Play(), again).jobs]; runs = []
+    for name, _, words, kw in RUNS:
+        kw = kw(); p = go(**kw); rungs = {w: round(p.done[n], 3) for n, w, _, _ in REFERENCE}; rungs['The Long Shot can leave'] = round(p.done['Long Shot is ready'], 3); rungs['The big antenna with receiver and loop'] = round(p.done['Site narrow loop'], 3)
+        runs.append(dict(name=name, pace=kw.get('pace', 'standard'), order='half more work' if 'again' in kw else 'the reference', first_day=p.first, promises=p.judged, rungs=rungs, end=whole(p.people)))
+    return dict(orders={'the reference': order(1.), 'half more work': order(1.5)}, runs=runs)
+
+
 # ---------------------------------------------------------------- 5.7: the first weeks, by the rules of check_schedule.py
 SOUNDING = dict(schedule.SOUNDING, mount=382.41, load=34.55)                               # BEN 7.2 without rounding
 UTC = 322                                                                                  # minutes from the mean Sun at 80.56 degrees west to UTC
@@ -259,7 +276,7 @@ def show_day(t): return t.strftime('%-d %B %Y')
 
 def costs():
     print('What founding costs, 8.3, and how long 40 of 200 people take for it')
-    for name, (h, least) in (('Stand for 400 kN', stand(400)), ('Stand for 4,000 kN', stand(4000)), ('Pad for 45 t', pad(45)), ('Pad for 300 t', pad(300)), ('Bay of 45 m', bay(45)), ('Station with a dish of 9 m', station(9)), ('Station with a dish of 26 m', station(26)), ('Station with a dish of 64 m', station(64)), ('its receiver from 1,000 K to 20 K', receiver(20)), ('its loop from 6 Hz to 0.2 Hz', loop(.2)), ('a transmitter of 10 kW', transmitter(10))):
+    for name, (h, least) in (('Stand for 700 kN', stand(700)), ('Stand for 4,000 kN', stand(4000)), ('Pad for 45 t', pad(45)), ('Pad for 300 t', pad(300)), ('Bay of 45 m', bay(45)), ('Station with a dish of 9 m', station(9)), ('Station with a dish of 26 m', station(26)), ('Station with a dish of 64 m', station(64)), ('its receiver from 1,000 K to 20 K', receiver(20)), ('its loop from 6 Hz to 0.2 Hz', loop(.2)), ('a transmitter of 10 kW', transmitter(10))):
         print(f'    {name:34s} {h:8,.0f} h, at least {least:4.0f} days, {max(least, h / 320):8.1f} days'); says('08', name + ' | ' + f'{h:,.0f} | {whole(max(least, h / 320)):,}')
     print('What a promise is worth, 6.3')
     for n, f in PACE.items():
@@ -279,6 +296,19 @@ def rates():
         print(f'    {people} people build in a year ' + ', '.join(f'{built[people, b]:.1f} with {b} bays' for b in (1, 2, 3)) + ' of base.first-hop')
     year = lambda people, pads: f'{365 * pads / out[people, pads]:.0f}'; says('08', 'Add a pad', f'{year(200, 2)} flights a year in place of {year(200, 1)}. A third pad: {year(200, 3)}'); says('08', 'Add a bay', f'{built[200, 2]:.1f} built in a year in place of {built[200, 1]:.1f}. A third: {built[200, 3]:.1f}'); says('08', 'More people', f'300 people: {year(300, 1)} flights from one pad, {built[300, 1]:.1f} built in one bay')
     check('a second pad brings two thirds more flights on the first day, and no second half pad', 1.5 < 2 * out[200, 1] / out[200, 2] < 1.8, f'{2 * out[200, 1] / out[200, 2]:.2f} times as many')
+
+
+def fifty(people=400, pads=3, gap=7, up=20):
+    """SIT-25, by 1.4, 1.9, 1.10 and 5.4: one entry for any pad, 50 flights of `up` days each, all days inside. The next one goes into line when the first job of the one before it begins, and its gap counts from the planned start of that one."""
+    S = schedule; crew = 8 * people * SHARE['pad'] / (FIRST + SHARE['pad'] * (pads - 1)); long = lambda *jobs: sum(S.minutes(S.days(j, S.HOP.get(j, 0), crew, S.PAD)) for j in jobs)
+    before, behind = long('mount', 'check_out', 'load'), long('make_safe', 'read_data', 'restore'); free = [0] * pads; line = 0; last = None; left = []; ready_at = []
+    for _ in range(50):
+        early = 0 if last is None else last + gap * S.DAY - S.EARLY - before; begins, k = min((max(f, line, early), i) for i, f in enumerate(free)); ready = begins + before
+        t = math.ceil((ready + S.COUNT) / 60) * 60; t = max(t, t // S.DAY * S.DAY + S.FROM); t = t if t % S.DAY <= S.TO else (t // S.DAY + 1) * S.DAY + S.FROM; t = max(t, 0 if last is None else last + gap * S.DAY)      # 1.7: the first full hour of the day's hours
+        free[k] = t + behind; line = begins; last = t; left.append(t); ready_at.append(ready)
+    gaps = {b - a for a, b in zip(left, left[1:])}; most = max(sum(b - before <= t < l for b, l in zip(ready_at, left)) for t in (b - before for b in ready_at))
+    print(f'Fifty flights for one decision, SIT-25: {before / S.DAY:.2f} days until one is ready, {behind / S.DAY:.2f} behind it, {most} at most are got ready at once, and each stands ready {min(l - r for l, r in zip(left[1:], ready_at[1:])) / 60:.1f} hours before it leaves, or more')
+    check('with 400 people and three pads one flight leaves every seven days', gaps == {gap * S.DAY}); says('09', f'{before / S.DAY:.2f} days until it is ready')
 
 
 def coast():
@@ -319,7 +349,7 @@ def by_hand():
 
 
 def main():
-    weeks(); costs(); rates(); coast(); ships(); by_hand()
+    weeks(); costs(); rates(); fifty(); coast(); ships(); by_hand()
     p = go(promises=always); at = p.done; began = {j['name']: j.get('began') for j in p.jobs}; people = lambda day: whole([n for d, n in p.track if d <= day][-1])
     print('The reference agency at the standard pace, 8.5. It publishes what it can and keeps it')
     for n, w, a, b in REFERENCE: print(f"    {w:34s} {when(at[n]):9s} CAM {when(a)[4:]}  {people(at[n])} people{'' if a <= at[n] < b else '  outside its year'}"); says('08', w.split(':')[0], f'| {month(at[n])} | {people(at[n])} |')
@@ -329,6 +359,7 @@ def main():
     says('06', f'the {len(p.facts)} facts', f'it is {p.room():.0f}'); says('08', '**The Long Shot** can leave', f"ready in {month(at['Long Shot is ready'])}"); says('08', 'The big antenna with receiver and loop', month(at['Site narrow loop']), f"{people(at['Site narrow loop'])}")
     for n, words in (('separation', 'Separation and fairing'), ('reaction control', 'Reaction control'), ('communications', 'Communications'), ('capsule', 'Capsule and heat shield'), ('probe bus', 'Probe bus'), ('power', 'Power'), ('crew cabin', 'Crew cabin'), ('generators', 'Radioisotope generators')):
         a, b = month(began['Study ' + n]), month(at['Study ' + n]); says('07', words, f"| {a[:-5] if a[-4:] == b[-4:] else a} to {b} |")
+    far = dish(64); all_shares = sum(p.share.values()); day = lambda pool: max(far[1], far[0] / (8 * 200 * SHARE['builders'] / pool)) / 365.25; print(f'    a dish of 64 m in place of the one that is there: {far[1] / 365.25:.1f} years at least, {day(FIRST):.1f} with the builders of the first day, {day(all_shares):.1f} with 200 people and {all_shares} shares'); says('08', f'{far[1] / 365.25:.1f} years at least, {day(FIRST):.1f} with the 40 builders', f'{day(all_shares):.1f} with 200 people')
     share59 = dict(SHARE)
     for j in p.jobs:
         if at[j['name']] <= at['Site training building']: share59.update(j['brings']); [share59.pop(c, None) for c in j['close']]
@@ -338,10 +369,8 @@ def main():
     check('the Long Shot can leave in July 1964', at['Long Shot is ready'] < WINDOW, f"it is ready in {when(at['Long Shot is ready'])}, and its crossing is then about 2006 (SIM escape-probe, 6)")
     check('and the antenna that hears it to the edge is there before it passes Jupiter', max(at[f'Site {n}'] for n in ('big antenna', 'cold receiver', 'narrow loop')) < day_of(1966), when(at['Site narrow loop']))
     print('The same work with other promises and paces, 6.5 and 9.1'); all_ = {}
-    for name, doc, words, kw in (('all kept', '06', 'keeps all', dict(promises=always)), ('every fourth missed', '06', 'misses every fourth', dict(promises=each(4))), ('every second missed', '06', 'misses every second', dict(promises=each(2))), ('nothing published', '06', 'publishes nothing', {}), ('missed until 1960, then kept', '06', 'misses all until 1960, then keeps all', dict(promises=later(day_of(1960)))), ('every promise missed', '06', 'misses all', dict(promises=never)),
-                                 ('generous, all kept', '09', 'Generous | keeps all', dict(pace='generous', promises=always)), ('generous, half more work, every fourth missed', '09', 'Generous | is new to this: half more work, misses every fourth', dict(pace='generous', promises=each(4), again=1.5)), ('generous, nothing published', '09', 'Generous | publishes nothing', dict(pace='generous')),
-                                 ('lean, all kept', '09', 'Lean | keeps all', dict(pace='lean', promises=always)), ('lean, every fourth missed', '09', 'Lean | misses every fourth', dict(pace='lean', promises=each(4))), ('lean, nothing published', '09', 'Lean | publishes nothing', dict(pace='lean'))):
-        q = all_[name] = go(**kw); cells = [month(q.done[x]) for x in ('Launcher 3', 'CAPSTONE', 'Long Shot is ready')] + [f'{whole(q.people):,}']; print(f"    {name:46s} orbit {cells[0]:15s} capstone {cells[1]:15s} Long Shot ready {cells[2]:15s} people at the end {cells[3]}, at least {min(n for _, n in q.track):.0f}"); row(doc, words, *cells)
+    for name, doc, words, kw in RUNS:
+        q = all_[name] = go(**kw()); cells = [month(q.done[x]) for x in ('Launcher 3', 'CAPSTONE', 'Long Shot is ready')] + [f'{whole(q.people):,}']; print(f"    {name:46s} orbit {cells[0]:15s} capstone {cells[1]:15s} Long Shot ready {cells[2]:15s} people at the end {cells[3]}, at least {min(n for _, n in q.track):.0f}"); row(doc, words, *cells)
         if name == 'all kept': row('09', 'Standard | keeps all', *cells)
     cap = lambda n: all_[n].done['CAPSTONE']; ready = lambda n: all_[n].done['Long Shot is ready']; q = all_['every promise missed']
     check('an agency that misses every promise goes on', q.people == FLOOR * FIRST and cap('every promise missed') < day_of(1975))
@@ -356,6 +385,6 @@ def main():
 
 
 if __name__ == '__main__':
-    if '--table' in sys.argv: print(json.dumps([{k: j[k] for k in ('name', 'crew', 'hours', 'shortest', 'after', 'fact', 'brings', 'close', 'promise')} for j in reference(Play()).jobs], indent=1)); sys.exit()
+    if '--table' in sys.argv: print(json.dumps(table(), indent=1)); sys.exit()
     main(); print(f"\n{len(bad)} checks don't hold: {', '.join(bad)}" if bad else '\nEvery check holds.')
     sys.exit(bool(bad))

@@ -96,7 +96,15 @@ These are what the World keeps. What follows from them isn't kept but worked out
 
 **A `job` and a `build`** have only `waiting`, `under way` and `ended`.
 
-**An entry with several tests** goes back to `waiting` when one has ended and another is to come. It says so (1.6). From release 1 on a flight can last longer than the `gap` to the next. Then the entry has several tests under way, each with a line of its own, and its state is that of the next one. So a route is one entry, and only its first test at the Site counts for the line there.
+**An entry with several tests** goes back to `waiting` when one has ended and another is to come. It says so (1.6).
+
+**From release 1 on several tests of one entry go on at once,** because a flight can last longer than the `gap` to the next, and so can the work before it:
+
+- **The next one goes into line when the first job of the one before it begins.** So several can be got ready at a time, each on a place of its own (5.4). On one pad nothing changes, for the next has to wait until it is free.
+- **Each has a line of its own,** and the state of the entry is that of the one that leaves next. If the entry is held, all of them wait that haven't left.
+- **None leaves before the one ahead of it,** which 1.10 makes sure of by the way in which it counts the `gap`.
+
+So a route is one entry, and only its first test at the Site counts for the line there.
 
 ## 1.5 Its word
 
@@ -226,7 +234,7 @@ A date moves only because one of the seven things of 1.7 wasn't so. Nothing else
 Each pad, each stand and the assembly building has a line, in the order in which the tests were booked. The player can change the order. Three rules say whose turn it is:
 
 1. **Whoever goes ahead may cost those before them three days at most (F).** The first in line that can begin, begins. One behind it may go first only if its Site is free again no later than three days after the date from which the one ahead could begin. That counts its jobs, its count, its test and the jobs behind it, and for a flight that waits for weather the late date. If the one ahead has a window that ends, the three days are none.
-2. **What the player starts comes first.** A starting Commit on a stand goes in front of everything that hasn't begun. If the crew is at work on a test that the program started, it waits for that one alone. PAC 3.2 still refuses the Commit then (4.6).
+2. **What the player starts comes first.** A starting Commit on a stand goes in front of everything that hasn't begun. If the crew is at work on a test that the program started, it waits for that one alone (PAC 3.2).
 3. **What has begun is finished.** The crew leaves no job half done, and nothing pushes a test off its stand.
 
 - **The date from which one ahead could begin** is the later of two: the day on which its unit is there, and its `from` less the days that it needs before. For the unit nothing else is counted that waits in line somewhere before it. So the date is the earliest that is possible, and never too late.
@@ -259,7 +267,7 @@ PAC 13.10 asks what an entry does that was handed over and whose unit is late.
 
 **A flight that waits on its pad** when its day is outside stays there. It asks again for each full hour of its `hours`, and leaves at the first that lies inside. It needs no new `check_out`, however long it stands (4.4). If it is held there, for whatever reason, the pad is taken until the player has decided. That is an alert, and it stops the clock (2.6).
 
-**Between two tests of one entry** `gap` counts from the last real start, not from the planned one. So a series that is late stays late by that much and never catches up with two flights at once. If a window of the sky was missed, it takes the next. With what 1.4 says about several tests under way, this is the answer to PAC 13.12.
+**Between two tests of one entry** `gap` counts from the last real start, not from the planned one. So a series that is late stays late by that much and never catches up with two flights at once. If a window of the sky was missed, it takes the next. From release 1 on the next test is in line before the one ahead of it has left (1.4). Until that one has left, `gap` counts from its planned start, and moves with it. This is what a route needs of the schedule.
 
 ## 1.11 Changing, moving and striking
 
@@ -292,7 +300,7 @@ What is `under way` isn't struck but ended, at its place, by the ways of PAC 4.4
 | When | Before the count, so nothing is in the tanks | With tanks that are full, or on the way there. The jobs are the same | With full tanks, and the engine has run |
 | What it costs | Some hours, or a day | On a pad the crew makes it safe and fills the stores again: 2 days (3.4). On a stand it only makes it safe, half a day, and lets the stand go (PAC 4.4) | 14.5 days (3.4) |
 | What the program does | It looks again for the next full hour of `hours` | On a pad it begins a new count when the crew is done, at the first hour that lies inside. On a stand the entry is `waiting` again and held | The entry is held |
-| What stops the clock | Nothing | The stop `no_go` (PAC 12.7), also if the text gives up by itself (4.6) | The stop `failure` |
+| What stops the clock | Nothing | The stop `no_go` (PAC 12.7), also if the text gives up by itself | The stop `failure` |
 | How often | Until the window ends | After the third no go in a row the entry is held (F) | |
 
 **Which wind counts** at which moment is in PAC 11.6. Before release 1 there is no forecast: the wind of the day itself stands for it, as the balloon measures it.
