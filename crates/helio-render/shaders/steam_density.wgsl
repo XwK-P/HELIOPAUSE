@@ -6,6 +6,11 @@
 override FINEST: bool = false;
 // A shadow from farther off shows neither bends nor folds, so it is looked for without them.
 var<private> plain: bool = false;
+// Where the picture's ray goes, for the cloud's rim.
+var<private> gaze: vec3f;
+// How far the finest billows alone stand out: in the last look at `billow_layer`, and in `billow`.
+var<private> fray: f32;
+var<private> frayed: f32;
 
 const THICKNESS: f32 = 300.0;   // extinction per share of steam, 1/m: fresh droplets of 3 to 4 micrometers
 const THICKEST: f32 = 14.0;     // no steam hides more than this, 1/m
@@ -77,6 +82,7 @@ const BEND: f32 = 0.6;          // tuned by judgment to the test stand in the ph
 
 // How far the billows stand out from the average at `place`, which is where the air was when the layer was laid down.
 fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
+    fray = 0.0;
     var bend = vec3f(0.0);
     if FINEST && !plain { bend = bent(place, eddy, blur); }
     // The large billows bend less, and the finer ones on them more.
@@ -110,6 +116,7 @@ fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
         let b = pow(small / eddy, vec4f(SLOPE)) * smoothstep(vec4f(2.2 * eddy), vec4f(0.8 * eddy), small);
         sum += torn * dot(fine - MIDDLE, b);
         total += dot(b, b);
+        if FINEST { fray = dot(fine - MIDDLE, b) / length(b); }
     }
     if FINEST && blur < 0.08 {
         let r = place + 0.9 * bend;
@@ -118,6 +125,7 @@ fn billow_layer(place: vec3f, eddy: f32, blur: f32) -> f32 {
         let b = pow(sizes / (FINE * FINE) / eddy, vec4f(SLOPE));
         sum += torn * dot(folds - MIDDLE, b);
         total += dot(b, b);
+        fray = 0.8 * fray + 0.6 * dot(folds - MIDDLE, b) / length(b);
     }
     return sum / sqrt(total);
 }
@@ -163,6 +171,7 @@ fn billow(now: vec3f, p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f3
     }
     var sum = 0.0;
     var parts = 0.0;
+    frayed = 0.0;
     if quick > 0.0 {
         let l = quick_layers();
         let along = billow_speed(p, v);
@@ -171,16 +180,20 @@ fn billow(now: vec3f, p: vec3f, uv: vec3f, v: vec3f, eddy: f32, blur: f32) -> f3
             if w < 0.03 { continue; }
             sum += w * billow_layer(now - along * l.age[k] + quick_shift(f32(k)), eddy, blur);
             parts += w * w;
+            frayed += w * fray;
         }
     }
     if slow.x > 0.03 {
         sum += slow.x * billow_layer(p - a.xyz + steam.layer_shift[0].xyz, eddy, blur);
         parts += slow.x * slow.x;
+        frayed += slow.x * fray;
     }
     if slow.y > 0.03 {
         sum += slow.y * billow_layer(p - b.xyz + steam.layer_shift[1].xyz, eddy, blur);
         parts += slow.y * slow.y;
+        frayed += slow.y * fray;
     }
+    frayed /= sqrt(max(parts, 1e-6));
     return clamp(0.5 + sum / sqrt(max(parts, 1e-6)) * RELIEF, 0.0, 1.0);
 }
 const RELIEF: f32 = 1.5;
@@ -199,6 +212,27 @@ fn sagging(p: vec3f, uv: vec3f) -> f32 {
     let lump = textureSampleLevel(billows, linear_repeat, (p - vec3f(0.0, 4.0 * steam.time, 0.0)) / 90.0, 2.0).x;
     return 0.35 * (lump - MIDDLE);
 }
+
+// Where a view ray grazes the cloud, it shows the cloud's rim: 1 there, and 0 where it strikes a face.
+fn grazing(uv: vec3f) -> f32 {
+    let into = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
+    return 1.0 - smoothstep(0.25, 0.6, abs(dot(gaze, into)) / max(length(into), 0.01));
+}
+
+// Extinction, 1/m, at a rim. Thin steam dries up first, so a rim is torn where the finest billows stir it, fades over a few
+// tenths of a meter and leaves shreds in the clear air around it.
+fn torn_rim(p: vec3f, s: Steamy, depth: f32, cut: f32, soft: f32, rim: f32) -> f32 {
+    let thick = extinction(p, s, depth, cut, soft) * mix(1.0, smoothstep(0.0, 0.2, depth), rim);
+    if depth <= -SHREDS_REACH || thick >= SHREDS { return thick; }
+    let out = clamp(0.5 - 1.5 * frayed, 0.0, 1.0) + min(depth, 0.0) / SHREDS_REACH;
+    // Neither beside the bucket nor at the fire, and none where there is hardly any steam nearby.
+    let left = smoothstep(3.0, 8.0, length(p - steam.exit)) * (1.0 - scorched(p)) * smoothstep(1.0, 3.0, s.level / DRY) * smoothstep(0.04, 0.12, depth + cut);
+    return max(thick, SHREDS * rim * smoothstep(0.0, 0.6, out) * left);
+}
+// Tuned by judgment to the rims in the photographs of docs/direction/references.
+const TEAR: f32 = 0.6;          // how deep the finest billows tear a rim,
+const SHREDS: f32 = 1.5;        // how much the shreds hide, 1/m,
+const SHREDS_REACH: f32 = 0.14; // and how far out they are found, in shares of fullness
 
 // The steam at one place with every billow.
 struct Look {
@@ -221,7 +255,9 @@ fn detailed(now: vec3f, uv_now: vec3f, blur: f32, clear: f32) -> Look {
     let bulge = bulge(p, uv, eddy);
     let most = steam_at(grid_uv(p + 0.5 * bulge));
     let highest = fullness(p, most) - LOWEST_CUT;
-    if most.level <= DRY || highest < -clear { return Look(0.0, 0.0, min(highest, 0.0) - 0.5); }
+    var rim = 0.0;
+    if FINEST && !plain { rim = grazing(uv); }
+    if most.level <= DRY || highest < -select(clear, max(clear, SHREDS_REACH), rim > 0.0) { return Look(0.0, 0.0, min(highest, 0.0) - 0.5); }
     let n = billow(now, p, uv, most.flow, eddy, blur * 1.6);
     var soft = mix(0.12, 0.25, smoothstep(3.0, 12.0, eddy));
     if FINEST { soft *= 0.5; }
@@ -232,6 +268,10 @@ fn detailed(now: vec3f, uv_now: vec3f, blur: f32, clear: f32) -> Look {
     let b = Steamy(near.share * edge, near.level, near.fill * edge, near.flow);
     let cut = mix(deepest, LOWEST_CUT, n);
     let depth = fullness(p, b) - cut;
+    if rim > 0.0 {
+        let torn = depth - TEAR * rim * abs(frayed);
+        return Look(torn_rim(p, b, torn, cut, soft, rim), n, torn);
+    }
     return Look(extinction(p, b, depth, cut, soft), n, depth);
 }
 
