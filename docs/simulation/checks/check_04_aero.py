@@ -980,7 +980,8 @@ def seat_table(name):
         return list(csv.DictReader(line for line in f if line[0] != "#"))
 
 
-# Light of the gas ahead of the Hayabusa capsule by NASA's simulation [64], figure 9 read by eye: W/(sr nm), lines smoothed into the bands
+# Light of the gas ahead of the Hayabusa capsule by NASA's simulation [64], figure 9 read by eye: W/(sr nm) at the foot of the bands,
+# most lines of single atoms left out. A finer reading of the 58 km curve gives a quarter more light
 HAY_NM = [380, 400, 420, 440, 460, 480, 500, 520, 540, 560, 580, 600, 620, 640, 660, 680, 700, 780]
 HAY_GAS = {  # height in km: speed in km/s (figure 2), values
     74.0: (11.7, [4.0, 1.4, 1.4, .45, .35, .16, .18, .30, .45, .70, .75, .60, .75, 1.0, .75, .40, .55, .30]),
@@ -1010,7 +1011,8 @@ def seen(spectrum):
 
 def gas_light(rho, V, Re):
     """AER-M21: mean luminance of the gas ahead, cd/m2"""
-    return 6.0e5 * (rho / 4e-4) ** 0.64 * (V / 10700.0) ** 8.8 * Re / 0.2
+    L = 6.0e5 * (rho / 4e-4) ** 0.64 * (min(V, 11700.0) / 10700.0) ** 8.8 * Re / 0.2
+    return L * q_rad_earth(rho, V, Re) / q_rad_earth(rho, 11700.0, Re) if V > 11700.0 else L      # beyond the fit it rises as the heating does
 
 
 def entry_light():
@@ -1024,6 +1026,10 @@ def entry_light():
     for nm, h, V, Re, T in (("Hayabusa, 58 km", 58e3, 10700.0, 0.2, 3000), ("Apollo, 58 km", 58e3, 10700.0, r_eff(4.69, 1.96), 3000), ("Mercury, 65 km", 65e3, 7300.0, r_eff(2.03, 0.945), 1900)):
         L = gas_light(earth(h)[0], V, Re)
         info("%s: gas, shield of emissivity 0.9 at %d K, ratio" % (nm, T), "%.2g  %.2g cd/m2  %.1f" % (L, 0.9 * seen(lambda w: planck(T, w))[0], 0.9 * seen(lambda w: planck(T, w))[0] / L))
+    rho = earth(60e3)[0]
+    for V in (9000.0, 10700.0, 12000.0, 14000.0):
+        info("nose of 1 m at 60 km and %.1f km/s: gas, over the radiative heating" % (V / 1e3), "%.2g cd/m2  %.1f cd/W" % (gas_light(rho, V, 1.0), gas_light(rho, V, 1.0) / q_rad_earth(rho, V, 1.0)))
+    info("Shuttle over Texas in 1984 [65], 240 m2, R_e 1 m, 4.9 km/s at 60 km, seen from 190 km: magnitude", "%.1f" % (-13.98 - 2.5 * math.log10(gas_light(rho, 4900.0, 1.0) * 240 / 190e3 ** 2)))
     cd = body(sphere_cone(0.202, 0.202, 45.0), 0, newton(1.90))[2]
     o = fly(EARTH, -30.0, 131.0, 11700.0, -12.3, 100.0, 16.27, area(0.404), blunt_cd(cd), rn=0.202, h0=200e3, relative=True, stop=lambda I: 2 - I["M"])
     rec = o["rec"]
@@ -1039,7 +1045,7 @@ def entry_light():
     for h, d, turn, meas in ((58.0, 239.9e3, 28.6, 5.4e-10), (51.0, 199.1e3, 34.7, 1.03e-9)):
         t = min(rec, key=lambda r: abs(r[1] - h * 1e3))[0]
         T = [ablate(PICA_LIKE, 0.03, hist(s, t), dt=0.1)["T"][0] for s in ((1.0, 1.0), (0.65, 0.5))]     # nose and cone, half of the light each
-        E = 0.9 * area(0.404) * math.cos(RAD(turn)) * 0.5 * sum(planck(x, 600) for x in T) / d ** 2
+        E = 0.75 * 0.9 * area(0.404) * math.cos(RAD(turn)) * 0.5 * sum(planck(x, 600) for x in T) / d ** 2     # the air between lets 0.75 through at 600 nm (figure 11)
         info("Hayabusa at %.0f km, shield like PICA: nose, cone; at 600 nm at the aircraft; over measured" % h, "%.0f %.0f K  %.2g W/m2/nm  %.1f" % (*T, E, E / meas))
 
 

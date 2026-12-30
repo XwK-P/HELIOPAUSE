@@ -91,7 +91,7 @@ The engine's sound is synthesized from the engine (technical design 06). The nig
 
 | Sound | Character | Driven by |
 |---|---|---|
-| Engines | A rumble and a vibration, lower and duller than the roar outside. Rough running is felt at once | The roar through the wall while there is air outside, and the engine through the structure always (simulation STR-M11). Chug and thrust |
+| Engines | A rumble and a vibration, lower and duller than the roar outside. Rough running is felt at once | The roar through the wall while there is air outside, until the vehicle is faster than sound, and the engine through the structure always (simulation STR-M11). Chug and thrust |
 | Air over the skin | A rising roar with a rattle through the speed of sound, fading as the air thins. It turns shriller as the vehicle gets faster. What stands ahead of the cabin makes it louder: behind an escape tower the sound pressure is two to four times as high from Mach 1.6 on, which is 6 to 12 dB | Dynamic pressure, Mach number and what stands ahead of the cabin (STR-M11) |
 | Staging and separation | One sharp bang through the structure and a change in everything that follows | Separation events |
 | Thrusters | Knocks, each one a real pulse. A busy autopilot can be heard working | Actuator commands |

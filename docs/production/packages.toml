@@ -2110,7 +2110,7 @@ early = "allowed"
 what = "The upper air, long entries, side heating, burn-through and the radio blackout."
 needs = ["orbit/interfaces", "orbit/inputs", "seat/air", "seat/entry", "orbit/physics-tests"]
 owns = ["crates/sim-atmosphere", "crates/sim-atmosphere-entry"]
-models = ["AER-M2", "AER-M13", "AER-M15", "AER-M16", "AER-M18"]
+models = ["AER-M2", "AER-M13", "AER-M15", "AER-M16", "AER-M18", "AER-M21"]
 extends = ["AER-M7", "AER-M9", "AER-M11", "AER-M17", "AER-M19"]
 
 [[package]]

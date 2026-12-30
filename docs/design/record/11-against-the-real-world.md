@@ -35,7 +35,7 @@ GDD 10.6 says that the game is checked against real missions, and that a player 
 
 (The figures are those of the design script today, case SUB-V3. The page has whatever the program's own run gives when it is built.)
 
-1. **Each row has** the quantity, the published value, the program's own value, how far apart, how much is allowed, and one word if there is one: **missed**, or **set** for a row where a number was chosen with the answer in view. Nothing marks a row that is inside. Where the published value is a rating, so the figure a machine was sold by, "rated" stands beside it. There is no tick, no green and no count of good rows.
+1. **Each row has** the quantity, the published value, the program's own value, how far apart, how much is allowed, and one word if there is one: **missed**, or **set** for a row where a number was chosen with the answer in view. Nothing marks a row that is inside. Where the published value is a rating, a mass or a size that its maker, its operator or a handbook gives for the machine, "rated" stands beside it, because nobody says how it was measured. There is no tick, no green and no count of good rows.
 2. **A row that was set isn't evidence,** and the flight's text says what was set. A flight in which only set rows are inside says so.
 3. **Sources are plain citations:** author, title, year, number of the report. A link where it is public. No picture, no badge, and no living person but as the author of a source (GDD 9.7).
 4. **The order.** Rows that were missed come first, the worst on top. The others follow in the order of the flight. Among flights the year counts. A real flight that was flown in two ways, once with the published cutoff and once with one that was set, has a table for each.
@@ -45,7 +45,7 @@ GDD 10.6 says that the game is checked against real missions, and that a player 
 
 ## 11.3 How it is made
 
-- **A generated file.** The build writes `validation` from [validation-cases.csv](../../simulation/reference/validation-cases.csv) (what, expected, tolerance, unit, source, document) and from the results that the conformance run wrote for the very commit that is released, `out/conformance/results.json` (value, state, error). So it is made after that run, and no check of that run reads the finished page.
+- **A generated file.** The build writes `validation` from [validation-cases.csv](../../simulation/reference/validation-cases.csv) (what, expected, tolerance, unit, source, document, flight, what it is compared with, status) and from the results that the conformance run wrote for the very commit that is released, `out/conformance/results.json` (value, state, error). So it is made after that run, and no check of that run reads the finished page.
 - **It lies beside the data packs and in none of them.** A pack that got it would have another hash than the one that was tested, and a campaign would take it over with the pack.
 - **In a developer's build,** where nothing was run, the page says so and has no tables: "Nothing was checked for this build."
 - **A value that a design script found** is never used. It is evidence for the equations and not for the game (simulation document 13).

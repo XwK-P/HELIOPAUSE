@@ -1231,7 +1231,7 @@ The upper air, long entries, side heating, burn-through and the radio blackout.
 - builder, physics, size L, may start before [judge/handover](#judgehandover) if Puyang allows working ahead
 - Starts after: [orbit/interfaces](#orbitinterfaces), [orbit/inputs](#orbitinputs), [seat/air](#seatair), [seat/entry](#seatentry), [orbit/physics-tests](#orbitphysics-tests)
 - Owns: `crates/sim-atmosphere`, `crates/sim-atmosphere-entry`
-- Builds models: AER-M2, AER-M13, AER-M15, AER-M16, AER-M18
+- Builds models: AER-M2, AER-M13, AER-M15, AER-M16, AER-M18, AER-M21
 - Makes bigger: AER-M7, AER-M9, AER-M11, AER-M17, AER-M19
 
 <a id="orbitguidance"></a>**Point, track and talk** (`orbit/guidance`)
