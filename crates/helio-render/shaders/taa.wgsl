@@ -23,11 +23,14 @@ fn squeeze(color: vec3f) -> vec3f {
 }
 fn release(c: vec3f) -> vec3f { return c * SQUEEZE_FROM / max(1.0 - max(c.r, max(c.g, c.b)), 1e-3); }
 
-// Where this pixel's content was in the last frame. What was drawn this time is shifted by the jitter.
-fn previous_uv(uv: vec2f, depth: f32) -> vec2f {
-    let clip = vec4f(vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0) + frame.jitter, max(depth, 1e-7), 1.0);
-    let w = frame.inv_view_proj * clip;
-    let q = frame.prev_view_proj * vec4f(w.xyz / w.w, 1.0);
+// The place that the picture shows at `uv`, as a homogeneous point. What was drawn this time is shifted by the jitter.
+fn seen_at(uv: vec2f, depth: f32) -> vec4f {
+    return frame.inv_view_proj * vec4f(vec2f(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0) + frame.jitter, max(depth, 1e-7), 1.0);
+}
+
+// Where the last frame showed that place.
+fn previous_uv(there: vec4f) -> vec2f {
+    let q = frame.prev_view_proj * vec4f(there.xyz / there.w, 1.0);
     return vec2f(q.x / q.w, -q.y / q.w) * 0.5 + 0.5;
 }
 
@@ -73,14 +76,27 @@ fn steam_nearby(uv: vec2f) -> Steam {
     return Steam(most, 0.25 * sum);
 }
 
+// Whether a look along `dir` that ends `far` away passes through the free jet or right beside it.
+fn passes_the_jet(dir: vec3f, far: f32) -> bool {
+    let t = dot(frame.nozzle.xz - frame.camera.xz, dir.xz) / max(dot(dir.xz, dir.xz), 1e-6);
+    let p = frame.camera + dir * t;
+    let below = frame.nozzle.y - p.y;
+    let within = below > 0.0 && p.y > frame.impact.y - 0.6 && distance(p.xz, frame.nozzle.xz) < 1.5 * frame.nozzle_radius + 0.145 * below;
+    return frame.engine_level > 0.0 && t > 0.0 && t < far && within;
+}
+
 // What nine looks around a pixel find in the newest frame.
 struct Around { sum: vec3f, squares: vec3f }
 
-fn look(around: ptr<function, Around>, at: vec2i) -> vec3f {
-    let c = to_ycocg(squeeze(textureLoad(lit, clamp(at, vec2i(0), vec2i(frame.size) - 1), 0).rgb));
+// The color, and how much of the light behind the steam gets through.
+fn look(at: vec2i) -> vec4f {
+    let c = textureLoad(lit, at, 0);
+    return vec4f(to_ycocg(squeeze(c.rgb)), c.a);
+}
+
+fn add(around: ptr<function, Around>, c: vec3f) {
     (*around).sum += c;
     (*around).squares += c * c;
-    return c;
 }
 
 const STILL_RANGE: f32 = 3.0;     // standard deviations
@@ -88,44 +104,79 @@ const STILL_TRUST: f32 = 0.75;
 // Pixels from one look around a pixel of the cloud to the next. With the pixels per ray, 2 or 4, each pixel of a ray's
 // block would find another answer, and the blocks would show. Tuned by judgment.
 const APART: i32 = 3;
+const FIRE: f32 = 0.15;           // no steam is as bright as this, and all of the jet but its rim is. Tuned by judgment
+const RIM_BLEND: f32 = 0.7;       // share of the newest frame at the fire's edge. Tuned by judgment
+const CLEARANCE: f32 = 2.0;       // m; what the cloud's surface comes nearer to may be hidden any moment. Tuned by judgment
 const STIRRED_BLEND: f32 = 0.6;   // share of the newest frame while the light jumps
+
+const NEXT = vec3f(-1.0, 0.0, 1.0);
 
 @fragment
 fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let pixel = vec2i(in.position.xy);
+    let last = vec2i(frame.size) - 1;
+    // Undoes this frame's sub-pixel shift, so that a still picture stays put.
+    let shift = vec2f(frame.jitter.x, -frame.jitter.y) * 0.5 * frame.size;
+    let across = exp(-2.2 * (NEXT - shift.x) * (NEXT - shift.x));
+    let down = exp(-2.2 * (NEXT - shift.y) * (NEXT - shift.y));
     var around = Around();
-    var weight = 0.0;
     var closest = 0.0;
+    var brightest = 0.0;
+    var darkest = 1.0;
     var now = vec3f(0.0);
+    var hidden = 0.0;
     for (var k = 0; k < 9; k++) {
-        let o = vec2i(k % 3, k / 3) - 1;
-        let c = look(&around, pixel + o);
-        // Undo this frame's sub-pixel shift, so that a still picture stays put.
-        let d = vec2f(o) - vec2f(frame.jitter.x, -frame.jitter.y) * 0.5 * frame.size;
-        let w = exp(-2.2 * dot(d, d));
+        let q = clamp(pixel + vec2i(k % 3, k / 3) - 1, vec2i(0), last);
+        let seen = look(q);
+        let c = seen.rgb;
+        add(&around, c);
+        let w = across[k % 3] * down[k / 3];
         now += c * w;
-        weight += w;
-        closest = max(closest, textureLoad(scene_depth, clamp(pixel + o, vec2i(0), vec2i(frame.size) - 1), 0));
+        hidden += seen.a * w;
+        brightest = max(brightest, c.x);
+        darkest = min(darkest, c.x);
+        closest = max(closest, textureLoad(scene_depth, q, 0));
     }
-    now /= weight;
-    var before = previous_uv(in.uv, closest);
+    let weight = 1.0 / (dot(across, vec3f(1.0)) * dot(down, vec3f(1.0)));
+    now *= weight;
+    hidden = 1.0 - hidden * weight;
+    let there = seen_at(in.uv, closest);
+    var before = previous_uv(there);
     let nearby = steam_nearby(in.uv);
     let steam = nearby.moved;
-    // A wire in front of the cloud stays where it is while the cloud drifts by behind it.
-    let in_front = closest > 0.0 && length(world_from_depth(in.uv, closest) - frame.camera) * steam.z < steam.w;
-    let cloudy = steam.z > 0.5 && !in_front;
+    // A wire in front of the cloud stays where it is while the cloud drifts by behind it, and so does the fire's edge.
+    var solid = 1e9;
+    if closest > 0.0 { solid = distance(there.xyz / there.w, frame.camera); }
+    let clearance = steam.w / max(steam.z, 1e-3) - solid;
+    let in_front = clearance > 0.0;
+    // The fire's own edge moves by pixels from picture to picture, is smooth by itself, and nobody knows where it was.
+    let rim = select(0.0, smoothstep(0.05, 0.4, 1.0 - darkest / brightest), brightest > 0.3 * FIRE && passes_the_jet(view_ray(in.uv), solid));
+    let cloudy = steam.z > 0.5 && !in_front && brightest < FIRE && rim < 1.0;
     if cloudy { before = in.uv + steam.xy / steam.z; }
     // Where one ray through the steam covers several pixels, those beside a pixel show no more than it does itself. What
     // the cloud looks like around there takes a wider look, or each picture's few rays would stand alone as grain.
     let coarse = cloudy && f32(textureDimensions(steam_moved).x) < 0.75 * frame.size.x;
+    var looks = 9.0;
+    var cloud_there = now;
     if coarse {
-        for (var k = 0; k < 9; k++) { look(&around, pixel + (vec2i(k % 3, k / 3) - 1) * APART); }
+        var sum = now;
+        var count = 1.0;
+        for (var k = 0; k < 9; k++) {
+            let seen = look(clamp(pixel + (vec2i(k % 3, k / 3) - 1) * APART, vec2i(0), last));
+            let c = seen.rgb;
+            // Neither the fire nor what stands before the cloud belongs to it.
+            if c.x > FIRE || 1.0 - seen.a < 0.7 * hidden { continue; }
+            add(&around, c);
+            sum += c;
+            count += 1.0;
+        }
+        looks += count - 1.0;
+        cloud_there = sum / count;
     }
-    let looks = select(9.0, 18.0, coarse);
     let mean = around.sum / looks;
     let spread = sqrt(max(around.squares / looks - mean * mean, vec3f(0.0)));
     let known = frame.prev_exposure > 0.0 && all(before > vec2f(0.0)) && all(before < vec2f(1.0));
-    if !known { return vec4f(release(from_ycocg(now)), steam.z); }
+    if !known { return vec4f(release(from_ycocg(now)), nearby.share); }
     // Where the light jumps with the fire's, the last pictures are brought nearer to the new light and count for less,
     // or a dark ring of the old one would stay around everything that stands before the sky.
     let last_seen = history_at(before) * (frame.exposure / frame.prev_exposure);
@@ -138,18 +189,29 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let moved = length((before - in.uv) * frame.size);
     let moving = clamp(moved * 4.0, 0.0, 1.0);
     // Where a cloud's edge has come or gone since, the last frames show something else.
-    let was = textureSampleLevel(history, linear_clamp, before, 0.0).a;
-    let changed = smoothstep(0.15, 0.6, abs(was - nearby.share));
-    let cloud = max(nearby.share, was * 0.75);
+    let covered = textureGather(3, history, linear_clamp, before);
+    let was = dot(covered, vec4f(0.25));
+    var changed = smoothstep(0.15, 0.6, abs(was - nearby.share));
+    var cloud = max(nearby.share, was * 0.75);
+    var solid_there = closest > 0.0;
+    if cloudy && !solid_there { solid_there = any(textureGather(scene_depth, nearest_clamp, before) > vec4f(0.0)); }
+    if solid_there {
+        // A fast cloud would drag the color of a post along with it, so there it has to be told pixel by pixel.
+        let bared = hidden - min(min(covered.x, covered.y), min(covered.z, covered.w));
+        changed = select(smoothstep(0.15, 0.6, abs(was - hidden)), smoothstep(0.05, 0.3, bared), cloudy);
+        cloud = mix(mix(was, hidden, 0.4), hidden, changed);
+    }
     // Pull the old color toward the range its neighborhood shows now. Where nothing moves the range is wider and
     // the pull is slower: a wire or a bulb smaller than a pixel is missed by some frames, and would blink. Steam has
     // nothing so small.
     let offset = (old - mean) / max(spread * mix(STILL_RANGE, 1.6, moving), vec3f(2e-4 / SQUEEZE_FROM));
     let far = max(1.0, max(abs(offset.x), max(abs(offset.y), abs(offset.z))));
-    let trust = STILL_TRUST * (1.0 - moving) * select(1.0 - smoothstep(0.0, 0.1, cloud), 1.0, in_front) * (1.0 - max(jump, stirred));
+    let trust = STILL_TRUST * (1.0 - moving) * select(1.0 - smoothstep(0.0, 0.1, cloud), smoothstep(0.0, CLEARANCE, clearance), in_front) * (1.0 - max(jump, stirred));
     let kept = mix(mean + (old - mean) / far, old, trust);
+    // Steam that comes out from behind the fire has left the fire's light there.
+    let lost = max(changed, select(0.0, smoothstep(1.3, 2.0, old.x / max(cloud_there.x, 1e-6)), cloudy && old.x > 0.3 * FIRE));
     // There a pixel of the new frame alone is one of the few rays, and what lies around it tells more.
-    if coarse { now = mix(now, mean, changed); }
-    let blend = mix(max(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), max(0.8 * jump, STIRRED_BLEND * stirred)), 1.0, changed);
+    now = mix(now, cloud_there, lost);
+    let blend = mix(max(mix(0.07, 0.16, clamp(moved * 0.25, 0.0, 1.0)), max(0.8 * jump, max(STIRRED_BLEND * stirred, RIM_BLEND * rim))), 1.0, lost);
     return vec4f(max(release(from_ycocg(mix(kept, now, blend))), vec3f(0.0)), cloud);
 }

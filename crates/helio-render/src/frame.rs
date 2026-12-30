@@ -54,6 +54,8 @@ pub struct FrameUniform {
     pub inv_view_proj: Mat4,
     pub prev_view_proj: Mat4,
     pub view_proj_steady: Mat4,
+    /// `view_proj_steady` of the picture that the reflection on wet ground was drawn for.
+    pub reflected_from: Mat4,
     pub camera: Vec3,
     pub time: f32,
     pub size: Vec2,
@@ -94,9 +96,20 @@ pub struct FrameUniform {
     pub ray_corner: Vec2,
     /// 1 if this picture follows as many as its quality has, 0 if one in four.
     pub every_ray: u32,
-    pub ray_spare: u32,
+    /// What the light of the reflection is multiplied by: the exposure over the one it was drawn with.
+    pub reflected: f32,
+    /// The same for the light inside the steam.
+    pub steam_lit: f32,
+    /// Light of the fire and the lamps over what it was when the light inside the steam was last worked out.
+    pub steam_kindled: f32,
+    /// 1 with reduced flash on, else 0.
+    pub calmed: f32,
+    pub spare: f32,
     /// Color of the glow of the nozzle's hot lip, and its strength in cd/m².
     pub lip_glow: Vec4,
+    /// The middle of all the fire's light, and that light, candela.
+    pub fire_middle: Vec4,
+    pub fire_light: Vec4,
     pub emitters: [EmitterUniform; MAX_EMITTERS],
     pub lamps: [LampUniform; MAX_LAMPS],
 }

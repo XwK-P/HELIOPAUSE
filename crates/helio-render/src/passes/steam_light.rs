@@ -33,6 +33,8 @@ pub struct SteamLight {
     /// The step of the cloud that was thickened last, and the one whose shadows are known.
     thickened: f32,
     shaded: f32,
+    /// Whether a fire burned when they were.
+    burning: bool,
     /// Scattered light, times exposure.
     pub glow: TextureView,
     /// Light straight from its source, times exposure.
@@ -100,39 +102,46 @@ impl SteamLight {
             shared,
             thickened: -1.0,
             shaded: -1.0,
+            burning: false,
             glow,
             direct,
             toward,
         }
     }
 
-    /// Lights the cloud as it is now. Runs once per picture, before anything asks for its light.
-    pub fn run(&mut self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform) {
+    /// Lights the cloud as it is now, before anything asks for its light: how it hides the fire after every step, and how
+    /// the light spreads in it when that has to be worked out `anew`.
+    pub fn run(&mut self, gpu: &Gpu, work: &mut Work, frame: &BindGroup, steam: &mut Steam, lights: &FrameUniform, anew: bool) {
         steam.state.clusters = clusters(lights);
         gpu.queue.write_buffer(&steam.fields.uniform, 0, bytemuck::bytes_of(&steam.state));
-        let mut pass = work.compute("steam light");
-        pass.set_bind_group(0, frame, &[]);
-        pass.set_bind_group(1, &self.shared, &[]);
-        let mut run = |task: &Task| dispatch(&mut pass, &task.pipeline, &[(2, &task.group)], task.size);
+        let mut due: Vec<&Task> = vec![];
         let before = self.thickened;
         if steam.state.tick != before {
-            run(&self.thicken);
+            due.push(&self.thicken);
             self.thickened = steam.state.tick;
         }
         // The cloud's shadows change slowly. They wait for the picture after a step, which has less to do. After a cut
-        // they can't wait.
-        if self.shaded != before || lights.prev_exposure <= 0.0 {
-            run(&self.shade);
-            self.shaded = before;
+        // they can't wait, nor when a fire begins, which had none before.
+        let burning = lights.emitter_count > 0;
+        if self.shaded != before || lights.prev_exposure <= 0.0 || burning && !self.burning {
+            due.push(&self.shade);
+            (self.shaded, self.burning) = (before, burning);
         }
-        run(&self.shine);
-        run(&self.settle);
-        for _ in 0..steam.quality.light_sweeps {
-            run(&self.scatter_red);
-            run(&self.scatter_black);
+        if anew {
+            due.extend([&self.shine, &self.settle]);
+            due.extend((0..steam.quality.light_sweeps).flat_map(|_| [&self.scatter_red, &self.scatter_black]));
+            due.push(&self.resolve);
+            due.extend(&self.shrink);
         }
-        run(&self.resolve);
-        self.shrink.iter().for_each(run);
+        if due.is_empty() {
+            return;
+        }
+        let mut pass = work.compute("steam light");
+        pass.set_bind_group(0, frame, &[]);
+        pass.set_bind_group(1, &self.shared, &[]);
+        for task in due {
+            dispatch(&mut pass, &task.pipeline, &[(2, &task.group)], task.size);
+        }
     }
 }
 
