@@ -45,8 +45,8 @@ In a session with players the game writes the facts of 2.3 to a file as they hap
 - **One line for each fact,** as JSON, in the order in which they happened:
 
 ```json
-{"t": 11.42, "date": "1951-01-01T21:00:11", "fact": "went", "with": {"place": "console"}, "step": "step-in", "term": "Console"}
-{"t": 196.03, "date": "1951-01-01T21:03:16", "fact": "go", "with": {"quantity": "runs-at", "value": 15.2, "plan": 16.0, "unit": "bar", "moved": true}, "step": "commit", "term": "Commit"}
+{"t": 11.42, "date": "1951-01-01T00:22:11", "fact": "went", "with": {"place": "console"}, "step": "step-in", "term": "Console"}
+{"t": 196.03, "date": "1951-01-01T00:25:16", "fact": "go", "with": {"quantity": "runs-at", "value": 15.2, "plan": 16.0, "unit": "bar", "moved": true}, "step": "commit", "term": "Commit"}
 ```
 
 | Field | Holds |

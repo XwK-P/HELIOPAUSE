@@ -180,7 +180,7 @@ A vehicle has one Margin Sheet (1.6): the lines of its parts, and these of `vehi
 
 ## 7.7 What keeps a vehicle from standing on the pad
 
-As on the stand (5.1), each part can be built, with one exception in the table. What is refused is the Commit that puts the vehicle together.
+As on the stand (5.1), each part can be built, with one exception in the table and one below it. What is refused is the Commit that puts the vehicle together.
 
 | Reason | When | What the Bench says |
 |---|---|---|
@@ -193,6 +193,8 @@ As on the stand (5.1), each part can be built, with one exception in the table. 
 | `no-mount` | A section has fewer mounts than engines | This section has {mounts} mounts for {engines} engines. |
 | `loose-part` | A part hangs on nothing | The {part} isn't joined to anything. |
 | `too-heavy`, `too-tall`, `too-wide` | The pad takes less. The first one takes 35 t, 20 m, and a hull 2.5 m across without its fins (F). The Sites document has the last word | This pad takes {limit}. |
+
+**A part has to fit into a bay.** In a campaign, from release 1 on, a part can't be ordered while no bay takes it, open or being built (SIT 5.4): "This {part} is {length} m long and {width} m across. Our bays take 20 by 2.5 m and 45 by 4 m." The sentence names every bay. What is compared is the length of the part and its greatest width, without fins. The draft and its figures stay as they are, and outside a campaign nothing is refused.
 
 **Room.** A box needs this much, in m³ (F): a guidance unit its mass over 500 kg/m³, a parachute pack its mass over 450, an instrument its mass over 400, a power unit its battery over 1,000, jets their tank. Water comes off the room before anything else. So do the electronics boxes of a bus, and radio and control box stand in those (9.3). Generators sit outside. A capsule with a cabin leaves 54% of its volume as room.
 

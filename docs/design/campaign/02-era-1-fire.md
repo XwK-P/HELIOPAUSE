@@ -238,17 +238,17 @@ The game design document lists the Sites of release 1: the test stand, the assem
 | Site | From | Why then | It grows by |
 |---|---|---|---|
 | Test stand | The first day | The first five minutes | Thrust rating, run time, the propellants it can store, a second position |
-| Assembly building | The first day | Serial numbers are built here | Bays and height |
+| Assembly building | The first day | Serial numbers are built here | Bays and height, and from rung 10 on a building in which pilots train ([design of Sites, 8.8](../sites/08-the-sites-of-era-1.md#88-for-the-crew)) |
 | Pad and range | The first day, as a small pad for sounding rockets | The first flight | An orbital pad for rung 7, crew access for rung 13, storage for liquid hydrogen if the player wants it, a second pad |
 | Range tracking station | The first day | Telemetry to the horizon | Radar, receivers |
 | Downrange tracking stations | Rung 6, after a signal is lost over the horizon | A satellite at 400 km is over one station for at most 6.2 minutes (SIM 05) | Number, antenna size, receivers |
-| Recovery ship | Rung 6 | An entry misses by tens of kilometers, and the sea is large | Search range, what it can lift |
+| Recovery ship | Rung 6 | An entry misses by tens of kilometers, and the sea is large | What it can lift, and a second ship |
 | Deep-space station | Rung 11 | The Moon and beyond | Antenna size, a radar transmitter for rung 15, receiver noise, and how narrowly it can track a carrier |
 
 - **Each tracking station is a Site,** and a relay satellite is the other way to get coverage (CAM 2.8).
 - **One pad sets the pace of an early agency.** In the simulation team's figures a pad of this period needs 28 days from one launch to the next, a scrub after loading closes it for 2 more, and a loaded rocket with bare oxygen tanks may be held for 2 hours at most (SIM 11). The pad and not the propellant limits such a site to about one launch a month. The reference path launches about twice a year in Era I (ours, `checks/check_flight_budget.py`), so one pad carries it. A second pad is the first Site expansion that buys flight rate, and a player who wants it has met the reason on the Manifest.
 - **The big antenna.** The reference Long Shot needs a ground antenna of 64 to 70 m, a receiver at 20 K and a carrier loop of 0.2 Hz by its crossing year, and not before. A loop that narrow works only while the station also sends to the probe (GDD 6.10; SIM `missions/escape-probe.md`, section 6). All of it must be buildable with only release 1 installed (GDD 11.2). Nobody knows the crossing year to better than decades (CAM 2.9), but the probe's distance on any date is known to the kilometer, and each antenna holds the carrier out to a distance the link budget gives. So the Manifest shows the build's finishing date, with its band, beside the date on which the probe passes out of the present antenna's reach, and the planner's crossing band lies over both. A player who builds late is betting that the boundary is far. That one comparison is the tension of the middle decades, and it needs no new screen.
-- **No date gates any Site work.** The simulation documents give the years in which real antennas and receivers came into service (SIM 05, GNC-M16). In a campaign those years belong to the Almanac. What a station can be given must depend on workforce time and on what the Record holds, never on the calendar (GDD 6.8). Document 06 asks the simulation team and the Sites document to confirm this.
+- **No date gates any Site work.** The simulation documents give the years in which real antennas and receivers came into service (SIM 05, GNC-M16). In a campaign those years belong to the Almanac. What a station can be given hangs on workforce time, never on the calendar (GDD 6.8). The design of Sites has it so ([8.1](../sites/08-the-sites-of-era-1.md#81-founding-changing-closing)), and document 06 asks the simulation team to confirm it.
 
 ### Launch sites
 
