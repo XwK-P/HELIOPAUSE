@@ -417,11 +417,11 @@ engine_thrust   = "93800 N"
 
 **A Site file** gives a position, and for each fixed work its type, its places and its values. The type is a file of its own with a schema such as `work.test-stand/1`. It is written like a family, with `[parameters]`, a shape, points to attach to and channels, but without subsystems and work. Beside the works stand the stores, the crews and the jobs.
 
-- **A job** names its crew, the job it follows (`after`), its hours and its shortest time. `hours` is what the Site itself adds. Hours and shortest time are 0 if left out. `after = "firing"` follows the firing, and a job without `after` follows nothing. A crew does one job at a time, in the order in which they were booked, and finishes what it has begun. When a job ends, everything that its end books is in the queue before the crew takes the next one. A job that names in `after` one of the same firing goes in right behind that one, before all that the crew hasn't begun. So `repair` stands before a count that was already waiting, and before `refit`.
+- **A job** names its crew, the job it follows (`after`), its hours and its shortest time. `hours` is what the Site itself adds. Hours and shortest time are 0 if left out. `after = "firing"` follows the firing. `after = "liftoff"` follows the liftoff from a pad and not the end of the flight, so the pad isn't closed for as long as its last vehicle is under way. After a no go or a shutdown on the pad it follows the end of the test. A job without `after` follows nothing. A crew does one job at a time, in the order in which they were booked, and finishes what it has begun. When a job ends, everything that its end books is in the queue before the crew takes the next one. A job that names in `after` one of the same firing goes in right behind that one, before all that the crew hasn't begun. So `repair` stands before a count that was already waiting, and before `refit`.
 - **Some jobs wait for an order.** The player gives `teardown` and `overhaul` to one unit that no count is waiting for. They have no `after`. The Site says which crew does them and in what shortest time, and the unit how many hours they take (7.1). `refit` follows every firing on a stand. After a flight nothing books it until the player orders it, because many a unit never flies again.
 - **A store** has `holds`, what it has when full, and `refilled`, the time in which an empty one fills up, at a steady rate that begins as soon as something is taken.
 - **A crew** is a number of people and the hours of each in a day.
-- **What depends on the article** that stands on a work can't be in the file of its type, because a file names nothing of another. The schema holds it. In `work.test-stand/1` that is one rule: the settings `oxygen_load` and `alcohol_load` end at the `capacity` of the tank that they fill, rounded down to a whole step, and they start there when that tank is mounted. The file gives the range that no tank exceeds ([design of Articles, 5.3](../design/articles/05-a-firing.md)).
+- **What depends on the article** that stands on a work can't be in the file of its type, because a file names nothing of another. The schema holds it. In `work.test-stand/1` that is one rule: the settings `oxygen_load` and `alcohol_load` end at the `capacity` of the tank that they fill, rounded down to a whole step, and they start there when that tank is mounted. The file gives the range that no tank exceeds ([design of Articles, 5.3](../design/articles/05-a-firing.md)). In `work.launch-pad/1`, the schema of a pad, it is another: `make_safe` has the hours of the vehicle's parts only while the vehicle stands there with full tanks, and not after it has left ([design of Sites, 3.2](../design/sites/03-the-pad.md)).
 
 ```toml
 schema = "site/1"
@@ -429,9 +429,9 @@ id     = "base.stand"
 
 [position]
 body      = "base.earth"
-latitude  = "30 deg"
-longitude = "-90 deg"
-height    = "0 m"
+latitude  = "28.47 deg"
+longitude = "-80.58 deg"
+height    = "3 m"
 
 [works.stand]
 type   = "base.test-stand"
@@ -493,7 +493,7 @@ fn design(content: &Content, values: &Values, firing: Option<&Firing>, known: &K
 3. "Adopt new content" is an explicit one-way step at load. It lists the changes and is logged as a Command, so replays stay valid. Built units keep their block.
 4. The Bench inside a campaign reads that campaign's content. Live reload of an edited file applies only to a Bench session outside a campaign. A developer switch forks the World with new static data, marked not replayable.
 
-The base game is `packs/base`, loaded by the same code as a mod: a folder with `pack.toml` (id, version, dependencies, license) and files of these kinds. What mods may script is in 05.
+The base game is `packs/base`, loaded by the same code as a mod: a folder with `pack.toml` (id, version, dependencies, license) and files of these kinds. What mods may script is in 05. The page that compares the simulation with real flights ([Record](../design/record/11-against-the-real-world.md), 11) is made after the last conformance run of a release, so its file lies beside the packs and belongs to none: the hash that was tested stays the hash that ships.
 
 ## 8. Audio, and what presentation reads
 

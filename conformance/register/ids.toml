@@ -612,7 +612,7 @@ PAC-43 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "20cf
 PAC-44 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "2c5aa1d8" }
 PAC-45 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "26eea789" }
 PAC-46 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "3c15a089" }
-PAC-47 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "f4b2c39d" }
+PAC-47 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "bff2232e" }
 PAC-48 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "7650cb16" }
 PAC-49 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "396ab90e" }
 PAC-50 = { in = "docs/design/procedures/13-plans-and-the-list.md", words = "80e148d7" }
@@ -641,14 +641,14 @@ PRC-02 = { in = "docs/tech/05-procedures-and-mods.md", words = "292d8eda" }
 PRC-03 = { in = "docs/tech/05-procedures-and-mods.md", words = "7b580aa5" }
 PRC-04 = { in = "docs/tech/05-procedures-and-mods.md", words = "e06282a1" }
 PRC-05 = { in = "docs/tech/05-procedures-and-mods.md", words = "5d3c3492" }
-PRC-06 = { in = "docs/tech/05-procedures-and-mods.md", words = "d8d37911" }
-PRC-07 = { in = "docs/tech/05-procedures-and-mods.md", words = "2b4625d2" }
+PRC-06 = { in = "docs/tech/05-procedures-and-mods.md", words = "44f6a7e6" }
+PRC-07 = { in = "docs/tech/05-procedures-and-mods.md", words = "cbd40c8f" }
 PRC-08 = { in = "docs/tech/05-procedures-and-mods.md", words = "1b930a1c" }
 PRC-09 = { in = "docs/tech/05-procedures-and-mods.md", words = "72d1f1b1" }
-PRC-10 = { in = "docs/tech/05-procedures-and-mods.md", words = "3aa641a8" }
+PRC-10 = { in = "docs/tech/05-procedures-and-mods.md", words = "ade83624" }
 PRC-11 = { in = "docs/tech/05-procedures-and-mods.md", words = "d9a7cdb9" }
 PRC-12 = { in = "docs/tech/05-procedures-and-mods.md", words = "86d954a1" }
-PRC-13 = { in = "docs/tech/05-procedures-and-mods.md", words = "411bf53c" }
+PRC-13 = { in = "docs/tech/05-procedures-and-mods.md", words = "a59b3d13" }
 PRC-14 = { in = "docs/tech/05-procedures-and-mods.md", words = "6b9e79e9" }
 PRC-15 = { in = "docs/tech/05-procedures-and-mods.md", words = "648b240e" }
 PRC-16 = { in = "docs/tech/05-procedures-and-mods.md", words = "7b1382b4" }
