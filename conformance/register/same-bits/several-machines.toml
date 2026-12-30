@@ -83,7 +83,7 @@ within   = 0
 unit     = ""
 source   = "docs/tech/07, section 3"
 venue    = "component test"
-state    = "target"
+state    = "passing"
 note     = "The merge job refuses a change that alters a recorded result without saying so. What it records then goes into a protected file unread, so names and hashes that are none, a flight in two pieces, and a new flight from a change that can't have one are refused too."
 
 [[check]]
