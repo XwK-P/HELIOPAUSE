@@ -170,7 +170,7 @@ An alert says that something needs the player (GDD 5.14). Until the Watch Bill c
 | A test has ended | `test-ended`, or the loss, if there was one | After a loss it holds (REC 1.2) |
 | The run gave up and the text has no ending (technical design 05, section 7) | It ends. Every control stays where it is | Back to 1x |
 | The inspection found something that concerns a test that is being got ready (3.4), or ended that test (4.4) | The job is done | Back to 1x, and stopped if it ran at more than 10x |
-| The stand is free again and no test waits for it, a unit is finished, the inspection found something else | The job is done | Stopped, if Run Ahead was on. Otherwise none |
+| The stand is free again and no test waits for it, a unit is finished that no open entry of the Manifest has, the inspection found something else | The job is done | Stopped, if Run Ahead was on. Otherwise none |
 | A vehicle is ready on its pad, from the Seat on | The last job before the count is done | Stopped, if Run Ahead was on. Otherwise none |
 
 - **At the place where it happens** the instruments speak, and the frame shows no line for it. Elsewhere it is a line with "Go there" (interface direction, 6.1).

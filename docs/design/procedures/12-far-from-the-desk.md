@@ -210,14 +210,15 @@ Each has a name for the Watch Bill. "Stops" means that the clock goes back to 1x
 | `new_world` | A world isn't as the agency believed | stops | stops | stops | yes |
 | `hold_point` | A `gate hold` has opened | stops | stops | stops | yes, and it then ends by its `else` |
 | `gate` | Any other gate has opened | stops | only the go gate of a first that waits for the player (11.10) | only the go gate of a first, which always waits | yes |
+| `begins` | The count begins of a test that the player wants to attend, or of an entry for which they pressed "Tell me" on the Manifest | stops | only after "Tell me" | only after "Tell me" | no, because they asked for it |
 | `ended` | A flight or test has ended without a loss | no | if it was a first | if it was a first | yes |
 | `entry` | An entry into an atmosphere, 15 min ahead | stops | no | no | yes |
 | `maneuver`, `closest_approach`, `sphere_change` | Planned events | stops | no | no | yes |
 | `contact` | The link has opened, and an order that waited for it has left (12.2) | stops | stops | stops | yes |
 | `silence` | The ground has heard nothing for three times the longest gap that the plan has, and at least a day (first figures) | stops | stops | stops | yes |
 | `out_of_reach` | In 5 years no station of the agency will hear it any more | stops | stops | stops | yes |
-| `to_sign`, `held`, `first_ready` | A waiver, a held entry, a first that is ready | – | stops | stops | yes |
-| `job_done` | The place is free, a unit is finished, an inspection has found something (4.7) | – | only Run Ahead | only Run Ahead | yes |
+| `to_sign`, `held`, `first_ready` | A waiver, a held entry, a first for which only the player's Commit is missing: a vehicle is ready on its pad, or a firing has its unit and a free stand | – | stops | stops | yes |
+| `job_done` | The place is free, a unit is finished that no open entry has, an inspection has found something (4.7) | – | only Run Ahead | only Run Ahead | yes |
 
 - **The first three are the simulation's** (foundations, 4.2, rule 6), and are locked for every vehicle with a crew, attended or not.
 - **A line of the player's own** in the Watch Bill always stops the clock. Who doesn't want it takes the line away.

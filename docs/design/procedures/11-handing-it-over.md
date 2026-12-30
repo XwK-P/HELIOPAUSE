@@ -170,7 +170,7 @@ While a certified text is edited, one line under the changed one says what the c
 
 ## 11.10 Starting a first
 
-A first has the starting Commit of 3.2 with one row more: how the player wants to be there.
+A first has the starting Commit of 3.2 with one row more: how the player wants to be there. That of a flight has a second one, the hour of its count: "Count from 12:52 UTC, liftoff at 13:22", or "Now". Which hours it offers is said by the document on Sites and the Manifest.
 
 | Choice | What it means |
 |---|---|
