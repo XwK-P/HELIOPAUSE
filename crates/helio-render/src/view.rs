@@ -19,7 +19,7 @@ use crate::passes::steam_march::{SteamImages, SteamMarch};
 use crate::passes::taa::{TaaImages, TaaPass};
 use crate::profile::{Profiler, Work, color};
 use crate::scene::Scene;
-use crate::{Quality, Site};
+use crate::{Anew, Quality, Site};
 
 pub struct Passes {
     pub bounce: Bounce,
@@ -172,25 +172,24 @@ impl View {
         p.output.bend(gpu, &mut Work::new(encoder, None), frame, &self.output[now.index as usize % 2], target);
     }
 
-    /// `frame` is the camera's own, `mirrored` the same seen from below the wet ground. Without that one the last
-    /// reflection stays.
+    /// `frames` are the camera's own frame and the same frame seen from below the wet ground.
     #[expect(clippy::too_many_arguments, reason = "every part of the renderer meets here once")]
     pub fn draw(
         &self,
         encoder: &mut CommandEncoder,
         gpu: &Gpu,
         p: &mut Passes,
-        (frame, mirrored): (&BindGroup, Option<&BindGroup>),
+        [frame, mirrored]: [&BindGroup; 2],
         scene: &Scene,
-        now: &FrameUniform,
+        (now, anew): (&FrameUniform, Anew),
         target: &TextureView,
     ) {
         let turn = now.index as usize % 2;
         let mut clock = p.profiler.take();
         let work = &mut Work::new(encoder, clock.as_mut());
-        p.steam_light.run(gpu, work, frame, &mut p.steam, now);
+        p.steam_light.run(gpu, work, frame, &mut p.steam, now, anew.steam_light);
         work.mark("steam light");
-        if let Some(mirrored) = mirrored {
+        if anew.reflection {
             p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, now);
         }
         p.paint(work, frame, scene, scene.index_count, &self.canvas, now);
