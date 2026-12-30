@@ -31,25 +31,25 @@ fn rule(d: f32, half_width: f32, px: f32) -> f32 {
     return clamp((half_width + 0.5 * px - d) / px, 0.0, 1.0) * min(1.0, 2.0 * half_width / px);
 }
 
-fn corner(i: vec3i) -> f32 {
-    let h = bitcast<vec3u>(i) * vec3u(0x8da6b343u, 0xd8163841u, 0xcb1ab31fu);
-    return f32(hash_u(h.x ^ h.y ^ h.z) >> 8u) / 16777216.0;
-}
+// One number from 0 to 1 for each place with whole coordinates. Each coordinate comes in times its own of these.
+const MIXED = vec3u(0x8da6b343u, 0xd8163841u, 0xcb1ab31fu);
+fn corner(mixed: u32) -> f32 { return f32(hash_u(mixed) >> 8u) / 16777216.0; }
 
 // Smooth noise 0 to 1 with a bump per unit, and its slope in yzw.
 fn bumps(p: vec3f) -> vec4f {
-    let i = vec3i(floor(p));
     let f = fract(p);
     let u = f * f * (3.0 - 2.0 * f);
     let du = 6.0 * f * (1.0 - f);
-    let a = corner(i);
-    let b = corner(i + vec3i(1, 0, 0));
-    let c = corner(i + vec3i(0, 1, 0));
-    let d = corner(i + vec3i(1, 1, 0));
-    let e = corner(i + vec3i(0, 0, 1));
-    let g = corner(i + vec3i(1, 0, 1));
-    let h = corner(i + vec3i(0, 1, 1));
-    let k = corner(i + vec3i(1, 1, 1));
+    let near = bitcast<vec3u>(vec3i(floor(p))) * MIXED;
+    let far = near + MIXED;
+    let a = corner(near.x ^ near.y ^ near.z);
+    let b = corner(far.x ^ near.y ^ near.z);
+    let c = corner(near.x ^ far.y ^ near.z);
+    let d = corner(far.x ^ far.y ^ near.z);
+    let e = corner(near.x ^ near.y ^ far.z);
+    let g = corner(far.x ^ near.y ^ far.z);
+    let h = corner(near.x ^ far.y ^ far.z);
+    let k = corner(far.x ^ far.y ^ far.z);
     let kx = b - a; let ky = c - a; let kz = e - a;
     let kxy = a - b - c + d; let kyz = a - c - e + h; let kzx = a - b - e + g;
     let kxyz = b + c + e + k - a - d - g - h;
