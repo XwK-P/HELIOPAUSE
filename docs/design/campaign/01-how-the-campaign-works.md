@@ -64,7 +64,7 @@ A Study is workforce time, with prerequisites in the Record, that opens a family
 7. **An era's capstone is a prerequisite of every Study of the next era** (GDD 6.9). It is the only prerequisite that is the same for a whole era.
 8. **A Study takes calendar time and none of the player's.** It runs on the Manifest while the player does something else, and the clock can Run Ahead to its end (GDD 5.14).
 
-The Manifest lists the Studies whose prerequisites the Record holds, and those that lack exactly one fact, with that fact named. It lists no others, so the list stays short and never shows a tree.
+The Manifest lists the Studies whose prerequisites the Record holds, and those that lack exactly one fact, with that fact named. For this list, and only for it, a Study counts as a fact too where nobody can get the fact without it. That counts only while the fact itself is missing ([design of Sites, 7.3](../sites/07-studies.md#73-how-the-manifest-offers-one)). It lists no others, so the list stays short and never shows a tree.
 
 What each Study costs in workforce time, and which Site does it, belongs to the Sites document (GDD 14.4). The parameters each family exposes belong to the Articles document. This document fixes the prerequisites and the order they produce.
 

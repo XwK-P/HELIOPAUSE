@@ -38,7 +38,7 @@ to   = "engine.fuel_inlet"
 - **The file names no Site.** The article could go onto another stand. When it is mounted, the stand takes each free point of the article with a free point of its own of the same kind, the parts in alphabetical order. Here these are the engine's `mount` and the two `saddle` points.
 - **A joint says what is connected, not where it stands.** The stand's points say where: the engine hangs in the frame, and the two tanks stand on the deck 3 m apart, each at the height that puts the lower end of its line level with the inlet it feeds. A level pipe is drawn from there to the inlet (4.10).
 
-Three reasons keep an assembly off a stand. Each part of it is whole, has its figures and can be built. Only this article on this stand is impossible, so the core refuses the Commit that mounts it and starts the count, and not the one that builds a part. A larger stand may come later.
+Three reasons keep an assembly off a stand. Each part of it is whole, has its figures and can be built, if a bay takes it (7.7). Only this article on this stand is impossible, so the core refuses the Commit that mounts it and starts the count, and not the one that builds a part. A larger stand may come later.
 
 | Reason | When | What the Bench says |
 |---|---|---|
@@ -167,7 +167,7 @@ crew     = "fitters"
 shortest = "0.5 d"
 ```
 
-**What its bay takes** is a part up to 20 m high and 2.5 m across. Nothing asks for that before release 1, when a second bay can be founded and a part goes to one that is high and wide enough for it (SIT 5.4, 8.3). From then on the file has these lines too:
+**What its bay takes** is a part up to 20 m high and 2.5 m across. Nothing asks for that before release 1, when larger bays can be founded and a part goes to one that takes it (7.7, SIT 5.4). From then on the file has these lines too:
 
 ```toml
 [works.bay]
