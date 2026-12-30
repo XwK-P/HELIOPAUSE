@@ -305,7 +305,7 @@ impl Case {
     fn run(&self, among: Option<Among>, base: &Folder, copy: &Folder) -> Ran {
         let tally = match (self.change)(copy) {
             Ok(()) => Ok(self.judge(base, copy)),
-            Err(e) => match among.and_then(|among| odd::left_out(among, &self.name, &e)) {
+            Err(e) => match among.and_then(|among| odd::left_out(OS, among, &self.name, &e)) {
                 Some(why) => Err(why),
                 None => Ok(self.not_planted(&e)),
             },
