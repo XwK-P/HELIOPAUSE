@@ -9,13 +9,13 @@ Which size a package has is a guess. What each size takes was measured on the fi
 | Stage | Packages | Allowances | Drawing and interface |
 |---|---|---|---|
 | [Groundwork](#groundwork) | 37 | 12.1 | 16% |
-| [The Stand](#the-stand) | 32 | 14.95 | 18% |
+| [The Stand](#the-stand) | 33 | 15.1 | 18% |
 | [The Seat](#the-seat) | 37 | 17.45 | 21% |
 | [The Handover](#the-handover) | 11 | 4.85 | 34% |
 | [Orbit and return](#orbit-and-return) | 32 | 17.35 | 17% |
 | [Docking prototype](#docking-prototype) | 2 | 0.85 | 0% |
 | [Release 1](#release-1) | 38 | 21.65 | 17% |
-| All | 189 | 89.2 | 19% |
+| All | 190 | 89.35 | 19% |
 
 ## Asks for Puyang
 
@@ -394,7 +394,7 @@ Packages in one row can run at the same time. A row can start before the row abo
 | Step | Packages |
 |---|---|
 | 1 | [stand/inputs](#standinputs), [stand/interfaces](#standinterfaces) |
-| 2 | [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests), [stand/console-tests](#standconsole-tests), [stand/design-tests](#standdesign-tests), [stand/picture-tests](#standpicture-tests), [stand/session-kit](#standsession-kit) |
+| 2 | [stand/core-rules](#standcore-rules), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests), [stand/console-tests](#standconsole-tests), [stand/design-tests](#standdesign-tests), [stand/picture-tests](#standpicture-tests), [stand/session-kit](#standsession-kit) |
 | 3 | [stand/game-tests](#standgame-tests), [stand/record-tests](#standrecord-tests), [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/content](#standcontent), [stand/sound](#standsound) |
 | 4 | [stand/calendar](#standcalendar), [stand/saves](#standsaves), [stand/procedures](#standprocedures), [stand/shapes](#standshapes), [stand/design](#standdesign) |
 | 5 | [stand/wiring](#standwiring), [stand/picture](#standpicture), [stand/console](#standconsole) |
@@ -412,11 +412,19 @@ Fetch or compute the tables that document 13, section 6, lists for the Stand: pr
 
 <a id="standinterfaces"></a>**Freeze the Stand interfaces** (`stand/interfaces`)
 
-Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label "alters results", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket.
+Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label "alters results", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. docs/tech/10 says how a test reaches each part. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket.
 
 - technical director, core, size M
 - Starts after: [ground/way-of-working](#groundway-of-working), [ground/same-bits](#groundsame-bits), [ground/merge-job](#groundmerge-job), [judge/night-engine](#judgenight-engine), [ground/benchmark](#groundbenchmark), [ground/picture-checks](#groundpicture-checks), [ground/doc-bench](#grounddoc-bench), [ask/budget](#askbudget), [ask/merging](#askmerging), [ask/main-rule](#askmain-rule), [ground/engine-review](#groundengine-review), [ground/doc-record](#grounddoc-record), [ground/doc-procedures](#grounddoc-procedures), [ground/doc-teaching](#grounddoc-teaching), [ground/validation-plan](#groundvalidation-plan)
-- Owns: `.github`, `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-terrain`, `crates/helio-tiles`, `crates/helio-content-tiles`, `crates/helio-render-planet`, `crates/helio-render-sky`, `docs/tech/03-rendering-and-planets.md`
+- Owns: `.github`, `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-record`, `crates/helio-view-example`, `crates/helio-seen-example`, `crates/helio-terrain`, `crates/helio-tiles`, `crates/helio-content-tiles`, `crates/helio-render-planet`, `crates/helio-render-sky`, `docs/tech/03-rendering-and-planets.md`
+
+<a id="standcore-rules"></a>**Guard the core's rules** (`stand/core-rules`)
+
+The rules on what the core may not use, such as the clock of the machine or its own sine, as a check that fails the build. And the tests of the seven checks that the interfaces have to pass, written by somebody who didn't write them, with what their review found. The authors of tests don't wait for it, but whoever writes code of the core does.
+
+- technical director, tests, size S
+- Starts after: [stand/interfaces](#standinterfaces)
+- Owns: `.github`, `Cargo.toml`, `Cargo.lock`, `xtask`, `crates/helio-packets`, `crates/helio-command`, `crates/helio-view`, `crates/helio-seen`, `crates/helio-core`, `crates/helio-record`, `crates/helio-view-example`, `crates/helio-seen-example`, `conformance/core-rules`, `conformance/register/core-rules`, `conformance/documents`, `conformance/register/documents`, `conformance/same-bits/tests/recorded.rs`
 - Must turn to passing: TST-04, RUN-15, REN-02, REC-01, REC-02, PAC-01, TCH-01
 
 <a id="standtests"></a>**Write the tests of the Stand's core** (`stand/tests`)
@@ -495,7 +503,7 @@ The other half of what only the assembled game can show: the checks of stand/gam
 Live steps for one fixed vehicle, commands, faults, copies and rewind to a gate of a firing. The clock with its rates, and Run Ahead to the next moment that needs the player, such as the open gate or a stand that is free again, because the crew needs days between two firings.
 
 - builder, core, size L
-- Starts after: [stand/interfaces](#standinterfaces), [stand/tests](#standtests)
+- Starts after: [stand/core-rules](#standcore-rules), [stand/interfaces](#standinterfaces), [stand/tests](#standtests)
 - Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`
 - Must turn to passing: ARC-03, ARC-08, ARC-09, RUN-01, RUN-03, RUN-04, RUN-16
 
@@ -504,7 +512,7 @@ Live steps for one fixed vehicle, commands, faults, copies and rewind to a gate 
 Combustion, cycle, cooling, start and shutdown, throttling, instability, wear and built-unit differences, on from the night engine. Also mends the places where that engine still differs from the documents, which the review of its code lists. They change the vent's cloud and the hiss, so the package ends with one change of the reference pictures and recorded results, and not one for each repair.
 
 - builder, physics, size L
-- Starts after: [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs), [judge/night-engine](#judgenight-engine), [stand/physics-tests](#standphysics-tests)
+- Starts after: [stand/core-rules](#standcore-rules), [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs), [judge/night-engine](#judgenight-engine), [stand/physics-tests](#standphysics-tests)
 - Owns: `crates/sim-propulsion`
 - Builds models: PRP-M1 to M11, PRP-M17, PRP-M18, PRP-M21 to M23
 
@@ -513,7 +521,7 @@ Combustion, cycle, cooling, start and shutdown, throttling, instability, wear an
 Materials, shell sizing, margins, the growth of mass before a tank is weighed, its life in fillings, and the tank depth table the engine inlet needs.
 
 - builder, physics, size S
-- Starts after: [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs), [stand/physics-tests](#standphysics-tests)
+- Starts after: [stand/core-rules](#standcore-rules), [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs), [stand/physics-tests](#standphysics-tests)
 - Owns: `crates/sim-structure`
 - Builds models: STR-M1 to M3, STR-M6, STR-M13
 
@@ -522,7 +530,7 @@ Materials, shell sizing, margins, the growth of mass before a tank is weighed, i
 Pressure, temperature, density and wind at one place, for thrust, sound and the plume.
 
 - builder, physics, size S
-- Starts after: [stand/interfaces](#standinterfaces), [stand/physics-tests](#standphysics-tests)
+- Starts after: [stand/core-rules](#standcore-rules), [stand/interfaces](#standinterfaces), [stand/physics-tests](#standphysics-tests)
 - Owns: `crates/sim-atmosphere`
 - Builds models: AER-M1
 
@@ -531,18 +539,18 @@ Pressure, temperature, density and wind at one place, for thrust, sound and the 
 Hidden limits, use against life, load against strength, flaws of a design and of a single unit, quality levels, spreading damage, an explosion and what it takes with it, faulty sensors, the diagnosis tables, and the Rule that turns hardware surprises on and off.
 
 - builder, physics, size L
-- Starts after: [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs), [stand/physics-tests](#standphysics-tests)
+- Starts after: [stand/core-rules](#standcore-rules), [stand/interfaces](#standinterfaces), [stand/inputs](#standinputs), [stand/physics-tests](#standphysics-tests)
 - Owns: `crates/sim-failure`
 - Builds models: FLR-M1, FLR-M2, FLR-M4 to M6, FLR-M8, FLR-M9, FLR-M12 to M14
 - Delivers: Instruments that can be wrong
 
 <a id="standcontent"></a>**Load the game content** (`stand/content`)
 
-Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face.
+Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face. It keeps to the rules for the core (docs/tech/02, section 14).
 
 - builder, content, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/doc-bench](#grounddoc-bench), [ground/doc-teaching](#grounddoc-teaching), [stand/tests](#standtests)
-- Owns: `crates/helio-content`, `crates/helio-content-load`, `crates/helio-data`, `packs/base/families/engine`, `packs/base/families/tank`, `packs/base/sites/stand`, `packs/base/materials`, `packs/base/pack.toml`, `packs/base/text/stand`, `packs/base/bodies/earth`, `packs/base/campaign`
+- Owns: `crates/helio-units`, `crates/helio-content`, `crates/helio-content-load`, `crates/helio-data`, `packs/base/families/engine`, `packs/base/families/tank`, `packs/base/sites/stand`, `packs/base/materials`, `packs/base/pack.toml`, `packs/base/text/stand`, `packs/base/bodies/earth`, `packs/base/campaign`
 - Must turn to passing: BEN-04, REC-14, PAC-24, TCH-02, TCH-08
 - Delivers: Family: liquid engine, Family: tank and structure, Site: test stand
 
@@ -567,11 +575,11 @@ The stand's workforce time and the calendar it moves, so that repeating a firing
 
 <a id="standsaves"></a>**Save and rewind a campaign** (`stand/saves`)
 
-The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry recordings.
+The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry recordings. Its part of the driver is file.rs. What it needs in campaign.rs beside it, it agrees with stand/wiring, which may run at the same time.
 
 - builder, core, size L
 - Starts after: [stand/runtime](#standruntime), [stand/tests](#standtests)
-- Owns: `crates/helio-save`
+- Owns: `crates/helio-driver/src/file.rs`, `crates/helio-save`
 - Must turn to passing: SAV-01, SAV-03, SAV-04, REC-11
 
 <a id="standprocedures"></a>**Build the Procedure machine** (`stand/procedures`)
@@ -579,7 +587,7 @@ The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry rec
 Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing with its spoken words, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test.
 
 - builder, core, size L
-- Starts after: [stand/interfaces](#standinterfaces), [stand/content](#standcontent), [stand/tests](#standtests)
+- Starts after: [stand/core-rules](#standcore-rules), [stand/interfaces](#standinterfaces), [stand/content](#standcontent), [stand/tests](#standtests)
 - Owns: `crates/helio-procedure`, `packs/base/procedures/stand`
 - Must turn to passing: PRC-01, PRC-02, PRC-04, PAC-02 to 04, PAC-06, PAC-08, PAC-09, PAC-11
 - Builds models: GNC-M18
@@ -608,7 +616,7 @@ Every physics crate of the Stand called in the right order by the scheduler, and
 
 - builder, core, size M
 - Starts after: [stand/runtime](#standruntime), [stand/engine](#standengine), [stand/structure](#standstructure), [stand/air](#standair), [stand/failures](#standfailures), [stand/calendar](#standcalendar), [stand/procedures](#standprocedures), [stand/content](#standcontent), [stand/tests](#standtests), [stand/physics-tests](#standphysics-tests)
-- Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
+- Owns: `crates/helio-world`, `crates/helio-sched`, `crates/helio`, `crates/helio-driver/src/campaign.rs`, `crates/helio-driver/src/rehearsal.rs`, `crates/helio-driver/src/report.rs`
 - Must turn to passing: CON-11, CON-23, BEN-20, PAC-15
 
 <a id="standpicture"></a>**Draw the Stand near final quality** (`stand/picture`)
@@ -617,7 +625,7 @@ Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the 
 
 - builder, picture, size L
 - Starts after: [stand/interfaces](#standinterfaces), [stand/shapes](#standshapes), [judge/night-engine](#judgenight-engine), [ground/drawing-review](#grounddrawing-review), [stand/picture-tests](#standpicture-tests)
-- Owns: `crates/helio-render`, `crates/helio-render-plume`
+- Owns: `crates/helio-shot`, `crates/helio-render`, `crates/helio-render-plume`
 - Must turn to passing: REN-03, REN-04, REN-15, REN-18, CON-09, PLT-03, ART-21 to 23, ART-27, ART-28
 
 <a id="standconsole"></a>**Generate the stand Console** (`stand/console`)
@@ -678,8 +686,8 @@ Four pages of the Record: a test with its Call and its Why trace, Inquiries, uni
 The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call. The whole picture, Consoles and interface included, takes at most 13 ms on the Mac mini at Recommended, 1440p and a steady 60 a second, the other half of the stand-in for X-14.
 
 - builder, integration, size L
-- Starts after: [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/game-tests](#standgame-tests), [stand/record-tests](#standrecord-tests)
-- Owns: `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
+- Starts after: [stand/core-rules](#standcore-rules), [stand/wiring](#standwiring), [stand/bands](#standbands), [stand/why](#standwhy), [stand/saves](#standsaves), [stand/picture](#standpicture), [stand/sound](#standsound), [stand/console](#standconsole), [stand/design](#standdesign), [stand/bench](#standbench), [stand/why-view](#standwhy-view), [stand/game-tests](#standgame-tests), [stand/record-tests](#standrecord-tests)
+- Owns: `crates/helio-web`, `crates/helio-session`, `crates/helio-game`, `crates/helio-world`, `crates/helio-sched`, `crates/helio-driver`, `crates/helio`
 - Must turn to passing: ARC-04 to 07, REN-01, REN-10, REN-17, SAV-23, SAV-24, SAV-27, SAV-28, PRC-03, PRC-06, PLT-02, SAV-02, SAV-08, CON-25, BEN-08, BEN-10, BEN-11, BEN-14, BEN-16, BEN-18, BEN-19, BEN-22, BEN-26, BEN-28, BEN-29, REC-05, REC-06, REC-08 to 10, REC-13, REC-18 to 20, REC-22, REC-23, REC-28, PAC-05, PAC-07, PAC-10, PAC-12 to 14, PAC-16, PAC-18, PAC-21 to 23, TCH-03 to 06, TCH-09 to 11
 
 <a id="standnightly"></a>**Build for Mac and Windows every night** (`stand/nightly`)

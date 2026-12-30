@@ -48,6 +48,8 @@ One check alone:
   deps        who may depend on whom
   lints       every crate keeps the size limits and the other rules of the workspace
   size        no file or crate too long
+  bare        the core builds where there is no standard library
+  banned      the core uses nothing of the list in clippy.toml
   guard       no protected path beside code
   register    the register says what the documents say, and nothing got looser unseen
   limits      no limit inside an acceptance test
@@ -121,6 +123,8 @@ fn command(words: &[&str]) -> Option<bool> {
         }
         ["settle", results @ ..] if !results.is_empty() => report(&conform::settle(results)),
         ["touched"] => done(touched::list()),
+        ["bare"] => verify::bare_core(),
+        ["banned"] => verify::banned_core(),
         ["scripts", "--all"] => report(&scripts::all()),
         [name] => report(&single(name)?()),
         _ => return None,

@@ -1,3 +1,24 @@
 # docs/tech/07, section 9.
 too-many-lines-threshold = 60
 cognitive-complexity-threshold = 15
+
+# What the core may not use (docs/tech/02, section 14). The workspace allows it, and `cargo xtask verify` forbids it for the crates
+# of the core. `allow-invalid` keeps Clippy quiet in a crate that sees no such name, because it has no standard library.
+disallowed-methods = [
+    { path = "f64::min", reason = "helio_math::min gives the same bits everywhere", allow-invalid = true },
+    { path = "f64::max", reason = "helio_math::max gives the same bits everywhere", allow-invalid = true },
+    { path = "f64::clamp", reason = "it stops the game when its limits are crossed. helio_math::clamp doesn't", allow-invalid = true },
+    { path = "f64::minimum", reason = "helio_math::min gives the same bits everywhere", allow-invalid = true },
+    { path = "f64::maximum", reason = "helio_math::max gives the same bits everywhere", allow-invalid = true },
+    { path = "f64::mul_add", reason = "write the product and the sum, which every processor rounds alike", allow-invalid = true },
+    { path = "f32::min", reason = "whether it gives 0 or -0 differs between processors. Compare instead", allow-invalid = true },
+    { path = "f32::max", reason = "whether it gives 0 or -0 differs between processors. Compare instead", allow-invalid = true },
+    { path = "f32::clamp", reason = "it stops the game when its limits are crossed. Compare instead", allow-invalid = true },
+    { path = "f32::minimum", reason = "what is no number can come out with other bits. Compare instead", allow-invalid = true },
+    { path = "f32::maximum", reason = "what is no number can come out with other bits. Compare instead", allow-invalid = true },
+    { path = "f32::mul_add", reason = "write the product and the sum, which every processor rounds alike", allow-invalid = true },
+]
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "its order differs from run to run. Take a BTreeMap", allow-invalid = true },
+    { path = "std::collections::HashSet", reason = "its order differs from run to run. Take a BTreeSet", allow-invalid = true },
+]

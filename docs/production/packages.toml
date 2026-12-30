@@ -924,7 +924,7 @@ title = "Freeze the Stand interfaces"
 lane = "core"
 who = "technical director"
 size = "M"
-what = "Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label \"alters results\", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket."
+what = "Commands, events, channels, campaign Rules, both views and the event links, laid out for the whole game and not for one engine. Creates every empty crate and dependency row the Stand needs, and example recordings that interface builders can work against before the core is finished. Also settles in docs/tech what the art and interface direction asks of the technical design: marks over the world drawn after exposure, and how fast the eye returns to the dark. From here on a change that alters a recorded result is refused, unless it carries the label \"alters results\", and then the merge job records the new one. The refusal and the label come together, because either alone would do harm. docs/tech/10 says how a test reaches each part. Also a short fixed list of what a player does on the screen and the core never hears of, such as selecting an instrument, lifting a guard or opening a page, because the guided steps wait for those acts, and the names of the controls around which a step can put its bracket."
 needs = [
   "ground/way-of-working", "ground/same-bits", "ground/merge-job", "judge/night-engine", "ground/benchmark",
   "ground/picture-checks", "ground/doc-bench", "ask/budget", "ask/merging", "ask/main-rule",
@@ -933,9 +933,25 @@ needs = [
 ]
 owns = [
   ".github", "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
-  "crates/helio-seen", "crates/helio-core", "crates/helio-terrain", "crates/helio-tiles",
+  "crates/helio-seen", "crates/helio-core", "crates/helio-record", "crates/helio-view-example", "crates/helio-seen-example",
+  "crates/helio-terrain", "crates/helio-tiles",
   "crates/helio-content-tiles", "crates/helio-render-planet", "crates/helio-render-sky",
   "docs/tech/03-rendering-and-planets.md",
+]
+
+[[package]]
+id = "stand/core-rules"
+title = "Guard the core's rules"
+lane = "tests"
+who = "technical director"
+size = "S"
+what = "The rules on what the core may not use, such as the clock of the machine or its own sine, as a check that fails the build. And the tests of the seven checks that the interfaces have to pass, written by somebody who didn't write them, with what their review found. The authors of tests don't wait for it, but whoever writes code of the core does."
+needs = ["stand/interfaces"]
+owns = [
+  ".github", "Cargo.toml", "Cargo.lock", "xtask", "crates/helio-packets", "crates/helio-command", "crates/helio-view",
+  "crates/helio-seen", "crates/helio-core", "crates/helio-record", "crates/helio-view-example", "crates/helio-seen-example",
+  "conformance/core-rules", "conformance/register/core-rules", "conformance/documents", "conformance/register/documents",
+  "conformance/same-bits/tests/recorded.rs",
 ]
 checks = ["TST-04", "RUN-15", "REN-02", "REC-01", "REC-02", "PAC-01", "TCH-01"]
 
@@ -1028,7 +1044,7 @@ lane = "core"
 who = "builder"
 size = "L"
 what = "Live steps for one fixed vehicle, commands, faults, copies and rewind to a gate of a firing. The clock with its rates, and Run Ahead to the next moment that needs the player, such as the open gate or a stand that is free again, because the crew needs days between two firings."
-needs = ["stand/interfaces", "stand/tests"]
+needs = ["stand/core-rules", "stand/interfaces", "stand/tests"]
 owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver"]
 checks = ["ARC-03", "ARC-08", "ARC-09", "RUN-01", "RUN-03", "RUN-04", "RUN-16"]
 
@@ -1039,7 +1055,7 @@ lane = "physics"
 who = "builder"
 size = "L"
 what = "Combustion, cycle, cooling, start and shutdown, throttling, instability, wear and built-unit differences, on from the night engine. Also mends the places where that engine still differs from the documents, which the review of its code lists. They change the vent's cloud and the hiss, so the package ends with one change of the reference pictures and recorded results, and not one for each repair."
-needs = ["stand/interfaces", "stand/inputs", "judge/night-engine", "stand/physics-tests"]
+needs = ["stand/core-rules", "stand/interfaces", "stand/inputs", "judge/night-engine", "stand/physics-tests"]
 owns = ["crates/sim-propulsion"]
 models = [
   "PRP-M1", "PRP-M2", "PRP-M3", "PRP-M4", "PRP-M5", "PRP-M6", "PRP-M7", "PRP-M8", "PRP-M9", "PRP-M10",
@@ -1053,7 +1069,7 @@ lane = "physics"
 who = "builder"
 size = "S"
 what = "Materials, shell sizing, margins, the growth of mass before a tank is weighed, its life in fillings, and the tank depth table the engine inlet needs."
-needs = ["stand/interfaces", "stand/inputs", "stand/physics-tests"]
+needs = ["stand/core-rules", "stand/interfaces", "stand/inputs", "stand/physics-tests"]
 owns = ["crates/sim-structure"]
 models = ["STR-M1", "STR-M2", "STR-M3", "STR-M6", "STR-M13"]
 
@@ -1064,7 +1080,7 @@ lane = "physics"
 who = "builder"
 size = "S"
 what = "Pressure, temperature, density and wind at one place, for thrust, sound and the plume."
-needs = ["stand/interfaces", "stand/physics-tests"]
+needs = ["stand/core-rules", "stand/interfaces", "stand/physics-tests"]
 owns = ["crates/sim-atmosphere"]
 models = ["AER-M1"]
 
@@ -1075,7 +1091,7 @@ lane = "physics"
 who = "builder"
 size = "L"
 what = "Hidden limits, use against life, load against strength, flaws of a design and of a single unit, quality levels, spreading damage, an explosion and what it takes with it, faulty sensors, the diagnosis tables, and the Rule that turns hardware surprises on and off."
-needs = ["stand/interfaces", "stand/inputs", "stand/physics-tests"]
+needs = ["stand/core-rules", "stand/interfaces", "stand/inputs", "stand/physics-tests"]
 owns = ["crates/sim-failure"]
 models = ["FLR-M1", "FLR-M2", "FLR-M4", "FLR-M5", "FLR-M6", "FLR-M8", "FLR-M9", "FLR-M12", "FLR-M13", "FLR-M14"]
 covers = ["instruments-that-lie"]
@@ -1103,7 +1119,10 @@ needs = [
   "stand/runtime", "stand/engine", "stand/structure", "stand/air", "stand/failures", "stand/calendar",
   "stand/procedures", "stand/content", "stand/tests", "stand/physics-tests",
 ]
-owns = ["crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio"]
+owns = [
+  "crates/helio-world", "crates/helio-sched", "crates/helio", "crates/helio-driver/src/campaign.rs",
+  "crates/helio-driver/src/rehearsal.rs", "crates/helio-driver/src/report.rs",
+]
 checks = ["CON-11", "CON-23", "BEN-20", "PAC-15"]
 
 [[package]]
@@ -1138,9 +1157,9 @@ title = "Save and rewind a campaign"
 lane = "core"
 who = "builder"
 size = "L"
-what = "The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry recordings."
+what = "The campaign file, autosave, crash recovery, rewinds, Permanence and Inquiry recordings. Its part of the driver is file.rs. What it needs in campaign.rs beside it, it agrees with stand/wiring, which may run at the same time."
 needs = ["stand/runtime", "stand/tests"]
-owns = ["crates/helio-save"]
+owns = ["crates/helio-driver/src/file.rs", "crates/helio-save"]
 checks = ["SAV-01", "SAV-03", "SAV-04", "REC-11"]
 
 [[package]]
@@ -1150,7 +1169,7 @@ lane = "core"
 who = "builder"
 size = "L"
 what = "Grammar, checker, formatter, code view, machine, the verbs a stand needs, the supplied Procedure of a firing with its spoken words, Commit Gates and what goes past one, and the rules for taking a control by hand, giving it back and stopping a test."
-needs = ["stand/interfaces", "stand/content", "stand/tests"]
+needs = ["stand/core-rules", "stand/interfaces", "stand/content", "stand/tests"]
 owns = ["crates/helio-procedure", "packs/base/procedures/stand"]
 checks = [
   "PRC-01", "PRC-02", "PRC-04", "PAC-02", "PAC-03", "PAC-04", "PAC-06", "PAC-08", "PAC-09", "PAC-11",
@@ -1163,10 +1182,10 @@ title = "Load the game content"
 lane = "content"
 who = "builder"
 size = "M"
-what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face."
+what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face. It keeps to the rules for the core (docs/tech/02, section 14)."
 needs = ["stand/interfaces", "ground/doc-bench", "ground/doc-teaching", "stand/tests"]
 owns = [
-  "crates/helio-content", "crates/helio-content-load", "crates/helio-data", "packs/base/families/engine",
+  "crates/helio-units", "crates/helio-content", "crates/helio-content-load", "crates/helio-data", "packs/base/families/engine",
   "packs/base/families/tank", "packs/base/sites/stand", "packs/base/materials", "packs/base/pack.toml",
   "packs/base/text/stand", "packs/base/bodies/earth",
   "packs/base/campaign",
@@ -1206,7 +1225,7 @@ who = "builder"
 size = "L"
 what = "Plume, smoke, shimmer, burst, night sky, materials and exposure, drawn from the read-only view. Fire and steam cost no more on the Mac mini than after ground/plume-cost, and are measured there again before the package is finished: at most 8 ms of each picture at Recommended, 1440p and a steady 60 a second, where it was 7.7 on 30 December 2026. That is the technical director's stand-in for X-14 until we have a Windows PC, and whatever misses it is made cheaper before more is built on it. Smoke and steam keep the setting for strong graphics cards."
 needs = ["stand/interfaces", "stand/shapes", "judge/night-engine", "ground/drawing-review", "stand/picture-tests"]
-owns = ["crates/helio-render", "crates/helio-render-plume"]
+owns = ["crates/helio-shot", "crates/helio-render", "crates/helio-render-plume"]
 checks = [
   "REN-03", "REN-04", "REN-15", "REN-18", "CON-09", "PLT-03", "ART-21", "ART-22", "ART-23", "ART-27", "ART-28",
 ]
@@ -1272,11 +1291,11 @@ who = "builder"
 size = "L"
 what = "The playable program: start, fire, read, change, fire again. Joins bands, the Why trace, saves and the design calculation to the running simulation, adds replay to the headless program, shows each guided step when the fact that starts it is there, and fixes what does not fit together. In a session with players, and only then, it writes what the player did on the screen to a file on that machine, each act with its time. Without it nobody could see afterwards when a player opened the Why trace or tried a Call. The whole picture, Consoles and interface included, takes at most 13 ms on the Mac mini at Recommended, 1440p and a steady 60 a second, the other half of the stand-in for X-14."
 needs = [
-  "stand/wiring", "stand/bands", "stand/why", "stand/saves", "stand/picture", "stand/sound", "stand/console",
+  "stand/core-rules", "stand/wiring", "stand/bands", "stand/why", "stand/saves", "stand/picture", "stand/sound", "stand/console",
   "stand/design", "stand/bench", "stand/why-view", "stand/game-tests", "stand/record-tests",
 ]
 owns = [
-  "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
+  "crates/helio-web", "crates/helio-session", "crates/helio-game", "crates/helio-world", "crates/helio-sched", "crates/helio-driver", "crates/helio",
 ]
 checks = [
   "ARC-04", "ARC-05", "ARC-06", "ARC-07", "REN-01", "REN-10", "REN-17", "SAV-23", "SAV-24", "SAV-27", "SAV-28",

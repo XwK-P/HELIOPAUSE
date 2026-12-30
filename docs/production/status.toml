@@ -64,10 +64,15 @@ done = [
   "ask/mac",  # 2026-12-26: "Mac mini should be connected." It answers under Remote Control
   "ask/main-rule",  # 2026-12-29: "Ruleset is imported and created." On for the main branch the same day
   "ask/merging",  # 2026-12-26: "The GitHub repo is all yours. Merge any PR if look good to you."
+  "stand/interfaces",  # merged 2026-12-30 (pull requests 182, 184 and 185). Its rules and tests are stand/core-rules
+  "stand/core-rules",  # merged 2026-12-30 (pull request 189). All 25 rows of its seven checks pass
 ]
 
 # Judgments and experiments that missed their pass mark and have not passed since.
 failed = []
+
+# Packages whose tests are merged while the author of those tests still writes others. They needn't wait for the rest.
+tests_ready = []
 
 # One entry for each thread. waits_until = what it waits for, such as the end of its usage limit or an answer from Puyang.
 # It then takes no place. Two more kinds exist:
@@ -76,14 +81,35 @@ failed = []
 #   [[loan]]    path = what was lent, to = the package that borrowed it, since.
 
 [[running]]
-id = "stand/interfaces"  # in the technical director's thread, after a small change to docs/tech about the test on Windows
-branch = "claude/project-thread-n3r33g"
+id = "stand/tests"
+branch = "claude/project-thread-xokzn7"
+since = 2026-12-30
+
+[[running]]
+id = "stand/physics-tests"
+branch = "claude/project-thread-h1njfg"
+since = 2026-12-30
+
+[[running]]
+id = "stand/console-tests"
+branch = "claude/project-thread-7dohkq"
+since = 2026-12-30
+
+[[running]]
+id = "stand/design-tests"
+branch = "claude/project-thread-1joux2"
+since = 2026-12-30
+
+[[running]]
+id = "stand/picture-tests"
+branch = "claude/project-thread-exzwwr"
 since = 2026-12-30
 
 [[running]]
 id = "ground/finer-smoke"  # in the night engine's thread
 branch = "claude/finer-smoke-17986325475113"
 since = 2026-12-30
+waits_until = "Puyang has compared the two settings"
 
 # The benchmark learns to time the new setting.
 [[loan]]
