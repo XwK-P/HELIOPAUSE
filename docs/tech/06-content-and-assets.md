@@ -53,6 +53,16 @@ struct Element {
 - **Hollow stays hollow.** A closed solid collides as one cylinder, cone or convex hull. A shell, nozzle, fairing, drogue or truss bay emits convex wall staves, enough to keep the inner gap within 1 cm (our target). The render mesh is never used.
 - **Wear is visual.** The shader reads counters and noise keyed by serial number (section 8). Persistent scorch masks are deferred.
 
+**Where things lie.** Two programs that follow these give the same numbers.
+
+- **A part's x axis is its own:** from the throat to the exit of an engine, and upward in a tank. `along` of a station and the height of a filling are places on it.
+- **`at` is the middle of the first end of a profile:** the throat of a bell, the injector's end of a chamber, the rim of a dome. From there the profile runs along `axis`. The points of a pipe are counted from `at` in the axes of the part, and `bend` is the radius of its middle line.
+- **A profile is the inside of its wall.** The wall goes outward from it, which is why the documents on Articles say "inside" at every diameter. `offset` first moves the inside outward along its normal. Both ends of the wall are cut along the normal too. The profile of a solid is its surface. A pipe with a thickness is `diameter` wide inside, and one without is a rod.
+- **Each piece gives one element,** in the order of the pieces. An opening gives none: it is taken out of the piece that it is in.
+- **The second moments of an element** are ∫x² dV and the like about its own middle, and not moments of inertia. Those of a station are ∫y² dA and ∫z² dA of a flat cut across the x axis. The two areas are those of the two faces of the wall, without its ends.
+- **Every body of a mesh is closed by itself.** The corners of its triangles lie on the true surface, and where triangles meet, their corners are the same to the last bit. What is painted on it, such as a stencil or a seam, may be open. It lies within 1 mm of it.
+- **Every level shows something.** However small a part is, its largest piece is never left out.
+
 **Levels of detail.** Each level tessellates the definition again; nothing is decimated. A round feature gets the finer of the chord tolerance (largest gap between surface and triangles) and the minimum side count. Values are estimates.
 
 | Level | Chord tolerance | Minimum sides | Omits features under |

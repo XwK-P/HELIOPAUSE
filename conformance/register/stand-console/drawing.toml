@@ -1,0 +1,201 @@
+# The drawing on the Bench against the design. How: conformance/stand-console/README.md.
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines by hand: largest error of the throat"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines by hand: largest error of the chamber's diameter"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines by hand: largest error of the exit"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines by hand: largest error of the chamber's length"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines by hand: largest error of the length"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines by hand: largest error of the wall"
+at_most  = 0.01
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "At both ends, and where the two sides of the wall come closest. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks by hand: largest error of the diameter"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The two supplied tanks, at the finest level. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks by hand: largest error of the barrel"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The two supplied tanks, at the finest level. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks by hand: largest error of the length"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The two supplied tanks, at the finest level. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks by hand: largest error of a skin"
+at_most  = 0.01
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "Of the barrel and at the top of both domes. The shape is written out by the test, so this says nothing about the family file."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines from the pack: largest error of the throat"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines from the pack: largest error of the chamber's diameter"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines from the pack: largest error of the exit"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines from the pack: largest error of the chamber's length"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines from the pack: largest error of the length"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The ten designs of docs/design/articles/03 (3.12), at the finest level. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines from the pack: largest error of the wall"
+at_most  = 0.01
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "At both ends, and where the two sides of the wall come closest. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks from the pack: largest error of the diameter"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The two supplied tanks, at the finest level. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks from the pack: largest error of the barrel"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The two supplied tanks, at the finest level. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks from the pack: largest error of the length"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The two supplied tanks, at the finest level. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks from the pack: largest error of a skin"
+at_most  = 0.01
+unit     = "mm"
+source   = "docs/design/articles/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "Of the barrel and at the top of both domes. Through the expressions of the family file in packs/base."

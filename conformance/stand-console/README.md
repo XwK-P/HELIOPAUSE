@@ -1,0 +1,59 @@
+# The shapes of the parts, and the Console's layout
+
+These tests judge `crates/helio-shape` for The Stand: what physics needs of a part, its triangles at five levels, the drawing on the Bench, what stands painted on a part, and where everything on the Console stands. The tests of the Console itself, of the Bench's page and of the Why page follow in the same folder.
+
+```
+cargo xtask conform CON-02 PAC-17
+cargo test --package conformance-stand-console --test shapes drawing
+```
+
+The first judges two checks by the register. The second runs the tests of one file and shows what they print. The rows are in [`../register/stand-console`](../register/stand-console).
+
+| File | Checks |
+|---|---|
+| `tests/shapes/integrals.rs` | CON-02 |
+| `tests/shapes/surfaces.rs` | CON-04 |
+| `tests/shapes/drawing.rs`, `nozzle.rs` | BEN-21, CON-07 |
+| `tests/shapes/prints.rs` | CON-01, on one machine. Several are compared by [`same-bits`](../same-bits) |
+| `tests/shapes/markings.rs` | ART-31, ART-34 |
+| `tests/shapes/console.rs` | PAC-17, PAC-20 |
+| `tests/extremes` | CON-03 |
+
+What a test compares with is worked out in `src/` from the documents alone: the profiles (`contour`), walls of the same thickness (`solid`, `outline`), and the steps of the Console (`console/steps`). Those steps are checked against `data/places.txt`, which `check_procedures.py rects` prints. When the document changes, print it again.
+
+## What a builder has to know
+
+**The conventions** are in [docs/tech/06](../../docs/tech/06-content-and-assets.md), section 2, "Where things lie". The tests take them word for word.
+
+- **Every vertex counts.** `build_mesh` may give a vertex as often as it likes, but where triangles meet, the positions have to be the same numbers. The tests put corners together by their bits.
+- **A body that is closed also faces outward:** its triangles turn counterclockwise seen from outside. Two bodies may touch or lie in each other.
+- **A mesh is `f32`.** At the finest level the tolerance is 0.1 mm for the largest gap between surface and triangles, and rounding takes part of it far from the origin. So leave a little room.
+- **A part without `detail` and `painted`** has nothing on its surface. The tests of surfaces and sizes build such parts. All of CON-03 has the detail of its family.
+- **What is painted on a part** is the triangles of the material `Stencil`. A patch behind a letter needs another material. A digit is read as it is seen from the side to which it faces, with everything that stands before it, while the part stands upright. `painted = ["7"]` paints one 7 at least. If there are more, all of them have to face the same way to be read.
+- **How large a digit has to be** follows from the height of the whole part, pumps and lines included: at least a thirtieth of it.
+- **`fill`** begins at the lowest place that holds anything or above it, ends with the full part, and has at least one height between. Every entry is exact.
+- **`stations`** may lie anywhere. A test only judges those that cut one wall between its two ends, and wants at least one.
+- **`is_real_mark`** gets the words as they stand on a part, a whole sentence too. `data/real-marks.txt` is a sample and no blocklist.
+- **A place on the Console is only asked by its name.** The order of `places` is free. Nothing may stand there twice.
+
+**The family files** are judged through the shape that comes out of them. `base.liquid-engine` and `base.tank` need the parameters and the names of the parts of docs/design/articles/03 and 04, and the points to attach to. `data/finch.family.toml` has to be read as well.
+
+**Not built yet** is no failure: a test that ends with `unimplemented!` counts as "not met yet".
+
+## What the tests don't notice
+
+Whoever reviews the code reads it for these.
+
+- **Normals, `uv`, `seed` and `wire`** of a mesh, and `reflected`. A part that is lit wrongly passes.
+- **The surfaces of a flange, a plate, a bracket and an opening,** and the way of the pipes. They are only built, closed and compared with themselves. The same holds for everything that is `collision`: the 1 cm of a hollow part isn't measured.
+- **Physics of anything but a wall of one stretch.** The volume, middle, moments and filling of a bell, a chamber, a solid, a pipe, a flange and foam have no test here. CON-02 names four shapes.
+- **Masses of what a joint trims.** Nothing asks whether a volume is counted twice where two pieces meet.
+- **Where a point to attach to is.** CON-03 only asks for its name.
+- **Pieces that a coarser level leaves out,** and the 200 triangles of the last level. The numbers of docs/tech/06, section 2, are no check. CON-04 only sees that the count never rises.
+- **Seams, welds, bolts and soot.** That they are there, and look right, is for the eye.
+- **How long it takes.** 100 ms for an Article is measured by nobody here.
+- **Between the ends, a wall that is up to 0.1 mm too thick or too thin.** BEN-21 measures it at both ends and where its two sides are closest.
+- **A digit that is high enough and hard to read,** because its strokes are thin or its ground has the same color. The test knows only where paint is. That digits differ is a rough measure.
+- **Words other than digits** on a part, and marks that only look like a real one.
+- **The Console:** a list that scrolls (step 10), what `change` does, the order of the faces one step closer, and the sentences for the player. PAC-19 and the tests of the Console come next.
+- **What is random in a run** only shows by chance: CON-01 asks for each part four times.

@@ -10,8 +10,6 @@ use crate::pack::Pick;
 
 /// The x axis of a part is its own.
 pub const X: DVec3 = DVec3::new(1.0, 0.0, 0.0);
-/// Of a bolt, between two of them, and the width of a plate.
-const DETAIL: [f64; 3] = [0.012, 5.0, 1.2];
 
 /// A wall around the axis, whose profile begins at `at`.
 pub fn wall(name: &str, profile: Profile, thickness: f64, at: DVec3, axis: DVec3) -> Piece {
@@ -41,8 +39,9 @@ pub fn piece(name: &str, at: DVec3, axis: DVec3) -> Piece {
     }
 }
 
+/// Without bolts and without plates, so nothing lies on its surface that isn't in its pieces.
 pub fn part(pieces: Vec<Piece>) -> ShapeDef {
-    ShapeDef { pieces, detail: DETAIL, ..ShapeDef::default() }
+    ShapeDef { pieces, ..ShapeDef::default() }
 }
 
 /// The numbers of an engine that its hot wall follows from. SI.

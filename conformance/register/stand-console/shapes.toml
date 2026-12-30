@@ -1,0 +1,367 @@
+# Volumes, surfaces and sizes of the parts. How: conformance/stand-console/README.md.
+
+[[check]]
+id       = "CON-01"
+quantity = "shapes by hand: parts that come out otherwise in another order or beside others"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Everything about 141 fixed shapes, to the last bit: their mass and five levels each. First in order, then backward and twice each, then by eight workers that take different times."
+
+[[check]]
+id       = "CON-01"
+quantity = "shapes from the pack: parts that come out otherwise in another order or beside others"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The same for the ten designs of docs/design/articles/03 (3.12) and the two supplied tanks, out of packs/base."
+
+[[check]]
+id       = "CON-01"
+quantity = "parts of shapes that differ between machines, or that one of them can't build"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "several machines"
+state    = "target"
+note     = "Measured by conformance/same-bits from the sheets of the machines. As long as nothing is built the machines agree about that, so what isn't built counts too. When stand/shapes builds them, its change needs the label \"alters results\", because the recorded sheet says that nothing is built. So does every later change to a family file that gives one of them another shape."
+
+[[check]]
+id       = "CON-02"
+quantity = "cylinder: largest error of volume and mass, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "1e-9 stands in the check. Six sizes, thin walls and thick ones."
+
+[[check]]
+id       = "CON-02"
+quantity = "cylinder: largest error of an area, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Outer and inner area of the wall. Six sizes, thin walls and thick ones."
+
+[[check]]
+id       = "CON-02"
+quantity = "cylinder: largest error of the middle and the second moments, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "About its own middle, as docs/tech/06, section 2, says. A moment that is zero by symmetry counts as a share of the largest one. Six sizes, thin walls and thick ones."
+
+[[check]]
+id       = "CON-02"
+quantity = "cylinder: largest error of what it holds up to a height, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Volume and middle of what stands in it, at every height that it gives. Six sizes, thin walls and thick ones."
+
+[[check]]
+id       = "CON-02"
+quantity = "cylinder: largest error of a cut, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Section, second moments of the cut and thickness at every station. Six sizes, thin walls and thick ones."
+
+[[check]]
+id       = "CON-02"
+quantity = "cone: largest error of volume and mass, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "1e-9 stands in the check."
+
+[[check]]
+id       = "CON-02"
+quantity = "cone: largest error of an area, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Outer and inner area of the wall."
+
+[[check]]
+id       = "CON-02"
+quantity = "cone: largest error of the middle and the second moments, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "About its own middle, as docs/tech/06, section 2, says. A moment that is zero by symmetry counts as a share of the largest one."
+
+[[check]]
+id       = "CON-02"
+quantity = "cone: largest error of what it holds up to a height, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Volume and middle of what stands in it, at every height that it gives."
+
+[[check]]
+id       = "CON-02"
+quantity = "cone: largest error of a cut, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Section, second moments of the cut and thickness at every station."
+
+[[check]]
+id       = "CON-02"
+quantity = "half a sphere: largest error of volume and mass, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "1e-9 stands in the check."
+
+[[check]]
+id       = "CON-02"
+quantity = "half a sphere: largest error of an area, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Outer and inner area of the wall."
+
+[[check]]
+id       = "CON-02"
+quantity = "half a sphere: largest error of the middle and the second moments, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "About its own middle, as docs/tech/06, section 2, says. A moment that is zero by symmetry counts as a share of the largest one."
+
+[[check]]
+id       = "CON-02"
+quantity = "half a sphere: largest error of what it holds up to a height, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Volume and middle of what stands in it, at every height that it gives."
+
+[[check]]
+id       = "CON-02"
+quantity = "half a sphere: largest error of a cut, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Section, second moments of the cut and thickness at every station."
+
+[[check]]
+id       = "CON-02"
+quantity = "2:1 dome: largest error of volume and mass, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "1e-9 stands in the check. The reference is the formula of Steiner for a wall of the same thickness everywhere."
+
+[[check]]
+id       = "CON-02"
+quantity = "2:1 dome: largest error of an area, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Outer and inner area of the wall. The reference is the formula of Steiner for a wall of the same thickness everywhere."
+
+[[check]]
+id       = "CON-02"
+quantity = "2:1 dome: largest error of the middle and the second moments, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "About its own middle, as docs/tech/06, section 2, says. A moment that is zero by symmetry counts as a share of the largest one. The reference is the formula of Steiner for a wall of the same thickness everywhere."
+
+[[check]]
+id       = "CON-02"
+quantity = "2:1 dome: largest error of what it holds up to a height, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Volume and middle of what stands in it, at every height that it gives. The reference is the formula of Steiner for a wall of the same thickness everywhere."
+
+[[check]]
+id       = "CON-02"
+quantity = "2:1 dome: largest error of a cut, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Section, second moments of the cut and thickness at every station. The reference is the formula of Steiner for a wall of the same thickness everywhere."
+
+[[check]]
+id       = "CON-02"
+quantity = "sphere of two halves: largest error of volume, middle and second moments, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Two pieces that turn their axes against each other, put together by the test. So a piece that isn't turned with its axis shows."
+
+[[check]]
+id       = "CON-02"
+quantity = "largest error of a share of a mass that is given, as a share of it"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "docs/tech/06, section 2: a mass that the simulation gives is spread over the pieces by their own."
+
+[[check]]
+id       = "CON-04"
+quantity = "touch: largest distance between triangles and surface"
+at_most  = 1e-4
+unit     = "m"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The tolerance of this level in the table of docs/tech/06, section 3. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
+
+[[check]]
+id       = "CON-04"
+quantity = "touch: fewest sides of something round"
+at_least = 32
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The minimum of this level in the table of docs/tech/06, section 3."
+
+[[check]]
+id       = "CON-04"
+quantity = "near: largest distance between triangles and surface"
+at_most  = 2e-3
+unit     = "m"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The tolerance of this level in the table of docs/tech/06, section 3. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
+
+[[check]]
+id       = "CON-04"
+quantity = "near: fewest sides of something round"
+at_least = 24
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The minimum of this level in the table of docs/tech/06, section 3."
+
+[[check]]
+id       = "CON-04"
+quantity = "middle: largest distance between triangles and surface"
+at_most  = 0.02
+unit     = "m"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The tolerance of this level in the table of docs/tech/06, section 3. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
+
+[[check]]
+id       = "CON-04"
+quantity = "middle: fewest sides of something round"
+at_least = 12
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The minimum of this level in the table of docs/tech/06, section 3."
+
+[[check]]
+id       = "CON-04"
+quantity = "far: largest distance between triangles and surface"
+at_most  = 0.2
+unit     = "m"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The tolerance of this level in the table of docs/tech/06, section 3. Measured at the corners, the middle of every edge and of every triangle, and from the surface to the triangles."
+
+[[check]]
+id       = "CON-04"
+quantity = "far: fewest sides of something round"
+at_least = 8
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The minimum of this level in the table of docs/tech/06, section 3."
+
+[[check]]
+id       = "CON-04"
+quantity = "steps to a coarser level that bring more triangles"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of the ten engines and the two tanks written out by hand."
+
+[[check]]
+id       = "CON-07"
+quantity = "exit of finch.family.toml at its defaults"
+expected = 0.80
+within   = 0.0001
+unit     = "m"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "A tenth of a millimeter is what BEN-21 allows a drawing."
+
+[[check]]
+id       = "CON-07"
+quantity = "exit of the first engine at its defaults"
+expected = 0.480
+within   = 0.0001
+unit     = "m"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "A tenth of a millimeter is what BEN-21 allows a drawing."

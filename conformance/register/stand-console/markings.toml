@@ -1,0 +1,74 @@
+# What stands on the parts. How: conformance/stand-console/README.md.
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: height of the lowest digit"
+at_least = 9
+unit     = "px"
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The part stands upright and is as high as a quarter of 1080 rows. What stands before the digit hides it, and the level is the one that the renderer shows at that distance. The ten engines without pumps and the two tanks without lines."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how much the two digits differ that are most alike"
+at_least = 0.1
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check, and 0.1 is a first figure of this test: ink of the one where the other has none, over the ink of one, pixel by pixel. An 8 and a 9 in strokes of a pixel differ by about 0.2, and the same digit twice by 0."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack: height of the lowest digit"
+at_least = 9
+unit     = "px"
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The part stands upright and is as high as a quarter of 1080 rows. What stands before the digit hides it, and the level is the one that the renderer shows at that distance. The supplied engine and tank, and twenty of each by chance."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack: how much the two digits differ that are most alike"
+at_least = 0.1
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check, and 0.1 is a first figure of this test: ink of the one where the other has none, over the ink of one, pixel by pixel. An 8 and a 9 in strokes of a pixel differ by about 0.2, and the same digit twice by 0."
+
+[[check]]
+id       = "ART-34"
+quantity = "real marks that aren't known, each written in nine ways"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The names in data/real-marks.txt are a sample. docs/tech/06, section 4, names a blocklist that nobody has written yet, and stand/shapes brings its own, longer one. In capitals, in small letters, without spaces, with hyphens, with a number and within a sentence."
+
+[[check]]
+id       = "ART-34"
+quantity = "names of ours that are taken for real marks"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Something that takes every word for a real mark would pass the row above."
+
+[[check]]
+id       = "ART-34"
+quantity = "names and markings of 1,000 articles by chance that are real marks"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "What stands painted on the part, its number and the name of its family. At the Stand nothing makes up names yet, and no patch."

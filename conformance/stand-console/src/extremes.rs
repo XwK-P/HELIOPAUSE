@@ -96,8 +96,8 @@ pub fn look_at_all(family: &Family, designs: &[Values], points: &[&str]) -> Foun
 pub fn each<T: Sync>(all: &[T], act: impl Fn(&T) + Sync) {
     let next = AtomicUsize::new(0);
     std::thread::scope(|scope| {
+        // not a limit: how many threads
         for _ in 0..std::thread::available_parallelism().map_or(1, usize::from) {
-            // not a limit: without a shape every point is missing
             scope.spawn(|| {
                 while let Some(one) = all.get(next.fetch_add(1, Ordering::Relaxed)) {
                     act(one);

@@ -117,11 +117,15 @@ pub fn by_hand() -> Vec<(String, ShapeDef)> {
     all
 }
 
-/// Three hot walls and two tanks, each with its number.
+/// Of a bolt, between two of them, and the width of a plate.
+const DETAIL: [f64; 3] = [0.012, 5.0, 1.2];
+
+/// Three hot walls and two tanks, each with its number and its seams.
 fn assemblies() -> Vec<(String, ShapeDef)> {
     let x = DVec3::new(1.0, 0.0, 0.0);
     let number = |mut shape: ShapeDef, painted: &str| {
         shape.painted = vec![painted.into()];
+        shape.detail = DETAIL;
         shape
     };
     let engine = |throat: f64, exit: f64, contraction: f64, length: f64, thickness: f64| {

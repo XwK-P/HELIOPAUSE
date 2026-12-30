@@ -60,8 +60,8 @@ pub fn letter(skin: &Skin, axis: DVec3, pixel: f64) -> Option<Letter> {
         for triangle in triangles {
             let [a, b, c] = triangle.map(flat).map(|[x, y, z]| [x - middle_along[0], y - middle_across[0], z]);
             let whole = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+            // not a limit: a triangle that is seen from its edge
             if whole == 0.0 {
-                // not a limit: a triangle that is seen from its edge
                 continue;
             }
             // not a limit: the samples that the triangle can cover

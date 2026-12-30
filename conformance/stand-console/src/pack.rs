@@ -137,13 +137,14 @@ pub fn finch() -> &'static Family {
     FINCH.get_or_init(|| read().unwrap_or_else(|problems| panic!("finch.family.toml can't be read: {problems:?}")))
 }
 
-/// Only these parts of a shape, in the order in which it has them.
+/// Only these parts of a shape, in the order in which it has them, and nothing that lies on their surface.
 pub fn only(mut shape: ShapeDef, parts: &[&str]) -> ShapeDef {
     shape.pieces.retain(|piece| parts.contains(&piece.name.as_str()));
     if shape.pieces.is_empty() {
         panic!("the shape has none of the parts {parts:?}");
     }
     shape.mass = None;
+    shape.detail = [0.0; 3];
     shape.painted.clear();
     shape
 }
