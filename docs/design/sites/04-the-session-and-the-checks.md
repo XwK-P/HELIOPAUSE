@@ -1,6 +1,6 @@
 # 4. The session of the Handover, checks and open points
 
-The first half of this document put to work: one session from the first page to the last, what a builder has to store and to send, the checks, and what is still open.
+Documents 1 to 3 put to work: one session from the first page to the last, what a builder has to store and to send, the checks, and what is still open.
 
 ## 4.1 One session, day by day
 
@@ -27,11 +27,11 @@ Gate 3 (GDD 12.4) from a prepared state, which stands in for the flight of gate 
 - **The clock ran 66 days,** and the player pressed Run Ahead six times. All stops between were theirs: a flight to watch, an engine to try, a fire to start, a free stand.
 - **What could go otherwise** is what the checks play: a windy day moves First hop 3 to 27 April. A no go of First hop 2 moves both by 2 days. If First hop 2 is lost on its pad, First hop 3 leaves 31 days later, if anybody dares.
 - **If a session has to be shorter,** First hop 2 may stand on its pad already when it begins. The player's edit still comes first, and "Use the new one" brings it into that flight before the count. The edit, the flight that is watched, the hand-over and the look at what left by itself are always the player's own (GDD 12.4).
-- **In the first two hours of a campaign** the same rows hold the sounding rocket, the acceptance firing of its engine and the building of the next (CAM 2.5). There the first hand-over is that firing, and the Manifest appears with it. Those dates come with the second half.
+- **In the first two hours of a campaign** the same rows hold the sounding rocket, the acceptance firing of its engine and the building of the next (CAM 2.5). There the first hand-over is that firing, and the Manifest appears with it. Those dates are in 5.7.
 
 ## 4.2 For whoever builds it
 
-**What the World keeps** for each entry are the fields of 1.2, its state, the tests that are under way and the last one, how often it has been carried out, how many counts in a row have ended in a no go, and the reason if it is held by one of rows 4 to 6 of 1.6. For each Site it keeps the crew's booked jobs in their order, with the end of the one that runs. For all of them together it keeps the next last call of 1.10. Times are `SimTime`. Where a rule of this document sets one, it is a whole minute of UTC.
+**What the World keeps** for each entry are the fields of 1.2, its state, the tests that are being got ready or are under way and the last one, how often it has been carried out, how many counts in a row have ended in a no go, and the reason if it is held by one of rows 4 to 6 of 1.6. For each Site it keeps the crew's booked jobs in their order, with the end of the one that runs. For all of them together it keeps the next last call of 1.10. Times are `SimTime`. Where a rule of this document sets one, it is a whole minute of UTC.
 
 **What is worked out** and never kept in the World: word, line, dates, the list of next stops. The list of causes stands beside it (1.8). One function of the core gives them for a World, the plan of `forecast`: twice the rules of 1.4 and 1.9 on a copy, without physics. So the chart, the frame, a headless run and a test all read the same dates.
 
@@ -74,7 +74,7 @@ The names are ours, and the package that freezes the interfaces has the last wor
 | 16 | A, the player's own, who never starts it. Behind it B with a window that ends on day 60, 00:00 | B is held 31, 15:31. Until 15:30 A could still leave 31, 16:00, and B 59, 08:00 |
 | 17 | A, of which each count ends in a no go. Behind it B with the same window | A is held 21, 15:00. B is held 42, 03:31. Until 03:30 it could still leave 59, 16:00, if the pad came free |
 
-**How long it may take.** A forecast of 100 entries takes under 1 ms on one core (F): it is a few events for each job. It may be played for each frame while a mark is dragged.
+**How long it may take.** A forecast of 100 entries takes under 1 ms on one core (F): it is a few events for each job. It may be played for each frame while a mark is dragged. The last call of a window (1.10) is dearer, because it plays about 17 forecasts for each entry with a window that is to be judged, one for each halving of the time that is left. Whoever builds it should measure that case with many windows, and may keep the answer until something touches the Site.
 
 ## 4.3 Checks
 
@@ -138,16 +138,11 @@ What a machine can't measure is what Gate 3 asks people: whether they leave the 
 
 - **A second row in the clock's part of the frame** (IFC 4.1), for a flight that leaves while the clock runs ahead (2.5).
 
-**Procedures**
-
-- **The starting Commit while the program's test is being got ready** (PAC 3.2). It is refused there with "Firing 8 is under way." That was right while all firings were the player's. Now it should be refused only if a test of the player's own runs there or waits there, and otherwise stand in line behind the crew's work (1.9).
-- **The stop `no_go`** (PAC 12.7) also for a count that its text gives up by itself, such as with "The tanks don't fill". Today no stop names that.
-
 **Technical design**
 
 - **`after = "liftoff"`** in document 06, section 7.2, and the schema `work.launch-pad/1`.
 
-**The Record** has all it needs. **Procedures** has written in the rest of what we asked for: the stops `begins` and `first_ready` (PAC 12.7), a finished unit as a stop only if no open entry has it, the hour of the count in the starting Commit (PAC 11.10), and that document 05 works out from a plan how long its count takes. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
+**The Record** has all it needs. **Procedures** has written in the rest of what we asked for: the stops `begins` and `first_ready` (PAC 12.7), a finished unit as a stop only if no open entry has it, the stop `no_go` for a count that its text gives up by itself, the starting Commit while the program's test is being got ready (PAC 3.2, for 1.9), the hour of the count in it (PAC 11.10), and that document 05 works out from a plan how long its count takes. **Articles and the Bench** has taken over the places of the first Sites (3.1) and the four jobs of the fitters (3.5) in BEN 5.3 and 5.7. **The production plan** has the package that writes the schedule, `handover/entries` (4.3).
 
 ## 4.7 Open points
 
@@ -155,4 +150,3 @@ What a machine can't measure is what Gate 3 asks people: whether they leave the 
 - **Whether 28 days feel long** when two flights follow each other with nothing between them. The clock makes them four seconds, but the date on the screen jumps a month.
 - **Whether the row in the clock's part** draws players to the flight or lets them go on. If it draws them, it says only that the flight is down.
 - **A forecast of the weather** comes with release 1. Then row 21 of 1.6 can say which day looks good.
-- **Two pads and one crew,** or a crew for each: second half.

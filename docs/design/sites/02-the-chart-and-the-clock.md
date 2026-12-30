@@ -10,6 +10,8 @@ How the schedule of document 1 looks, and what stops the clock on its way. The m
 | **The entry** | Under it on the left | Two thirds of the width | The one that is selected: 2.3 |
 | **What comes next** | Under it on the right | One third | The next stops of the clock, five at most, and Run Ahead itself: 2.4 |
 
+From the campaign on the part under the chart on the right has two leaves, "What comes next" and "Studies" (7.3), and the head of the Manifest has the open promises, the suggestions and "Make a promise" (6.6), "Found a Site" (8.1) and the line of 5.6. In the Handover none of these is there.
+
 Cells are those of the interface direction, 28 pixels at 1080p. When the Manifest opens, one entry is selected: one that waits for the player, and if there is none, the one that begins next.
 
 ## 2.2 The chart
@@ -17,6 +19,7 @@ Cells are those of the interface direction, 28 pixels at 1080p. When the Manifes
 **Rows.** One for each Site with something to do, with its name at the left, in the order in which the work passes through them: the assembly building, the stands, the pads. A Site with two places, such as two pads, has a row for each. Entries that wait in line stand behind each other on the row at the dates of the forecast. That is the queue, and each has its place's number before its name: "2  First hop 3".
 
 - **A vehicle gets a row of its own** when it has been under way for a day (F), and keeps it until it is down or lost. A flight of 17 minutes is a mark on the row of its pad.
+- **Promises** have one row over all others, as long as one is open (IFC 4.4). Each is a mark on its last day with its name, and beside it how far the plan is from it: "35 days to spare", "42 days late" or "Not in the plan".
 - **Crew rows** come with the Crew (release 1).
 
 **Marks,** the same for all rows:

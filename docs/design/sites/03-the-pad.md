@@ -167,7 +167,7 @@ A unit that comes down whole is out at sea, and its line says so: "At sea. Back 
 
 - **None of it holds the pad.** The next vehicle doesn't wait for the last one's capsule.
 - **What wasn't recovered** is gone, and its units are written off on the day of the flight.
-- **The ship** isn't an entry in the Handover. From release 1 it is a Site with an area that it can search (second half of this document).
+- **The ship** isn't an entry in the Handover. From release 1 it is a Site with an area that it can search (8.7).
 
 ## 3.6 The assembly building
 
