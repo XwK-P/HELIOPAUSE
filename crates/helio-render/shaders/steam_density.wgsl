@@ -6,8 +6,9 @@
 override FINEST: bool = false;
 // A shadow from farther off shows neither bends nor folds, so it is looked for without them.
 var<private> plain: bool = false;
-// Where the picture's ray goes, for the cloud's rim.
+// Where the picture's ray goes, and how much of the cloud's rim the last place showed.
 var<private> gaze: vec3f;
+var<private> at_rim: f32;
 // How far the finest billows alone stand out: in the last look at `billow_layer`, and in `billow`.
 var<private> fray: f32;
 var<private> frayed: f32;
@@ -216,7 +217,8 @@ fn sagging(p: vec3f, uv: vec3f) -> f32 {
 // Where a view ray grazes the cloud, it shows the cloud's rim: 1 there, and 0 where it strikes a face.
 fn grazing(uv: vec3f) -> f32 {
     let into = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
-    return 1.0 - smoothstep(0.25, 0.6, abs(dot(gaze, into)) / max(length(into), 0.01));
+    let steep = length(into);
+    return smoothstep(0.0, 0.3, steep) * (1.0 - smoothstep(0.25, 0.6, abs(dot(gaze, into)) / max(steep, 0.01)));
 }
 
 // Extinction, 1/m, at a rim. Thin steam dries up first, so a rim is torn where the finest billows stir it, fades over a few
@@ -257,6 +259,7 @@ fn detailed(now: vec3f, uv_now: vec3f, blur: f32, clear: f32) -> Look {
     let highest = fullness(p, most) - LOWEST_CUT;
     var rim = 0.0;
     if FINEST && !plain { rim = grazing(uv); }
+    at_rim = rim;
     if most.level <= DRY || highest < -select(clear, max(clear, SHREDS_REACH), rim > 0.0) { return Look(0.0, 0.0, min(highest, 0.0) - 0.5); }
     let n = billow(now, p, uv, most.flow, eddy, blur * 1.6);
     var soft = mix(0.12, 0.25, smoothstep(3.0, 12.0, eddy));

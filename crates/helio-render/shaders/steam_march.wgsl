@@ -83,8 +83,8 @@ override CREST: f32 = select(1.0, 1.1, FINEST);         // and a crest,
 override CREASE_BEHIND: f32 = select(0.3, 0.14, FINEST);    // and both where none does
 override CREST_BEHIND: f32 = select(1.1, 1.3, FINEST);
 
-// Light sent toward the camera by steam at `p`, per unit of extinction.
-fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32) -> vec3f {
+// Light sent toward the camera by steam at `p`, per unit of extinction. Unless `fresh`, the last place's shadows are taken.
+fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Look, footprint: f32, fresh: bool) -> vec3f {
     let soft = textureSampleLevel(glow, linear_clamp, uv, 0.0).rgb * frame.steam_lit;
     let sharp = textureSampleLevel(direct, linear_clamp, uv, 0.0).rgb * frame.steam_lit;
     let aim = textureSampleLevel(toward, linear_clamp, uv, 0.0).xyz;
@@ -96,14 +96,14 @@ fn steam_glow(m: ptr<function, March>, p: vec3f, uv: vec3f, dir: vec3f, here: Lo
     let near = 0.12 * eddy;
     let far = 0.5 * eddy;
     // Of the places behind the first one little is seen, and they take over what was found there.
-    if (*m).open > 0.25 { (*m).lit = 1.0 - hides(p + l * near, near, footprint); }
+    if fresh && (*m).open > 0.25 { (*m).lit = 1.0 - hides(p + l * near, near, footprint); }
     let lit = (*m).lit;
     // Where this billow already hides the light, the second look goes along the cloud's surface instead. What
     // reaches the shade comes past the billows beside it, and that gives them their shape there.
     let inside = textureSampleLevel(inward, linear_clamp, uv, 0.0).xyz;
     let along = l - inside * dot(l, inside) / max(dot(inside, inside), 0.01);
     let aside = normalize(mix(along - 0.5 * inside + vec3f(0.0, 0.3, 0.0), l, lit) + vec3f(0.0, 1e-4, 0.0));
-    if (*m).open > 0.8 {
+    if fresh && (*m).open > 0.8 {
         plain = true;
         (*m).second = hides(p + aside * far, far, footprint);
         if FINEST { (*m).third = hides(p + l * 1.5 * eddy, eddy, 0.2 * eddy); }
@@ -130,16 +130,16 @@ struct Found { t: f32, look: Look }
 
 // Narrows down where between `a` (clear) and `b` (steam) the steam begins, to a part of the usual step `ds`: the
 // distance, and `detailed` there.
-fn surface(r: Ray, a: f32, b: f32, there: Look, ds: f32, blur: f32) -> Found {
+fn surface(r: Ray, a: f32, b: f32, there: Look, ds: f32, blur: f32, rim: f32) -> Found {
     var low = a;
     var high = b;
     var found = there;
-    for (var k = 0; k < 4 && high - low > select(0.3, 0.1, FINEST) * ds; k++) {
+    for (var k = 0; k < 4 && high - low > mix(0.3, 0.1, rim) * ds; k++) {
         let middle = 0.5 * (low + high);
         let p = r.origin + r.dir * middle;
         let here = detailed(p, grid_uv(p), blur, 0.0);
-        // Finer steps follow at Ultra, which show how the surface begins.
-        if here.thick * ds > select(0.7, 0.15, FINEST) { high = middle; found = here; } else { low = middle; }
+        // At a rim, short steps show how the steam begins, so they start farther out.
+        if here.thick * ds > mix(0.7, 0.15, rim) { high = middle; found = here; } else { low = middle; }
     }
     return Found(high, found);
 }
@@ -166,6 +166,7 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
     let end = min(stop, r.leave);
     var clear = true;
     var before = t;
+    var looked = -1e9;
     while t < end && (*m).open > 0.012 && (*m).steps < effort.steps {
         (*m).steps++;
         let p = r.origin + r.dir * t;
@@ -174,30 +175,35 @@ fn walk(m: ptr<function, March>, r: Ray, stop: f32) {
         before = t;
         let around = textureSampleLevel(cover, linear_clamp, uv, 0.0);
         if around.y <= 0.0 { t += empty_stretch(r, p, uv); clear = true; continue; }
-        var ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
+        let ds = max(0.10 + 0.13 * eddy_size(p), r.footprint * t * 1.5);
         // Half as much steam as the air dissolves: no billow reaches this far.
         if around.x < 0.5 * DRY { t += ds * stride(t, -1.0); clear = true; continue; }
         var here = detailed(p, uv, r.footprint * t, 0.0);
+        let rim = at_rim;
         if here.thick <= 0.0 { t += ds * stride(t, here.depth); clear = true; continue; }
         if clear && here.thick * ds > 0.7 {
             // The surface lies between here and the last step, which was a long one in clear air. Unless it is looked
             // for, the cloud is cut into terraces as far apart as the steps.
-            let found = surface(r, last, t, here, ds, r.footprint * t);
+            let found = surface(r, last, t, here, ds, r.footprint * t, rim);
             t = found.t;
             here = found.look;
         }
         clear = here.thick * ds < 0.1;
-        if FINEST { ds *= mix(0.25, 1.0, smoothstep(1.0, 5.0, here.thick * ds)); }
+        // A rim is thin and fine, so it takes shorter steps, and not each of them looks toward the light anew.
+        var step = ds;
+        if FINEST { step *= mix(1.0 - 0.6 * rim, 1.0, smoothstep(1.0, 5.0, here.thick * ds)); }
         if here.thick > 0.002 {
-            let lost = exp(-here.thick * ds);
+            let lost = exp(-here.thick * step);
             let q = r.origin + r.dir * t;
-            let seen = steam_glow(m, q, grid_uv(q), r.dir, here, r.footprint * t);
+            let fresh = !FINEST || t > looked;
+            if fresh { looked = t + 0.9 * ds; }
+            let seen = steam_glow(m, q, grid_uv(q), r.dir, here, r.footprint * t, fresh);
             (*m).light += seen * through_air(t) * (*m).open * (1.0 - lost);
             if (*m).open >= 0.5 && (*m).open * lost < 0.5 { (*m).half = t + log(2.0 * (*m).open) / here.thick; }
             (*m).open *= lost;
             if (*m).open < 0.95 && (*m).first <= 0.0 { (*m).first = t; }
         }
-        t += ds;
+        t += step;
     }
     (*m).t = max(t, (*m).t);
 }
@@ -246,6 +252,9 @@ fn march(@builtin(global_invocation_id) id: vec3u) {
     textureStore(out_span, id.xy, vec4f(end, front.first, back.first, select(back.half, front.half, front.half > 0.0)));
     let t = select(back.first, front.first, front.first > 0.0 && front.open < 0.5);
     var moved = vec4f(0.0);
-    if t > 0.0 { moved = vec4f(movement(ray, uv, t), 1.0, t) * (1.0 - front.open * back.open); }
+    var share = 1.0 - front.open * back.open;
+    // Before the sky even thin shreds count as cloud, or they would be averaged with places they have never been.
+    if FINEST && end >= SKY { share = 1.0 - pow(1.0 - share, 6.0); }
+    if t > 0.0 { moved = vec4f(movement(ray, uv, t), 1.0, t) * share; }
     textureStore(out_moved, id.xy, moved);
 }
