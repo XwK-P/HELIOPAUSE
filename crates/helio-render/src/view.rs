@@ -66,23 +66,26 @@ impl Passes {
         }
     }
 
-    /// Draws everything that gives light or stands in its way, as seen by `frame`: of the solid scene,
-    /// the first `count` indices.
-    fn paint(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, count: u32, on: &Canvas, now: &FrameUniform) {
+    /// Draws everything that gives light or stands in its way, as seen by `frame`.
+    fn paint(&self, work: &mut Work, frame: &BindGroup, scene: &Scene, on: &Canvas, now: &FrameUniform) {
         let steam = on.steam.of(now);
-        self.gbuffer.run(work, frame, scene, count, &on.images);
+        self.gbuffer.run(work, frame, scene, on.mirrored, &on.images);
         work.mark("solids");
         self.steam_march.run(work, frame, steam, &self.steam_light);
         work.mark("steam");
-        self.lighting.run(work, frame, &on.lighting, &self.steam_light.read, &on.lit);
-        work.mark("surfaces");
-        self.plume.run(&mut work.render("fire and steam", &[Some(color(&on.lit, LoadOp::Load))], None), frame, &on.plume, steam);
+        // In one pass, or the whole picture would go out to memory and come back in between.
+        let mut pass = work.render("light", &[Some(color(&on.lit, LoadOp::Clear(Color::TRANSPARENT)))], None);
+        self.lighting.run(&mut pass, frame, &on.lighting, &self.steam_light.read);
+        self.plume.run(&mut pass, frame, &on.plume, steam);
+        drop(pass);
         work.mark("jet");
     }
 }
 
 /// The images one view of the scene is painted into, and the bind groups that name them.
 struct Canvas {
+    /// Whether the view is that of the camera below the ground.
+    mirrored: bool,
     images: GbufferImages,
     lit: TextureView,
     lighting: BindGroup,
@@ -92,11 +95,14 @@ struct Canvas {
 
 impl Canvas {
     /// `mirror` is what wet ground reflects, and `scale` the pixels per view ray through the steam, along one side.
-    fn new(gpu: &Gpu, p: &Passes, size: [u32; 2], mirror: &TextureView, scale: u32) -> Canvas {
+    fn new(gpu: &Gpu, p: &Passes, size: [u32; 2], mirror: Option<&TextureView>, scale: u32) -> Canvas {
         let images = GbufferImages::new(gpu, size);
+        // A mirror shows no mirror.
+        let nothing = gpu.target("no reflection", [1, 1], HDR);
         Canvas {
+            mirrored: mirror.is_none(),
             lit: gpu.target("lit", size, HDR),
-            lighting: p.lighting.group(gpu, &images, &p.shadows, &p.bounce, mirror),
+            lighting: p.lighting.group(gpu, &images, &p.shadows, &p.bounce, mirror.unwrap_or(&nothing)),
             plume: p.plume.group(gpu, &images),
             steam: p.steam_march.images(gpu, scale, &images, &p.shadows, &p.steam, &p.steam_light),
             images,
@@ -131,12 +137,10 @@ pub struct View {
 
 impl View {
     pub fn new(gpu: &Gpu, passes: &Passes, size: [u32; 2]) -> View {
-        // A mirror shows no mirror.
-        let nothing = gpu.target("no reflection", [1, 1], HDR);
         let scale = passes.steam.quality.march_scale;
         // The film of water is never flat, so nobody can tell how finely the cloud in it was drawn.
-        let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), &nothing, 2 * scale);
-        let canvas = Canvas::new(gpu, passes, size, &mirror.lit, scale);
+        let mirror = Canvas::new(gpu, passes, size.map(|s| s.div_ceil(2)), None, 2 * scale);
+        let canvas = Canvas::new(gpu, passes, size, Some(&mirror.lit), scale);
         let taa = passes.taa.images(gpu, size, &canvas.lit, &canvas.images.depth, canvas.steam.moved());
         let glare = passes.glare.images(gpu, size, &taa.results, &canvas.lit);
         let flash = passes.reduced_flash.images(gpu, glare.quarter(), glare.veil());
@@ -186,9 +190,9 @@ impl View {
         p.steam_light.run(gpu, work, frame, &mut p.steam, now, anew.steam_light);
         work.mark("steam light");
         if anew.reflection {
-            p.paint(work, mirrored, scene, scene.reflected_count, &self.mirror, now);
+            p.paint(work, mirrored, scene, &self.mirror, now);
         }
-        p.paint(work, frame, scene, scene.index_count, &self.canvas, now);
+        p.paint(work, frame, scene, &self.canvas, now);
         p.meter.run(work, frame, &self.meter, self.size);
         p.taa.run(work, frame, &self.taa, now);
         work.mark("averaging");

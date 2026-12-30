@@ -20,6 +20,13 @@ fn steam_shadow(i: u32, p: vec3f) -> f32 {
     return textureSampleLevel(steam_shade, linear_clamp, uv, 0.0)[part];
 }
 
+// The same for all four parts of the fire, `fire_part` by `fire_part`.
+fn steam_shadows(p: vec3f) -> vec4f {
+    let uv = grid_uv(p);
+    if all(uv >= vec3f(0.0)) && all(uv <= vec3f(1.0)) { return textureSampleLevel(steam_shade, linear_clamp, uv, 0.0); }
+    return vec4f(steam_shadow(0u, p), steam_shadow(4u, p), steam_shadow(8u, p), steam_shadow(9u, p));
+}
+
 // Light that the glowing cloud throws on a surface at `p` facing `n`, lux.
 fn steam_ambient(p: vec3f, n: vec3f) -> vec3f {
     if steam.level <= 0.0 && steam.clusters[0].w <= 0.0 && frame.lamp_count == 0u { return vec3f(0.0); }
