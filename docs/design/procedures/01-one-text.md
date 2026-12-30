@@ -56,7 +56,7 @@ The sentences of the statements that a firing uses:
 | `1.2 * engine.design.chamber_pressure` | 1.2 times the engine's rated chamber pressure |
 | Any other arithmetic | "plus", "less", "times", "over", with parentheses where the code has them |
 
-- **A switch has a phrase for each of its states,** in the text of its family: an order ("Open the vent"), and what the Record says afterward ("the vent was opened", REC 4.6). Without one, the sentence is "Set {channel} to {state}."
+- **A switch has a phrase for each of its states,** in the text of its family: an order ("Open the vent"), and what the Record says afterward ("the vent was opened", REC 4.6). Without one, the sentence is "Set {channel} to {state}." A setting can have one too: "Pitch to 90°."
 - **An expression with parentheses inside parentheses** is set as a formula under the sentence, with names in place of ids.
 - The full list, with the statements of the Seat and later, is in [document 7](07-every-sentence.md).
 

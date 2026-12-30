@@ -10,7 +10,7 @@ The target is the Seat's own: a newcomer with Help on finishes the flight within
 |---|---|---|
 | **The larger engine, on a larger stand** | The seventeen steps of 2.4, as they stand there | What a newcomer of the Stand learns. This engine will be beneath them later |
 | **The count,** in the seat | The steps | The cabin is alive because of what they switched on. Where the flight will go. Who flies. How to get out |
-| **The climb,** about two and a half minutes | The flight. Two steps at most | The air is something a gauge can lose. A gate in flight asks once and doesn't wait long |
+| **The climb,** about two minutes | The flight. Two steps at most | The air is something a gauge can lose. A gate in flight asks once and doesn't wait long |
 | **Above the air,** five minutes | The player. Three steps, none of them pressing | Why they come back down. What a stick does where there is no air |
 | **The way down** | Whoever has the stick | To hold one thing steady while everything shakes |
 
@@ -40,25 +40,25 @@ One player who does what the steps say and nothing else, and leaves the flying t
 | 3:50 | Throws the switch |  |
 | 4:03 | **Liftoff** | `air` |
 | 4:23 | Selects the dynamic pressure |  |
-| 5:27 | The gate for the tower is 40 s away | `gate-ahead` |
-| 6:07 | The gate opens | `gate-ahead` |
-| 6:11 | Answers go. The tower leaves |  |
-| 6:20 | Cutoff |  |
-| 6:29 | The capsule is alone |  |
-| 6:32 | The gauge says "no air" | `out` |
-| 6:52 | Is outside and sees the whole path | `back-in` |
-| 7:12 | Is in the seat again | `stick` |
-| 7:32 | Pushes the stick, and has pitch |  |
-| 9:10 | **The highest point** |  |
-| 10:53 | The air is a minute away | `shield` |
-| 11:53 | The air can be felt | `shield` |
-| 12:24 | The highest load | `shield` |
-| 13:36 | The gate for the drogue opens | `shield` |
-| 13:40 | Answers go without being told. The drogue opens |  |
-| 14:13 | The main parachute opens |  |
-| 18:56 | **Splashdown** |  |
+| 5:09 | The gate for the tower is 40 s away | `gate-ahead` |
+| 5:49 | The gate opens | `gate-ahead` |
+| 5:53 | Answers go. The tower leaves |  |
+| 6:01 | Cutoff |  |
+| 6:10 | The capsule is alone |  |
+| 6:15 | The gauge says "no air" | `out` |
+| 6:35 | Is outside and sees the whole path | `back-in` |
+| 6:55 | Is in the seat again | `stick` |
+| 7:15 | Pushes the stick, and has pitch |  |
+| 8:53 | **The highest point** |  |
+| 10:34 | The air is a minute away | `shield` |
+| 11:34 | The air can be felt | `shield` |
+| 12:06 | The highest load | `shield` |
+| 13:39 | The gate for the drogue opens | `shield` |
+| 13:43 | Answers go without being told. The drogue opens |  |
+| 14:45 | The main parachute opens |  |
+| 20:16 | **Splashdown** |  |
 
-The vehicle leaves the ground at 4:03, and the capsule is down at 18:56. That leaves 41 minutes of the hour, and 26 of the 45, for looking around, for a second flight, and for talking about it.
+The vehicle leaves the ground at 4:03, and the capsule is down at 20:16. That leaves 39 minutes of the hour, and 24 of the 45, for looking around, for a second flight, and for talking about it.
 
 <!-- end -->
 
@@ -151,14 +151,14 @@ words = "The clock stands still, and nothing you order acts until it runs. Start
 id = "power-gone"
 when = ["in-seat", "battery-by-hand"]
 until = []
-at = "control.capsule.power"
+at = "control.guidance.power"
 words = "Your hand has switched the battery off, and the panel is dead. Switch it on again."
 
 [[step]]
 id = "wake"
 when = ["in-seat", "not panel-alive", "not battery-by-hand"]
 until = ["lifted-off"]
-at = "control.capsule.power"
+at = "control.guidance.power"
 words = "The panel is dead. Switch the battery on: the lamps come up, and the cabin wakes."
 
 [[step]]
@@ -315,7 +315,7 @@ when = ["not attends"]
 | `flight-close` | "Keep it" and then "Close", on the panel of the result (PAC 5.2) | The panel of the starting Commit takes its place |
 | `count` | The guard of the starting Commit | The Copilot's hand goes over the switches, one after another, and the tanks begin to fill |
 | `gate-ahead` | The gate's panel, which shows its rows before it opens (PAC 3.4) | When it opens, the position calls it and its bar shrinks. After the go the tower leaves with a flash in the window |
-| `climb-line` | The strip of the height, or its gauge | The whole flight as a dashed arc, 15 minutes long, before anything has burned |
+| `climb-line` | The strip of the height, or its gauge | The whole flight as a dashed arc, 16 minutes long, before anything has burned |
 | `flight-call` | The mark of the Call on that strip, or its rows on the gate's panel | "Call: highest point 189 km. The plan says 189", and the figure can be changed |
 | `who` | The table "Who flies" | Six rows, each filled at "Copilot" |
 | `way-out` | The row over "Abort the flight" | "Abort: Draining both tanks". One action on it shows what comes after: the tower |
@@ -330,7 +330,7 @@ when = ["not attends"]
 | `seat-clock` | The clock in the frame, at whatever place | The clock runs, and `take-seat` follows. Taking the Seat takes some seconds of the campaign, so it needs a clock that runs (GDD 5.14) |
 | `take-seat` | The name of the place in the frame, which leads to the seat | The move into the cabin, which takes some seconds of the campaign |
 
-- **`gate-ahead` teaches the first gate in flight and then is silent.** The gate for the tower comes with a step, the one for the drogue seven minutes later without. Whether players answer the second one themselves is the first sign that something was learned (8.8). A gate that nobody answers decides by its rows, so nothing is lost if they don't.
+- **`gate-ahead` teaches the first gate in flight and then is silent.** The gate for the tower comes with a step, the one for the drogue almost eight minutes later without. Whether players answer the second one themselves is the first sign that something was learned (8.8). A gate that nobody answers decides by its rows, so nothing is lost if they don't.
 - **`gate-ahead` stands before `air`,** because the gate has a time and the gauge hasn't.
 - **`out` can be missed.** It is there until the highest point. After that `stick` takes its place, so nobody who ignores the first loses the second.
 - **`flight-close`, `wake`, `take-seat` and `count` lead back** after a count that came to nothing. When the tanks are empty the crew climbs out and sets every control back, the battery too (PAC 8.6, 4.2). When the pad is ready the person is aboard once more. So these four end only when something has flown.
@@ -498,7 +498,7 @@ Gate 2 asks whether a newcomer "can explain one mistake they made". So each like
 | Let the shield point elsewhere when the air came back | The capsule swings, the turn rate lights | The page of the flight, with the attitude at the first air | The shield wasn't ahead | It shook |
 | Took a verb and forgot it, such as the drogue | "Dropped: Open the drogue. It is yours" | The dropped order in the log of the flight (PAC 8.11) | I took it, so nobody opened it | The parachute failed |
 | Switched the battery off | Everything goes dark, and `power-gone` | The Why trace ends in the switch | I switched off what feeds the panel | It broke |
-| Changed the cutoff speed or a height of the parachutes | The Line and the sheet moved with it on the Bench | The gap of the Call, and the row of the result with the value | The later the engine stops, the higher and farther it goes | It went too far |
+| Changed the cutoff speed or the pressure at which a parachute opens | The Line and the sheet moved with it on the Bench | The gap of the Call, and the row of the result with the value | The later the engine stops, the higher and farther it goes | It went too far |
 
 - **An explanation has two parts:** what the player did or left undone, and what came of it, in their own words. A figure isn't needed. It may come at any time after the flight has ended, when the text of the session asks for it.
 - **Asking is allowed here.** Unlike at the Stand, nothing in this row has to happen unasked. The steps still don't help: none names a mistake (3.1).

@@ -136,15 +136,15 @@ By 1.2 the first firing and the first explained failure each have about a minute
 - **One action "accept",** bound to a key, a button of the controller and a click on the offer.
 - **Three settings of the player:** "Who flies at first", "No hints", and the list of ended rows by the names of their files.
 
-**Procedures** has agreed to add these in its next change, for `seat/copilot` and `seat/cockpit` to build:
+**Procedures** has added these, for `seat/copilot` and `seat/cockpit` to build:
 
-- **The Copilot does a single verb once after a yes,** such as opening the drogue, without getting its axis for good (6.2).
-- **A control that was set before the starting Commit isn't in the hand** when the count begins. Otherwise the battery, which has to be on first, stays there through the whole flight.
-- **Which controls act before the count,** and what the others say.
-- **The strips show the whole flight until the liftoff,** and go to two minutes then (PAC 9.8). Before the go the Line's top and the Call stand five minutes ahead, off a strip of two.
+- **The Copilot does a single verb once after a yes,** such as opening the drogue, without getting its axis for good (6.2, PAC 9.6).
+- **A control that was set before the starting Commit isn't in the hand** when the count begins (PAC 9.1). Otherwise the battery, which has to be on first, would stay there through the whole flight.
+- **Two controls act before the count,** the battery and the cabin lights (PAC 9.1).
+- **The strips show the whole flight until the liftoff,** and go to two minutes then (PAC 9.8).
 - **Run Ahead also stops when a vehicle is ready on its pad** (PAC 4.7).
-- **The airflow angle has two parts,** up or down and left or right, for the hint that names the side.
-- **A caution when the capsule falls past the height of its last parachute and none was ever ordered.** PAC 9.9 counts from the order. For a player who has hidden the hints that is a silent end.
+- **The airflow angle has two parts,** up or down and left or right, for the hint that names the side (PAC 8.2).
+- **A warning when the capsule falls past the last parachute and none was ever ordered** (PAC 9.9), for a player who has hidden the hints.
 
 **`seat/cockpit`** makes "Who flies" and the row over the abort selectable, and gives the title row of the table its three names (5.7).
 

@@ -55,12 +55,12 @@ The first part of `packs/base/text/help/hints.toml`, to the letter. These facts 
 
 | Fact | Holds while | Known from |
 |---|---|---|
-| `across-the-air` | the angle to the airflow is over 3° and the dynamic pressure over 5 kPa | the readings |
+| `across-the-air` | the dynamic pressure, times the angle between the nose and where the run wants it, is over 1,200 Pa rad, and the dynamic pressure is over 5 kPa. The wind of the day has no part in this, so no hint comes for what the player didn't do | the run, the readings |
 | `path-off` | an engine of the climb burns, and the highest point of the Line ahead, as it stands now (PAC 9.8), is outside the band that it had at the go. The Line flies the rest of the text from where the vehicle is, so this isn't the height of a coast from here | the readings, the prediction |
 | `turning-on` | the vehicle turns more than 2° a second faster than anybody asks for, and the stick has been in the middle for 2 s | the readings, the stick |
 | `gas-going` | the level of the jets is under 0.5, and the air hasn't come back | the readings |
 | `off-the-mark` | an angle in the player's hand is more than 10° from where the run wants it, and no closer than 2 s ago | the run, the readings |
-| `drogue-late`, `main-late` | that verb is in the player's hand, the parachute is packed, and the capsule falls and has passed the height at which the text would have opened it by 0.3 km | the run, the readings |
+| `drogue-late`, `main-late` | that verb is in the player's hand, the parachute is packed, and the capsule has fallen 0.3 km past where the text would have opened it | the run, the readings |
 | `row-waits` | the go gate has read no go because of one and the same row since it opened, or for 20 s, and `in-the-way` doesn't hold | the gate |
 
 ```toml
@@ -171,8 +171,8 @@ after = [20]
 
 | Hint | What has usually happened | What the question leads to | What if nobody acts |
 |---|---|---|---|
-| `airflow` | The player flies pitch in the climb and lags behind the Line | The nose follows the path and not the horizon | At 5° the caution lights, at 10° the rule ends the climb (PAC 8.4). So this hint is the fastest |
-| `drogue`, `main` | They took the verb, by its guard or its cell, and forgot it | Whoever takes a job has it | Nothing lights, because nobody gave the order. The steps panel says that it was dropped (PAC 9.6) |
+| `airflow` | The player flies pitch in the climb and lags behind the Line | The nose follows the path and not the horizon | At 2,000 Pa rad the caution lights, at 2,500 the rule ends the climb (PAC 8.4). In the thickest air that is 3.2° and 4.0° off the airflow. So this hint is the fastest, and there even its offer can come too late |
+| `drogue`, `main` | They took the verb, by its guard or its cell, and forgot it | Whoever takes a job has it | For the drogue nothing lights, because nobody gave the order. For the main parachute a warning does, about half a kilometer deeper (PAC 9.9). The steps panel says that the order was dropped (PAC 9.6) |
 | `shield` | They have flown pitch above the air and look out of the window | The shield, and not the nose, meets the air | The capsule swings when the air comes. The air may turn it by itself, and it may not |
 | `path` | They held the nose too high or too low for some time | A leaning path trades height for distance | The Call misses, and nothing else |
 | `turning` | The stick stands on `direct` | Nothing brakes a turn where there is no air. The other laws of the stick do it for you | The gas goes, and the caution of the turn rate lights |

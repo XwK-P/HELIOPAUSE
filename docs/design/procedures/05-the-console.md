@@ -172,7 +172,8 @@ So a player reads the Line and the Call before the go, sees the live trace follo
 | `stand.outside_temp` | Air temp. |
 
 - **It fits** if the name with 4 pixels before and 4 behind it is no wider than its row, at 28 pixels a cell and capitals 12 pixels high, in the face of the game's small lettering (`crates/helio-ui/fonts`). In a line and on a setting the figure counts too, with 8 pixels between the two.
-- **A translation has to fit as well.** The check of the content measures every short name in every language that is shipped, and one that is too wide is an error with the channel's name.
+- **A face is one cell wider than its table says** where its name needs it, such as a level called "Oxygen left". No name of the first stand does.
+- **A translation has to fit as well.** The check of the content measures every short name in every language that is shipped, and one that is too wide even so is an error with the channel's name.
 
 ## 5.6 How it is put together
 
