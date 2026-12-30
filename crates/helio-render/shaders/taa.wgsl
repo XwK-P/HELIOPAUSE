@@ -150,7 +150,9 @@ fn taa_fs(in: Fullscreen) -> @location(0) vec4f {
     let clearance = steam.w / max(steam.z, 1e-3) - solid;
     let in_front = clearance > 0.0;
     // The fire's own edge moves by pixels from picture to picture, is smooth by itself, and nobody knows where it was.
-    let rim = select(0.0, smoothstep(0.05, 0.4, 1.0 - darkest / brightest), brightest > 0.3 * FIRE && passes_the_jet(view_ray(in.uv), solid));
+    // That is where it ends, beside something dark. Between two bright places inside it there is much to average.
+    let ends = smoothstep(0.05, 0.4, 1.0 - darkest / brightest) * (1.0 - smoothstep(0.3 * FIRE, FIRE, darkest));
+    let rim = select(0.0, ends, brightest > 0.3 * FIRE && passes_the_jet(view_ray(in.uv), solid));
     let cloudy = steam.z > 0.5 && !in_front && brightest < FIRE && rim < 1.0;
     if cloudy { before = in.uv + steam.xy / steam.z; }
     // Where one ray through the steam covers several pixels, those beside a pixel show no more than it does itself. What
