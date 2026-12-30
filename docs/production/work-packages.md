@@ -546,7 +546,7 @@ Hidden limits, use against life, load against strength, flaws of a design and of
 
 <a id="standcontent"></a>**Load the game content** (`stand/content`)
 
-Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face. It keeps to the rules for the core from the start (docs/tech/02, section 14), though the check of them may come later.
+Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face. It keeps to the rules for the core (docs/tech/02, section 14).
 
 - builder, content, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/doc-bench](#grounddoc-bench), [ground/doc-teaching](#grounddoc-teaching), [stand/tests](#standtests)

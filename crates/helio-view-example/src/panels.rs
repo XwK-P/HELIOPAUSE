@@ -4,7 +4,7 @@ use alloc::sync::Arc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use helio_record::{Band, CallOutcome, CallQuantity, CallValue, ChannelId, EventId, Phrase, Quantity, RunId, Said, Value};
+use helio_record::{Band, BandHash, CallOutcome, CallQuantity, CallValue, ChannelId, EventId, Phrase, Quantity, RunId, Said, Value};
 use helio_view::console::{Answer, Choice, CountPanel, Free, GatePanel, GateRow, GateState, Live, Panel, ResultPanel, RowForm, RowLimit, RowState, WayBack};
 use helio_view::{CallLine, CallPanel};
 
@@ -16,6 +16,11 @@ pub const GO_GATE: EventId = EventId(52);
 
 pub fn quantity(value: f64, quantity: Quantity) -> Said {
     Said::Quantity(value, quantity)
+}
+
+/// No prediction stands behind this number. It only has to be the same in both panels of a firing.
+fn prediction(recording: Recording) -> BandHash {
+    BandHash(1_000 + recording.test().0)
 }
 
 /// "Runs at" and "Stops after", the one first that the plan asks.
@@ -61,6 +66,7 @@ pub fn count(recording: Recording) -> CountPanel {
         ],
         closes: Vec::new(),
         calls: calls(recording, false),
+        prediction: Some(prediction(recording)),
         refused: None,
     }
 }
@@ -108,6 +114,7 @@ fn gate(recording: Recording, t: f64) -> GatePanel {
         time_left: (state == GateState::Go).then(|| length(7_200.0 - (t - times.gate_opens))),
         spends: if recording == Recording::LostEngine { vec![short, wear] } else { vec![wear] },
         calls: calls(recording, answered),
+        prediction: Some(prediction(recording)),
         guarded: true,
         answer: answered.then(|| (Answer::Go, moment(recording.zero(), times.go))),
     }

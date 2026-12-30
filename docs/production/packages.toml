@@ -1182,7 +1182,7 @@ title = "Load the game content"
 lane = "content"
 who = "builder"
 size = "M"
-what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face. It keeps to the rules for the core from the start (docs/tech/02, section 14), though the check of them may come later."
+what = "Typed definitions, the text files, the engine, tank and stand families with every name and sentence they show, the sentences of the Why trace, of Inquiries and of the choice after a test, the guided steps and glossary sentences for the first firing and the first failure, the six firings of 1950 with which the campaign begins (REC 6.7), and a first Earth without ground or sky, each file with its license entry. Chooses the licensed text face. It keeps to the rules for the core (docs/tech/02, section 14)."
 needs = ["stand/interfaces", "ground/doc-bench", "ground/doc-teaching", "stand/tests"]
 owns = [
   "crates/helio-units", "crates/helio-content", "crates/helio-content-load", "crates/helio-data", "packs/base/families/engine",
