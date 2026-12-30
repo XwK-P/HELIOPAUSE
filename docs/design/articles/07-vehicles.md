@@ -509,7 +509,7 @@ One generator carries the probe through the middle of the band and leaves it sil
 | 64 | 21 | 30 |
 
 - **The slowest steps decide.** At 2 bit/s only one or two instruments speak at a time. All six make 27 bit/s. Which of them speaks is a tending decision of the Long Shot (CAM 2.9).
-- **The carrier** is what a station holds on to. With a tenth of the power in it, a loop of 0.2 Hz loses the probe at 131 au, whatever the step. With a quarter it is 207. Both hold, and so does the whole column for 64 m with its loop of 0.5 Hz, only while the ground also sends to the probe, which then sends the same signal back. A probe that hears nothing uses its own oscillator, and that wanders too much for a loop under 0.8 Hz (GNC-M16). It is then lost at half the distance.
+- **The carrier** is what a station holds on to. With a tenth of the power in it, a loop of 0.2 Hz loses the probe at 131 au, whatever the step. With a quarter it is 207. Both hold, and so do the first three rows for 64 m with its loop of 0.5 Hz, only while the ground also sends to the probe, which then sends the same signal back. A probe that hears nothing uses its own oscillator, and that wanders too much for a loop under 0.8 Hz (GNC-M16). The carrier is then lost at 104 au instead of 207, and at about 75 au into 64 m.
 - **Warmth.** With its own 55 W under blankets and shutters it is 256 K inside near the Earth and 277 K in the dark.
 - **Dose.** Walls of 11 mm are 3.0 g/cm² of aluminum. `tolerant` parts stand 50 krad, and the pass at 2.84 Jupiter radii gives 46 behind 2.74 g/cm² (CAM 2.9).
 
