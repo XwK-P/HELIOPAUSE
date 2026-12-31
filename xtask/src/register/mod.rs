@@ -1,7 +1,7 @@
 //! Keeps `conformance/register` in line with the documents and with what it said before.
 
 mod follow;
-mod history;
+pub mod history;
 pub mod index;
 mod mentions;
 mod pairs;

@@ -333,7 +333,23 @@ jobs:
           # Whatever another job says, main gets the merge of the two, new states of checks and new recorded results, and
           # nothing else.
           made=$(git log -1 --format='%P %T' "$COMMIT")
-          [[ $made == "$MAIN $HEAD $(git merge-tree --write-tree "$MAIN" "$HEAD")" ]] || say error "What was tested isn't the merge that was asked for"
+          tree=$(git merge-tree --write-tree --name-only --no-messages "$MAIN" "$HEAD" || true)
+          conflicts=$(tail -n +2 <<< "$tree")
+          list=docs/decisions/checks.md
+          if [[ -n $conflicts && -z $(grep -vxF -e Cargo.lock -e "$list" <<< "$conflicts") ]]; then
+            # Git can't merge two sides that both add something to these at one place, and `make` did. Of Cargo.lock everything
+            # but the crates of ours has to stand there as main has it, and below main's list the new lines of the change.
+            foreign() { git show "$1:Cargo.lock" | awk 'BEGIN { RS = ""; ORS = "\n\n" } !/^\[\[package\]\]\nname = "[a-z0-9-]+"\nversion = "[0-9.]+"(\ndependencies = \[(\n "[^"\n]+",)+\n\])?$/'; }
+            [[ $conflicts != *Cargo.lock* || $(foreign "$COMMIT") == "$(foreign "$MAIN")" ]] || say error "Cargo.lock holds something else than $ONTO"
+            old=$(git show "$MAIN:$list") now=$(git show "$COMMIT:$list") its=$(git show "$HEAD:$list")
+            wrong=$(tail -n "+$(($(wc -l <<< "$old") + 1))" <<< "$now" | grep -vxFf <(echo "$its") || true)
+            wrong+=$(git show "$(git merge-base "$MAIN" "$HEAD"):$list" | grep -vxFf - <(echo "$its") | grep -vxFf <(echo "$now") || true)
+            [[ $conflicts != *"$list"* || $now$'\n|' == "$old"$'\n|'* && -z $wrong ]] || say error "$list holds something else than $ONTO"
+            git read-tree "${tree%%$'\n'*}"
+            while read -r path; do git update-index --cacheinfo "100644,$(git rev-parse "$COMMIT:$path"),$path"; done <<< "$conflicts"
+            tree=$(git write-tree)
+          fi
+          [[ $made == "$MAIN $HEAD $tree" ]] || say error "What was tested isn't the merge that was asked for"
           next=$COMMIT
           if [[ -s handed/settled/settled.diff ]]; then
             git read-tree "$COMMIT"

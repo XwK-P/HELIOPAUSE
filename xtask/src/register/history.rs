@@ -7,7 +7,7 @@ use super::{FOLDER, follow, steps};
 use crate::documents::{self, Defined};
 use crate::{files, ids};
 
-const DECISIONS: &str = "docs/decisions/checks.md";
+pub const DECISIONS: &str = "docs/decisions/checks.md";
 
 /// The register and the documents at one moment.
 pub struct Snapshot {
@@ -46,6 +46,19 @@ fn at(commit: &str) -> Result<Snapshot, String> {
 
 pub fn snapshot(defined: BTreeMap<String, Defined>, rows: Vec<Placed>, decisions: String) -> Snapshot {
     Snapshot { defined, rows: rows.into_iter().map(|p| ((p.row.id.clone(), p.row.quantity.clone()), p)).collect(), decisions }
+}
+
+/// `main`'s list with the lines that a change added at the end. Git can't merge two that both did that. Fails if the change did
+/// anything else to the list, because then somebody has to look.
+pub fn joined(before: &str, main: &str, change: &str) -> Result<String, String> {
+    let new = change.strip_prefix(before).filter(|new| new.ends_with('\n') && new.lines().all(|line| line.starts_with('|')));
+    let new = new.ok_or("the change does more than add lines at its end")?;
+    if ![before, main].iter().all(|text| text.ends_with('\n') && text.lines().last().is_some_and(|line| line.starts_with('|'))) {
+        return Err("there it doesn't end with the table".into());
+    }
+    // Both sides may have the same line from elsewhere.
+    let is_there = |line: &&str| main.lines().any(|old| old == *line) && !before.lines().any(|old| old == *line);
+    Ok(new.lines().filter(|line| !is_there(line)).fold(main.to_owned(), |all, line| all + line + "\n"))
 }
 
 /// The checks that new lines of the list are about. Only their second cell counts, not what the reasons mention. A line is
@@ -94,6 +107,30 @@ fn more(all: &[(String, String)], others: &[(String, String)]) -> Vec<(String, S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lines_from_both_sides_stay_in_the_list() {
+        const LIST: &str = "| Date | Check |\n|---|---|\n| 1 May | ABC-01 |\n";
+        let with = |lines: &str| format!("{LIST}{lines}");
+        for (main, change, wanted) in
+            [("| a |\n", "| b |\n| c |\n", "| a |\n| b |\n| c |\n"), ("| a |\n| b |\n", "| b |\n| a |\n| c |\n", "| a |\n| b |\n| c |\n")]
+        {
+            assert_eq!(joined(LIST, &with(main), &with(change)), Ok(with(wanted)));
+        }
+        let reworded = LIST.replace("ABC-01", "ABC-01, 02");
+        assert_eq!(joined(LIST, &format!("{reworded}| a |\n"), &with("| b |\n")), Ok(format!("{reworded}| a |\n| b |\n")));
+        // The same line again is another agreement, and here nothing is new.
+        assert_eq!(joined(LIST, &with("| a |\n"), &with("| 1 May | ABC-01 |\n")), Ok(with("| a |\n| 1 May | ABC-01 |\n")));
+        for (main, change) in [
+            (with("| a |\n"), format!("{reworded}| b |\n")),
+            (with("| a |\n"), format!("| b |\n{LIST}")),
+            (with("| a |\n"), with("| b |\n\nSo be it.\n")),
+            (with("| a |\n"), with("| b |")),
+            (with("\nSo be it.\n"), with("| b |\n")),
+        ] {
+            assert!(joined(LIST, &main, &change).is_err(), "{main}\nand\n{change}");
+        }
+    }
 
     #[test]
     fn a_line_is_about_the_check_in_its_second_cell() {

@@ -4,13 +4,15 @@
 use std::collections::BTreeSet;
 use std::process::Command;
 
-use crate::{files, guard, workflows};
+use crate::register::history::{self, DECISIONS};
+use crate::{files, guard, lock, workflows};
 
 const DOCUMENTS: &str = "docs/";
 /// What no program reads. A script or a table of numbers in `docs/` is something else.
 const READING: [&str; 6] = ["md", "png", "jpg", "jpeg", "svg", "webp"];
 /// Its tables name the documents that the checks come from, and only the check of the register reads them there.
 const REGISTER: &str = "conformance/register/";
+const LOCK: &str = "Cargo.lock";
 /// Addresses that belong to nobody: the ends of those GitHub gives out, and of ours.
 const NOBODY: [&str; 2] = ["@users.noreply.github.com", "@anthropic.com"];
 const GITHUB: [&str; 2] = ["noreply@github.com", "git@github.com"];
@@ -140,17 +142,39 @@ fn id(name: &str) -> Result<String, String> {
 }
 
 /// The tree of the two merged. Git prints one also if they conflict, with the marks of the conflict in its files, and only
-/// its exit code tells.
+/// its exit code tells. `Move` in the merge job checks what comes out without this program.
 fn merged(main: &str, head: &str) -> Result<String, Vec<String>> {
     let words = ["merge-tree", "--write-tree", "--name-only", "--no-messages", "-z", main, head];
     let out = Command::new("git").args(words).output().map_err(|e| vec![format!("git: {e}")])?;
     let said = String::from_utf8_lossy(&out.stdout);
     let mut parts = said.split_terminator('\0');
-    match (out.status.code(), parts.next()) {
-        (Some(0), Some(tree)) => Ok(tree.to_owned()),
-        (Some(1), Some(_)) => Err(parts.map(|path| format!("{path}: conflicts with main. Merge main into the branch and ask again")).collect()),
-        _ => Err(vec![format!("git merge-tree: {}", String::from_utf8_lossy(&out.stderr).trim())]),
+    let (mut tree, mut problems) = match (out.status.code(), parts.next()) {
+        (Some(0 | 1), Some(tree)) => (tree.to_owned(), Vec::new()),
+        _ => return Err(vec![format!("git merge-tree: {}", String::from_utf8_lossy(&out.stderr).trim())]),
+    };
+    for path in parts {
+        match joined(main, head, path) {
+            Ok(text) => tree = files::replaced(&tree, path, text).map_err(|e| vec![e])?,
+            Err(why) => problems.push(format!("{path}: conflicts with main{why}. Merge main into the branch and ask again")),
+        }
     }
+    if problems.is_empty() { Ok(tree) } else { Err(problems) }
+}
+
+/// A file that Git can't merge, though both sides may only have added something. Fails with the reason if somebody has to look.
+fn joined(main: &str, head: &str, path: &str) -> Result<String, String> {
+    let sides = || Ok::<_, String>([text(&files::base(head)?, path)?, text(main, path)?, text(head, path)?]);
+    let join = match path {
+        LOCK => lock::joined,
+        DECISIONS => history::joined,
+        _ => return Err(String::new()),
+    };
+    let [before, ours, theirs] = sides()?;
+    join(&before, &ours, &theirs).map_err(|why| format!(", and {why}"))
+}
+
+fn text(tree: &str, path: &str) -> Result<String, String> {
+    files::at(tree, &[path]).map(|texts| texts.into_iter().flatten().collect())
 }
 
 #[cfg(test)]
