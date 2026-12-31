@@ -28,14 +28,17 @@ pub struct Log<'a> {
     pub at: SimTime,
 }
 
-/// "Earlier use: 12 firings, 360 s in all." The event of this line is the end of the latest of them, and stands in the log.
+/// "Earlier use: 12 firings, 360 s in all."
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EarlierUse {
     pub unit: ObjectId,
-    /// Those before this test in which the engine was started, whatever became of them.
+    /// Those before this test in which the engine lit, whatever became of them.
     pub firings: u32,
-    /// For how long the engine ran in them, whatever its throttle.
+    /// For how long it ran in all of them together, whatever its throttle.
     pub time: SimDuration,
+    /// The event of this line: how the latest of them ended. It stands in the log, and for a tank it may be that of another engine than
+    /// the one of this test.
+    pub last: EventId,
 }
 
 /// Something that the test itself offered to do.

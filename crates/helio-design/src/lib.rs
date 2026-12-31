@@ -74,8 +74,8 @@ pub fn design(content: &Content, values: &Values, firing: Option<&Firing>, known
     unimplemented!("stand/design")
 }
 
-/// For a draft that doesn't close: the value nearest to what was typed here that does. Nothing if none does. For whoever doesn't know
-/// which value closed last: it is [`nearest_from`] the default of this number.
+/// For a draft that doesn't close: the value nearest to what was typed here that does, sought from the default of this number. That is
+/// for whoever doesn't know which value closed last. Nothing if the default doesn't close either, though another value might.
 pub fn nearest(content: &Content, draft: &Draft, typed: &Place) -> Option<Chosen> {
     let _ = (content, draft, typed);
     unimplemented!("stand/design")

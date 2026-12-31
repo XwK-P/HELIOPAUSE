@@ -105,8 +105,8 @@ impl MarginLine {
     fn before(&self, other: &MarginLine) -> Ordering {
         let share = |line: &MarginLine| line.used.map_or(0.0, |used| used[0]);
         let (one, two) = (share(self), share(other));
-        // One that doesn't say when it is crossed comes last.
-        let when = |line: &MarginLine| line.crossed.unwrap_or(SimDuration(i64::MAX));
+        // All that is crossed before the start is crossed at one moment. A line that doesn't say when comes last.
+        let when = |line: &MarginLine| line.crossed.map_or(i64::MAX, |at| at.0.max(-1));
         two.is_infinite().cmp(&one.is_infinite()).then(when(self).cmp(&when(other))).then(two.total_cmp(&one))
     }
 }
@@ -138,7 +138,9 @@ impl LineId {
             Quantity::PUMP_POWER | Quantity::ELECTRIC_POWER => Group::Power,
             Quantity::THROAT_WALL | Quantity::BURNOUT | Quantity::COOLANT_OUTLET => Group::Heat,
             Quantity::TURBINE_GAS | Quantity::NITROGEN | Quantity::BOIL_OFF => Group::Consumables,
-            line if line.is_line() => Group::Wear,
+            Quantity::CHAMBER_PRESSURE | Quantity::PUMP_SPEED | Quantity::OXYGEN_SUCTION | Quantity::FUEL_SUCTION => Group::Wear,
+            Quantity::CHUG | Quantity::TONE | Quantity::SEPARATION | Quantity::WALL_STRENGTH | Quantity::WEAR => Group::Wear,
+            Quantity::RELIEF | Quantity::SKIN | Quantity::OUTSIDE_PRESSURE | Quantity::CYCLES | Quantity::THRUST_ON_STAND => Group::Wear,
             _ => return None,
         })
     }
@@ -169,7 +171,7 @@ pub struct Reason {
 pub enum Verdict {
     #[default]
     Closes,
-    /// The line whose crossing comes first, with its sentence.
+    /// The worst line, which is that of [`Design::closest`], with its sentence.
     PastLimit(LineId, Phrase),
     /// It could be built and can't be mounted here.
     DoesNotFit(Phrase),
@@ -422,6 +424,9 @@ mod tests {
         let past =
             vec![line(Quantity::LEFT, [1.2, 1.3], Some(9)), start, line(Quantity::BURNOUT, [1.1, 1.2], Some(3)), line(Quantity::CHUG, [0.9, 0.99], None)];
         assert_eq!(closest(past.clone()), Some(Quantity::CHAMBER_PRESSURE));
+        // How long before the start doesn't count, only how much room is left.
+        let set = vec![line(Quantity::SKIN, [1.5, 1.5], Some(-20)), line(Quantity::ELECTRIC_POWER, [1.7, 1.7], Some(-10))];
+        assert_eq!(closest([past.clone(), set].concat()), Some(Quantity::ELECTRIC_POWER));
         let empty = line(Quantity::OXYGEN_SUCTION, [f64::INFINITY, f64::INFINITY], Some(5));
         assert_eq!(closest([past, vec![empty]].concat()), Some(Quantity::OXYGEN_SUCTION));
     }
