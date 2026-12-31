@@ -115,7 +115,9 @@ const STAYS: f64 = 0.1;
 /// The highest pressure of a burst of 1.5 MJ at 60 m, kPa, which happens while a picture stays longer than the ones before it.
 fn in_a_slow_picture(clock: f64) -> f64 {
     let stays = |i: usize| if i == SLOW { STAYS } else { 1.0 / FAST };
-    let event = burst(3, clock * (SLOW as f64 / FAST + STAYS / 2.0), PLACE, 1.5e6);
+    // It happens shortly before that picture ends. So its sound arrives after the next picture, whether the delay is counted in the
+    // world's time or in the player's.
+    let event = burst(3, clock * (SLOW as f64 / FAST + 0.95 * STAYS), PLACE, 1.5e6);
     let hear = |events: &[VisualEvent]| {
         let (mut synth, mut samples) = (Synth::new(RATE), Vec::new());
         let mut at = 0.0;

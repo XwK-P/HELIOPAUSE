@@ -44,6 +44,6 @@ They were tried on a small synthesizer made for this, which passes all of them, 
 - Everything but bursts too quiet to hear.
 - Chance drawn from the time of day or from the program's number. A link that leaves out the events or the wind, that loses pictures without a word, or whose refused pictures read as a fast clock.
 
-Two others pass, as they should: one that draws other noise at each speed of the clock, with up to 0.4% where 1% is allowed, and one that works out each blow anew from the list of events and remembers none.
+Three others pass, as they should: one that draws other noise at each speed of the clock, with up to 0.4% where 1% is allowed, one that works out each blow anew from the list of events and remembers none, and one that counts delays in the world's time and not in the player's.
 
 On the sound of the night engine 41 of the 80 rows are met before anything is changed. What it lacks are the events, a clock, silence in a pause and the height of the vent: heard from above, the vent is 0.039 s off.
