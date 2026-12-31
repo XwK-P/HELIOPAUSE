@@ -36,12 +36,17 @@ fn is_thin(shape: &ShapeDef) -> bool {
 
 /// Each digit as it is seen on this part, which stands upright and fills a quarter of the picture's height. One that is thinner is
 /// seen from nearer, so that it is as wide in the picture as one that is just wide enough.
-fn digits((shape, up): &Standing) -> Vec<Option<Letter>> {
-    let build = |shape: &ShapeDef, level| Skin::of(&build_mesh(shape, level).expect("this part can exist"));
+fn digits(part: &Standing, at: Option<Level>) -> Vec<Option<Letter>> {
+    (0..10).map(|digit| painted_with(part, &digit.to_string(), at)).collect()
+}
+
+/// A number on this part, at the level that the renderer shows from there or at another one.
+fn painted_with((shape, up): &Standing, number: &str, at: Option<Level>) -> Option<Letter> {
     // Its size doesn't change with the level or the number by more than a hair.
     let [high, wide] = size(shape);
     let pixel = high.min(SLENDER * wide) / HIGH; // not a limit: from how near one looks at it
-    (0..10).map(|digit| letter(&build(&ShapeDef { painted: vec![digit.to_string()], ..shape.clone() }, level(pixel)), *up, pixel)).collect()
+    let shape = ShapeDef { painted: vec![number.into()], ..shape.clone() };
+    letter(&Skin::of(&build_mesh(&shape, at.unwrap_or(level(pixel))).expect("this part can exist")), *up, pixel) // not a limit: the level that is shown there
 }
 
 #[derive(Default)]
@@ -53,12 +58,15 @@ struct Seen {
     /// How far the ink of a 7 lies above the middle, and that of a 3 to the right of it.
     above: Vec<f64>,
     right: Vec<f64>,
+    /// How much farther to the right a 9 has the ink of its upper half than a 6, and a 2 than a 5.
+    nine: Vec<f64>,
+    two: Vec<f64>,
 }
 
-fn seen(shapes: &[Standing]) -> Seen {
+fn seen(shapes: &[Standing], at: Option<Level>) -> Seen {
     let all = Mutex::new(Seen::default());
     each(shapes, |shape| {
-        let digits = digits(shape);
+        let digits = digits(shape, at);
         let mut seen = all.lock().expect("no other thread has failed");
         seen.heights.extend(digits.iter().map(|digit| digit.as_ref().map_or(0.0, |digit| digit.height))); // not a limit: see above
         for (i, one) in digits.iter().enumerate() {
@@ -67,18 +75,48 @@ fn seen(shapes: &[Standing]) -> Seen {
         let off_middle = |digit: usize| digits[digit].as_ref().map_or([f64::NAN; 2], |digit| digit.off_middle);
         seen.above.push(off_middle(7)[0]);
         seen.right.push(off_middle(3)[1]);
+        let upper = |digit: usize| digits[digit].as_ref().map_or(f64::NAN, |digit| digit.upper_right);
+        seen.nine.push(upper(9) - upper(6));
+        seen.two.push(upper(2) - upper(5));
     });
     all.into_inner().expect("no thread has failed")
 }
 
+/// The ten engines without pumps and the two tanks without lines.
+fn parts_by_hand() -> Vec<Standing> {
+    let engines = DESIGNS.iter().map(|engine| (engine.hot_wall(), -X));
+    engines.chain(TANKS.iter().map(|tank| (tank.skin(), X))).collect()
+}
+
 #[test]
 fn serial_numbers_on_parts_by_hand() {
-    let engines = DESIGNS.iter().map(|engine| (engine.hot_wall(), -X));
-    let seen = seen(&engines.chain(TANKS.iter().map(|tank| (tank.skin(), X))).collect::<Vec<_>>());
+    let seen = seen(&parts_by_hand(), None);
     report("ART-31", "parts by hand: height of the lowest digit", smallest(seen.heights));
     report("ART-31", "parts by hand: how much the two digits differ that are most alike", smallest(seen.differ));
     report("ART-31", "parts by hand: how far above the middle a 7 has its ink, as a share of its height", smallest(seen.above));
     report("ART-31", "parts by hand: how far to the right a 3 has its ink, as a share of its height", smallest(seen.right));
+    report("ART-31", "parts by hand: how much farther to the right a 9 has the ink of its upper half than a 6", smallest(seen.nine));
+    report("ART-31", "parts by hand: how much farther to the right a 2 has the ink of its upper half than a 5", smallest(seen.two));
+}
+
+/// A number of several digits, and a number beside a word. How large each of several is isn't asked.
+#[test]
+fn more_than_one_digit() {
+    let ink = |shape: &ShapeDef, words: &[&str]| {
+        let shape = ShapeDef { painted: words.iter().map(ToString::to_string).collect(), ..shape.clone() };
+        let paint = painted(&Skin::of(&build_mesh(&shape, Level::Near).expect("this part can exist")));
+        paint.iter().map(|[a, b, c]| (*b - *a).cross(*c - *a).length() / 2.0).sum::<f64>()
+    };
+    let (mut two, mut beside, mut differ) = (Vec::new(), Vec::new(), Vec::new());
+    for part in parts_by_hand() {
+        two.push(ink(&part.0, &["11"]) / ink(&part.0, &["1"]));
+        beside.push(ink(&part.0, &["7", "OXYGEN"]) / ink(&part.0, &["7"]));
+        let [one, other] = ["12", "13"].map(|number| painted_with(&part, number, None));
+        differ.push(one.zip(other).map_or(0.0, |(one, other)| one.differs(&other))); // not a limit: one that nobody sees is like any other
+    }
+    report("ART-31", "parts by hand: how many times the ink of a 1 an 11 has", smallest(two));
+    report("ART-31", "parts by hand: how many times the ink of a 7 a 7 and a word have", smallest(beside));
+    report("ART-31", "parts by hand: how much a 12 and a 13 differ", smallest(differ));
 }
 
 /// The two finest levels leave nothing out, so a number that can be seen from afar doesn't go away when somebody comes nearer.
@@ -87,6 +125,11 @@ fn serial_numbers_from_near() {
     let numbered: Vec<ShapeDef> = by_hand().into_iter().map(|(_, shape)| shape).filter(|shape| !shape.painted.is_empty()).collect();
     let is_missing = |shape: &&ShapeDef| LEVELS[..2].iter().any(|level| build_mesh(shape, *level).map_or(true, |mesh| painted(&Skin::of(&mesh)).is_empty()));
     report("ART-31", "parts by hand whose number is missing at one of the two finest levels", numbered.iter().filter(is_missing).count() as f64);
+    let parts = [(DESIGNS[0].hot_wall(), -X), (TANKS[0].skin(), X)];
+    let seen = LEVELS[..2].iter().map(|level| seen(&parts, Some(*level)));
+    let (heights, differ): (Vec<_>, Vec<_>) = seen.map(|seen| (smallest(seen.heights), smallest(seen.differ))).unzip();
+    report("ART-31", "an engine and a tank by hand at the two finest levels: height of the lowest digit", smallest(heights));
+    report("ART-31", "an engine and a tank by hand at the two finest levels: how much the two digits differ that are most alike", smallest(differ));
 }
 
 /// The supplied engine and tank, ten of each by chance that have room for a digit of 9 pixels, and five of each that are thinner.
@@ -104,11 +147,11 @@ fn serial_numbers_on_parts_from_the_pack() {
         wide.extend(by_chance.by_ref().filter(|(shape, _)| !is_thin(shape)).take(10));
         thin.extend(by_chance.filter(|(shape, _)| is_thin(shape)).take(5));
     }
-    let thin = seen(&thin);
+    let thin = seen(&thin, None);
     // A third of the width takes 9 pixels there, so all of it takes 27.
     let share = smallest(thin.heights) * SLENDER / HIGH;
     report("ART-31", "thinner parts from the pack: height of the lowest digit, as a share of the part's width", share);
-    let mut seen = seen(&wide);
+    let mut seen = seen(&wide, None);
     report("ART-31", "parts from the pack up to ten times as high as wide: height of the lowest digit", smallest(seen.heights));
     seen.differ.extend(thin.differ);
     seen.above.extend(thin.above);

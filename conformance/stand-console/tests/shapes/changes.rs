@@ -3,7 +3,7 @@
 use conformance_register::report;
 use conformance_stand_console::console::{changes, steps, supplied};
 use conformance_stand_console::dice::Dice;
-use helio_shape::console::{Change, Changes, ConsoleDef, ConsoleOf, Spot, change, layout_console};
+use helio_shape::console::{Change, Changes, ConsoleDef, ConsoleOf, Spot, Wording, change, layout_console};
 
 use crate::console::{unlike, unlike_the_steps};
 
@@ -86,24 +86,44 @@ fn everything_as_it_was() {
     report("PAC-19", "series of changes that one act doesn't undo as a whole", wrong as f64);
 }
 
-/// The sensor of an instrument that was moved is taken off and fitted again.
+/// Whatever stands in the file of a draft, the Console is laid out.
+#[test]
+fn entries_that_no_player_can_make() {
+    let mut of = supplied::article(supplied::Sensors::Most);
+    of.changes = changes::with(&of, &Change::Fold("stand".into(), true));
+    let mut wrong = 0;
+    for odd in changes::odd_entries() {
+        let mut of = of.clone();
+        of.changes.strips = odd.strips;
+        of.changes.folded.extend(odd.folded);
+        of.changes.instruments.extend(odd.instruments);
+        wrong += supplied::SIZES.map(|size| unlike_the_steps(&of, &supplied::rules(size, 3))).into_iter().sum::<usize>();
+    }
+    report("PAC-19", "entries of a draft that can't be carried out: places unlike those of the steps", wrong as f64);
+}
+
+/// The sensor of an instrument that was changed, once or twice, is taken off and fitted again.
 #[test]
 fn a_change_without_its_instrument() {
     let of = supplied::article(supplied::Sensors::Most);
     let (mut places, mut names, mut back) = (0, 0, 0);
     let off = of.channels.iter().enumerate().filter(|(_, channel)| changes::may_go(channel));
     for (number, channel) in off {
-        let asked = Change::Move { what: Spot::Face(channel.address.clone()), bank: "engine".into(), row: 5, place: 1 };
-        let mut both = changed(&of, &[asked], &mut 0);
-        let before = both.clone();
-        both.iter_mut().for_each(|of| of.channels[number].fitted = false);
-        places += unlike_ours(&both);
-        let def = layout_console(&both[0], &supplied::rules(supplied::SIZES[1], 3));
-        names += usize::from(def.without_instrument != [channel.address.clone()]);
-        both.iter_mut().for_each(|of| of.channels[number].fitted = true);
-        back += usize::from(both[0] != before[0]) + unlike_the_steps(&both[0], &supplied::rules(supplied::SIZES[1], 3));
+        let face = Spot::Face(channel.address.clone());
+        let moved = Change::Move { what: face.clone(), bank: "engine".into(), row: 5, place: 1 };
+        let [word, shown, away] = [Change::Word(channel.address.clone(), Wording::Raw), Change::Away(face.clone(), false), Change::Away(face, true)];
+        for series in [vec![moved.clone()], vec![shown.clone()], vec![word.clone()], vec![away, moved], vec![word, shown]] {
+            let mut both = changed(&of, &series, &mut 0);
+            let before = both.clone();
+            both.iter_mut().for_each(|of| of.channels[number].fitted = false);
+            places += unlike_ours(&both);
+            let def = layout_console(&both[0], &supplied::rules(supplied::SIZES[1], 3));
+            names += usize::from(def.without_instrument != [channel.address.clone()]);
+            both.iter_mut().for_each(|of| of.channels[number].fitted = true);
+            back += usize::from(both[0] != before[0]) + unlike_the_steps(&both[0], &supplied::rules(supplied::SIZES[1], 3));
+        }
     }
-    report("PAC-19", "without the sensor of an instrument that was moved: places unlike those of the steps", places as f64);
+    report("PAC-19", "without the sensor of an instrument that was changed: places unlike those of the steps", places as f64);
     report("PAC-19", "changes without an instrument that the Console doesn't name, or not once", names as f64);
     report("PAC-19", "with the sensor back: places unlike those of the steps", back as f64);
 }

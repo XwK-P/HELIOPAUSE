@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use conformance_register::largest;
 use helio_content::{Draft, DraftPart, Family, OpenPart};
-use helio_shape::article::{Level, build_mesh, build_physical};
+use helio_shape::article::{Level, Physical, build_mesh, build_physical};
 
 use crate::contour::least_length;
 use crate::dice::Dice;
@@ -43,9 +43,11 @@ pub struct Found {
     pub drawn: usize,
     /// By level.
     pub open_edges: [f64; 5],
-    /// How far seams lie before what they are on, and how far behind, m.
+    /// How far seams and the number lie before what they are on, and how far behind, m.
     pub seams: [f64; 2],
     pub points: usize,
+    /// Fields of what physics gets that are no number.
+    pub no_numbers: usize,
     pub impossible: usize,
 }
 
@@ -56,12 +58,15 @@ impl Found {
         self.open_edges.iter_mut().zip(other.open_edges).for_each(|(all, more)| *all += more);
         self.seams = [0, 1].map(|i| largest([self.seams[i], other.seams[i]]));
         self.points += other.points;
+        self.no_numbers += other.no_numbers;
         self.impossible += other.impossible;
     }
 }
 
-pub fn look_at(family: &Family, values: &Values, points: &[&str]) -> Found {
-    let shape = pack::shape_of(family, values, pack::base());
+/// With this painted on it.
+pub fn look_at(family: &Family, values: &Values, painted: Option<&str>, points: &[&str]) -> Found {
+    let mut shape = pack::shape_of(family, values, pack::base());
+    shape.painted = painted.map(String::from).into_iter().collect();
     let physical = build_physical(&shape);
     let meshes = LEVELS.map(|level| build_mesh(&shape, level));
     let why = impossible(family, values);
@@ -74,9 +79,24 @@ pub fn look_at(family: &Family, values: &Values, points: &[&str]) -> Found {
     let closed = meshes.map(|mesh| mesh.map_or(NOT_BUILT, |mesh| Skin::of(&mesh).closed()));
     found.open_edges = closed.map(|closed| closed.open_edges);
     found.seams = [largest(closed.map(|closed| closed.before)), largest(closed.map(|closed| closed.behind))];
+    found.no_numbers = physical.as_ref().map_or(1, no_numbers); // not a limit: what isn't built counts as one
     let there: Vec<String> = physical.map_or(Vec::new(), |physical| physical.attach.into_iter().map(|point| point.id).collect());
     found.points = differ(there, points.iter().map(ToString::to_string).collect());
     found
+}
+
+/// How many fields are no number or have no end. A barrel of no length has no volume, and dividing by that gives one.
+fn no_numbers(physical: &Physical) -> usize {
+    let mut all: Vec<f64> = Vec::new();
+    for element in &physical.elements {
+        all.extend([element.mass, element.wall_volume, element.outer_area, element.inner_area]);
+        all.extend(element.center.to_array().into_iter().chain(element.second_moments));
+        all.extend(element.fill.iter().flat_map(|(height, volume, middle)| [*height, *volume].into_iter().chain(middle.to_array())));
+    }
+    all.extend(physical.stations.iter().flat_map(|station| [station.along, station.section, station.thickness].into_iter().chain(station.second_moments)));
+    all.extend(physical.collision.iter().flat_map(|piece| piece.iter().flat_map(|corner| corner.to_array())));
+    all.extend(physical.attach.iter().flat_map(|point| point.at.to_array().into_iter().chain(point.axis.to_array()).chain([point.diameter])));
+    all.iter().filter(|number| !number.is_finite()).count() // not a limit: counts what is no number
 }
 
 /// How many names stand in only one of two lists. A name that one of them has twice is one more.
@@ -88,11 +108,15 @@ pub fn differ(mut one: Vec<String>, mut other: Vec<String>) -> usize {
     if all == 0 { one.len().abs_diff(other.len()) } else { all }
 }
 
+/// One design in so many has a number painted on it, because that takes longer than all the rest.
+const NUMBERED: usize = 20;
+
 /// The same for all of them, on as many threads as the machine has.
 pub fn look_at_all(family: &Family, designs: &[Values], points: &[&str]) -> Found {
     let all = Mutex::new(Found::default());
-    each(designs, |values| {
-        let found = look_at(family, values, points);
+    let designs: Vec<(usize, &Values)> = designs.iter().enumerate().collect();
+    each(&designs, |(i, values)| {
+        let found = look_at(family, values, (i % NUMBERED == 0).then_some("7"), points);
         all.lock().expect("no other thread has failed").add(&found);
     });
     all.into_inner().expect("no thread has failed")

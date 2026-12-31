@@ -268,6 +268,7 @@ wording = "plain"
 - **An entry may leave out** what it doesn't change. Of two entries for one instrument the later one counts, field by field.
 - **It belongs to the draft of the assembly** and goes along into its blocks. It is no part of what makes a block: changing it makes no new block and touches no Heritage.
 - **A change whose channel isn't there** is kept and does nothing. One line says so when the Console is laid out: "One change has no instrument on this article: vibration." When the sensor is back, so is the change.
+- **An entry that can't be carried out** does nothing, whatever stands in the file: an unknown bank, a row or a place 0, a strip of a channel that isn't there. A strip that stands in the list twice counts where it stands first.
 - **A channel the changes don't name** stands where the rules put it.
 
 ## 5.9 Instruments that are on no Console

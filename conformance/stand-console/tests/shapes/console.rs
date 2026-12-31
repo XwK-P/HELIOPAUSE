@@ -3,9 +3,9 @@
 use std::collections::BTreeSet;
 
 use conformance_register::{report, smallest};
-use conformance_stand_console::console::{listed, made, steps, supplied};
+use conformance_stand_console::console::{changes, listed, made, steps, supplied};
 use conformance_stand_console::dice::Dice;
-use helio_shape::console::{BankOf, Cells, ChannelAnchor, Closer, ConsoleDef, ConsoleOf, ConsoleRules, Face, Spot, layout_console};
+use helio_shape::console::{BankOf, Cells, Change, ChannelAnchor, Closer, ConsoleDef, ConsoleOf, ConsoleRules, Face, Spot, layout_console};
 use helio_ui::draw;
 
 /// The steps of 5.6, as this crate works them out, against the script that comes with the document. It says nothing about the
@@ -222,11 +222,10 @@ impl Whole {
     }
 }
 
-/// What isn't as 5.6 has it, one step closer to a bank that has room for all of its rows.
-fn wrong_in_a_bank(of: &ConsoleOf, rules: &ConsoleRules, whole: &Whole, bank: &BankOf) -> usize {
+/// What isn't as 5.6 has it, one step closer to a bank that has room for all of these channels.
+fn wrong_in_a_bank(of: &ConsoleOf, rules: &ConsoleRules, whole: &Whole, bank: &BankOf, channels: &[&ChannelAnchor]) -> usize {
     let space = whole.space();
     let def = layout_console(of, &ConsoleRules { closer: Closer::Bank(bank.id.clone()), ..rules.clone() });
-    let channels = steps::rows(of, bank).concat();
     let mut free = cells(&Cells { top: space.top + 1, height: space.height - 1, ..space });
     let mut is_wrong = |address: &String, size: [u32; 2]| {
         let Some(at) = def.place(&Spot::Face(address.clone())) else { return true };
@@ -263,16 +262,30 @@ fn wrong_beside_an_instrument(of: &ConsoleOf, rules: &ConsoleRules, whole: &Whol
 
 /// The last paragraphs of 5.6. In these windows every bank has room for all of its readings: 68 cells across, where each row fits as
 /// it is, then 45, where one is first put into columns, and 30, where one is broken too.
+///
+/// The article has all sensors, or those that come with it, or all of them after the player has put readings away and moved two
+/// instruments to another bank. A bank alone shows every reading that has a sensor, put away or not, and what was moved to it.
 #[test]
 fn one_and_two_steps_closer() {
-    let of = supplied::article(supplied::Sensors::Most);
+    let most = supplied::article(supplied::Sensors::Most);
+    let mut changed = most.clone();
+    let put = |channel: &str, bank: &str| Change::Move { what: Spot::Face(channel.into()), bank: bank.into(), row: 1, place: 1 };
+    let away = |channel: &str| Change::Away(Spot::Face(channel.into()), true);
+    let all = [away("engine.vibration"), put("oxygen.liquid_temp", "alcohol"), away("alcohol.vent_position"), put("engine.igniter_delay", "stand")];
+    all.iter().for_each(|asked| changed.changes = changes::with(&changed, asked));
     let (mut banks, mut instruments) = (0, 0);
-    for size in [supplied::SIZES[1], supplied::SIZES[2], ([1280.0, 1400.0], 2.0)] {
-        let rules = supplied::rules(size, 3);
-        let whole = Whole(steps::stands(&of, &rules));
-        banks += of.banks.iter().map(|bank| wrong_in_a_bank(&of, &rules, &whole, bank)).sum::<usize>();
-        let readings = of.channels.iter().filter(|channel| !steps::is_control(channel));
-        instruments += readings.map(|channel| wrong_beside_an_instrument(&of, &rules, &whole, channel)).sum::<usize>();
+    for of in [most, supplied::article(supplied::Sensors::Supplied), changed] {
+        for size in [supplied::SIZES[1], supplied::SIZES[2], ([1280.0, 1400.0], 2.0)] {
+            let rules = supplied::rules(size, 3);
+            let whole = Whole(steps::stands(&of, &rules));
+            let is_there = |channel: &&&ChannelAnchor| steps::is_control(channel) || channel.fitted;
+            for (bank, rows) in of.banks.iter().zip(steps::rearranged(&of)) {
+                let channels: Vec<&ChannelAnchor> = rows.concat().iter().filter(is_there).copied().collect();
+                banks += wrong_in_a_bank(&of, &rules, &whole, bank, &channels);
+            }
+            let readings = of.channels.iter().filter(|channel| !steps::is_control(channel) && channel.fitted);
+            instruments += readings.map(|channel| wrong_beside_an_instrument(&of, &rules, &whole, channel)).sum::<usize>();
+        }
     }
     report("PAC-17", "one step closer: things in a bank alone that aren't as 5.6 has them", banks as f64);
     report("PAC-17", "two steps closer: things beside an instrument alone that aren't as 5.6 has them", instruments as f64);

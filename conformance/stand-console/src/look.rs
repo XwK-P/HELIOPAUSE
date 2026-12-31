@@ -15,12 +15,18 @@ const AROUND: f64 = 2.0;
 /// A surface so far in front of the paint doesn't hide it: it is the one that the paint is on, and rounding has moved one of the two, m.
 const SAME: f64 = 1e-4;
 
+/// Between the stroke at the top and the one in the middle, as shares of the height.
+const UPPER: std::ops::Range<f64> = 0.6..0.8;
+
 /// How much of each pixel a letter covers, from 0 to 1. The middle of the picture is the middle of the letter.
 pub struct Letter {
     /// Of what can be seen of it, in pixels: the longer of its extents along the part and across it.
     pub height: f64,
     /// How far its ink lies above its middle, and to the right of it, as shares of its height.
     pub off_middle: [f64; 2],
+    /// The same to the right for the ink of its upper half alone, between the strokes at the top and in the middle. There a 2 has
+    /// its ink on the right and a 5 on the left, a 9 on both sides and a 6 on the left.
+    pub upper_right: f64,
     across: usize,
     cover: Vec<f64>,
 }
@@ -31,12 +37,35 @@ pub fn level(pixel: f64) -> Level {
     LEVELS.into_iter().rev().find(|level| level.fineness().is_some_and(|(error, _)| error < pixel)).unwrap_or(Level::Touch)
 }
 
+/// Which way a triangle faces, as long as twice its area.
+fn faces([a, b, c]: &[DVec3; 3]) -> DVec3 {
+    (*b - *a).cross(*c - *a)
+}
+
+/// Of that many times the area of all the paint, what faces away from the rest is a letter on the other side. Less is a sliver
+/// where a stroke was cut, and nobody knows which way that faces.
+const SLIVER: f64 = 0.05;
+
+/// The paint by the side of the part on which it is. A number may stand on two sides that look away from each other.
+fn by_side(paint: Vec<[DVec3; 3]>) -> Vec<Vec<[DVec3; 3]>> {
+    let area = |all: &[[DVec3; 3]]| all.iter().map(|one| faces(one).length()).sum::<f64>();
+    let Some(first) = paint.iter().map(faces).max_by(|one, other| one.length().total_cmp(&other.length())) else { return Vec::new() }; // not a limit: any large one will do
+    // The middle of all that faces the same way as this, and again, until the edges of the letter don't pull it to one side.
+    let toward = (0..8).fold(first, |toward, _| paint.iter().map(faces).filter(|one| one.dot(toward) > 0.0).fold(DVec3::ZERO, |sum, one| sum + one)); // not a limit: which side it is on
+    let (one, other): (Vec<_>, Vec<_>) = paint.iter().copied().partition(|one| faces(one).dot(toward) >= 0.0); // not a limit: which side it is on
+    if area(&other) > SLIVER * area(&paint) { vec![one, other] } else { vec![paint] } // not a limit: whether there is a second letter
+}
+
 /// The letter that is painted on this part, which stands with this direction up, at so many meters for each pixel. Nothing if
-/// there is no paint, or none that can be seen from there.
+/// there is no paint, or none that can be seen from the side to which it faces. Of two sides the better one counts.
 pub fn letter(skin: &Skin, up: DVec3, pixel: f64) -> Option<Letter> {
-    let paint = painted(skin);
-    let toward = paint.iter().fold(DVec3::ZERO, |sum, [a, b, c]| sum + (*b - *a).cross(*c - *a));
-    if paint.is_empty() || toward == DVec3::ZERO {
+    let sides = by_side(painted(skin));
+    sides.iter().filter_map(|paint| on_a_side(skin, paint, up, pixel)).max_by(|one, other| one.height.total_cmp(&other.height)) // not a limit: from where it is seen best
+}
+
+fn on_a_side(skin: &Skin, paint: &[[DVec3; 3]], up: DVec3, pixel: f64) -> Option<Letter> {
+    let toward = paint.iter().map(faces).fold(DVec3::ZERO, |sum, one| sum + one);
+    if toward == DVec3::ZERO {
         return None;
     }
     let toward = unit(toward);
@@ -112,8 +141,11 @@ fn of_samples(pixels: usize, is_seen: impl Fn(usize) -> bool) -> Option<Letter> 
         let all = cover.iter().enumerate().map(|(n, ink)| ink * ([n / pixels, n % pixels][i] as f64 + 0.5));
         (all.sum::<f64>() / cover.iter().sum::<f64>() * FINE as f64 - (seen[i][0] + seen[i][1]) as f64 / 2.0) / height as f64
     };
+    let is_upper = |n: usize| UPPER.contains(&(((n / fine) as f64 + 0.5 - seen[0][0] as f64) / height as f64)); // not a limit: which part of the letter is looked at
+    let upper: Vec<f64> = (0..fine * fine).filter(|n| is_seen(*n) && is_upper(*n)).map(|n| (n % fine) as f64 + 0.5).collect();
+    let upper_right = ((seen[1][0] + seen[1][1]) as f64 / 2.0 - upper.iter().sum::<f64>() / upper.len() as f64) / height as f64;
     let off_middle = [off_middle(0), -off_middle(1)];
-    (height != 0).then(|| Letter { height: height as f64 / FINE as f64, off_middle, across: pixels, cover })
+    (height != 0).then(|| Letter { height: height as f64 / FINE as f64, off_middle, upper_right, across: pixels, cover })
 }
 
 impl Letter {

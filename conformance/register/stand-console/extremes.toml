@@ -1,4 +1,4 @@
-# The parts at the ends of their ranges, measured by conformance/stand-console-extremes, and the one row about shapes by hand
+# The parts at the ends of their ranges, measured by conformance/stand-console-extremes, and the three rows about shapes by hand
 # by conformance/stand-console. How: conformance/stand-console/README.md.
 
 [[check]]
@@ -90,17 +90,17 @@ note     = "Of all designs that can exist. An edge is open unless as many triang
 
 [[check]]
 id       = "CON-03"
-quantity = "engine: how far a seam lies before the triangles that it is on"
+quantity = "engine: how far a seam or a number lies before the triangles that it is on"
 at_most  = 0.001
 unit     = "m"
 source   = "docs/tech/06, section 2, \"Where things lie\""
 venue    = "component test"
 state    = "target"
-note     = "At the same designs and at all five levels, against the triangles of the same level. 0 if nothing is painted on the part."
+note     = "At the same designs and at all five levels, against the triangles of the same level. The seams of every design, and a 7 on one in twenty."
 
 [[check]]
 id       = "CON-03"
-quantity = "engine: how far a seam lies behind the triangles that it is on"
+quantity = "engine: how far a seam or a number lies behind the triangles that it is on"
 at_most  = 1e-5
 unit     = "m"
 source   = "docs/tech/06, section 2, \"Where things lie\""
@@ -118,6 +118,17 @@ source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
 note     = "The points are fuel_inlet, mount and oxygen_inlet (docs/design/articles)."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: fields of what physics gets that are no number"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2: physics gets these numbers as they are"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist: every number of every element, station, corner and point."
 
 [[check]]
 id       = "CON-03"
@@ -208,17 +219,17 @@ note     = "Of all designs that can exist. An edge is open unless as many triang
 
 [[check]]
 id       = "CON-03"
-quantity = "tank: how far a seam lies before the triangles that it is on"
+quantity = "tank: how far a seam or a number lies before the triangles that it is on"
 at_most  = 0.001
 unit     = "m"
 source   = "docs/tech/06, section 2, \"Where things lie\""
 venue    = "component test"
 state    = "target"
-note     = "At the same designs and at all five levels, against the triangles of the same level. 0 if nothing is painted on the part."
+note     = "At the same designs and at all five levels, against the triangles of the same level. The seams of every design, and a 7 on one in twenty."
 
 [[check]]
 id       = "CON-03"
-quantity = "tank: how far a seam lies behind the triangles that it is on"
+quantity = "tank: how far a seam or a number lies behind the triangles that it is on"
 at_most  = 1e-5
 unit     = "m"
 source   = "docs/tech/06, section 2, \"Where things lie\""
@@ -236,6 +247,17 @@ source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
 note     = "The points are outlet and saddle (docs/design/articles)."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: fields of what physics gets that are no number"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2: physics gets these numbers as they are"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist: every number of every element, station, corner and point. A tank without a barrel has a wall without a volume."
 
 [[check]]
 id       = "CON-03"

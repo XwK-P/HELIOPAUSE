@@ -162,6 +162,27 @@ note     = "At both ends, and where the two sides of the wall come closest. Thro
 
 [[check]]
 id       = "BEN-21"
+quantity = "engines from the pack in three wall metals: parts missing, too many or of another metal"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.11"
+venue    = "component test"
+state    = "target"
+note     = "The eight parts of the table by their names and metals. An artist may refine a part and add pieces to it, but not leave it out."
+
+[[check]]
+id       = "BEN-21"
+quantity = "engines from the pack: how far a point to attach to lies from its place"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/03, section 3.11"
+venue    = "component test"
+state    = "target"
+note     = "The mount in the middle of the plate, anywhere in its thickness, and the two inlets on the upper end of the drum, not both at one place. The ten designs. 0.1 mm is what BEN-21 allows a drawing."
+
+[[check]]
+id       = "BEN-21"
 quantity = "tanks from the pack: largest error of the diameter"
 at_most  = 0.1
 unit     = "mm"
@@ -199,3 +220,24 @@ source   = "docs/design/articles/06, section 6.1"
 venue    = "component test"
 state    = "target"
 note     = "Of the barrel and at the top of both domes. Through the expressions of the family file in packs/base."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks from the pack with foam, without and of steel: parts missing, too many or of another metal"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.10"
+venue    = "component test"
+state    = "target"
+note     = "The four parts of the table by their names and metals, and the foam where it is chosen. A layer of 0 mm may be in the list or not."
+
+[[check]]
+id       = "BEN-21"
+quantity = "tanks from the pack: how far a point to attach to lies from its place"
+at_most  = 0.1
+unit     = "mm"
+source   = "docs/design/articles/04, section 4.10"
+venue    = "component test"
+state    = "target"
+note     = "The saddle at the origin, and the outlet at the lower end of the line, which begins at the inside or the outside of the lower dome. 0.1 mm is what BEN-21 allows a drawing."

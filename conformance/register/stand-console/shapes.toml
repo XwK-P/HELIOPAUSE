@@ -224,6 +224,46 @@ note     = "Section, second moments of the cut about its middle, and thickness a
 
 [[check]]
 id       = "CON-02"
+quantity = "two cylinders side by side: largest error of a cut, as a share"
+at_most  = 1e-9
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Forty pairs. The cut goes through both, as it does through an engine and its pumps: the area of both, and the moments about the middle of both, which differ along y and z. The thickness is left out."
+
+[[check]]
+id       = "CON-02"
+quantity = "112 pieces by hand: largest difference between the volume and that of the triangles, as a share"
+at_most  = 0.01
+unit     = ""
+source   = "docs/tech/06, section 2, \"One definition, many products\""
+venue    = "component test"
+state    = "target"
+note     = "Walls, solids and pipes of every profile, bells and chambers too, for which CON-02 has no closed form. The triangles of the finest level lie up to 0.1 mm beside the surface, which is 0.7% of the volume of a thin pipe. So this is rough."
+
+[[check]]
+id       = "CON-02"
+quantity = "112 pieces by hand: how far the middle lies from that of the triangles, as a share of the size"
+at_most  = 0.001
+unit     = ""
+source   = "docs/tech/06, section 2, \"One definition, many products\""
+venue    = "component test"
+state    = "target"
+note     = "The same pieces. The size is the diagonal of the box around the piece."
+
+[[check]]
+id       = "CON-02"
+quantity = "112 pieces by hand: largest difference between a second moment and that of the triangles, as a share"
+at_most  = 0.01
+unit     = ""
+source   = "docs/tech/06, section 2, \"One definition, many products\""
+venue    = "component test"
+state    = "target"
+note     = "The same pieces. Each of the six is a share of the largest one."
+
+[[check]]
+id       = "CON-02"
 quantity = "sphere of two halves: largest error of volume, middle and second moments, as a share"
 at_most  = 1e-9
 unit     = ""
@@ -272,6 +312,16 @@ source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
 note     = "The minimum of this level in the table of docs/tech/06, section 2."
+
+[[check]]
+id       = "CON-04"
+quantity = "touch, a cylinder 10 m wide: largest distance from the triangles to the surface"
+at_most  = 1e-4
+unit     = "m"
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "As wide as the widest tank that the Bench offers. It needs about 500 sides, so a largest number of sides shows here."
 
 [[check]]
 id       = "CON-04"
@@ -342,7 +392,49 @@ unit     = ""
 source   = "docs/tech/06, acceptance checks"
 venue    = "component test"
 state    = "target"
-note     = "Of the ten engines and the two tanks written out by hand."
+note     = "Of the ten engines and the two tanks written out by hand, and of single pieces of every profile in four sizes, from 3 mm to 10 m."
+
+[[check]]
+id       = "CON-04"
+quantity = "farthest: most triangles of an engine or a tank by hand"
+at_most  = 400
+unit     = ""
+source   = "docs/tech/06, section 2, \"Levels of detail\""
+venue    = "component test"
+state    = "target"
+note     = "\"Shell of about 200 triangles per Article\". The document calls its figures estimates, so twice that is a first figure of this test. The ten engines and the two tanks."
+
+[[check]]
+id       = "CON-04"
+quantity = "small pieces beside a large one that the two finest levels leave out"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2, \"Levels of detail\""
+venue    = "component test"
+state    = "target"
+note     = "These two levels omit nothing. Five cylinders from 80 mm down to 2 mm, each 2 m from the next, beside one of 1 m."
+
+[[check]]
+id       = "CON-04"
+quantity = "shapes by hand: how far the length of a normal is from 1"
+at_most  = 0.001
+unit     = ""
+source   = "docs/tech/06, section 9, which counts flipped normals among the defects"
+venue    = "component test"
+state    = "target"
+note     = "141 shapes at all five levels. The renderer lights a part by these, and nobody could see an error of a thousandth."
+
+[[check]]
+id       = "CON-04"
+quantity = "shapes by hand: corners whose normal points behind their triangle"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 9, which counts flipped normals among the defects"
+venue    = "component test"
+state    = "target"
+note     = "The same shapes. How well a normal follows the true surface is for the eye."
 
 [[check]]
 id       = "CON-07"

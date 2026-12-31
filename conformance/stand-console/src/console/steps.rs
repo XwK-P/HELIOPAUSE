@@ -100,13 +100,15 @@ pub fn rows<'a>(of: &'a ConsoleOf, bank: &BankOf) -> Rows<'a> {
     rows
 }
 
-/// 5.8: the rows of every bank after what the player has moved. Rows and places count from 1.
-fn rearranged(of: &ConsoleOf) -> Vec<Rows<'_>> {
+/// 5.8: the rows of every bank after what the player has moved. Rows and places count from 1, and an entry with a 0 does nothing.
+pub fn rearranged(of: &ConsoleOf) -> Vec<Rows<'_>> {
     let mut banks: Vec<Rows> = of.banks.iter().map(|bank| rows(of, bank)).collect();
     for change in &of.changes.instruments {
         // not a limit: a change without its instrument does nothing
         let Some(channel) = of.channels.iter().find(|channel| channel.address == change.channel && channel.fitted) else { continue };
-        let (Some(bank), Some(row), Some(place)) = (&change.bank, change.row, change.place) else { continue };
+        let (Some(bank), Some(row), Some(place)) = (&change.bank, change.row.filter(|row| *row != 0), change.place.filter(|place| *place != 0)) else {
+            continue;
+        }; // not a limit: as 5.8 counts them
         let Some(bank) = of.banks.iter().position(|known| known.id == *bank) else { continue };
         // not a limit: a change that moves nothing
         banks.iter_mut().flatten().for_each(|row| row.retain(|other| other.address != channel.address));
@@ -367,14 +369,13 @@ fn put_titles(of: &ConsoleOf, titles: Titles, places: &mut Places) {
 }
 
 fn put_strips(of: &ConsoleOf, space: &Space, under: u32, places: &mut Places) {
-    let wanted: Vec<&String> = of
-        .changes
-        .strips
-        .as_ref()
-        .unwrap_or(&of.strips)
-        .iter()
-        .filter(|strip| of.channels.iter().any(|channel| channel.address == **strip && channel.fitted))
-        .collect();
+    let mut wanted: Vec<&String> = Vec::new();
+    for strip in of.changes.strips.as_ref().unwrap_or(&of.strips) {
+        let is_there = of.channels.iter().any(|channel| channel.address == *strip && channel.fitted);
+        if is_there && !wanted.contains(&strip) {
+            wanted.push(strip);
+        }
+    }
     let rest = space.rows.saturating_sub(under);
     let strips = (rest / 3).min(wanted.len() as u32); // not a limit: as many as there is room for
     let high = rest.checked_div(strips).map_or(0, |rows| rows.min(6)); // not a limit: 5.6 has no higher strip

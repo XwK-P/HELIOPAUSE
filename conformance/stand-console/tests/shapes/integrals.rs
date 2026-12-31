@@ -4,9 +4,11 @@ use conformance_register::{largest, report};
 use conformance_stand_console::articles::{X, part, wall};
 use conformance_stand_console::dice::Dice;
 use conformance_stand_console::outline::{sides, unit};
+use conformance_stand_console::prints::by_hand;
+use conformance_stand_console::skin::Skin;
 use conformance_stand_console::solid::{Wall, cut, holds};
 use helio_math::DVec3;
-use helio_shape::article::{Element, Piece, Profile, build_physical};
+use helio_shape::article::{Element, Level, Piece, Primitive, Profile, build_mesh, build_physical};
 
 /// So many of each kind, of any size and thickness, at any place and in any direction.
 const EACH: usize = 40;
@@ -52,7 +54,6 @@ fn tensor(axis: DVec3, along: f64, across: f64) -> [f64; 6] {
 fn filling(errors: &mut Errors, element: &Element, piece: &Piece, profile: &Profile, length: f64) {
     let all = holds(profile, 0.0, length);
     let is_up = piece.axis == X;
-    let mut most = Vec::new();
     for &(height, volume, middle) in &element.fill {
         let far = if is_up { height - piece.at.x } else { piece.at.x - height };
         // Turned around, the liquid lies at the far end.
@@ -64,14 +65,15 @@ fn filling(errors: &mut Errors, element: &Element, piece: &Piece, profile: &Prof
             [below, (all[0] * all[1] - if far == 0.0 { 0.0 } else { above[0] * above[1] }) / below] // not a limit: nothing is above a full one
         };
         errors.filling.push(share(volume, below, all[0]));
-        most.push(volume);
         let is_empty = below.abs() < 1e-6 * all[0]; // not a limit: the middle of nothing is anywhere
         if !is_empty {
             errors.filling.push((middle - (piece.at + piece.axis * along)).length() / length);
         }
     }
-    // The last height is the full one, and there are others.
-    errors.filling.push(share(largest(most), all[0], all[0]));
+    // Each height lies above the one before it, the last one is the full one, and there are others.
+    let rises = element.fill.windows(2).all(|two| two[1].0 > two[0].0); // not a limit: whether the heights are in order
+    errors.filling.push(if rises { 0.0 } else { f64::NAN });
+    errors.filling.push(element.fill.last().map_or(f64::NAN, |(_, volume, _)| share(*volume, all[0], all[0])));
     let is_between = element.fill.iter().any(|(_, volume, _)| (0.01..0.99).contains(&(volume / all[0]))); // not a limit: which heights are neither empty nor full
     errors.filling.push(if is_between { 0.0 } else { f64::NAN });
 }
@@ -188,6 +190,69 @@ fn a_sphere() {
         errors.extend((0..6).map(|i| share(one[i] + other[i], if i < 3 { second } else { 0.0 }, second))); // not a limit: which of the six are squares
     }
     report("CON-02", "sphere of two halves: largest error of volume, middle and second moments, as a share", largest(errors));
+}
+
+/// Two cylinders beside each other, as the parts of an engine stand. A cut through both has the area of both, and moments
+/// about the middle of both that differ along y and z. How thick it says that they are is left out, because each is.
+#[test]
+fn a_cut_through_two() {
+    let mut dice = Dice::new(7);
+    let mut errors = Vec::new();
+    for _ in 0..EACH {
+        let mut one = |y: f64| {
+            let (diameter, thickness) = (dice.size(0.1, 1.0), dice.size(0.001, 0.05));
+            let piece = wall("wall", Profile::Cylinder { diameter, length: 3.0 }, thickness, DVec3::new(0.0, y, 0.0), X);
+            let (inside, outside) = (diameter / 2.0, diameter / 2.0 + thickness);
+            let area = std::f64::consts::PI * (outside * outside - inside * inside);
+            (piece, area, area * (outside * outside + inside * inside) / 4.0)
+        };
+        let ((left, a, i), (right, b, j)) = (one(-0.7), one(0.9));
+        let physical = build_physical(&part(vec![left, right])).expect("such a part can exist");
+        let should = [i + j + 1.6 * 1.6 * a * b / (a + b), i + j];
+        for station in &physical.stations {
+            errors.push(share(station.section, a + b, a + b));
+            errors.extend([0, 1].map(|n| share(station.second_moments[n], should[n], should[n])));
+        }
+        errors.push(if physical.stations.is_empty() { f64::NAN } else { 0.0 });
+    }
+    report("CON-02", "two cylinders side by side: largest error of a cut, as a share", largest(errors));
+}
+
+/// Of whatever stands between closed triangles: its volume, its middle and its second moments about a point.
+fn between_triangles(skin: &Skin, about: DVec3) -> (f64, DVec3, [f64; 6]) {
+    let (mut volume, mut middle, mut second) = (0.0, DVec3::ZERO, [0.0; 6]);
+    let products = |p: DVec3| [p.x * p.x, p.y * p.y, p.z * p.z, p.x * p.y, p.x * p.z, p.y * p.z];
+    for corners in &skin.triangles {
+        // The tetrahedron from the point to the triangle, which counts less than nothing if the triangle faces the point.
+        let [a, b, c] = corners.map(|corner| skin.points[corner] - about);
+        let (part, sum) = (a.dot(b.cross(c)) / 6.0, a + b + c);
+        volume += part;
+        middle += sum * (part / 4.0);
+        let all = [a, b, c, sum].map(products);
+        second.iter_mut().enumerate().for_each(|(i, second)| *second += part / 20.0 * all.iter().map(|one| one[i]).sum::<f64>());
+    }
+    (volume, middle * (1.0 / volume), second)
+}
+
+/// Physics and picture of the same piece, for all the forms whose surface a document describes. The triangles of the finest
+/// level lie at most 0.1 mm beside it, so this is rough, and it sees whatever the formulas of four shapes don't reach.
+#[test]
+fn as_large_as_it_is_drawn() {
+    let (mut volumes, mut middles, mut moments) = (Vec::new(), Vec::new(), Vec::new());
+    let is_described = |piece: &Piece| matches!(piece.primitive, Primitive::Shell(_) | Primitive::Solid(_) | Primitive::Pipe { .. });
+    for (_, shape) in by_hand().into_iter().filter(|(_, shape)| shape.pieces.len() == 1 && is_described(&shape.pieces[0])) {
+        let physical = build_physical(&shape).expect("such a piece can exist");
+        let element = &physical.elements[0];
+        let skin = Skin::of(&build_mesh(&shape, Level::Touch).expect("such a piece can exist"));
+        let (volume, middle, second) = between_triangles(&skin, element.center);
+        volumes.push(share(element.wall_volume, volume, volume));
+        middles.push(middle.length() / skin.size().length());
+        let greatest = largest(second);
+        moments.extend((0..6).map(|i| share(element.second_moments[i], second[i], greatest)));
+    }
+    report("CON-02", "112 pieces by hand: largest difference between the volume and that of the triangles, as a share", largest(volumes));
+    report("CON-02", "112 pieces by hand: how far the middle lies from that of the triangles, as a share of the size", largest(middles));
+    report("CON-02", "112 pieces by hand: largest difference between a second moment and that of the triangles, as a share", largest(moments));
 }
 
 /// `dry_mass` is the mass, and the shape only says how it is spread (docs/tech/06, section 2).

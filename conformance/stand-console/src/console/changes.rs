@@ -64,6 +64,21 @@ pub fn may_go(channel: &ChannelAnchor) -> bool {
     !steps::is_control(channel) && !channel.critical
 }
 
+/// Entries that no player can make and that a file can still hold, each to be put behind the others.
+pub fn odd_entries() -> Vec<Changes> {
+    let put = |bank: &str, row: u32, place: u32| Moved {
+        channel: "engine.vibration".into(),
+        bank: Some(bank.into()),
+        row: Some(row),
+        place: Some(place),
+        ..Moved::default()
+    };
+    let moved = [put("nobody", 1, 1), put("engine", 0, 1), put("engine", 1, 0)].map(|entry| Changes { instruments: vec![entry], ..Changes::default() });
+    let strips = [CHAMBER_PRESSURE, "oxygen.level", CHAMBER_PRESSURE, "oxygen.level", "engine.nobody"].map(String::from).to_vec();
+    let others = [Changes { strips: Some(strips), ..Changes::default() }, Changes { folded: vec![("nobody".into(), true)], ..Changes::default() }];
+    moved.into_iter().chain(others).collect()
+}
+
 /// Up to twelve changes, one after the other. No instrument is moved twice and no row loses its last one, because 5.8 doesn't say
 /// which numbers the rows then have.
 pub fn series(of: &ConsoleOf, dice: &mut Dice) -> Vec<Change> {
@@ -131,6 +146,7 @@ pub fn forbidden(of: &ConsoleOf) -> Vec<(Change, NoChange)> {
     all.extend([
         (Change::Strips(vec!["oxygen.level".into(), "stand.thrust".into()]), NoChange::ChamberPressure),
         (Change::Strips(Vec::new()), NoChange::ChamberPressure),
+        (Change::Away(Spot::Strip(CHAMBER_PRESSURE.into()), true), NoChange::ChamberPressure),
         (Change::Fold("nobody".into(), true), NoChange::Unknown),
         (Change::Word(nobody(), Wording::Raw), NoChange::Unknown),
         (Change::Away(engine("engine.nobody"), true), NoChange::Unknown),

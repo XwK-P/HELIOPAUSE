@@ -68,14 +68,14 @@ note     = "5.8: everything back as it was, in one act. No change is left."
 
 [[check]]
 id       = "PAC-19"
-quantity = "without the sensor of an instrument that was moved: places unlike those of the steps"
+quantity = "without the sensor of an instrument that was changed: places unlike those of the steps"
 expected = 0
 within   = 0
 unit     = ""
 source   = "docs/design/procedures/06, section 6.1"
 venue    = "component test"
 state    = "target"
-note     = "Every reading that can have no sensor, moved to the last row of the engine, then without its sensor. At the eight sizes."
+note     = "Every reading that can have no sensor, first moved, brought back, given another wording, or two of these one after the other, then without its sensor. At the eight sizes."
 
 [[check]]
 id       = "PAC-19"
@@ -120,3 +120,14 @@ source   = "docs/design/procedures/06, section 6.1"
 venue    = "component test"
 state    = "target"
 note     = "The reasons of helio_shape::console::NoChange."
+
+[[check]]
+id       = "PAC-19"
+quantity = "entries of a draft that can't be carried out: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/05, section 5.8: such an entry does nothing"
+venue    = "component test"
+state    = "target"
+note     = "A draft is a file, and anything can stand in it: an unknown bank, a row 0, a place 0, a strip twice, a strip of a channel that isn't there. Each at the eight sizes."

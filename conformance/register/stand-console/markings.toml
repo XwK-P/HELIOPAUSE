@@ -42,6 +42,56 @@ note     = "\"Can be read\" in the check: a number as in a mirror can't be. 0.01
 
 [[check]]
 id       = "ART-31"
+quantity = "parts by hand: how much farther to the right a 9 has the ink of its upper half than a 6"
+at_least = 0.01
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check. Between the strokes at the top and in the middle a 9 has ink on both sides and a 6 on the left. Shares of the height. 0.01 is a first figure of this test: in 100 fonts it is 0.021 or more, and as much less than 0 if the two are swapped."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how much farther to the right a 2 has the ink of its upper half than a 5"
+at_least = 0.05
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check. There a 2 has its ink on the right and a 5 on the left. Shares of the height. 0.05 is a first figure of this test: in 100 fonts it is 0.11 or more, and as much less than 0 if the two are swapped."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how many times the ink of a 1 an 11 has"
+at_least = 1.5
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "It is twice as much, unless only one digit of a number is painted. 1.5 is a first figure of this test and leaves room for digits that are a little smaller beside each other."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how many times the ink of a 7 a 7 and a word have"
+at_least = 1.5
+unit     = ""
+source   = "ShapeDef::painted: its serial number and what else is painted on it"
+venue    = "component test"
+state    = "target"
+note     = "With OXYGEN beside the 7 it is about three times as much. 1.5 is a first figure of this test."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how much a 12 and a 13 differ"
+at_least = 0.1
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "As for single digits. If only the first digit were painted, it would be 0."
+
+[[check]]
+id       = "ART-31"
 quantity = "parts by hand whose number is missing at one of the two finest levels"
 expected = 0
 within   = 0
@@ -50,6 +100,26 @@ source   = "docs/tech/06, section 2, \"Levels of detail\": these two leave nothi
 venue    = "component test"
 state    = "target"
 note     = "Three engines and two tanks, seen from as near as anybody comes. Only whether anything is painted there."
+
+[[check]]
+id       = "ART-31"
+quantity = "an engine and a tank by hand at the two finest levels: height of the lowest digit"
+at_least = 9
+unit     = "px"
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "From as far as in the rows above, but at the levels that are shown to somebody who stands near. A letter is the same there."
+
+[[check]]
+id       = "ART-31"
+quantity = "an engine and a tank by hand at the two finest levels: how much the two digits differ that are most alike"
+at_least = 0.1
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The same drawings."
 
 [[check]]
 id       = "ART-31"

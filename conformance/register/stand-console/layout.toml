@@ -194,7 +194,7 @@ unit     = ""
 source   = "docs/design/procedures/06, section 6.1"
 venue    = "component test"
 state    = "target"
-note     = "Each bank with all sensors, in windows of 68, 45 and 30 cells across. Every channel has a face of its own size, nothing overlaps, the guarded controls have the first row alone, and the rest of the Console stands where it stood. Which face stands where isn't compared."
+note     = "Each bank with all sensors, with those that come with the article, and after the player has put two readings away and moved two instruments to another bank, in windows of 68, 45 and 30 cells across. Every control and every reading with a sensor has a face of its own size, nothing overlaps, the guarded controls have the first row alone, and the rest of the Console stands where it stood. Which face stands where isn't compared."
 
 [[check]]
 id       = "PAC-17"
@@ -205,7 +205,7 @@ unit     = ""
 source   = "docs/design/procedures/06, section 6.1"
 venue    = "component test"
 state    = "target"
-note     = "Each reading at 1920 × 1080: its face at the upper left, its strip over the whole width, 3 rows free under that."
+note     = "Each reading that has a sensor, of the same three articles in the same three windows: its face at the upper left, its strip over the whole width, 3 rows free under that."
 
 [[check]]
 id       = "PAC-20"
