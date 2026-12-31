@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 
 use helio_math::{clamp, exp, lerp, max, sin};
 use helio_record::{Band, ChannelId, ObjectId, Phrase, SampleBlock, Value};
+use helio_time::SimTime;
 use helio_view::console::{Annunciator, Channel, ConsoleView, Control, ControlKind, Level, Line, LineId, LinePoint, Lit, Live, Reading, Strip, TestState};
 
 use crate::article::{BAR, RPM, STAND, article};
@@ -34,17 +35,17 @@ fn value(recording: Recording, channel: &str, t: f64) -> Option<f64> {
     let ends = recording.times().flame_ends;
     let on = flame(t, ends);
     let races = recording == Recording::LostEngine && (59.05..59.1).contains(&t);
-    let filled = clamp((t + 208.0) / 156.0, 0.0, 1.0);
+    let filled = clamp((t + 209.0) / 156.0, 0.0, 1.0);
     let burned = clamp(t - 0.6, 0.0, ends - 0.6);
     let pressed = since(t, -3.0, 2.0) * (1.0 - since(t, ends + 4.0, 4.0));
     let gas = |set: f64| lerp(AIR, set, pressed);
-    let cold = 95.0 + 190.0 * exp(-(t + 208.0) / 28.0);
+    let cold = 95.0 + 190.0 * exp(-(t + 209.0) / 28.0);
     let hot = |steady: f64, takes: f64| 293.0 + (steady - 293.0) * since(t, 0.6, takes) * (1.0 - since(t, ends, 25.0));
     let valve = |opens: f64, takes: f64| clamp((t - opens) / takes, 0.0, 1.0) * (1.0 - clamp((t - ends) / 0.4, 0.0, 1.0));
     let (part, name) = channel.split_once('.')?;
     Some(match (part, name) {
         ("engine", "chamber_pc") => max(AIR, CHAMBER * on),
-        ("engine", "oxygen_flow") => 25.4 * on + if t > -207.0 && t < 0.0 { 0.15 } else { 0.0 },
+        ("engine", "oxygen_flow") => 25.4 * on + if t > -208.0 && t < 0.0 { 0.15 } else { 0.0 },
         ("engine", "fuel_flow") => 19.5 * on,
         ("engine", "pump_speed") => SPEED * if races { 1.25 } else { on * (1.0 - 0.02 * on) + 0.02 * on },
         ("engine", "oxygen_inlet") => gas(2.4 * BAR) + 0.45 * BAR * filled,
@@ -125,6 +126,24 @@ fn reading(recording: Recording, channel: &Channel, t: f64) -> Option<Reading> {
     Some(Reading { channel: channel.address.clone(), live, planned: Some(planned), band: Some(band(channel, planned)), caution, warning })
 }
 
+/// When the run last moved a control, if it did. The other settings stand at the values of the plan already, so it moves only the two
+/// loads. An engine that is lost gets no order to stop.
+fn moved(recording: Recording, address: &str, t: f64) -> Option<SimTime> {
+    let ends = recording.times().flame_ends;
+    let orders: &[f64] = match address {
+        "stand.oxygen_load" | "stand.alcohol_load" => &[-210.0],
+        "oxygen.gas_supply" | "alcohol.gas_supply" | "oxygen.vent" | "alcohol.vent" => &[-3.0, ends + 4.0],
+        "oxygen.feed_valve" => &[-209.0, ends + 4.0],
+        "alcohol.feed_valve" => &[-2.0, ends + 4.0],
+        "stand.oxygen_fill" | "stand.alcohol_fill" => &[-209.0, -10.0],
+        "stand.deluge" => &[-5.0, ends + 4.0],
+        "engine.start" => &[0.0],
+        "engine.shutdown" if recording == Recording::FirstFiring => &[ends],
+        _ => &[],
+    };
+    orders.iter().rfind(|at| **at <= t).map(|last| moment(recording.zero(), *last))
+}
+
 /// Where the run has set each control by now.
 fn controls(recording: Recording, channels: &[Channel], t: f64) -> Vec<Control> {
     let ends = recording.times().flame_ends;
@@ -138,12 +157,12 @@ fn controls(recording: Recording, channels: &[Channel], t: f64) -> Vec<Control> 
             "alcohol.gas_setting" => (2.2 * BAR).into(),
             "oxygen.gas_supply" | "alcohol.gas_supply" => between(-3.0, ends + 4.0, "on", "off"),
             "oxygen.vent" | "alcohol.vent" => between(-3.0, ends + 4.0, "shut", "open"),
-            "oxygen.feed_valve" => between(-208.0, ends + 4.0, "open", "shut"),
+            "oxygen.feed_valve" => between(-209.0, ends + 4.0, "open", "shut"),
             "alcohol.feed_valve" => between(-2.0, ends + 4.0, "open", "shut"),
             "stand.power" => "on".into(),
             "stand.oxygen_load" => 1560.0.into(),
             "stand.alcohol_load" => 1200.0.into(),
-            "stand.oxygen_fill" | "stand.alcohol_fill" => between(-208.0, -10.0, "on", "off"),
+            "stand.oxygen_fill" | "stand.alcohol_fill" => between(-209.0, -10.0, "on", "off"),
             "stand.oxygen_drain" | "stand.alcohol_drain" => "shut".into(),
             "stand.deluge" => between(-5.0, ends + 4.0, "on", "off"),
             _ => return None,
@@ -163,7 +182,8 @@ fn controls(recording: Recording, channels: &[Channel], t: f64) -> Vec<Control> 
             _ => None,
         };
         let refused = why.map(Phrase::new);
-        Control { channel: channel.address.clone(), kind, run_wants: stands_at.clone(), stands_at, in_hand: false, refused }
+        let moved = moved(recording, channel.address.as_str(), t);
+        Control { channel: channel.address.clone(), kind, run_wants: stands_at.clone(), stands_at, moved, in_hand: false, refused }
     };
     let is_control = |channel: &&Channel| channel.sensors == 0;
     channels.iter().filter(is_control).map(control).collect()
@@ -244,6 +264,7 @@ pub fn console(recording: Recording, t: f64) -> ConsoleView {
         lines: lines(recording),
         strips: strips(recording, t),
         panel: panels::panel(recording, t),
+        kept: None,
         article,
     }
 }
