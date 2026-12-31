@@ -119,16 +119,36 @@ pub fn odd<'a>(commit: Option<&str>, paths: &[&'a str]) -> Result<Vec<&'a str>, 
 pub fn at(commit: &str, paths: &[&str]) -> Result<Vec<Option<String>>, String> {
     let tree = tree(commit)?;
     let ids: Vec<Option<&str>> = paths.iter().map(|path| tree.get(*path).map(|(_, id)| id.as_str())).collect();
-    let mut child = Command::new("git").args(["cat-file", "--batch"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| format!("git: {e}"))?;
-    let wanted: String = ids.iter().flatten().map(|id| format!("{id}\n")).collect();
-    let mut pipe = child.stdin.take().ok_or("git takes no input")?;
+    let wanted = ids.iter().flatten().map(|id| format!("{id}\n")).collect();
+    let answer = answer(&["cat-file", "--batch"], wanted).map_err(|e| format!("{e}: could not read files of {commit}"))?;
+    parts(&answer, &ids).ok_or(format!("git: could not read files of {commit}"))
+}
+
+/// What Git answers to an input.
+fn answer(words: &[&str], input: String) -> Result<Vec<u8>, String> {
+    let failed = |why: &str| format!("git {}: {why}", words.join(" "));
+    let mut child = Command::new("git").args(words).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| failed(&e.to_string()))?;
+    let mut pipe = child.stdin.take().ok_or(failed("takes no input"))?;
     // Git answers while it reads, so somebody else has to write or both wait forever.
-    let writer = thread::spawn(move || pipe.write_all(wanted.as_bytes()));
-    let out = child.wait_with_output().map_err(|e| format!("git: {e}"))?;
-    if !matches!(writer.join(), Ok(Ok(()))) || !out.status.success() {
-        return Err(format!("git: could not read files of {commit}"));
-    }
-    parts(&out.stdout, &ids).ok_or(format!("git: could not read files of {commit}"))
+    let writer = thread::spawn(move || pipe.write_all(input.as_bytes()));
+    let out = child.wait_with_output().map_err(|e| failed(&e.to_string()))?;
+    if matches!(writer.join(), Ok(Ok(()))) && out.status.success() { Ok(out.stdout) } else { Err(failed("didn't work")) }
+}
+
+/// The id of a tree that has a plain file with this text at this place, and otherwise what another tree has.
+pub fn replaced(tree: &str, path: &str, text: String) -> Result<String, String> {
+    let id = |words: &[&str], input: String| answer(words, input).map(|id| String::from_utf8_lossy(&id).trim().to_owned());
+    let (name, entry) = match path.split_once('/') {
+        Some((folder, rest)) => {
+            let below = git(&["rev-parse", "--verify", &format!("{tree}:{folder}")])?;
+            (folder, format!("040000 tree {}", replaced(below.trim(), rest, text)?))
+        }
+        None => (path, format!("{PLAIN} blob {}", id(&["hash-object", "-w", "--stdin"], text)?)),
+    };
+    let listed = git(&["ls-tree", "-z", tree])?;
+    let end = format!("\t{name}");
+    let others: String = listed.split_inclusive('\0').filter(|entry| !entry.trim_end_matches('\0').ends_with(&end)).collect();
+    id(&["mktree", "-z"], format!("{others}{entry}{end}\0"))
 }
 
 /// Takes the answer of `git cat-file --batch` apart: for each id `<id> blob <size>`, the file and a line feed, and no more.

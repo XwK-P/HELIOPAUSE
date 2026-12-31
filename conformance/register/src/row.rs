@@ -19,7 +19,7 @@ pub struct Row {
     pub source: String,
     pub venue: Venue,
     pub state: State,
-    /// Of a documented miss: how far off it is, as the document states it. See `Limit::stated`.
+    /// How far off a miss is, as the document states it, or a target that will be one. See `Limit::stated`.
     pub error: Option<f64>,
     /// How many decimals `error` is written with. `rows` reads them.
     #[serde(skip)]
@@ -56,6 +56,17 @@ pub enum State {
     Target,
     Miss,
     Passing,
+}
+
+impl State {
+    /// As a file of the register writes it.
+    pub fn word(self) -> &'static str {
+        match self {
+            State::Target => "target",
+            State::Miss => "miss",
+            State::Passing => "passing",
+        }
+    }
 }
 
 /// What decides whether a value passes.
@@ -166,7 +177,7 @@ impl Row {
         Ok(limit)
     }
 
-    /// The largest error that a miss may be measured with, because it is rounded like the one stated.
+    /// The largest error that may be measured, because it is rounded like the one stated.
     pub fn worst(&self) -> Option<f64> {
         let (limit, error) = (self.limit().ok()?, self.error?);
         let half = self.half();
@@ -205,8 +216,10 @@ impl Row {
                 found.push(format!("has an empty {key}"));
             }
         }
-        if (self.state == State::Miss) != self.error.is_some() {
-            found.push("error belongs to state = \"miss\", and only there".into());
+        match (self.state, self.error) {
+            (State::Miss, None) => found.push("is a miss without the error that its document states".into()),
+            (State::Passing, Some(_)) => found.push("has an error, and a passing check has none".into()),
+            _ => {}
         }
         if self.error.is_some_and(|e| !e.is_finite() || e < 0.0) {
             found.push("has an error that is not a finite number, or has a minus sign".into());

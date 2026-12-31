@@ -333,26 +333,49 @@ jobs:
           # Whatever another job says, main gets the merge of the two, new states of checks and new recorded results, and
           # nothing else.
           made=$(git log -1 --format='%P %T' "$COMMIT")
-          [[ $made == "$MAIN $HEAD $(git merge-tree --write-tree "$MAIN" "$HEAD")" ]] || say error "What was tested isn't the merge that was asked for"
+          tree=$(git merge-tree --write-tree --name-only --no-messages "$MAIN" "$HEAD" || true)
+          conflicts=$(tail -n +2 <<< "$tree")
+          list=docs/decisions/checks.md
+          if [[ -n $conflicts && -z $(grep -vxF -e Cargo.lock -e "$list" <<< "$conflicts") ]]; then
+            # Git can't merge two sides that both add something to these at one place, and `make` did. Of Cargo.lock everything
+            # but the crates of ours has to stand there as main has it, and below main's list the new lines of the change.
+            foreign() { git show "$1:Cargo.lock" | awk 'BEGIN { RS = ""; ORS = "\n\n" } !/^\[\[package\]\]\nname = "[a-z0-9-]+"\nversion = "[0-9.]+"(\ndependencies = \[(\n "[^"\n]+",)+\n\])?$/'; }
+            [[ $conflicts != *Cargo.lock* || $(foreign "$COMMIT") == "$(foreign "$MAIN")" ]] || say error "Cargo.lock holds something else than $ONTO"
+            old=$(git show "$MAIN:$list") now=$(git show "$COMMIT:$list") its=$(git show "$HEAD:$list")
+            wrong=$(tail -n "+$(($(wc -l <<< "$old") + 1))" <<< "$now" | grep -vxFf <(echo "$its") || true)
+            wrong+=$(git show "$(git merge-base "$MAIN" "$HEAD"):$list" | grep -vxFf - <(echo "$its") | grep -vxFf <(echo "$now") || true)
+            [[ $conflicts != *"$list"* || $now$'\n|' == "$old"$'\n|'* && -z $wrong ]] || say error "$list holds something else than $ONTO"
+            git read-tree "${tree%%$'\n'*}"
+            while read -r path; do git update-index --cacheinfo "100644,$(git rev-parse "$COMMIT:$path"),$path"; done <<< "$conflicts"
+            tree=$(git write-tree)
+          fi
+          [[ $made == "$MAIN $HEAD $tree" ]] || say error "What was tested isn't the merge that was asked for"
           next=$COMMIT
           if [[ -s handed/settled/settled.diff ]]; then
             git read-tree "$COMMIT"
             git apply --cached handed/settled/settled.diff
             others=$(git diff --cached --raw "$COMMIT" | grep -vP '^:100644 100644 \w+ \w+ M\t(baselines/flights\.toml|conformance/register/(?!(.*/)?Cargo\.)[\w/-]+\.toml)$' || true)
             # The head of each file ends where its first piece begins, whatever the lines in it say.
-            changed() { git diff --cached --text --no-ext-diff --no-color --unified=0 "$COMMIT" -- "$1" | tr '\0' '?' | awk '/^diff /{head=1} /^@@ /{head=0} !head' | grep "^[$2]" || true; }
+            changed() { git diff --cached --text --no-ext-diff --no-color --unified="${3:-0}" "$COMMIT" -- "$1" | tr '\0' '?' | awk '/^diff /{head=1} /^@@ /{head=0} !head' | grep "^[$2]" || true; }
             lines=$(changed conformance/register -+)
-            # A new line is an old one with another state, and only an error goes for good.
-            state='(state *= *)"[a-z]+"( *(#.*)?)'
-            others+=$(grep -vE "^(\+|-$state\$|-error *=)" <<< "$lines" || true)
-            [[ -z $others && $(sed -nE "s/^-$state\$/+\1\"passing\"\2/p" <<< "$lines") == "$(grep '^+' <<< "$lines")" ]] ||
-              say error "The new states of checks change something else too"
+            # A new line is an old one with another state, none goes back, and only the error of a row that passes goes for good.
+            state='(state *= *)"([a-z]+)"( *(#.*)?)'
+            others+=$(grep -vE "^([-+]$state\$|-error *=)" <<< "$lines" || true)
+            said() { sed -nE "s/^$1$state\$/$2/p" <<< "$lines"; }
+            others+=$(paste <(said - '\2') <(said '\+' '\2') | grep -vxP '(target|miss)\tpassing|target\tmiss' || true)
+            others+=$(changed conformance/register '+ -' 99999 | awk '
+              function row() { if (gone && !passes) print "error"; gone = passes = 0 }
+              /^.\[\[check\]\]/ { row() }
+              /^-error *=/ { gone = 1 }
+              /^\+state *= *"passing"/ { passes = 1 }
+              END { row() }')
+            [[ -z $others && $(said - '\1\3') == "$(said '\+' '\1\3')" ]] || say error "The new states of checks change something else too"
             # Of a flight its name and its fingerprints, and one line that says who flew them.
             print='(all|content|hash) = "[0-9a-f]{16}"'
             flights=$(changed baselines + | grep -vE "^\+(\"[A-Za-z0-9 ,:_-]{1,80}\" = \{ $print(, $print)* \}|# From arm, linux at commit [0-9a-f]{40}\.)\$" || true)
             [[ -z $flights ]] || say error "The recorded results hold something else too"
             words=()
-            git diff --cached --quiet "$COMMIT" -- conformance/register || words+=(-m "Set to passing what passed for the first time with #$CHANGE")
+            git diff --cached --quiet "$COMMIT" -- conformance/register || words+=(-m "Set the states of the checks that #$CHANGE met for the first time")
             git diff --cached --quiet "$COMMIT" -- baselines || words+=(-m "Record the results of #$CHANGE")
             next=$(git commit-tree "$(git write-tree)" -p "$COMMIT" "${words[@]}")
             git show --stat "$next"

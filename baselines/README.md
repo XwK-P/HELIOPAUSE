@@ -10,4 +10,4 @@ To record them by hand, get the sheets of all four machines and run:
 cargo run --release --package conformance-same-bits -- record <folder>
 ```
 
-It refuses if the machines don't agree. This folder is protected, so the new hashes go in by a change of their own.
+It refuses if the machines don't agree. This folder is protected, so the new hashes go in by a change of their own. An edit by hand doesn't get around the label: the merge job judges by what `main` has, and if the edit isn't what Linux and ARM computed, it writes that instead.

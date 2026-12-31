@@ -160,7 +160,8 @@ pub struct Settled {
     pub lines: Vec<String>,
 }
 
-pub fn settle(recorded: &Table, machines: &[Machine], says: Says) -> Result<Settled, String> {
+/// `recorded` is what `main` has, because a change can't excuse itself with what it writes there. `its` is what the change has.
+pub fn settle(recorded: &Table, its: &Table, machines: &[Machine], says: Says) -> Result<Settled, String> {
     let sheet = &machines.first().ok_or("There is no sheet to compare with the recorded results.")?.sheet;
     let refused = |first: String, lines: Vec<String>| Ok(Settled { may: false, text: None, lines: [vec![first], lines].concat() });
     let unfit = unfit(sheet);
@@ -182,6 +183,6 @@ pub fn settle(recorded: &Table, machines: &[Machine], says: Says) -> Result<Sett
             return refused(format!("Alters recorded results. If that is meant, label it \"{LABEL}\" and ask again. {n} in all: {}", named(&altered)), lines);
         }
     };
-    let text = if all.is_empty() { None } else { Some(text(machines)?) };
+    let text = if moved(its, sheet).is_empty() { None } else { Some(text(machines)?) };
     Ok(Settled { may: true, text, lines: [vec![first], lines].concat() })
 }

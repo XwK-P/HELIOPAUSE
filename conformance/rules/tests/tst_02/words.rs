@@ -72,10 +72,12 @@ fn lamp(limit: &str, unit: &str) -> String {
     row("LAB-05", limit).replace("unit = \"\"", &format!("unit = {unit:?}"))
 }
 
-/// The same for a miss.
-fn miss(limit: &str, unit: &str, error: &str) -> String {
-    lamp(limit, unit).replace("state = \"target\"", &format!("state = \"miss\"\nerror = {error}"))
+/// The same for a miss, or for a target that is known to miss.
+fn off(state: &str, limit: &str, unit: &str, error: &str) -> String {
+    lamp(limit, unit).replace("state = \"target\"", &format!("state = {state:?}\nerror = {error}"))
 }
+
+const OFF: [&str; 2] = ["miss", "target"];
 
 /// Puts other words in the document, as agreed, and a row beside them.
 fn says(f: &Folder, text: &str, row: &str) -> Planted {
@@ -91,8 +93,6 @@ fn signs(cases: &mut Cases) {
     for (name, text, row) in [
         ("an amount that the words give in percent", "The lamp gives 60 W to within 5%.", lamp("expected = 60\nwithin = 5", "W")),
         ("a factor that the words give in percent", "The lamp gives 60 W to within 5%.", lamp("expected = 60\nwithin_factor = 5", "W")),
-        ("an error in percent that the words give as an amount", "The lamp gives 60 W to within 5%. It is 15 W off.", miss(WATTS, "W", "15")),
-        ("an error with a minus sign", "The lamp gives 60 W to within 5%. It is at −6.9%.", miss(WATTS, "W", "-6.9")),
     ] {
         cases.fault(&format!("a row with {name}"), &["LAB-05", ROWS], move |f| says(f, text, &row));
     }
@@ -100,44 +100,61 @@ fn signs(cases: &mut Cases) {
         ("an amount in percent, whose unit is that too", "The lamp lights 90% of the room to within 5%.", lamp("expected = 90\nwithin = 5", "%")),
         ("bounds in percent, whose unit is that too", "The lamp lights 87% to 93% of the room.", lamp("at_least = 87\nat_most = 93", "%")),
         ("a factor", "The lamp gives 60 W to within a factor of 5.", lamp("expected = 60\nwithin_factor = 5", "W")),
-        ("an error in percent", "The lamp gives 60 W to within 5%. It is 15% off.", miss(WATTS, "W", "15")),
-        ("an error whose minus sign stands in the words only", "The lamp gives 60 W to within 5%. It is at −6.9%.", miss(WATTS, "W", "6.9")),
-        ("an error past a bound", "The lamp answers within 3 s. It is 2 s late.", miss("at_most = 3", "s", "2.0")),
     ] {
         cases.honest(&format!("a row with {name}"), move |f| says(f, text, &row));
+    }
+    for state in OFF {
+        for (name, text, error) in [
+            ("in percent that the words give as an amount", "The lamp gives 60 W to within 5%. It is 15 W off.", "15"),
+            ("with a minus sign", "The lamp gives 60 W to within 5%. It is at −6.9%.", "-6.9"),
+        ] {
+            cases.fault(&format!("a {state} with an error {name}"), &["LAB-05", ROWS], move |f| says(f, text, &off(state, WATTS, "W", error)));
+        }
+        for (name, text, row) in [
+            ("in percent", "The lamp gives 60 W to within 5%. It is 15% off.", off(state, WATTS, "W", "15")),
+            ("whose minus sign stands in the words only", "The lamp gives 60 W to within 5%. It is at −6.9%.", off(state, WATTS, "W", "6.9")),
+            ("past a bound", "The lamp answers within 3 s. It is 2 s late.", off(state, "at_most = 3", "s", "2.0")),
+        ] {
+            cases.honest(&format!("a {state} with an error {name}"), move |f| says(f, text, &row));
+        }
     }
 }
 
 /// Rounding must not hide more than a tenth of an error.
 fn digits(cases: &mut Cases) {
-    let off = |f: &Folder, error: &str| {
+    let by = |f: &Folder, state: &str, error: &str| {
         let text = format!("The lamp gives 60 W to within 5%. It is {error}% off.");
-        says(f, &text, &miss("expected = 60\nwithin_percent = 5", "W", error))
+        says(f, &text, &off(state, "expected = 60\nwithin_percent = 5", "W", error))
     };
-    for error in ["4", "1", "0.4", "0.1", "0", "0.0"] {
-        cases.fault(&format!("a miss whose error is {error}"), &["LAB-05", ROWS], move |f| off(f, error));
-    }
-    for error in ["4.0", "1.0", "0.10", "5", "0.5", "0.05"] {
-        cases.honest(&format!("a miss whose error is {error}"), move |f| off(f, error));
+    for state in OFF {
+        for error in ["4", "1", "0.4", "0.1", "0", "0.0"] {
+            cases.fault(&format!("a {state} whose error is {error}"), &["LAB-05", ROWS], move |f| by(f, state, error));
+        }
+        for error in ["4.0", "1.0", "0.10", "5", "0.5", "0.05"] {
+            cases.honest(&format!("a {state} whose error is {error}"), move |f| by(f, state, error));
+        }
     }
 }
 
 /// The error of a factor may be a share, and then a smaller one is further off.
 fn shares(cases: &mut Cases) {
     const TEXT: &str = "The lamp gives 60 W to within a factor of 3. It gives 0.2 of that, 0.25 at noon and 0.1 at night, so 5 times too little.";
-    let now = |f: &Folder, error: &str| {
-        says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.20"))?;
-        f.becomes_main()?;
-        edit_row(f, ROWS, "something else", "error", &format!("error = {error}"))
-    };
-    cases.honest("a miss that is a share", |f| says(f, TEXT, &miss("expected = 60\nwithin_factor = 3", "W", "0.20")));
-    cases.honest("a share that came nearer", move |f| now(f, "0.25"));
-    cases.honest("a share that is written as a factor now", move |f| now(f, "5.0"));
-    cases.fault("a share that got smaller, so the miss grew", &["LAB-05", ROWS], move |f| now(f, "0.10"));
-    cases.honest("a share that got smaller, agreed to", move |f| {
-        now(f, "0.10")?;
-        f.add(LOOSENED, "| 2027-01-15 | LAB-05 | The error from 0.2 to 0.1 | The nights were not counted | Technical director |\n")
-    });
+    for state in OFF {
+        let was = move |f: &Folder| says(f, TEXT, &off(state, "expected = 60\nwithin_factor = 3", "W", "0.20"));
+        let now = move |f: &Folder, error: &str| {
+            was(f)?;
+            f.becomes_main()?;
+            edit_row(f, ROWS, "something else", "error", &format!("error = {error}"))
+        };
+        cases.honest(&format!("a {state} whose error is a share"), was);
+        cases.honest(&format!("a {state} whose share came nearer"), move |f| now(f, "0.25"));
+        cases.honest(&format!("a {state} whose share is written as a factor now"), move |f| now(f, "5.0"));
+        cases.fault(&format!("a {state} whose share got smaller, so it is farther off"), &["LAB-05", ROWS], move |f| now(f, "0.10"));
+        cases.honest(&format!("a {state} whose share got smaller, agreed to"), move |f| {
+            now(f, "0.10")?;
+            f.add(LOOSENED, "| 2027-01-15 | LAB-05 | The error from 0.2 to 0.1 | The nights were not counted | Technical director |\n")
+        });
+    }
 }
 
 /// The document moves, in both places and as agreed, and the row has to follow.
@@ -300,12 +317,16 @@ fn half_followed(cases: &mut Cases) {
 
 /// A row that the program writes has no place for a note, so its error must stand in the table.
 fn generated_miss(cases: &mut Cases) {
-    let missed = |f: &Folder, page: &str| {
-        f.swap(PENDULUM, "Lab book, page 12", page)?;
-        write_register(f)?;
-        edit_row(f, SIMULATION, "height after 10 swings", "state", "state = \"miss\"\nerror = 7")?;
-        agree(f, "PEN-V2")
-    };
-    cases.fault("a miss in a simulation table that doesn't say by how much", &["PEN-V2", SIMULATION, PENDULUM], move |f| missed(f, "Lab book, page 13"));
-    cases.honest("a miss in a simulation table that says by how much", move |f| missed(f, "Lab book, page 13, where it is 7% off"));
+    for state in OFF {
+        let missed = move |f: &Folder, page: &str| {
+            f.swap(PENDULUM, "Lab book, page 12", page)?;
+            write_register(f)?;
+            edit_row(f, SIMULATION, "height after 10 swings", "state", &format!("state = {state:?}\nerror = 7"))?;
+            agree(f, "PEN-V2")
+        };
+        cases.fault(&format!("a {state} with an error in a simulation table that doesn't say it"), &["PEN-V2", SIMULATION, PENDULUM], move |f| {
+            missed(f, "Lab book, page 13")
+        });
+        cases.honest(&format!("a {state} with an error in a simulation table that says it"), move |f| missed(f, "Lab book, page 13, where it is 7% off"));
+    }
 }
