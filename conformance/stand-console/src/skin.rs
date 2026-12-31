@@ -39,6 +39,24 @@ impl Hasher for Fast {
     }
 }
 
+/// Triangles that are joined to bodies, each with another one of its body, or with itself where it stands for the whole.
+struct Bodies(Vec<usize>);
+
+impl Bodies {
+    fn root(&mut self, mut of: usize) -> usize {
+        while self.0[of] != of {
+            self.0[of] = self.0[self.0[of]];
+            of = self.0[of];
+        }
+        of
+    }
+
+    fn join(&mut self, one: usize, other: usize) {
+        let (one, other) = (self.root(one), self.root(other));
+        self.0[other] = one;
+    }
+}
+
 /// Of a part that couldn't be built.
 pub const NOT_BUILT: Closed = Closed { open_edges: f64::NAN, before: f64::NAN, behind: f64::NAN };
 
@@ -103,23 +121,33 @@ impl Skin {
         self.points.iter().copied().chain(middles).chain(centers).collect()
     }
 
-    /// Which body each triangle belongs to: those that share a corner are one.
+    /// Which body each triangle belongs to, by one of the triangles of that body. Those of one material that share a corner are one
+    /// body. Those of two materials are one where they share an edge that neither closes without the other, so paint that lies exactly
+    /// on a body and shares corners with it is still a body of its own.
     fn bodies(&self) -> Vec<usize> {
-        let mut parent: Vec<usize> = (0..self.points.len()).collect();
-        fn root(parent: &mut [usize], mut of: usize) -> usize {
-            while parent[of] != of {
-                parent[of] = parent[parent[of]];
-                of = parent[of];
+        let mut bodies = Bodies((0..self.triangles.len()).collect());
+        // The first triangle at each point, and the first one of every other material there.
+        let mut first = vec![None; self.points.len()];
+        let mut others: Table<(usize, u32), usize> = Table::default();
+        for (i, corners) in self.triangles.iter().enumerate() {
+            for &point in corners {
+                let known = *first[point].get_or_insert(i);
+                let of_two = self.materials[known] != self.materials[i];
+                bodies.join(if of_two { *others.entry((point, self.materials[i])).or_insert(i) } else { known }, i);
             }
-            of
         }
-        for &[a, b, c] in &self.triangles {
-            let [a, b, c] = [a, b, c].map(|point| root(&mut parent, point));
-            parent[b] = a;
-            let c = root(&mut parent, c);
-            parent[c] = a;
+        let mut is_mixed = vec![false; self.points.len()];
+        others.keys().for_each(|&(point, _)| is_mixed[point] = true);
+        let edges = self.triangles.iter().enumerate().flat_map(|(i, &[a, b, c])| [[a, b], [b, c], [c, a]].map(|two| (two, i)));
+        let mixed = edges.filter(|(two, _)| two.iter().all(|&point| is_mixed[point]));
+        let mut mixed: Vec<_> = mixed.map(|(two, i)| (ordered(two), self.materials[i], if ordered(two) == two { 1 } else { -1 }, i)).collect();
+        mixed.sort_unstable();
+        for same in mixed.chunk_by(|one, other| one.0 == other.0) {
+            let needs_another = same.chunk_by(|one, other| one.1 == other.1).filter(|of| of.iter().map(|edge| edge.2).sum::<i32>() != 0);
+            let all: Vec<usize> = needs_another.map(|of| of[0].3).collect();
+            all.windows(2).for_each(|two| bodies.join(two[0], two[1]));
         }
-        self.triangles.iter().map(|triangle| root(&mut parent, triangle[0])).collect()
+        (0..self.triangles.len()).map(|i| bodies.root(i)).collect()
     }
 
     /// At a closed surface each edge has as many triangles that run along it one way as the other way, and the surface faces
@@ -130,7 +158,7 @@ impl Skin {
         }
         let bodies = self.bodies();
         let open = self.unpaired(&bodies);
-        let (mut own, mut volumes) = (vec![0; self.points.len()], vec![0.0; self.points.len()]);
+        let (mut own, mut volumes) = (vec![0; bodies.len()], vec![0.0; bodies.len()]);
         for (i, &body) in bodies.iter().enumerate() {
             let [a, b, c] = self.corners(i);
             own[body] += 1;
@@ -147,8 +175,8 @@ impl Skin {
                 None => *all = None,
             }
         }
-        // not a limit: which of the points stand for a body
-        let edges = (0..self.points.len()).filter(|&body| own[body] > 0).map(|body| match open[body] {
+        // not a limit: which of the triangles stand for a body
+        let edges = (0..bodies.len()).filter(|&body| own[body] > 0).map(|body| match open[body] {
             0 if volumes[body] > 0.0 => 0, // not a limit: which way the surface faces
             0 => 3 * own[body],
             _ if painted[&body].is_some() => 0,
@@ -171,15 +199,15 @@ impl Skin {
         let mut all = vec![(0, 0, 0); 3 * self.triangles.len()];
         for (two, body) in edges() {
             let [low, high] = ordered(two);
-            all[next[low]] = (high, if two[0] == low { 1 } else { -1 }, body);
+            all[next[low]] = (high, body, if two[0] == low { 1 } else { -1 });
             next[low] += 1;
         }
-        let mut open = vec![0; self.points.len()];
+        let mut open = vec![0; bodies.len()];
         for ends in from.windows(2) {
             let here = &mut all[ends[0]..ends[1]];
             here.sort_unstable();
-            for same in here.chunk_by(|one, other| one.0 == other.0) {
-                open[same[0].2] += usize::from(same.iter().map(|(_, way, _)| way).sum::<i32>() != 0);
+            for same in here.chunk_by(|one, other| (one.0, one.1) == (other.0, other.1)) {
+                open[same[0].1] += usize::from(same.iter().map(|(_, _, way)| way).sum::<i32>() != 0);
             }
         }
         open

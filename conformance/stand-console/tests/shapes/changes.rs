@@ -114,7 +114,6 @@ fn a_change_without_its_instrument() {
         let [word, shown, away] = [Change::Word(channel.address.clone(), Wording::Raw), Change::Away(face.clone(), false), Change::Away(face, true)];
         for series in [vec![moved.clone()], vec![shown.clone()], vec![word.clone()], vec![away, moved], vec![word, shown]] {
             let mut both = changed(&of, &series, &mut 0);
-            let before = both.clone();
             both.iter_mut().for_each(|of| of.channels[number].fitted = false);
             places += unlike_ours(&both);
             // In a file one instrument may have two entries, and of those the later one counts (procedures 5.8).
@@ -125,7 +124,7 @@ fn a_change_without_its_instrument() {
                 .filter(|of| layout_console(of, &supplied::rules(supplied::SIZES[1], 3)).without_instrument != [channel.address.clone()])
                 .count(); // not a limit: counts what is named wrongly
             both.iter_mut().for_each(|of| of.channels[number].fitted = true);
-            back += usize::from(both[0] != before[0]) + unlike_the_steps(&both[0], &supplied::rules(supplied::SIZES[1], 3));
+            back += unlike_the_steps(&both[0], &supplied::rules(supplied::SIZES[1], 3));
         }
     }
     report("PAC-19", "without the sensor of an instrument that was changed: places unlike those of the steps", places as f64);

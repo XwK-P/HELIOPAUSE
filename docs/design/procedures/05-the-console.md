@@ -212,7 +212,7 @@ The supplied article, by the script:
 
 At twice the text on the smallest window everything that must be there is in view at once: 6 controls and readings of each tank, 5 of the engine, 2 of the stand, 20 annunciators, every limit of the gate, and the running step with "Stop the test".
 
-**One step closer** (interface direction, "Step in") shows one bank alone in the space of all banks and strips, open, with every reading of the part. Its guarded controls stand under the title in a row of their own, and are left out below. A row that is wider than the space is first put into the columns of step 3, and then broken before the column that doesn't fit. If the bank is too high, all but the title and the row of the guarded controls scrolls by whole rows.
+**One step closer** (interface direction, "Step in") shows one bank alone in the space of all banks and strips, open, with every reading of the part. An instrument that the player has moved stands in the bank it was moved to, and one that was put away is shown there too. Its guarded controls stand under the title in a row of their own, and are left out below. A row that is wider than the space is first put into the columns of step 3, and then broken before the column that doesn't fit. If the bank is too high, all but the title and the row of the guarded controls scrolls by whole rows.
 
 **Two steps closer** shows one instrument alone in the same space: its face at the upper left in its own size, its Raw line in the last 3 rows, and its strip over the whole width in all rows between.
 

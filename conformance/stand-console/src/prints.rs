@@ -61,11 +61,11 @@ pub const NOT_BUILT: &str = "not built";
 pub type Prints = [String; 6];
 pub const PARTS: [&str; 6] = ["physical", "touch", "near", "middle", "far", "farthest"];
 
-/// One of the parts of a shape. `Debug` writes every digit that a number needs.
+/// One of the parts of a shape, which all can exist, so an error is no answer. `Debug` writes every digit that a number needs.
 pub fn print(shape: &ShapeDef, part: usize) -> String {
     match part.checked_sub(1) {
-        None => of_text(&format!("{:?}", build_physical(shape))),
-        Some(level) => build_mesh(shape, LEVELS[level]).map_or_else(|error| of_text(&format!("{error:?}")), |mesh| of_mesh(&mesh)),
+        None => build_physical(shape).map_or(NOT_BUILT.into(), |physical| of_text(&format!("{physical:?}"))),
+        Some(level) => build_mesh(shape, LEVELS[level]).map_or(NOT_BUILT.into(), |mesh| of_mesh(&mesh)),
     }
 }
 

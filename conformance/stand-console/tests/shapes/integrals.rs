@@ -36,7 +36,7 @@ fn compare(errors: &mut Errors, element: &Element, piece: &Piece, profile: &Prof
         errors.areas.extend([share(element.outer_area, outside, outside), share(element.inner_area, inside, inside)]);
     }
     let axis = unit(piece.axis);
-    let size = right.middle.abs() + right.second[1].sqrt();
+    let size = right.middle.abs() + (right.second[1] / right.volume).sqrt();
     errors.moments.push((element.center - (piece.at + axis * right.middle)).length() / size);
     let [along, across] = right.second;
     let should = tensor(axis, along, across);

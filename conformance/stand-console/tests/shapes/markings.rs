@@ -132,6 +132,9 @@ fn serial_numbers_from_near() {
     report("ART-31", "an engine and a tank by hand at the two finest levels: how much the two digits differ that are most alike", smallest(differ));
 }
 
+/// So many designs by chance are looked through for the next part. As a rule two or three are enough.
+const TRIES: usize = 1000;
+
 /// The supplied engine and tank, ten of each by chance that have room for a digit of 9 pixels, and five of each that are thinner.
 #[test]
 fn serial_numbers_on_parts_from_the_pack() {
@@ -141,11 +144,14 @@ fn serial_numbers_on_parts_from_the_pack() {
         let family = pack::family(id);
         let own = pack::shape_of(family, &pack::design(family, &[]).expect("a family offers its own defaults"), pack::base());
         wide.push((own, up));
-        let by_chance = std::iter::repeat_with(|| pack::shape_of(family, &pack::by_chance(family, &mut dice), pack::base()));
-        // not a limit: some designs can't exist, which CON-03 judges
-        let mut by_chance = by_chance.filter(|shape| build_mesh(shape, Level::Near).is_ok()).map(|shape| (shape, up));
-        wide.extend(by_chance.by_ref().filter(|(shape, _)| !is_thin(shape)).take(10));
-        thin.extend(by_chance.filter(|(shape, _)| is_thin(shape)).take(5));
+        let mut by_chance = |thin: bool| {
+            let mut designs = std::iter::repeat_with(|| pack::shape_of(family, &pack::by_chance(family, &mut dice), pack::base())).take(TRIES);
+            // not a limit: some designs can't exist, which CON-03 judges
+            let found = designs.find(|shape| build_mesh(shape, Level::Near).is_ok() && is_thin(shape) == thin);
+            (found.expect("among so many designs is one that can be built and is as slender as that"), up)
+        };
+        wide.extend((0..10).map(|_| by_chance(false)));
+        thin.extend((0..5).map(|_| by_chance(true)));
     }
     let thin = seen(&thin, None);
     // A third of the width takes 9 pixels there, so all of it takes 27.

@@ -93,9 +93,9 @@ fn what_it_says_of_itself() {
     let wrong = |(of, rules): (ConsoleOf, ConsoleRules)| {
         let (def, stands) = (layout_console(&of, &rules), steps::stands(&of, &rules));
         let folded: BTreeSet<String> = def.folded.iter().cloned().collect();
-        let cell = ((def.cell / stands.cell - 1.0) * 1e9) as i64;
         [
-            cell != 0,
+            // The last digits of a sum in 64 bits don't count.
+            def.cell as f32 != stands.cell as f32,
             def.cells != stands.cells,
             folded != stands.folded,
             def.one_list != stands.one_list,

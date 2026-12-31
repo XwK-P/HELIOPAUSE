@@ -61,7 +61,7 @@ struct Element {
 - **Each piece gives one element,** in the order of the pieces. An opening gives none: it is taken out of the piece that it is in.
 - **The second moments of an element** are ∫x² dV and the like about its own middle, and not moments of inertia. Those of a station are ∫y² dA and ∫z² dA of a flat cut across the x axis, about the middle of the cut. Its thickness is that of the wall along its normal, and where the cut goes through several walls that of the one with the largest area. The two areas are those of the two faces of the wall, without its ends.
 - **Every body of a mesh is closed by itself.** The corners of its triangles lie on the true surface, and where triangles meet, their corners are the same to the last bit. What is painted on it, such as a stencil or a seam, may be open. It follows the triangles of that body in the same level: it lies on them or at most 1 mm outside, never behind them.
-- **What is written on a part stands upright on its side** and reads from left to right, the way the part itself stands: an engine hangs with its exit down, and a tank's x axis goes up.
+- **What is written on a part stands upright on its side** and reads from left to right, the way the part itself stands: an engine hangs with its exit down, and a tank's x axis goes up. Its letters are triangles of the material `Stencil` at every level, and never part of a texture.
 - **Every level shows something.** However small a part is, its largest piece is never left out.
 
 **Levels of detail.** Each level tessellates the definition again; nothing is decimated. A round feature gets the finer of the chord tolerance (largest gap between surface and triangles) and the minimum side count. Values are estimates.
@@ -90,7 +90,7 @@ Detail follows how the part is made. Each rule is data in the family file, tuned
 - **Insulation.** A declared tank layer (none, sprayed foam, internal, blanket) with thickness and material. It is an `Element`, so it has mass, and `sim-thermal` reads it for boil-off. Default: none for liquid oxygen, foam for liquid hydrogen. Bare cold tanks frost from wall temperature.
 - **Stencils and soot.** Stencils print real data (serial number, propellant, hazard marks) at the actual ports. Soot follows the wear counters.
 
-Small detail comes from one texture atlas, placed as thin quads on the surface. Base materials tile at true physical scale in the part's own frame, using coordinates in meters that `helio-shape` generates along each profile and around each circumference; irregular shapes use three-axis projection in that frame. Rejected: a unique texture per part, which a parametric part cannot have; tiling in world space, which slides across a moving hull.
+Small detail other than letters (section 2) comes from one texture atlas, placed as thin quads on the surface. Base materials tile at true physical scale in the part's own frame, using coordinates in meters that `helio-shape` generates along each profile and around each circumference; irregular shapes use three-axis projection in that frame. Rejected: a unique texture per part, which a parametric part cannot have; tiling in world space, which slides across a moving hull.
 
 Each entry in the material library, one text file, holds render parameters and the density, allowable stress and optical properties the simulation reads. Agency, maker and family names are fictional and checked against a blocklist of real marks; NASA's insignia "are not in the public domain" ([NASA](https://www.nasa.gov/nasa-brand-center/merchandise-approvals/)).
 
