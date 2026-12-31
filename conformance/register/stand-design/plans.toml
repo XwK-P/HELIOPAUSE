@@ -1,0 +1,691 @@
+# What the sheet says of other plans, designs, units and stands.
+
+[[check]]
+id       = "BEN-24"
+quantity = "throttle 0.70: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "throttle 0.70: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "70 s with the supplied load: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "70 s with the supplied load: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "800 kg of alcohol for 45 s: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "800 kg of alcohol for 45 s: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "igniter 0.12 s late: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "igniter 0.12 s late: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "oxygen tank at 1.05 bar: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "oxygen tank at 1.05 bar: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "mixture trim 0.10 for 50 s: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "mixture trim 0.10 for 50 s: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "20 s with the tanks at 2.7 and 2.6 bar: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "20 s with the tanks at 2.7 and 2.6 bar: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "80 s: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "80 s: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "30 kg of alcohol: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "30 kg of alcohol: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "no alcohol, for 600 s: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "no alcohol, for 600 s: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "oxygen tank at 1.05 bar with an outlet of 70 mm: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "oxygen tank at 1.05 bar with an outlet of 70 mm: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "coolant at 6 m/s: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "coolant at 6 m/s: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "an engine with 0.645 of a rated life used: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "an engine with 0.645 of a rated life used: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "an alcohol tank that was filled 9 times: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "an alcohol tank that was filled 9 times: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "three new units: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "three new units: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "three sensors more: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "three sensors more: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "4 kg of nitrogen in store: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "4 kg of nitrogen in store: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "a stand for 90 kN and 0.4 kW: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "a stand for 90 kN and 0.4 kW: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "holes of 2.5 mm: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "holes of 2.5 mm: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "a wall of steel: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "a wall of steel: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "a wall of 1.2 mm: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "a wall of 1.2 mm: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "a bell with area ratio 12: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "a bell with area ratio 12: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "a thin alcohol tank of steel at 7.5 bar: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "a thin alcohol tank of steel at 7.5 bar: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.6"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "the igniter 0.50 s ahead: largest difference from a printed number"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The first table of section 5.5 has the number: 17.44 bar, which is 1.09 times the rated 16. Only a late igniter makes a spike, so one that is early leaves it there. The 2% are the check's."
+
+[[check]]
+id       = "BEN-24"
+quantity = "the igniter 0.50 s ahead: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says that those lines are past their limits that are said to be, and 0 others."
+
+[[check]]
+id       = "BEN-24"
+quantity = "no alcohol, for 600 s: lines that use as much of their limit as alcohol.left"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "5.5 says that a load smaller than what stays behind counts as more than any number."
+
+[[check]]
+id       = "BEN-24"
+quantity = "earliest second in which a line passes its limit that is judged while the engine runs"
+at_least = 0
+unit     = "s"
+source   = "docs/design/articles/02, section 2.5"
+venue    = "component test"
+state    = "target"
+note     = "0 is the start of the engine. Only a line that doesn't depend on the run is crossed before it."
+
+[[check]]
+id       = "BEN-24"
+quantity = "latest second in which a line passes its limit that is past it all the time"
+at_most  = 3
+unit     = "s"
+source   = "docs/design/articles/02, section 2.5"
+venue    = "component test"
+state    = "target"
+note     = "5.5 judges a steady line from 3 s after the start. 2.5 says that it can lie before that, and none of these waits longer."
+
+[[check]]
+id       = "BEN-24"
+quantity = "latest second in which a line passes its limit that doesn't depend on the run"
+at_most  = 0
+unit     = "s"
+source   = "docs/design/articles/02, section 2.5"
+venue    = "component test"
+state    = "target"
+note     = "2.5 says before the start, which is 0."
+
+[[check]]
+id       = "BEN-24"
+quantity = "earliest second in which wear or nitrogen passes its limit"
+at_least = 0
+unit     = "s"
+source   = "docs/design/articles/02, section 2.5"
+venue    = "component test"
+state    = "target"
+note     = "What they count is used from the start of the engine, which is 0."
+
+[[check]]
+id       = "BEN-24"
+quantity = "latest second in which wear or nitrogen passes its limit in a run of 30 s"
+at_most  = 30
+unit     = "s"
+source   = "docs/design/articles/02, section 2.5"
+venue    = "component test"
+state    = "target"
+note     = "2.5 says when what it counts is used up. That is during the run of 30 s."
+
+[[check]]
+id       = "BEN-24"
+quantity = "igniter behind the propellant: largest difference of the highest pressure from the table"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.8"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "igniter behind the propellant: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.8"
+venue    = "component test"
+state    = "target"
+note     = "The lowest of the five spikes is 1.32 times the rated pressure, and the limit is 1.2 times. So the line is past at each."
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.dry-mass: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.pump-power: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.throat-wall: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.burnout: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.coolant-outlet: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.turbine-gas: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.chamber-pressure: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.pump-speed: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.chug: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.tone: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.separation: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, engine.wall-strength: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan, thrust-on-stand: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12, and 05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-24"
+quantity = "engines A to J with the supplied plan: lines past a limit that shouldn't be, and lines within that should be past"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+note     = "Below its table 3.12 names the lines of E and F that are past their limits, and says that no others are."

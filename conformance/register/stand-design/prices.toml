@@ -1,0 +1,362 @@
+# Rule 2 of the Bench: no value moves for free.
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.wall_material: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.damping: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.inducers: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.build: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.chamber_pressure: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.throat_diameter: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.area_ratio: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.mixture_ratio: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.contraction_ratio: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.characteristic_length: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.bell_length: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.film_cooling: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.wall_thickness: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.coolant_speed: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.orifice_diameter: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.injector_drop: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.pump_inlet_pressure: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "engine.peroxide_time: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.material: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.diameter: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.barrel_length: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.barrel_skin: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.dome_skin: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.relief_pressure: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.outlet_diameter: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.line_length: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "oxygen.insulation: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "alcohol.material: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "alcohol.diameter: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "alcohol.barrel_length: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "alcohol.barrel_skin: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "alcohol.dome_skin: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "alcohol.relief_pressure: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "alcohol.outlet_diameter: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "alcohol.line_length: how much worse the worst thing gets when it moves"
+at_least = 0.1
+unit     = "%"
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check wants one of its list worse by 0.1% or more for each move. This is the least of all moves of this value, each by what it makes worse the most."
+
+[[check]]
+id       = "BEN-03"
+quantity = "values of the supplied article that can be changed and that no test moves"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/01, section 1.2, rule 2"
+venue    = "component test"
+state    = "target"
+note     = "The check moves each number of 3.3 and 4.3 and each choice but `contents`. A value that the rows above leave out would be free to move, so none may be missing there."

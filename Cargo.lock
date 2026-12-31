@@ -1809,6 +1809,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "conformance-stand-design"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "helio-belief",
+ "helio-content",
+ "helio-content-load",
+ "helio-design",
+ "helio-record",
+ "helio-time",
+ "helio-view",
+]
+
+[[package]]
 name = "conformance-views"
 version = "0.1.0"
 dependencies = [

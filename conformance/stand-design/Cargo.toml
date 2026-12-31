@@ -1,0 +1,22 @@
+[package]
+name = "conformance-stand-design"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+helio-belief.workspace = true
+helio-content.workspace = true
+helio-content-load.workspace = true
+helio-design.workspace = true
+helio-record.workspace = true
+helio-view.workspace = true
+
+[dev-dependencies]
+conformance-register.workspace = true
+helio-time.workspace = true

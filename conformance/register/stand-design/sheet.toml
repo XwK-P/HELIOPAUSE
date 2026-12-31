@@ -1,0 +1,385 @@
+# The Margin Sheet of the supplied article.
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.dry-mass: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.pump-power: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.throat-wall: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.burnout: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.coolant-outlet: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.turbine-gas: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.chamber-pressure: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.pump-speed: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.oxygen-suction: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.fuel-suction: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.chug: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.tone: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.separation: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.wall-strength: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "engine.wear: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "oxygen.dry-mass: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "oxygen.left: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "oxygen.boil-off: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "oxygen.relief: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "oxygen.skin: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "oxygen.outside-pressure: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "oxygen.cycles: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "alcohol.dry-mass: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "alcohol.left: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "alcohol.boil-off: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "alcohol.relief: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "alcohol.skin: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "alcohol.outside-pressure: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "alcohol.cycles: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "instruments: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "electric-power: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "nitrogen: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "thrust-on-stand: largest difference of value, limit and share used"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "lines of the sheet that the document doesn't have, or that stand there twice"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says all 33 lines of 5.5 are there. No other line is."
+
+[[check]]
+id       = "BEN-05"
+quantity = "lines"
+expected = 33
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-05"
+quantity = "lines that stand in another order than in the document"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The tables of 5.5 give the order, group by group. The door names no group, so the order is what a test of the calculation can see of it."
+
+[[check]]
+id       = "BEN-05"
+quantity = "lines that stand under another part than their own"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "5.5 names the part of each line. None may stand under another."
+
+[[check]]
+id       = "BEN-05"
+quantity = "lines with a limit where the document has none"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "Seven lines of 5.5 have the limit “none”."
+
+[[check]]
+id       = "BEN-05"
+quantity = "lines past a limit"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says 0 lines."
+
+[[check]]
+id       = "BEN-05"
+quantity = "lines that the head of the sheet may name against the document"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "5.5 names three lines that are never the closest limit, and a line without a limit can't be."
+
+[[check]]
+id       = "BEN-05"
+quantity = "names of the closest limit that aren't chug"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/05, section 5.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says the closest limit is `chug`. Among the lines that may be named it has used the most by its center."

@@ -1,0 +1,991 @@
+# Figures of engines and tanks, judged on stand/design by conformance/stand-design.
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Thrust at sea level, kN"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Thrust in vacuum, kN"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Specific impulse at sea level, s"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Specific impulse in vacuum, s"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Oxygen, kg/s"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Alcohol, kg/s"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Peroxide, kg/s"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: All propellant, kg/s"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Peroxide aboard, kg"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Dry mass, kg"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Length, m"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Chamber length, m"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Exit diameter, m"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Chamber diameter, m"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Hot wall above the throat, m²"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Hot wall below the throat, m²"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Coolant passage, mm"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Wall, mm"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Wall needed, mm"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Coolant pushes on the wall with, bar"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: This wall holds, bar"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Outer wall, mm"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Throat wall, K"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Heat flux, MW/m²"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Flux over burnout"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Coolant out, K"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Coolant boils at, K"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Oxygen pump outlet, bar"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Alcohol pump outlet, bar"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Pump power, kW"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Pump speed, rpm"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Oxygen inlet needs, bar"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Alcohol inlet needs, bar"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Chugs below, share of rated pressure"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: First tone, Hz"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Tone index"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Separation margin"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Injector holes"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Work to build, h"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference from the table in designs A to L: Sensors"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.12"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "figures of the supplied engine that are missing, stand twice, have another unit or are in no table"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says every figure of the column in 3.5. So each stands there once, in the unit of the table, and no other stands beside them."
+
+[[check]]
+id       = "BEN-01"
+quantity = "largest difference of an entry of the work to build the supplied engine"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.10"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-01"
+quantity = "entries of the work to build the supplied engine that the document doesn't have"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/03, section 3.10"
+venue    = "component test"
+state    = "target"
+note     = "The check says the hours of 3.10, which has six entries."
+
+[[check]]
+id       = "BEN-02"
+quantity = "peroxide aboard for 30 s"
+expected = 19.7
+within_percent = 2
+unit     = "kg"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+note     = "3.4 prints it below its table."
+
+[[check]]
+id       = "BEN-02"
+quantity = "peroxide aboard for 150 s"
+expected = 98.5
+within_percent = 2
+unit     = "kg"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+note     = "3.4 prints it below its table."
+
+[[check]]
+id       = "BEN-02"
+quantity = "dry mass with peroxide for 30 s, less that of the supplied engine"
+expected = -0.61
+within_percent = 2
+unit     = "kg"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+note     = "3.4 prints it below its table."
+
+[[check]]
+id       = "BEN-02"
+quantity = "dry mass with peroxide for 150 s, less that of the supplied engine"
+expected = 1.02
+within_percent = 2
+unit     = "kg"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+note     = "3.4 prints it below its table."
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Supplied: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Chamber pressure 13 bar: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Chamber pressure 20 bar: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Chamber pressure 25 bar: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Chamber pressure 30 bar: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Throat 120 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Throat 200 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Throat 300 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Area ratio 3: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Area ratio 6: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Area ratio 10: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Mixture ratio 1.1: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Mixture ratio 1.5: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Contraction ratio 2: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Contraction ratio 4: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Characteristic length 0.8 m: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Characteristic length 1.4 m: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Bell length 0.6: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Bell length 1.0: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Film cooling 0: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Film cooling 0.18: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Wall 1.5 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Wall 4 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Coolant speed 8 m/s: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Coolant speed 20 m/s: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Holes 2.5 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Holes 8 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Injector drop 0.18: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Injector drop 0.35: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Lowest inlet 1.3 bar: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Lowest inlet 2.4 bar: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Peroxide 30 s: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Peroxide 150 s: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Wall metal copper-chromium: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Wall metal steel-304l: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Damping baffles: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Damping cavities: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Damping baffles and cavities: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Inducers fitted: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Build conventional: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "engine, Build light: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/03, section 3.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Supplied: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Barrel 1.62 m: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Diameter 1.50 m, barrel 0.18 m: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Relief at 5 bar: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Relief at 12 bar: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Barrel skin 3.0 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, steel-304l: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, foam: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Outlet 70 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Outlet 150 mm: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Line 6.0 m: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, No barrel: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank, Diameter 1.50 m, barrel 0.18 m, foam: largest difference from the printed row"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.4"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "supplied oxygen tank: largest difference from its figures"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "supplied alcohol tank: largest difference from its figures"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "figures of a tank alone that are missing, stand twice, have another unit or are in no table"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says each figure of both tanks in 4.5. So each stands there once, in the unit of the table, and no other stands beside them. Those that need an engine or a plan are absent, as 4.5 says."
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank of the supplied article: largest difference of its burn time, inlet pressure and load"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "oxygen tank of the supplied article: figures that are missing, stand twice, have another unit or are in no table"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says the three figures that a vehicle gives a tank. They stand beside those of 4.5, and nothing else does."
+
+[[check]]
+id       = "BEN-02"
+quantity = "alcohol tank of the supplied article: largest difference of its burn time, inlet pressure and load"
+at_most  = 2
+unit     = "%"
+source   = "docs/design/articles/04, section 4.5"
+venue    = "component test"
+state    = "target"
+
+[[check]]
+id       = "BEN-02"
+quantity = "alcohol tank of the supplied article: figures that are missing, stand twice, have another unit or are in no table"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/articles/04, section 4.5"
+venue    = "component test"
+state    = "target"
+note     = "The check says the three figures that a vehicle gives a tank. They stand beside those of 4.5, and nothing else does."

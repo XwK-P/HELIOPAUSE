@@ -301,7 +301,7 @@ No lines. The sheet says "none on this stand".
 | `wear` | engine | Wear after this firing, in rated lives | 0.8 | 0.215 ± 0.20 | 27 → 52% | end | wear rate | PRP-M11: 0.2 for each start, 1/2,000 for each second at full thrust, plus what the unit has used |
 | `relief` | tank | Tank pressure | the relief pressure | 2.40 ± 0.12 of 2.9 and 2.20 ± 0.11 of 2.7 bar | 83 → 87 and 81 → 86% | whole run | tank pressure | `relief_pressure` |
 | `skin` | tank | Pressure on the skin, with the relief valve open | what the weaker of barrel and dome holds | 3.11 and 2.86 of 13.6 bar, counted | 23 and 21% | set | | `relief_pressure` plus the weight of the liquid; `burst_pressure` |
-| `outside-pressure` | tank | Tank above the outside air | `crush_pressure` below it | 1.39 ± 0.12 and 1.19 ± 0.11 bar, against −0.112 and −0.107 | 0% | whole run | tank pressure | STR-M2 |
+| `outside-pressure` | tank | Tank above the outside air | `crush_pressure` below it | 1.39 ± 0.12 and 1.19 ± 0.11 bar, against −0.112 and −0.107 | 0% | whole run | tank pressure | STR-M6 |
 | `cycles` | tank | Fillings used after this one | `rated_cycles` | 7 of 6,590,000 and of 18,100,000, counted | 0% | end | | STR-M13 |
 | `thrust-on-stand` | assembly | Thrust on the stand | what the Site takes | 93.8 ± 1.9 of 250 kN | 38% | steady | thrust | 5.3 |
 
@@ -329,7 +329,7 @@ No lines. The sheet says "none on this stand".
 | `outside-pressure` | This far below the outside air, the tank is crushed. |
 | `cycles` | The welds are rated for this many fillings. |
 
-- **Where the values come from.** Right after an edit, from `design`. When the new runs of the plan are done, from the run at the mean ([2.2](02-the-bench.md#22-what-a-change-does-and-how-fast)), so the sheet and the Lines never disagree. `wear` and `cycles` start from what the unit has used already, or from 0 without a unit.
+- **Where the values come from.** Right after an edit, from `design`, which runs nothing. It counts from the start to the stop, and if a tank is dry before that, to that moment. Only `left` counts on. The flow is the rated one times the throttle, and a mixture trim shifts the same total between oxygen and alcohol. The thrust in vacuum goes with the flow, less the outside air's push on the exit, so 0.70 of the pressure gives 60.1 kN and not 65.6. A suction margin is the lowest of the run with the pump at rated speed and flow. These are the numbers in this document. When the new runs of the plan are done, from the run at the mean ([2.2](02-the-bench.md#22-what-a-change-does-and-how-fast)), so the sheet and the Lines never disagree. `wear` and `cycles` start from what the unit has used already, or from 0 without a unit.
 - **A flaw that the inspection has found lowers a limit** on the sheet of that unit alone: weak pumps `pump-speed`, a weak cooled wall `wall-strength`, a weak chamber `chamber-pressure`, a weak shell of a tank `skin` and `outside-pressure`. A shortened life lowers the limit of `wear` or `cycles`. The sheet then says beside the limit "lowered by the finding of {date}" ([PRE-M3](../../simulation/15-prediction-and-explanation.md)).
 - **`left` can fall below zero,** also after the runs. When a tank is dry before the stop, its flow just before that goes on counting until the planned stop. On the screen a negative number reads "Oxygen: short by 269 kg. Dry 59 s after the start."
 - **Pump power and peroxide** move by 1.7% for each 1% of flow, so their bands are wider than that of the flow.
@@ -338,6 +338,25 @@ No lines. The sheet says "none on this stand".
 - **Three lines with a limit are never named as the closest,** because every sound design sits near them. Beside their bars it says why. For `chamber-pressure` and `pump-speed`: "Every start comes this close." For `relief`: "Set this close on purpose." Past their limit they are named like any other.
 
 For the supplied plan the closest limit is `chug`: "The closest limit is chugging. Under 83% of its rated pressure this engine shakes." For every other line the sentence is "The closest limit is {shown as}: {value} of {limit}." Chugging is also the gentlest first experiment, because it shakes the engine and doesn't destroy it.
+
+**Other plans, designs and units.** What the sheet says with the supplied article and plan, but for what the row names. Every other line stays within its limit. BEN-24 goes by this table.
+
+| With this | The sheet says | Past its limit |
+|---|---|---|
+| Throttle 0.70 | `chug` 0.83 of 0.70, `separation` 2.24, `thrust-on-stand` 60.1 kN, `oxygen.left` 976 and `alcohol.left` 751 kg | `chug` |
+| Mixture trim 0.10, for 50 s | `oxygen.left` 187 and `alcohol.left` 237 kg. Without the trim it would be 239 and 185 | none |
+| 20 s, with the tanks at 2.7 and 2.6 bar | `oxygen.left` 1,002 and `alcohol.left` 771 kg, `oxygen.relief` 2.70 of 2.9 and `alcohol.relief` 2.60 of 2.7 bar, `oxygen.outside-pressure` 1.69 and `alcohol.outside-pressure` 1.59 bar, `nitrogen` 4.38 and `turbine-gas` 13.1 kg | none |
+| 80 s | `oxygen.left` −523 and `alcohol.left` −402 kg. Both tanks are dry after 59 s, so `turbine-gas` is 39.0 kg and `wear` 0.230 | both `left` |
+| 30 kg of alcohol, less than the 38 kg that stay behind | `alcohol.left` −594.5 kg | `alcohol.left` |
+| No alcohol, for 600 s | `oxygen.left` −13,738 and `alcohol.left` −11,767 kg. The oxygen asked for is ten times the load, and still `alcohol.left` comes first, because it has no load to count with | both `left` |
+| Oxygen tank at 1.05 bar, with an outlet of 70 mm | `oxygen-suction` −1.13 | `oxygen-suction` |
+| Coolant at 6 m/s | `burnout` 8.73 of 6.98 MW/m² | `burnout` |
+| An engine with 0.645 of a rated life used | `wear` 0.86 of 0.8 | `wear` |
+| Tanks that were filled 6 times, oxygen, and 9 times, alcohol | `oxygen.cycles` 7 and `alcohol.cycles` 10 | none |
+| Three new units | `wear` 0.215, `oxygen.cycles` and `alcohol.cycles` 1 | none |
+| Two more `vibration` sensors on the engine and a `shell_strain` on the oxygen tank | `instruments` 6.4 kg, `electric-power` 0.510 kW | none |
+| 4 kg of nitrogen left in store | `nitrogen` 5.13 of 4 kg | `nitrogen` |
+| A stand that holds 90 kN and gives 0.4 kW | `thrust-on-stand` 93.8 of 90 kN, `electric-power` 0.495 of 0.4 kW | both |
 
 ## 5.6 Every way to break it, and what is left to read
 
@@ -353,7 +372,7 @@ The loads were chosen to break the strongest unit and not only the average one. 
 | **Run 70 s with the supplied load** | `oxygen.left` −269 kg, `alcohol.left` −206 kg | Both tanks run dry after 59 s, one a little before the other. The flame goes out at the first. The turbine keeps its gas and loses much of its load, so the shaft passes 1.2 times rated speed 0.22 s later if the oxygen ended first, and 0.14 s later if the alcohol did (PRP-M7). F03 | `level` at its lowest, `chamber_pc` and the flow from the dry tank fall, `pump_speed` jumps | planning decision 44 (the duration), runs out 8, limit crossed 3 (speed), part fails 4 | 20 |
 | **Load 800 kg of alcohol, run 45 s** | `alcohol.left` −118 kg | The same after 39 s. The alcohol always ends first here, so the shaft needs 0.14 s. The wall doesn't burn through, because the flame goes out with its coolant | The same, for one tank | planning decision 44 (the load), loading 43, runs out 8 with planning decision 44 (the duration) beside it, then the same | 20 |
 | **Igniter 0.12 s late** | `chamber-pressure` 39.1 of 19.2 bar | F07. The spike of 2.4 times rated pressure bursts the chamber, rated for 1.8. No warning | `chamber_pc` spikes at the start, `oxygen_valve` and `fuel_valve` show the order of events | command 32, engine starts with a spike 1, part fails 4, explosion 9 | 20 |
-| **Oxygen tank at 1.05 bar** | `oxygen-suction` 0.56 | The pump draws bubbles from the start and wears ten times as fast. It loses pressure gently, because a slower pump needs less and the smaller flow loses less in the feed line: the average engine starts near 90% of its rated chamber pressure and sinks to 83% by the end. That is right at its chug limit, so about every second engine also begins to shake. The engine survives | `oxygen.gas_pressure` low, `oxygen_inlet` under its limit, `oxygen_pump_outlet`, `chamber_pc` and thrust sag | command 32, limit crossed 3 (inlet pressure) | 19 for event 3 |
+| **Oxygen tank at 1.05 bar** | `oxygen-suction` 0.56, and near 0.9 after the runs, because a pump that sinks needs less | The pump draws bubbles from the start and wears ten times as fast. It loses pressure gently, because a slower pump needs less and the smaller flow loses less in the feed line: the average engine starts near 90% of its rated chamber pressure and sinks to 83% by the end. That is right at its chug limit, so about every second engine also begins to shake. The engine survives | `oxygen.gas_pressure` low, `oxygen_inlet` under its limit, `oxygen_pump_outlet`, `chamber_pc` and thrust sag | command 32, limit crossed 3 (inlet pressure) | 19 for event 3 |
 
 **With a switch during the count or the run.** The sheet shows these only if the Procedure throws the switch. By hand, nothing warns.
 

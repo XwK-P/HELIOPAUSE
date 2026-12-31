@@ -14,7 +14,7 @@ A design is a list of values: 22 for an engine, of which 18 can be changed today
 |---|---|---|
 | [01 Articles](01-articles.md) | Rules for every family: what may be a parameter, blocks, units, Heritage by subsystem, the Margin Sheet, controls, readings, work | Everyone who writes a family file or the design calculation |
 | [02 The Bench](02-the-bench.md) | What is on the Bench, how fast it answers, what it says about a bad design, tests that teach, the Commit to build | Whoever builds or tests the Bench |
-| [03 Liquid engine](03-liquid-engine.md) | Every value of the engine with range, default and price, its figures, controls, readings and work, and ten designs to test against | Files, calculation, shapes, tests |
+| [03 Liquid engine](03-liquid-engine.md) | Every value of the engine with range, default and price, its figures, controls, readings and work, and twelve designs to test against | Files, calculation, shapes, tests |
 | [04 Tank](04-tank.md) | The same for a tank | The same |
 | [05 A firing](05-a-firing.md) | The engine and two tanks on the first stand: the plan, every line of the Margin Sheet with its limit, the ways to break it and the traces they leave, hours and days | Everyone who builds the Stand |
 | [06 Checks and open points](06-checks-and-open-points.md) | The checks, the six decision tests, what this document needs from others, sources | Test authors, and the authors of the next design documents |
