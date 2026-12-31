@@ -52,6 +52,8 @@ done = [
   "ground/plume-cost",  # merged 2026-12-30 (pull requests 138, 175, 178 and 179). Fire and steam take 5.7 ms at Recommended and 2.9
   # at Minimum on the Mac mini, where 6.0 and 3.5 were the goals. Puyang compared the new look
   # with the clip and chose "Keep the faster version" the same day
+  "ground/finer-smoke",  # merged 2026-12-30 Pacific time (pull request 187). Puyang compared the settings in three films and chose
+  # "Add Ultra" the same day. Two small changes follow in its thread: a cheaper High, and two reference pictures (201)
   "ground/engine-review",  # merged 2026-12-29 (pull request 102). The crates that draw follow as ground/drawing-review
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
@@ -103,28 +105,6 @@ since = 2026-12-30
 [[running]]
 id = "stand/picture-tests"
 branch = "claude/project-thread-exzwwr"
-since = 2026-12-30
-
-[[running]]
-id = "ground/finer-smoke"  # in the night engine's thread
-branch = "claude/finer-smoke-17986325475113"
-since = 2026-12-30
-waits_until = "Puyang has compared the two settings"
-
-# The benchmark learns to time the new setting.
-[[loan]]
-path = "crates/helio-game"
-to = "ground/finer-smoke"
-since = 2026-12-30
-
-[[loan]]
-path = "crates/helio-ui"
-to = "ground/finer-smoke"
-since = 2026-12-30
-
-[[loan]]
-path = "bench/scene"
-to = "ground/finer-smoke"
 since = 2026-12-30
 
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
@@ -231,3 +211,7 @@ tries = "Three pull requests in about four and a half hours, nearly two of them 
 [[cost]]
 id = "ground/doc-sites"
 tries = "Two pull requests, five hours and twenty minutes from the first act to the last merge, with the waiting. Two fresh readers for each half, who found 59 points in the second. Then the technical director asked for one more commit with 24 points, and the reviewer on GitHub found one real gap. All tests passed, but GitHub refused the last step of one merge, which pull request 152 mends. It took about 0.21 of a five-hour allowance, where 0.4 were planned."
+
+[[cost]]
+id = "ground/finer-smoke"
+tries = "One pull request, merged at the first try, a bit over one day of its thread. Five rounds of the look: a finer grid for the air, which was dropped, two of the billows and two of the torn rims. Then one repair, because the independent reader drew the cloud from the side, where none of the films stood, and found its shaded side nearly black. Two independent readings and seven rounds of measuring on the Mac mini."
