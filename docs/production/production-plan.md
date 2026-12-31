@@ -90,12 +90,11 @@ Judging a milestone stays with Puyang.
 4. The coordinator passes on every ask in the list at once. People take longer than threads.
 5. After each judgment, the coordinator brings Puyang one short report: what passed, what it cost, what comes next, and which commits touched protected paths.
 
-**What to start next, as things stand on the evening of 30 December:** the tests of the Stand. Its interfaces were merged that day, and [docs/tech/10](../tech/10-how-a-test-reaches-each-part.md) says how a test reaches each part. Five authors of tests started the same evening, and they fill all five places. The builders follow them.
+**What to start next, as things stand on 31 December:** the builders of the Stand, one after another. Its interfaces were merged on 30 December, and [docs/tech/10](../tech/10-how-a-test-reaches-each-part.md) says how a test reaches each part. Five authors of tests started the same evening. The first builder (`stand/content`) followed the next morning, against tests that were finished but not yet merged. That is an exception for this one package, noted in `status.toml`.
 
 | When this happens | Start |
 |---|---|
 | An author has merged the tests of a part, even while writing the next ones | That part, once its other needs are met. The production thread notes it in `status.toml` under `tests_ready`, and the script lists it |
-| The cheaper High is merged, the last change to the smoke before the Stand | The review of the code that draws (`ground/drawing-review`), which has time |
 | Puyang has created the certificate for Mac builds | `ground/mac-signing`, in the next free place |
 | A place is free and the script lists only `release/inputs` | Nothing. These are the numbers for release 1. Nobody needs them for months, and the Stand's builders will need all of the week's allowance |
 

@@ -53,7 +53,8 @@ done = [
   # at Minimum on the Mac mini, where 6.0 and 3.5 were the goals. Puyang compared the new look
   # with the clip and chose "Keep the faster version" the same day
   "ground/finer-smoke",  # merged 2026-12-30 Pacific time (pull request 187). Puyang compared the settings in three films and chose
-  # "Add Ultra" the same day. Two small changes follow in its thread: a cheaper High, and two reference pictures (201)
+  # "Add Ultra" the same day. A cheaper High was tried after it and dropped, because moving steam lost much of its detail (208).
+  # Two reference pictures follow in its thread (201)
   "ground/engine-review",  # merged 2026-12-29 (pull request 102). The crates that draw follow as ground/drawing-review
   "ground/way-of-working",  # 2026-12-29. The sizes and dates of the plan are measured now (production-plan.md, section 9)
   "stand/inputs",  # merged 2026-12-26 in two pull requests, 16 and 20
@@ -74,7 +75,11 @@ done = [
 failed = []
 
 # Packages whose tests are merged while the author of those tests still writes others. They needn't wait for the rest.
-tests_ready = []
+tests_ready = [
+  "stand/content",  # an exception, agreed with the coordinator on 2026-12-31: its tests (192) are written, read and frozen at
+  # ec788330, but they aren't merged. They wait for an approval, and the longest chain needn't wait with them. The builder may not
+  # change them, and opens no pull request before they are on main
+]
 
 # One entry for each thread. waits_until = what it waits for, such as the end of its usage limit or an answer from Puyang.
 # It then takes no place. Two more kinds exist:
@@ -106,11 +111,11 @@ since = 2026-12-30
 id = "stand/picture-tests"
 branch = "claude/project-thread-exzwwr"
 since = 2026-12-30
+waits_until = "the approval of its two finished sets of tests"
 
-# The cheaper High is the last change to the smoke before the Stand. ground/drawing-review waits for it.
-[[loan]]
-path = "crates/helio-render"
-to = "ground/finer-smoke"
+[[running]]
+id = "stand/content"
+branch = "claude/project-thread-vkc508"
 since = 2026-12-31
 
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
