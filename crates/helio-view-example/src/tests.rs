@@ -56,6 +56,20 @@ fn a_recording_goes_from_the_filling_to_the_result() {
     }
 }
 
+/// The bracket of the run stands around these for 2 s after each order.
+#[test]
+fn a_step_has_moved_its_own_controls() {
+    let moved = |t: f64| {
+        let console = Recording::ALL[0].at(t).view.consoles[0].clone();
+        let since = |at: SimTime| console.zero.expect("the test has its zero").since(at).seconds();
+        console.controls.iter().filter_map(|control| Some((String::from(control.channel.as_str()), since(control.moved?)))).collect::<Vec<_>>()
+    };
+    assert!(moved(-2.5).contains(&("oxygen.vent".into(), 3.0)), "the count has shut it");
+    assert!(!moved(-2.5).iter().any(|(channel, _)| channel == "oxygen.feed_valve"), "an earlier step has opened it");
+    assert_eq!(moved(1.0), [("engine.start".into(), 0.0)]);
+    assert!(moved(Recording::ALL[0].times().test_ends).is_empty(), "no step runs any more");
+}
+
 #[test]
 fn the_lost_engine_falls_silent() {
     let lost = |t: f64| recording_reads(Recording::LostEngine, t, "engine.chamber_pc");

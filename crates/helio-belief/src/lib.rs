@@ -11,7 +11,7 @@ use alloc::vec::Vec;
 use helio_content::{Block, Content};
 use helio_math::digest::Digest;
 use helio_math::state::Hashed;
-use helio_record::{Answer, Band, Likeness, Mechanism, NoAnswer, ObjectId, Proven, Question, TestId};
+use helio_record::{Answer, Band, Condition, Likeness, Mechanism, NoAnswer, ObjectId, Proven, Question, TestId};
 
 /// Any model of the document, by its id. docs/tech/10, section 4, lists what each takes and gives.
 ///
@@ -43,7 +43,7 @@ helio_math::state! {
     /// One number that nobody knows exactly.
     #[derive(Clone, Debug, PartialEq, Eq, Hash)]
     pub struct Offset {
-        /// By the names of PRE-M2, such as `thrust`.
+        /// By the names of PRE-M2 in docs/tech/10, section 4, such as `thrust`.
         saved pub parameter: String,
         saved pub of: OffsetOf,
     }
@@ -77,13 +77,35 @@ helio_math::state! {
         saved pub test: TestId,
         /// Each part's block and unit.
         saved pub units: Vec<(ObjectId, ObjectId)>,
-        /// What was read, by the names of PRE-M3, SI.
-        saved pub read: Vec<(String, f64)>,
+        /// What was read of them.
+        saved pub read: Vec<Reading>,
+        /// The conditions that it reached, from its readings (docs/design/record/06-heritage.md, section 6.6). They say whether another
+        /// test would reach new ones.
+        saved pub reached: Vec<(Condition, f64)>,
         /// The subsystems that worked, each with its unit: those of an engine if it ran for 3 s or more, those of a tank if it was
         /// filled and under pressure.
         saved pub worked: Vec<(ObjectId, String)>,
         /// What broke, in which subsystem of which unit.
         saved pub failed: Vec<(ObjectId, String, Mechanism)>,
+    }
+}
+
+helio_math::state! {
+    /// What a test read of a unit, against what the drawing gives for the same plan. It says itself which parameters move it, so nobody
+    /// needs an engine to teach the agency something.
+    #[derive(Clone, Debug, PartialEq)]
+    pub struct Reading {
+        /// The unit that it tells of. For the thrust that is the engine, though the stand reads it.
+        saved pub unit: ObjectId,
+        /// One of `thrust`, `flow` (both propellants together), `mixture` (oxygen over fuel), `chamber_pc`, `oxygen_manifold`,
+        /// `fuel_manifold`, `pump_speed`, `throat_wall_temp`, `coolant_temp`, `time_to_90`, `shutdown_impulse` and `dry_mass`. Bias and
+        /// noise follow from the name (PRE-M3, PRP-M18).
+        saved pub name: String,
+        /// What was read over what the drawing gives. 1 is as drawn.
+        saved pub over_drawing: f64,
+        /// By how many percent it grows when a parameter of its unit grows by 1%: a row of the matrix *H* of PRE-M3. The names are those of
+        /// PRE-M2. What isn't named doesn't move it. Thrust has `thrust` with 1, and flow has that and `specific_impulse` with -1.
+        saved pub feels: Vec<(String, f64)>,
     }
 }
 
@@ -113,13 +135,15 @@ impl Known {
         unimplemented!("stand/bands")
     }
 
-    /// A test is kept. `blocks` are those of its units, by the numbers that `test` has for them.
+    /// A test is kept. `blocks` are those of its units, by the numbers that `test` has for them. How narrow the belief gets doesn't
+    /// depend on what was read, unless a reading is too far off to be taken in, so a copy that learns readings of 1 says what a test
+    /// would teach.
     pub fn learn(&mut self, content: &Content, test: Tested, blocks: &[(ObjectId, Arc<Block>)]) {
         let _ = (content, test, blocks);
         unimplemented!("stand/bands")
     }
 
-    /// How a parameter of PRE-M2 is believed to differ from the drawing: a factor and its band. Without a unit, for the next one.
+    /// How a parameter of PRE-M2 is believed to differ from the drawing: a factor and its band, 99%. Without a unit, for the next one.
     /// The block may be a draft that nobody has built.
     pub fn factor(&self, block: &Block, unit: Option<ObjectId>, parameter: &str) -> (f64, Band) {
         let _ = (block, unit, parameter);

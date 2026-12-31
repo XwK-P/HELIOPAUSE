@@ -120,7 +120,7 @@ impl Recording {
     pub fn before_the_count(self) -> Given {
         let given = self.at(self.times().begins);
         let mut view = (*given.view).clone();
-        let locked = |control: &Control| Control { refused: Some(Phrase::new("refused.stand-locked")), ..control.clone() };
+        let locked = |control: &Control| Control { refused: Some(Phrase::new("refused.stand-locked")), moved: None, ..control.clone() };
         let console = ConsoleView {
             state: TestState::NoTest,
             controls: view.consoles[0].controls.iter().map(locked).collect(),

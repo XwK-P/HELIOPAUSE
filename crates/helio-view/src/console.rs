@@ -23,7 +23,8 @@ pub struct ConsoleView {
     pub test: Option<TestId>,
     /// The start command or liftoff, from which the times of this test are counted. Later than the clock while it is only planned.
     pub zero: Option<SimTime>,
-    /// Every measured channel that has a sensor, in the order of the article's channels.
+    /// Every measured channel that has a sensor, in the order of the article's channels. Also the gauges that need no power, which a
+    /// Console doesn't show (docs/design/articles/01, section 1.8).
     pub readings: Vec<Reading>,
     pub controls: Vec<Control>,
     /// Those that are lit or could be, in the order of the readings.
@@ -34,6 +35,10 @@ pub struct ConsoleView {
     /// The readings of this test so far, or of the last one.
     pub strips: Vec<Strip>,
     pub panel: Panel,
+    /// The result that was kept last, until the next starting Commit. `panel` is that of this Commit already. The Console covers it with
+    /// the result until the player closes that one (docs/design/procedures/05, section 5.2), so it alone knows whether it still stands.
+    /// Nothing is left to choose in it, and its "Why?" works.
+    pub kept: Option<Arc<ResultPanel>>,
 }
 
 impl ConsoleView {
@@ -142,6 +147,9 @@ pub struct Control {
     pub stands_at: Option<Value>,
     /// Where the run wants it, if it ever moved it.
     pub run_wants: Option<Value>,
+    /// When the step that runs now last moved it, if it did. For 2 s of the campaign's clock from then on the run's bracket stands around
+    /// it (docs/design/procedures/05, section 5.5).
+    pub moved: Option<SimTime>,
     /// The player has taken it from the run.
     pub in_hand: bool,
     /// Why it can't act now. The core refuses an order for the same reason.
@@ -395,7 +403,7 @@ pub enum RowLimit {
     IsNot(String),
 }
 
-/// After a test (docs/design/record/01, section 1.2).
+/// After a test (docs/design/record/01, section 1.2). In the panel of a Console it waits to be kept.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ResultPanel {
     pub test: TestId,

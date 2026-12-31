@@ -6,6 +6,7 @@ use alloc::vec::Vec;
 
 use helio_math::{clamp, exp, lerp, max, sin};
 use helio_record::{Band, ChannelId, ObjectId, Phrase, SampleBlock, Value};
+use helio_time::SimTime;
 use helio_view::console::{Annunciator, Channel, ConsoleView, Control, ControlKind, Level, Line, LineId, LinePoint, Lit, Live, Reading, Strip, TestState};
 
 use crate::article::{BAR, RPM, STAND, article};
@@ -125,6 +126,25 @@ fn reading(recording: Recording, channel: &Channel, t: f64) -> Option<Reading> {
     Some(Reading { channel: channel.address.clone(), live, planned: Some(planned), band: Some(band(channel, planned)), caution, warning })
 }
 
+/// When the step that runs last moved a control, if it did.
+fn moved(recording: Recording, address: &str, t: f64) -> Option<SimTime> {
+    let ends = recording.times().flame_ends;
+    let orders: &[f64] = match address {
+        "engine.throttle" | "engine.mixture_trim" | "engine.igniter_delay" => &[-210.0],
+        "oxygen.gas_setting" | "alcohol.gas_setting" | "stand.oxygen_load" | "stand.alcohol_load" => &[-210.0],
+        "oxygen.gas_supply" | "alcohol.gas_supply" | "oxygen.vent" | "alcohol.vent" => &[-3.0],
+        "oxygen.feed_valve" => &[-208.0],
+        "alcohol.feed_valve" => &[-2.0],
+        "stand.oxygen_fill" | "stand.alcohol_fill" => &[-208.0, -10.0],
+        "stand.deluge" => &[-5.0],
+        "engine.start" => &[0.0],
+        "engine.shutdown" => &[ends],
+        _ => &[],
+    };
+    let last = orders.iter().rfind(|at| **at <= t)?;
+    (steps::began(recording, t)? <= *last).then(|| moment(recording.zero(), *last))
+}
+
 /// Where the run has set each control by now.
 fn controls(recording: Recording, channels: &[Channel], t: f64) -> Vec<Control> {
     let ends = recording.times().flame_ends;
@@ -163,7 +183,8 @@ fn controls(recording: Recording, channels: &[Channel], t: f64) -> Vec<Control> 
             _ => None,
         };
         let refused = why.map(Phrase::new);
-        Control { channel: channel.address.clone(), kind, run_wants: stands_at.clone(), stands_at, in_hand: false, refused }
+        let moved = moved(recording, channel.address.as_str(), t);
+        Control { channel: channel.address.clone(), kind, run_wants: stands_at.clone(), stands_at, moved, in_hand: false, refused }
     };
     let is_control = |channel: &&Channel| channel.sensors == 0;
     channels.iter().filter(is_control).map(control).collect()
@@ -244,6 +265,7 @@ pub fn console(recording: Recording, t: f64) -> ConsoleView {
         lines: lines(recording),
         strips: strips(recording, t),
         panel: panels::panel(recording, t),
+        kept: None,
         article,
     }
 }
