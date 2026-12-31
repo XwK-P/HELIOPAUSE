@@ -89,6 +89,7 @@ pub enum CommitKind {
         gate: GateId,
         /// The control showed "Go past the limit".
         past: bool,
+        /// As in [`Count`].
         prediction: BandHash,
         call: Option<CallMade>,
     },

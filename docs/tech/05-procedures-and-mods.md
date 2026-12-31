@@ -48,8 +48,11 @@ Values are illustrative. The ascent below is there for its statements, and the o
 procedure "Suborbital ascent" id base.first-hop-ascent language 1
 for vehicle base.first-hop
 runs on board
+
 given cutoff: speed = 2.2 km/s
+
 limit nav.q < 45 kPa else abort "dynamic pressure"
+
 on abort:
   do engine[*].shutdown
   do capsule.separate
@@ -58,16 +61,20 @@ on abort:
   start base.first-hop-entry
 
 step "Ignition":
-  gate "Go for launch" needs all(pad.ready, capsule.ready) within 10 min else: stop "scrub"
+  gate "Go for launch" needs all(pad.ready, capsule.ready) within 10 min else:
+    stop "scrub"
   do engine[1].start
   gate auto "Launch commit" needs engine[1].chamber_pc > 2 MPa within 3 s else:
     do engine[1].shutdown
     stop "pad shutdown"
   do pad.clamps.release
+
 step "Pitch program":
   hold guidance.pitch at table(nav.ground_speed, 60 m/s: 88 deg, 400 m/s: 62 deg, 1500 m/s: 40 deg)
       until nav.inertial_speed - 2 * nav.inertial_speed.sigma > cutoff
-      or engine[1].chamber_pc < 0.5 MPa, at most 150 s else abort "no cutoff"
+      or engine[1].chamber_pc < 0.5 MPa,
+      at most 150 s else abort "no cutoff"
+
 step "Cutoff":
   if nav.inertial_speed < cutoff - 100 m/s: abort "engine out"
   do engine[1].shutdown
@@ -104,9 +111,12 @@ Due at The Stand: the first four rows, `gate`, `given`, `let`, `if`, `step`, `no
 procedure "Moon flyby" id base.moon-flyby language 1
 for vehicle base.lunar-probe
 runs on board
+
 given departure: date = 1959-10-04T02:24
 given push: speed = 3.14 km/s
+
 aim past_moon: flyby moon with across = -7900 km, down = 0 km, arrival = 1959-10-06T14:16
+
 on abort:
   do engine[*].shutdown
   alert flight "The flight past the Moon was given up"
@@ -114,6 +124,7 @@ on abort:
 step "Leave Earth":
   burn "Departure" with engine[1] at departure by push, 0 m/s, 0 m/s,
       at most 8 min else abort "long burn"
+
 step "Correct":
   wait 23 h
   gate hold "Correct the path" needs nav.inertial_speed.sigma < 1 m/s within 2 h else:
@@ -316,7 +327,11 @@ The tree, checked against the vehicle, compiles to a module for a register machi
 
 **The text is the stored form, and both views edit one lossless syntax tree,** comments included.
 
-- **Layout is fixed** by one formatter on every commit, so `print(parse(t)) == t`. A line has at most 100 characters. A statement that is longer goes on in the next line, four characters further in than its first. It breaks only before `needs`, `within`, `until`, `and`, `or`, `at most` and `else`, or behind a comma of a table. Which of these places it takes is the formatter's own affair, but it's always the same for the same text. What has no such place, such as a message, stays whole however long it is.
+- **Layout is fixed** by one formatter on every commit, so `print(parse(t)) == t`. The tree keeps no spaces and no breaks, so all of it follows from these rules, and the texts printed in the documents are laid out by them:
+  - **A block** goes in by two characters and begins under its statement. Only behind `if` and its `else` it stands on the same line, if it is one statement without a block and without a comment, and the line has room for it.
+  - **A blank line** stands behind the header, between two kinds of declaration, before each `step`, and before the first statement of a text without steps. Nowhere else. A comment stands over its line, and a blank line comes before both.
+  - **A line** has at most 100 characters. A statement that is longer is broken before `needs`, `within` and `at most`, before the `until` of a `hold` and before the `else` of a `limit`, at all of these places. A part that is still longer is broken at its loosest joints outside of brackets: before each `or`, or before each `and` if it has no `or`. The same goes for a piece that is still longer. A table is broken behind its commas, with each line as full as it can be. All that follows the first line of the statement goes four characters further in than it.
+  - **What has no such place,** such as a message, stays whole however long it is.
 - **Sentences** come from translated templates: one per statement, a display name per channel, a phrase per operator and function. The rules for them are in the [design of Procedures](../design/procedures/01-one-text.md), 1.2. The ascent's cutoff reads "inertial speed, less twice its uncertainty, is above cutoff"; its table is a two-column grid.
 - **Sentence editing is structural.** The player picks a statement and fills each slot from this vehicle's channels of the right dimension, or with nested slots for arithmetic. An empty slot is `?`. While the code has a syntax error, sentences show the last good version, grayed.
 - **Access.** Each statement is one accessible item named by its sentence and state. **Depends on the engine choice:** AccessKit under Bevy (to be confirmed on 0.20), Slate under Unreal.

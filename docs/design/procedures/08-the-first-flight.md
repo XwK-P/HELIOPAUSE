@@ -152,17 +152,20 @@ step "Wake the capsule":
   set horizon.on to on
   set pressure.on to on
   set skin.on to on
-  wait until capsule.oxygen_pressure > 20 kPa, at most 5 min
-      else abort "The cabin has too little oxygen"
+  wait until capsule.oxygen_pressure > 20 kPa,
+      at most 5 min else abort "The cabin has too little oxygen"
+
 step "Level the gyros":
   set guidance.gyros to on
   set booster_guidance.gyros to on
-  wait until guidance.level and booster_guidance.level, at most 10 min
-      else abort "The gyros are not level"
+  wait until guidance.level and booster_guidance.level,
+      at most 10 min else abort "The gyros are not level"
+
 step "Open the jets":
   set jets.supply to open
-  wait until jets.gas_pressure > 0.9 * jets.design.gas_pressure, at most 1 min
-      else abort "The jets have no pressure"
+  wait until jets.gas_pressure > 0.9 * jets.design.gas_pressure,
+      at most 1 min else abort "The jets have no pressure"
+
 step "Fill the tanks":
   note "Clear the pad."
   set pad.oxygen_load to oxygen_load
@@ -179,14 +182,20 @@ step "Fill the tanks":
   wait until abs(oxygen.level - oxygen_load / oxygen.design.capacity) < 0.01
       and abs(alcohol.level - alcohol_load / alcohol.design.capacity) < 0.01,
       at most 3 h else abort "The tanks don't fill"
+
 step "Go or no go":
   set capsule.tower_arming to armed
   gate "Go for launch" calls highest-point or comes-down-at
       needs abs(oxygen.level - oxygen_load / oxygen.design.capacity) < 0.01
       and abs(alcohol.level - alcohol_load / alcohol.design.capacity) < 0.01
-      and pad.nitrogen_pressure > 150 bar and guidance.level and jets.level > 0.9
-      and capsule.cabin_pressure > 95 kPa and guidance.battery_level > 0.8
-      and capsule.tower_arming is armed and pad.wind < 12 m/s within 2 h else:
+      and pad.nitrogen_pressure > 150 bar
+      and guidance.level
+      and jets.level > 0.9
+      and capsule.cabin_pressure > 95 kPa
+      and guidance.battery_level > 0.8
+      and capsule.tower_arming is armed
+      and pad.wind < 12 m/s
+      within 2 h else:
     start base.first-hop-drain
   start base.first-hop-ascent
 ```
@@ -236,6 +245,7 @@ step "Hand over":
   set guidance.pitch to 90 deg
   set guidance.yaw to 0 deg
   set guidance.roll to 0 deg
+
 step "Ignition":
   note "Recorders on."
   set pad.oxygen_fill to off
@@ -251,13 +261,16 @@ step "Ignition":
   set alcohol.feed_valve to open
   wait 2 s
   do engine.start
-  gate auto "Liftoff" needs engine.chamber_pc > 0.9 * throttle * engine.design.chamber_pressure
-      and engine.chamber_pc < 1.1 * throttle * engine.design.chamber_pressure within 4 s else:
+  gate auto "Liftoff"
+      needs engine.chamber_pc > 0.9 * throttle * engine.design.chamber_pressure
+      and engine.chamber_pc < 1.1 * throttle * engine.design.chamber_pressure
+      within 4 s else:
     note "Shutting down on the pad."
     do engine.shutdown
     wait 4 s
     start base.first-hop-drain
   do pad.clamps.release
+
 step "Climb":
   together:
     hold guidance.pitch at table(nav.ground_speed, 50 m/s: 90 deg, 200 m/s: 80 deg,
@@ -273,15 +286,16 @@ step "Climb":
     wait until nav.altitude_msl > 20 km and nav.q < 3 kPa, at most 135 s else continue
     gate "Let the tower go"
         needs engine.chamber_pc > 0.9 * throttle * engine.design.chamber_pressure
-        and nav.turn_rate < 3 deg/s within 8 s else:
+        and nav.turn_rate < 3 deg/s
+        within 8 s else:
       abort "No go for the tower"
     do capsule.tower_jettison
+
 step "Leave the booster":
   # The engine still pushes for some seconds after the order to stop.
   wait until engine.chamber_pc < 0.02 * engine.design.chamber_pressure, at most 10 s else continue
   wait 5 s
-  if capsule.tower_on:
-    abort "The tower is still on"
+  if capsule.tower_on: abort "The tower is still on"
   do joint.part
   start base.first-hop-entry
 ```
@@ -332,13 +346,16 @@ step "Turn around":
   set guidance.pitch to 0 deg
   set guidance.yaw to 0 deg
   set guidance.roll to 0 deg
+
 step "Above the air":
   # The ground sees the climb end. After that nothing here waits for it.
   wait until nav.climb_rate < 0 m/s, at most 15 min else continue
   wait until nav.load > 0.05 g0, at most 15 min else continue
+
 step "Through the air":
   # The air tells the height: 45 kPa is 6.3 km, 61 kPa is 4 km, 70 kPa is 3 km.
   wait until chutes.outside_pressure > drogue_pressure, at most 15 min else continue
+
 step "Parachutes":
   if chutes.outside_pressure < 61 kPa:
     gate "Open the drogue" needs nav.q < 8 kPa and nav.turn_rate < 20 deg/s within 8 s else:
@@ -352,6 +369,7 @@ step "Parachutes":
   wait 10 s
   set capsule.bag to out
   set capsule.vent to open
+
 step "Splashdown":
   wait until capsule.down, at most 30 min else continue
   do chutes.release

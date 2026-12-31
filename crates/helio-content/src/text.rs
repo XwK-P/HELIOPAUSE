@@ -94,9 +94,9 @@ mod tests {
 
     #[test]
     fn a_value_without_a_name_is_its_id_with_spaces_and_a_capital() {
-        let texts = Texts { words: BTreeMap::from([("plan.duration".into(), "Run for".into())]), ..Texts::default() };
-        assert_eq!(texts.named("plan.duration", "duration"), "Run for");
-        assert_eq!(texts.named("plan.burn_after-drop", "burn_after-drop"), "Burn after drop");
-        assert_eq!(texts.named("plan.x", ""), "");
+        let texts = Texts { words: BTreeMap::from([("given.duration".into(), "Run for".into())]), ..Texts::default() };
+        assert_eq!(texts.named("given.duration", "duration"), "Run for");
+        assert_eq!(texts.named("given.burn_after-drop", "burn_after-drop"), "Burn after drop");
+        assert_eq!(texts.named("given.x", ""), "");
     }
 }

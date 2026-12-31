@@ -88,9 +88,6 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 opt-level = 3
 debug = false
-# Its speed is measured in the tests' own build (PRC-04).
-[profile.dev.package.helio-procedure]
-opt-level = 3
 
 # Used for everything a person or a picture check runs.
 [profile.release]

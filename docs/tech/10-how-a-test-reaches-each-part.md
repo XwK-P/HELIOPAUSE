@@ -247,6 +247,7 @@ Keys are made of an id that a document has already, behind the name of a group:
 | `steps.<id>`, `result.<id>`, `choice.<id>`, `alert.<id>`, `annunciator.<id>`, `clock.<id>` | A running test, its result, what may be chosen after it, what is lit, why the clock waits | [running a test](../design/procedures/04-running-a-test.md) |
 | `refused.<id>` | Why an order had no effect, by the id of `helio_command::Refusal` | [every sentence](../design/procedures/07-every-sentence.md) |
 | `loop.<id>` | A line said on the loop | [the static fire](../design/procedures/02-the-static-fire.md) |
+| `given.<name>` | The name of a line of the plan, by the name in the text, such as `given.duration` | [a firing, 5.4](../design/articles/05-a-firing.md#54-the-plan) |
 | `line.<id>`, `plan.<id>`, `test.head` | A line of the Margin Sheet, a value of the plan, the head of a test's page | [the Bench](../design/articles/02-the-bench.md), [the Record](../design/record/01-the-record.md) |
 | `text.<id of a Procedure>` | Its name | The header of its text |
 
