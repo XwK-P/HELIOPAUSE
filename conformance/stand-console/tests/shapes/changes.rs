@@ -117,8 +117,13 @@ fn a_change_without_its_instrument() {
             let before = both.clone();
             both.iter_mut().for_each(|of| of.channels[number].fitted = false);
             places += unlike_ours(&both);
-            let def = layout_console(&both[0], &supplied::rules(supplied::SIZES[1], 3));
-            names += usize::from(def.without_instrument != [channel.address.clone()]);
+            // In a file one instrument may have two entries, and of those the later one counts (procedures 5.8).
+            let mut twice = both[0].clone();
+            twice.changes.instruments.extend(both[0].changes.instruments.clone());
+            names += [&both[0], &twice]
+                .iter()
+                .filter(|of| layout_console(of, &supplied::rules(supplied::SIZES[1], 3)).without_instrument != [channel.address.clone()])
+                .count(); // not a limit: counts what is named wrongly
             both.iter_mut().for_each(|of| of.channels[number].fitted = true);
             back += usize::from(both[0] != before[0]) + unlike_the_steps(&both[0], &supplied::rules(supplied::SIZES[1], 3));
         }

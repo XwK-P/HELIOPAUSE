@@ -46,21 +46,27 @@ fn faces([a, b, c]: &[DVec3; 3]) -> DVec3 {
 /// where a stroke was cut, and nobody knows which way that faces.
 const SLIVER: f64 = 0.05;
 
-/// The paint by the side of the part on which it is. A number may stand on two sides that look away from each other.
-fn by_side(paint: Vec<[DVec3; 3]>) -> Vec<Vec<[DVec3; 3]>> {
-    let area = |all: &[[DVec3; 3]]| all.iter().map(|one| faces(one).length()).sum::<f64>();
-    let Some(first) = paint.iter().map(faces).max_by(|one, other| one.length().total_cmp(&other.length())) else { return Vec::new() }; // not a limit: any large one will do
+/// Paint that turns less to the side than this, as a share of its area, is read from above or below. There it is one letter, even if
+/// the end that it is on is a flat dome, which turns a little to every side.
+const TO_THE_SIDE: f64 = 0.3;
+
+/// The paint by the side of the part on which it is, seen level. A number may stand on two sides that look away from each other.
+fn by_side(paint: Vec<[DVec3; 3]>, up: DVec3) -> Vec<Vec<[DVec3; 3]>> {
+    let level = |one: &[DVec3; 3]| faces(one) - up * faces(one).dot(up);
+    let area = |all: &[[DVec3; 3]]| all.iter().map(|one| level(one).length()).sum::<f64>();
+    let Some(first) = paint.iter().map(level).max_by(|one, other| one.length().total_cmp(&other.length())) else { return Vec::new() }; // not a limit: any large one will do
     // The middle of all that faces the same way as this, and again, until the edges of the letter don't pull it to one side.
-    let toward = (0..8).fold(first, |toward, _| paint.iter().map(faces).filter(|one| one.dot(toward) > 0.0).fold(DVec3::ZERO, |sum, one| sum + one)); // not a limit: which side it is on
-    let (one, other): (Vec<_>, Vec<_>) = paint.iter().copied().partition(|one| faces(one).dot(toward) >= 0.0); // not a limit: which side it is on
-    if area(&other) > SLIVER * area(&paint) { vec![one, other] } else { vec![paint] } // not a limit: whether there is a second letter
+    let toward = (0..8).fold(first, |toward, _| paint.iter().map(level).filter(|one| one.dot(toward) > 0.0).fold(DVec3::ZERO, |sum, one| sum + one)); // not a limit: which side it is on
+    let (one, other): (Vec<_>, Vec<_>) = paint.iter().copied().partition(|one| level(one).dot(toward) >= 0.0); // not a limit: which side it is on
+    let is_read_level = area(&paint) > TO_THE_SIDE * paint.iter().map(|one| faces(one).length()).sum::<f64>(); // not a limit: from where it is read
+    if is_read_level && area(&other) > SLIVER * area(&paint) { vec![one, other] } else { vec![paint] } // not a limit: whether there is a second letter
 }
 
 /// The letter that is painted on this part, which stands with this direction up, at so many meters for each pixel. Nothing if
-/// there is no paint, or none that can be seen from the side to which it faces. Of two sides the better one counts.
+/// there is no paint, or none that can be seen from the side to which it faces. Of two sides the one that shows more ink counts.
 pub fn letter(skin: &Skin, up: DVec3, pixel: f64) -> Option<Letter> {
-    let sides = by_side(painted(skin));
-    sides.iter().filter_map(|paint| on_a_side(skin, paint, up, pixel)).max_by(|one, other| one.height.total_cmp(&other.height)) // not a limit: from where it is seen best
+    let sides = by_side(painted(skin), up);
+    sides.iter().filter_map(|paint| on_a_side(skin, paint, up, pixel)).max_by(|one, other| one.ink().total_cmp(&other.ink())) // not a limit: from where it is seen best
 }
 
 fn on_a_side(skin: &Skin, paint: &[[DVec3; 3]], up: DVec3, pixel: f64) -> Option<Letter> {
@@ -149,6 +155,11 @@ fn of_samples(pixels: usize, is_seen: impl Fn(usize) -> bool) -> Option<Letter> 
 }
 
 impl Letter {
+    /// How much of it is seen, in pixels.
+    fn ink(&self) -> f64 {
+        self.cover.iter().sum()
+    }
+
     fn cover(&self, along: i64, across: i64) -> f64 {
         let half = self.across as i64 / 2;
         let inside = |at: i64| usize::try_from(at + half).ok().filter(|at| (0..self.across).contains(at)); // not a limit: outside of the picture is no ink
@@ -162,10 +173,9 @@ impl Letter {
     /// One of them is moved by up to a pixel to where they differ least, because an eye doesn't know where a letter begins.
     pub fn differs(&self, other: &Letter) -> f64 {
         let reach = (self.across.max(other.across) / 2) as i64 + 1; // not a limit: the larger picture
-        let ink = |letter: &Letter| letter.cover.iter().sum::<f64>();
         let moved = |by: [i64; 2]| {
             let all = (-reach..=reach).flat_map(|i| (-reach..=reach).map(move |j| [i, j]));
-            all.map(|[i, j]| (self.cover(i, j) - other.cover(i + by[0], j + by[1])).abs()).sum::<f64>() / ((ink(self) + ink(other)) / 2.0)
+            all.map(|[i, j]| (self.cover(i, j) - other.cover(i + by[0], j + by[1])).abs()).sum::<f64>() / ((self.ink() + other.ink()) / 2.0)
         };
         conformance_register::smallest((-1..=1).flat_map(|i| (-1..=1).map(move |j| moved([i, j]))))
     }
