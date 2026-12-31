@@ -1,0 +1,19 @@
+[package]
+name = "conformance-stand-console-extremes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+conformance-register.workspace = true
+conformance-stand-console = { path = "../stand-console" }
+helio-shape.workspace = true
+
+# 2,800 parts at five levels take minutes. `cargo xtask verify` leaves this package out, and the merge job runs it.
+[package.metadata.conformance]
+slow = true

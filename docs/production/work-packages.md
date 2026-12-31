@@ -451,7 +451,7 @@ Acceptance tests for the parts' shapes, the Console, and what the Bench and the 
 
 - test author, tests, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/look-and-sound](#groundlook-and-sound)
-- Owns: `conformance/stand-console`, `conformance/register/stand-console`
+- Owns: `conformance/stand-console`, `conformance/register/stand-console`, `conformance/stand-console-extremes`
 - Writes what judges: [stand/shapes](#standshapes), [stand/console](#standconsole), [stand/bench](#standbench), [stand/why-view](#standwhy-view)
 
 <a id="standdesign-tests"></a>**Write the tests of design, bands and Why** (`stand/design-tests`)

@@ -9,14 +9,15 @@ pub mod flights;
 pub mod machine;
 pub mod maths;
 pub mod recorded;
+pub mod shapes;
 pub mod sheet;
 
 use sheet::Answer;
 
-/// Every answer of this machine: the flights, the firing and the functions. It takes about a minute, building included.
+/// Every answer of this machine: the flights, the firing, the shapes and the functions. It takes about a minute, building included.
 pub fn answers() -> Result<Vec<Answer>, String> {
     let helio = machine::helio()?;
-    let jobs = flights::jobs(&helio).into_iter().chain(firing::jobs(&helio)).chain(maths::jobs());
+    let jobs = flights::jobs(&helio).into_iter().chain(firing::jobs(&helio)).chain(shapes::jobs()).chain(maths::jobs());
     // Side by side, and told in the same order on every machine.
     let done: Vec<Result<Vec<Answer>, String>> = std::thread::scope(|scope| {
         let running: Vec<_> = jobs.map(|job| scope.spawn(job)).collect();

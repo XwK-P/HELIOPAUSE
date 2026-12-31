@@ -1,0 +1,94 @@
+# The example of docs/tech/06, section 7.1, for the test of CON-07: 0.20 m of throat and an area ratio of 16 make an exit of
+# 0.80 m. It has every parameter that the schema names (docs/design/articles/03, sections 3.2 and 3.3), a metal that the library
+# has, and two things that not every design has, for CON-03. Its numbers mean nothing.
+schema = "family.engine/1"
+id     = "base.finch"
+status = "flown"
+
+[parameters]
+propellants           = { one_of = ["lox-ethanol75"], default = "lox-ethanol75" }
+cycle                 = { one_of = ["peroxide-turbine"], default = "peroxide-turbine" }
+cooling               = { one_of = ["regenerative"], default = "regenerative" }
+injector              = { one_of = ["like-on-like"], default = "like-on-like", touches = ["chamber"] }
+wall_material         = { one_of = ["nickel", "copper-chromium", "steel-304l"], default = "nickel", touches = ["cooling"] }
+damping               = { one_of = ["none", "baffles", "cavities", "baffles-and-cavities"], default = "none", touches = ["chamber"] }
+inducers              = { one_of = ["none", "fitted"], default = "none", touches = ["pumps"] }
+build                 = { one_of = ["sturdy", "conventional", "light"], default = "sturdy" }
+chamber_pressure      = { min = "3 bar", max = "80 bar", step = "0.1 bar", default = "50 bar" }
+throat_diameter       = { min = "0.10 m", max = "0.30 m", step = "0.1 mm", default = "0.20 m" }
+area_ratio            = { min = 6, max = 60, step = 0.1, default = 16, touches = ["nozzle", "cooling"] }
+contraction_ratio     = { min = 1.3, max = 5.0, step = 0.01, default = 3.0, touches = ["chamber", "cooling", "pumps"] }
+characteristic_length = { min = "0.50 m", max = "2.00 m", step = "0.01 m", default = "1.00 m", touches = ["chamber", "cooling"] }
+bell_length           = { min = 0.6, max = 1.0, step = 0.01, default = 0.8, touches = ["nozzle", "cooling"] }
+film_cooling          = { min = 0, max = 0.18, step = 0.01, default = 0.1, touches = ["chamber", "cooling"] }
+wall_thickness        = { min = "1 mm", max = "10 mm", step = "0.1 mm", default = "2.5 mm", touches = ["cooling"] }
+coolant_speed         = { min = "3 m/s", max = "60 m/s", step = "0.5 m/s", default = "15 m/s", touches = ["cooling", "pumps"] }
+orifice_diameter      = { min = "1 mm", max = "12 mm", step = "0.1 mm", default = "5 mm", touches = ["chamber"] }
+injector_drop         = { min = 0.05, max = 0.5, step = 0.01, default = 0.25, touches = ["chamber", "pumps"] }
+pump_inlet_pressure   = { min = "1.20 bar", max = "6.00 bar", step = "0.01 bar", default = "1.57 bar", touches = ["pumps"] }
+peroxide_time         = { min = "5 s", max = "600 s", step = "1 s", default = "75 s", touches = ["pumps"] }
+
+[parameters.mixture_ratio]
+by            = "propellants"
+touches       = ["chamber", "cooling", "pumps"]
+lox-ethanol75 = { min = 0.7, max = 2.0, step = 0.01, default = 1.3 }
+
+[constants]
+handling = { by = "propellants", lox-ethanol75 = 1.0 }
+
+[shape.nozzle]
+subsystem       = "nozzle"
+primitive       = "shell"
+profile         = "bell"
+throat_diameter = "= throat_diameter"
+exit_diameter   = "= throat_diameter * sqrt(area_ratio)"
+length_percent  = 80
+material        = "steel-304l"
+thickness       = "2 mm"
+
+[shape.collar]
+subsystem = "nozzle"
+
+[[shape.collar.pieces]]
+primitive = "solid"
+profile   = "cylinder"
+diameter  = "0.05 m"
+length    = "0.02 m"
+material  = "steel-304l"
+at        = ["0 m", "= throat_diameter", "0 m"]
+
+# Only a large engine has a second one.
+[[shape.collar.pieces]]
+primitive = "solid"
+profile   = "cylinder"
+diameter  = "0.05 m"
+length    = "0.02 m"
+material  = "steel-304l"
+at        = ["0 m", "0 m", "= throat_diameter"]
+if        = "throat_diameter > 0.24 m"
+
+[attach.mount]
+kind = "thrust"
+on   = "collar"
+at   = ["0 m", "= throat_diameter", "0 m"]
+
+[attach.second_mount]
+kind = "thrust"
+on   = "collar"
+at   = ["0 m", "0 m", "= throat_diameter"]
+if   = "throat_diameter > 0.24 m"
+
+[detail]
+fastener = "12 mm"
+pitch    = 5
+
+[channels]
+start      = { type = "command.guarded", critical = true }
+throttle   = { type = "command.setting", min = 0.4, max = 1.1, step = 0.01, default = 1.0 }
+chamber_pc = { type = "measure.pressure", full_scale = "= 1.25 * chamber_pressure", critical = true, sensors = { min = 1, max = 3, default = 1 } }
+
+[work.build]
+nozzle = "= 40 h * handling"
+
+[work.turnaround]
+refit = "= 30 h * handling"

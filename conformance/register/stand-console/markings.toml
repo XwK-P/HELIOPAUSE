@@ -1,0 +1,205 @@
+# What stands on the parts. How: conformance/stand-console/README.md.
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: height of the lowest digit"
+at_least = 9
+unit     = "px"
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The part stands upright and is as high as a quarter of 1080 rows. What stands before the digit hides it, and the level is the one that the renderer shows at that distance. The ten engines without pumps and the two tanks without lines."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how much the two digits differ that are most alike"
+at_least = 0.1
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check, and 0.1 is a first figure of this test: ink of the one where the other has none, over the ink of one, pixel by pixel. An 8 and a 9 in strokes of a pixel differ by about 0.2, and the same digit twice by 0."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how far above the middle a 7 has its ink, as a share of its height"
+at_least = 0.05
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks. Which way it stands: docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check: a number that stands on its head can't be. 0.05 is a first figure of this test. In 104 fonts and on seven segments a 7 has 0.096 or more, and as much below the middle if it is turned over."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how far to the right a 3 has its ink, as a share of its height"
+at_least = 0.015
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks. Which way it stands: docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check: a number as in a mirror can't be. 0.015 is a first figure of this test. In 104 fonts and on seven segments a 3 has 0.031 or more, and as much to the left if it is mirrored."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how much farther to the right a 9 has the ink of its upper half than a 6"
+at_least = 0.01
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check. Between the strokes at the top and in the middle a 9 has ink on both sides and a 6 on the left. Shares of the height. 0.01 is a first figure of this test: in 100 fonts it is 0.021 or more, and as much less than 0 if the two are swapped."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how much farther to the right a 2 has the ink of its upper half than a 5"
+at_least = 0.05
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check. There a 2 has its ink on the right and a 5 on the left. Shares of the height. 0.05 is a first figure of this test: in 100 fonts it is 0.11 or more, and as much less than 0 if the two are swapped."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how many times the ink of a 1 an 11 has"
+at_least = 1.5
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "It is twice as much, unless only one digit of a number is painted. 1.5 is a first figure of this test and leaves room for digits that are a little smaller beside each other."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how many times the ink of a 7 a 7 and a word have"
+at_least = 1.5
+unit     = ""
+source   = "ShapeDef::painted: its serial number and what else is painted on it"
+venue    = "component test"
+state    = "target"
+note     = "With OXYGEN beside the 7 it is about three times as much. 1.5 is a first figure of this test."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand: how much a 12 and a 13 differ"
+at_least = 0.1
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "As for single digits. If only the first digit were painted, it would be 0."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts by hand whose number is missing at one of the two finest levels"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2, \"Levels of detail\": these two leave nothing out"
+venue    = "component test"
+state    = "target"
+note     = "Three engines and two tanks, seen from as near as anybody comes. Only whether anything is painted there."
+
+[[check]]
+id       = "ART-31"
+quantity = "an engine and a tank by hand at the two finest levels: height of the lowest digit"
+at_least = 9
+unit     = "px"
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "From as far as in the rows above, but at the levels that are shown to somebody who stands near. A letter is the same there."
+
+[[check]]
+id       = "ART-31"
+quantity = "an engine and a tank by hand at the two finest levels: how much the two digits differ that are most alike"
+at_least = 0.1
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The same drawings."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack up to ten times as high as wide: height of the lowest digit"
+at_least = 9
+unit     = "px"
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The part stands upright and is as high as a quarter of 1080 rows. What stands before the digit hides it, and the level is the one that the renderer shows at that distance. The supplied engine and tank, and ten of each by chance."
+
+[[check]]
+id       = "ART-31"
+quantity = "thinner parts from the pack: height of the lowest digit, as a share of the part's width"
+at_least = 0.333
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Five engines and five tanks by chance that are more than ten times as high as wide. The width is the larger one of the whole part, pumps and lines included. At the distance of the check nobody could see such a digit, so it is looked at from so near that a third of the part's width takes 9 pixels."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack: how much the two digits differ that are most alike"
+at_least = 0.1
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check, and 0.1 is a first figure of this test: ink of the one where the other has none, over the ink of one, pixel by pixel. An 8 and a 9 in strokes of a pixel differ by about 0.2, and the same digit twice by 0."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack: how far above the middle a 7 has its ink, as a share of its height"
+at_least = 0.05
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks. Which way it stands: docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check: a number that stands on its head can't be. 0.05 is a first figure of this test. In 104 fonts and on seven segments a 7 has 0.096 or more, and as much below the middle if it is turned over."
+
+[[check]]
+id       = "ART-31"
+quantity = "parts from the pack: how far to the right a 3 has its ink, as a share of its height"
+at_least = 0.015
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks. Which way it stands: docs/tech/06, section 2"
+venue    = "component test"
+state    = "target"
+note     = "\"Can be read\" in the check: a number as in a mirror can't be. 0.015 is a first figure of this test. In 104 fonts and on seven segments a 3 has 0.031 or more, and as much to the left if it is mirrored."
+
+[[check]]
+id       = "ART-34"
+quantity = "real marks that aren't known, each written in nine ways"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The names in data/real-marks.txt are a sample. docs/tech/06, section 4, names a blocklist that nobody has written yet, and stand/shapes brings its own, longer one. In capitals, in small letters, without spaces, with hyphens, with a number and within a sentence."
+
+[[check]]
+id       = "ART-34"
+quantity = "names of ours that are taken for real marks"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Something that takes every word for a real mark would pass the row above."
+
+[[check]]
+id       = "ART-34"
+quantity = "names and markings of 1,000 articles by chance that are real marks"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/direction/10-art, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "What stands painted on the part, its number and the name of its family. At the Stand nothing makes up names yet, and no patch."

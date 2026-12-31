@@ -1,0 +1,324 @@
+# The parts at the ends of their ranges, measured by conformance/stand-console-extremes, and the three rows about shapes by hand
+# by conformance/stand-console. How: conformance/stand-console/README.md.
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: designs tried that can't exist"
+at_least = 1
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "If none of them were impossible, nobody would know whether the shape refuses one. The rule for chamber-too-short is the formula of docs/design/articles."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: designs that are refused or built against the rule"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Refused with chamber-too-short exactly where the formula of docs/design/articles says so. Every pair of extremes of two parameters with the rest at the defaults, and 1,000 designs by chance."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: levels that are drawn of designs that can't exist"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says that there is no mesh."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine, touch: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine, near: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine, middle: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine, far: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine, farthest: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: how far a seam or a number lies before the triangles that it is on"
+at_most  = 0.001
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "At the same designs and at all five levels, against the triangles of the same level. The seams of every design, and a 7 on one in twenty."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: how far a seam or a number lies behind the triangles that it is on"
+at_most  = 1e-5
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "It must never. The 0.01 mm are for rounding, because a mesh is in 32 bits."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: points to attach to that are missing or too many"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The points are fuel_inlet, mount and oxygen_inlet (docs/design/articles)."
+
+[[check]]
+id       = "CON-03"
+quantity = "engine: fields of what physics gets that are no number"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2: physics gets these numbers as they are"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist: every number of every element, station, corner and point."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: designs tried that can't exist"
+at_least = 1
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "If none of them were impossible, nobody would know whether the shape refuses one. The rule for outlet-too-wide is the formula of docs/design/articles."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: designs that are refused or built against the rule"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Refused with outlet-too-wide exactly where the formula of docs/design/articles says so. Every pair of extremes of two parameters with the rest at the defaults, and 1,000 designs by chance."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: levels that are drawn of designs that can't exist"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The check says that there is no mesh."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank, touch: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank, near: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank, middle: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank, far: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank, farthest: open edges"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist. An edge is open unless as many triangles run along it one way as the other. A closed body that faces inward counts with all of its edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: how far a seam or a number lies before the triangles that it is on"
+at_most  = 0.001
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "At the same designs and at all five levels, against the triangles of the same level. The seams of every design, and a 7 on one in twenty."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: how far a seam or a number lies behind the triangles that it is on"
+at_most  = 1e-5
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "It must never. The 0.01 mm are for rounding, because a mesh is in 32 bits."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: points to attach to that are missing or too many"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The points are outlet and saddle (docs/design/articles)."
+
+[[check]]
+id       = "CON-03"
+quantity = "tank: fields of what physics gets that are no number"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, section 2: physics gets these numbers as they are"
+venue    = "component test"
+state    = "target"
+note     = "Of all designs that can exist: every number of every element, station, corner and point. A tank without a barrel has a wall without a volume."
+
+[[check]]
+id       = "CON-03"
+quantity = "points and pieces with an if that are there or missing against it"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "No part of the Stand has a point with an if, so finch.family.toml of the tests has one, and a piece with the same condition. At the border itself, a step to both sides, and at 200 designs by chance."
+
+[[check]]
+id       = "CON-03"
+quantity = "engines on which the calculation and the shape disagree"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "The same designs through settle and design of helio-design, which stand/design builds. Only the reason chamber-too-short is compared."
+
+[[check]]
+id       = "CON-03"
+quantity = "tanks on which the calculation and the shape disagree"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks"
+venue    = "component test"
+state    = "target"
+note     = "As for the engines, with outlet-too-wide."
+
+[[check]]
+id       = "CON-03"
+quantity = "shapes by hand: open edges at all five levels"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/tech/06, acceptance checks. What closed means: section 2"
+venue    = "component test"
+state    = "target"
+note     = "The 141 fixed shapes of CON-01: also the plates, brackets, flanges and rods that the parts of the pack have few of or none, and so a first answer before the family files are there."
+
+[[check]]
+id       = "CON-03"
+quantity = "shapes by hand: how far paint lies before the triangles that it is on"
+at_most  = 0.001
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "At all five levels, against the triangles of the same level. Numbers and seams on three engines and two tanks. What is open and more than 2 mm from every closed body is a body with holes and counts as open edges."
+
+[[check]]
+id       = "CON-03"
+quantity = "shapes by hand: how far paint lies behind the triangles that it is on"
+at_most  = 1e-5
+unit     = "m"
+source   = "docs/tech/06, section 2, \"Where things lie\""
+venue    = "component test"
+state    = "target"
+note     = "It must never. The 0.01 mm are for rounding, because a mesh is in 32 bits."

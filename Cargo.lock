@@ -1802,10 +1802,36 @@ version = "0.1.0"
 dependencies = [
  "conformance-ground",
  "conformance-register",
+ "conformance-stand-console",
  "helio-core",
  "helio-math",
  "serde_json",
  "toml",
+]
+
+[[package]]
+name = "conformance-stand-console"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "helio-belief",
+ "helio-content",
+ "helio-content-load",
+ "helio-design",
+ "helio-math",
+ "helio-record",
+ "helio-shape",
+ "helio-ui",
+ "helio-units",
+]
+
+[[package]]
+name = "conformance-stand-console-extremes"
+version = "0.1.0"
+dependencies = [
+ "conformance-register",
+ "conformance-stand-console",
+ "helio-shape",
 ]
 
 [[package]]

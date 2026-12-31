@@ -1,0 +1,263 @@
+# Where everything on the Console stands. How: conformance/stand-console/README.md.
+
+[[check]]
+id       = "PAC-17"
+quantity = "1920 × 1080, text 0.75: places unlike the script's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "With a gate of 3 limits, for the supplied article, the one with the fewest sensors and the one with the most. A place that is missing, there without a reason or there twice counts too."
+
+[[check]]
+id       = "PAC-17"
+quantity = "1920 × 1080, text 1: places unlike the script's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "With a gate of 3 limits, for the supplied article, the one with the fewest sensors and the one with the most. A place that is missing, there without a reason or there twice counts too."
+
+[[check]]
+id       = "PAC-17"
+quantity = "1920 × 1080, text 1.5: places unlike the script's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "With a gate of 3 limits, for the supplied article, the one with the fewest sensors and the one with the most. A place that is missing, there without a reason or there twice counts too."
+
+[[check]]
+id       = "PAC-17"
+quantity = "1920 × 1080, text 2: places unlike the script's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "With a gate of 3 limits, for the supplied article, the one with the fewest sensors and the one with the most. A place that is missing, there without a reason or there twice counts too."
+
+[[check]]
+id       = "PAC-17"
+quantity = "1280 × 720, text 1: places unlike the script's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "With a gate of 3 limits, for the supplied article, the one with the fewest sensors and the one with the most. A place that is missing, there without a reason or there twice counts too."
+
+[[check]]
+id       = "PAC-17"
+quantity = "1280 × 720, text 2: places unlike the script's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "With a gate of 3 limits, for the supplied article, the one with the fewest sensors and the one with the most. A place that is missing, there without a reason or there twice counts too."
+
+[[check]]
+id       = "PAC-17"
+quantity = "1280 × 800, text 2: places unlike the script's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "With a gate of 3 limits, for the supplied article, the one with the fewest sensors and the one with the most. A place that is missing, there without a reason or there twice counts too."
+
+[[check]]
+id       = "PAC-17"
+quantity = "1280 × 1080, text 2: places unlike the script's"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "With a gate of 3 limits, for the supplied article, the one with the fewest sensors and the one with the most. A place that is missing, there without a reason or there twice counts too."
+
+[[check]]
+id       = "PAC-17"
+quantity = "a gate of 1 limit: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The steps 1 to 9 of 5.6 as this package works them out. It gives what the script lists for 3 limits."
+
+[[check]]
+id       = "PAC-17"
+quantity = "a gate of 12 limits: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "As for 1 limit."
+
+[[check]]
+id       = "PAC-17"
+quantity = "200 articles and windows by chance: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "In the 72 cases of the check the steps 6 to 8 have little to do. These have other sensors, other texts, a family more, and names that need a wider face. A list that is too high for its window is left out, because the document doesn't say what its rectangles are."
+
+[[check]]
+id       = "PAC-17"
+quantity = "what it says of itself that isn't so"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The side of a cell, the cells of the window, which banks are folded, whether they are one list, and whether the text could be no larger (5.1 and 5.6). In the 72 cases and 200 others."
+
+[[check]]
+id       = "PAC-17"
+quantity = "guarded controls and channels always there that have no place, in all 72"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "This and the next three don't use the steps, only what the check says that a player must have."
+
+[[check]]
+id       = "PAC-17"
+quantity = "things that aren't inside the window, in all 72"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "In whole cells."
+
+[[check]]
+id       = "PAC-17"
+quantity = "things that stand over another, in all 72"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The controls in the title of a bank stand in its row, so they are only compared with each other."
+
+[[check]]
+id       = "PAC-17"
+quantity = "fewest rows of the panel of the steps, in all 72"
+at_least = 3
+unit     = "rows"
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "\"Stop the test\" stands in its last row, and 5.2 leaves it 3."
+
+[[check]]
+id       = "PAC-17"
+quantity = "least room left beside a name on its face or annunciator"
+at_least = 0
+unit     = "px"
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The names of 5.5 and 4.6 in B612 with capitals 12 pixels high at 28 pixels a cell, with 4 pixels before and behind, and beside a figure 8 between. What the game itself writes there is measured on the Console."
+
+[[check]]
+id       = "PAC-17"
+quantity = "one step closer: things in a bank alone that aren't as 5.6 has them"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "Each bank with all sensors, with those that come with the article, and after the player has put two readings away and moved two instruments to another bank, in windows of 68, 45 and 30 cells across. Every control and every reading with a sensor has a face of its own size, nothing overlaps, the guarded controls have the first row alone, and the rest of the Console stands where it stood. Which face stands where isn't compared."
+
+[[check]]
+id       = "PAC-17"
+quantity = "two steps closer: things beside an instrument alone that aren't as 5.6 has them"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "Each reading that has a sensor, of the same three articles in the same three windows: its face at the upper left, its strip over the whole width, 3 rows free under that."
+
+[[check]]
+id       = "PAC-20"
+quantity = "the engine without [console]: width of its bank"
+expected = 26
+within   = 0
+unit     = "cells"
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "26 × 13 stands in the check."
+
+[[check]]
+id       = "PAC-20"
+quantity = "the engine without [console]: height of its bank"
+expected = 13
+within   = 0
+unit     = "cells"
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "26 × 13 stands in the check. From the title to the lowest face."
+
+[[check]]
+id       = "PAC-20"
+quantity = "the engine without [console]: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The steps give the rows that the script lists."
+
+[[check]]
+id       = "PAC-20"
+quantity = "20 families of 40 channels without [console]: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The check asks for one family. Twenty reach more of the borders between two rows."
+
+[[check]]
+id       = "PAC-20"
+quantity = "20 families of 40 channels with 5 in a row: places unlike those of the steps"
+expected = 0
+within   = 0
+unit     = ""
+source   = "docs/design/procedures/06, section 6.1"
+venue    = "component test"
+state    = "target"
+note     = "The five stand in another order than in the file."

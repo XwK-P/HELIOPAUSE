@@ -1,0 +1,55 @@
+# Marks of real makers for the test of ART-34, one to a line. They stand here only so that a test can see them refused.
+# A sample. Names that are also words, places or bodies of the sky are left out, because a part may carry those.
+NASA
+ESA
+JAXA
+ISRO
+Roscosmos
+CNES
+DLR
+JPL
+Jet Propulsion Laboratory
+European Space Agency
+SpaceX
+Blue Origin
+Rocket Lab
+Virgin Galactic
+Virgin Orbit
+Sierra Space
+Relativity Space
+Firefly Aerospace
+Boeing
+Lockheed Martin
+Northrop Grumman
+McDonnell Douglas
+Rockwell International
+Aerojet
+Rocketdyne
+Aerojet Rocketdyne
+Pratt & Whitney
+United Launch Alliance
+Arianespace
+ArianeGroup
+Airbus
+Thales Alenia Space
+Energomash
+Mitsubishi Heavy Industries
+Falcon 9
+Falcon Heavy
+New Shepard
+New Glenn
+Ariane 5
+Saturn V
+Soyuz
+Roskosmos
+Space Shuttle
+Skylab
+Sputnik
+Vostok
+Shenzhou
+Tiangong
+Long March 5
+International Space Station
+RS-25
+RL10
+RD-180
