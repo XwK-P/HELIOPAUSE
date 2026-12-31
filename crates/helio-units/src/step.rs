@@ -39,6 +39,30 @@ impl Step {
         [about.saturating_sub(1), about.saturating_add(1)].into_iter().fold(about, |best, count| if off(count) < off(best) { count } else { best })
     }
 
+    /// How many steps this number is, if it is a whole number of them. It has no sign.
+    pub fn count(&self, value: &Written) -> Option<i64> {
+        let ((number, unit), (step, own)) = (value.exact().ok()?, self.size.exact().ok()?);
+        if unit.dimension != self.dimension {
+            return None;
+        }
+        if let Some(count) = unit.count(number, own).and_then(|number| number.over(step)) {
+            return count.whole();
+        }
+        // An angle in radians is no whole number of degrees, and no digits say how near it is.
+        let (si, _) = value.si().ok()?;
+        let count = self.nearest(si);
+        ((self.si(count) - si).abs() <= 1e-9 * self.si(1)).then_some(count)
+    }
+
+    /// The same step with its size in another unit, if digits can say that. Then [`Step::written`] writes in this unit too.
+    pub fn in_unit(self, unit: Option<&str>) -> Step {
+        let size = || {
+            let ((number, own), other) = (self.size.exact().ok()?, unit::whole(unit?).filter(|unit| unit.dimension == self.dimension)?);
+            Some(Written { number: own.count(number, other)?.written(), unit: unit.map(String::from) })
+        };
+        Step { size: size().unwrap_or_else(|| self.size.clone()), ..self }
+    }
+
     /// The shortest decimal of so many steps in this unit, such as `0.2 m`. Without a unit, or with one that measures something else, it
     /// is the unit of the step.
     pub fn written(&self, count: i64, unit: Option<&str>) -> String {

@@ -166,7 +166,7 @@ fn between(at: f64, points: &[(f64, f64)]) -> Option<f64> {
 
 impl Dimension {
     /// As a sentence says it: "a length", or by the base units if it has no name.
-    fn words(self) -> String {
+    pub fn words(self) -> String {
         const BASE: [&str; 7] = ["m", "kg", "s", "A", "K", "mol", "rad"];
         match self.id() {
             Some("number") => "a plain number".into(),

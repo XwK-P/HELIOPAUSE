@@ -266,6 +266,22 @@ fn steps_count_without_rounding_twice() {
 }
 
 #[test]
+fn a_number_is_a_whole_number_of_steps_or_not() {
+    let measure = |text: &str| match read(text) {
+        Expression::Measure(written) => written,
+        other => panic!("{other:?}"),
+    };
+    let step = Step::read("0.1 mm").expect("a step");
+    for (text, count) in [("0.10 m", Some(1000)), ("200 mm", Some(2000)), ("0 m", Some(0)), ("0.15 mm", None), ("3 s", None), ("3", None)] {
+        assert_eq!(step.count(&measure(text)), count, "{text}");
+    }
+    let step = step.in_unit(Some("m"));
+    assert_eq!((step.written(2000, None).as_str(), step.si(3)), ("0.2 m", 3e-4));
+    assert_eq!(Step::read("1 min").expect("a step").in_unit(Some("h")).size.unit.as_deref(), Some("min"));
+    assert_eq!(Step::read("0.5 deg").expect("a step").count(&measure("0.7853981633974483 rad")), Some(90));
+}
+
+#[test]
 fn every_count_comes_back() {
     let mut seed = 3;
     for size in ["0.1 mm", "0.01 MPa", "0.05 bar", "1 kg", "0.01", "0.5 deg", "5 min"] {

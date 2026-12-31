@@ -55,8 +55,13 @@ impl Decimal {
         if part.is_empty() { whole.into() } else { format!("{whole}.{part}") }
     }
 
+    /// Nothing if something stands behind the point.
+    pub fn whole(self) -> Option<i64> {
+        i64::try_from(10_u128.checked_pow(u32::try_from(self.tens).ok()?)?.checked_mul(self.digits)?).ok()
+    }
+
     /// Nothing if it can't be written with digits alone, or not with as many as we can count with.
-    fn over(mut self, other: Decimal) -> Option<Decimal> {
+    pub fn over(mut self, other: Decimal) -> Option<Decimal> {
         while !self.digits.is_multiple_of(other.digits) {
             self.digits = self.digits.checked_mul(10)?;
             self.tens -= 1;

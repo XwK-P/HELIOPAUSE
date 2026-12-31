@@ -11,10 +11,13 @@ mod campaign;
 mod design;
 mod facts;
 mod family;
+pub mod geometry;
 mod material;
+pub mod schema;
 mod shape;
 mod site;
 mod text;
+pub mod write;
 
 pub use campaign::{BeforeUnit, Campaign, Fired};
 pub use design::{Block, Chosen, Draft, DraftPart, Joint, OpenPart, Point, Solve, Values, Vehicle};

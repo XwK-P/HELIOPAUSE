@@ -2631,6 +2631,12 @@ name = "helio-content-load"
 version = "0.1.0"
 dependencies = [
  "helio-content",
+ "helio-math",
+ "helio-record",
+ "helio-shape",
+ "helio-time",
+ "helio-units",
+ "toml",
 ]
 
 [[package]]

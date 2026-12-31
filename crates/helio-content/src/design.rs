@@ -9,7 +9,7 @@ use helio_math::state::Hashed;
 use helio_record::DefinitionHash;
 use helio_shape::console::Changes;
 
-use crate::{Content, Family};
+use crate::{Content, Family, write};
 
 /// A value as a design keeps it. Together with its family it has a unit.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -36,14 +36,15 @@ pub struct Block {
 impl Block {
     /// Its text, which can be written in one way only.
     pub fn written(&self, family: &Family) -> String {
-        let _ = family;
-        unimplemented!("stand/content")
+        write::block(self, family)
     }
 
     /// Of its family's text, its values, its sensors and what it was given.
     pub fn hash(&self, family: &Family) -> DefinitionHash {
-        let _ = family;
-        unimplemented!("stand/content")
+        let mut d = Digest::default();
+        family.hash.walk(&mut d);
+        self.walk(&mut d);
+        DefinitionHash(d.finish())
     }
 }
 
@@ -141,14 +142,22 @@ impl Values {
     /// The text of a vehicle or of what stands on a stand, as a Commit carries it. It can be written in one way only, and each part stands
     /// in it by the hash of its block.
     pub fn written(&self, content: &Content) -> String {
-        let _ = content;
-        unimplemented!("stand/content")
+        write::values(self, content)
     }
 
     /// Of the hashes of its blocks, its joints and its own values.
     pub fn hash(&self, content: &Content) -> DefinitionHash {
-        let _ = content;
-        unimplemented!("stand/content")
+        // A part without its family has no hash, and then neither the text nor this says what it is.
+        let hash = |block: &Block| content.families.get(&block.family).map(|family| block.hash(family));
+        let mut parts: Vec<_> = self.parts.iter().map(|(name, block)| (name.clone(), hash(block))).collect();
+        parts.sort();
+        let mut joints = self.joints.clone();
+        joints.sort_by(|a, b| a.from.cmp(&b.from));
+        let mut d = Digest::default();
+        parts.walk(&mut d);
+        joints.walk(&mut d);
+        self.own.walk(&mut d);
+        DefinitionHash(d.finish())
     }
 }
 
@@ -165,6 +174,13 @@ pub struct Joint {
     pub to: Point,
     /// Of a box in a room, from its lower end to the middle of the box, m.
     pub height: Option<f64>,
+}
+
+impl Hashed for Joint {
+    fn walk(&self, d: &mut Digest) {
+        [&self.from.part, &self.from.attach, &self.to.part, &self.to.attach].iter().for_each(|name| d.text(name));
+        self.height.walk(d);
+    }
 }
 
 /// An assembly that comes with a pack.

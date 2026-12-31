@@ -9,6 +9,7 @@ use helio_record::{ChannelId, DefinitionHash, Value};
 use helio_shape::article::ShapeDef;
 use helio_units::{Expression, Step};
 
+use crate::geometry::Design;
 use crate::{Attach, Block, Chosen, Content, Detail, Shape};
 
 /// How far something has come in the real world.
@@ -232,6 +233,23 @@ impl Family {
         Some(offers)
     }
 
+    /// These values, and the default for each that nobody has set. One that the simulation sizes stays away.
+    pub fn filled(&self, set: &BTreeMap<String, Chosen>) -> BTreeMap<String, Chosen> {
+        let mut values = set.clone();
+        // One that hangs on a choice comes after it, in the worst case the last after all others.
+        for _ in &self.parameters {
+            for Parameter { name, .. } in self.parameters.iter().filter(|parameter| !set.contains_key(&parameter.name)) {
+                let chosen = match self.offers(name, &values) {
+                    Some(Offered::Range(range)) => range.default.map(Chosen::Steps),
+                    Some(Offered::OneOf { default, .. }) => Some(Chosen::Name(default.clone())),
+                    _ => None,
+                };
+                values.extend(chosen.map(|chosen| (name.clone(), chosen)));
+            }
+        }
+        values
+    }
+
     /// A value in SI units, or the name that was chosen.
     pub fn value(&self, name: &str, values: &BTreeMap<String, Chosen>) -> Option<Value> {
         match (self.offers(name, values)?, values.get(name)?) {
@@ -243,14 +261,30 @@ impl Family {
 
     /// The channels that a design has: those whose `if` holds, and of the measured ones those that can have a sensor.
     pub fn channels_of(&self, block: &Block) -> Vec<&Channel> {
-        let _ = block;
-        unimplemented!("stand/content")
+        let design = Design { family: self, block };
+        let can_read = |channel: &Channel| !matches!(&channel.kind, ChannelKind::Measured { sensors: Some(sensors), .. } if sensors.max == 0);
+        self.channels.iter().filter(|channel| can_read(channel) && design.has(channel.only_if.as_ref()) == Ok(true)).collect()
     }
 
-    /// The end of a gauge, or both ends of a setting, for a design. SI.
+    /// The two ends of a gauge or of a setting, for a design. SI. Nothing for a channel that has none, and nothing if the end follows from a
+    /// calculated figure, such as the pump speed: only `helio-design` knows those.
     pub fn scale(&self, block: &Block, channel: &str) -> Option<[f64; 2]> {
-        let _ = (block, channel);
-        unimplemented!("stand/content")
+        let design = Design { family: self, block };
+        let number = |expression: &Expression| design.number(expression).ok();
+        match &self.channel(channel)?.kind {
+            ChannelKind::Measured { full_scale, .. } => Some([0.0, number(full_scale.as_ref()?)?]),
+            ChannelKind::Setting { min, max, .. } => Some([number(min)?, number(max)?]),
+            ChannelKind::Stick { .. } => Some([-1.0, 1.0]),
+            ChannelKind::Guarded { .. } | ChannelKind::Switch { .. } => None,
+        }
+    }
+
+    /// Where a setting starts in a design, on a whole step. SI. Nothing for other channels, and for one that begins where the thing that stands
+    /// there says.
+    pub fn starts(&self, block: &Block, channel: &str) -> Option<f64> {
+        let ChannelKind::Setting { default, step, .. } = &self.channel(channel)?.kind else { return None };
+        let starts = Design { family: self, block }.number(default.as_ref()?).ok()?;
+        Some(step.si(step.nearest(starts)))
     }
 
     /// Its shape with every expression worked out, for `helio-shape`. `figures` are those of `helio-design`, by their ids.
@@ -258,8 +292,7 @@ impl Family {
     /// # Errors
     /// A sentence that names what has no value.
     pub fn shape_of(&self, block: &Block, figures: &BTreeMap<String, f64>, content: &Content) -> Result<ShapeDef, String> {
-        let _ = (block, figures, content);
-        unimplemented!("stand/content")
+        Design { family: self, block }.shape(figures, content)
     }
 
     /// The address of a channel of a part with this name in the assembly.

@@ -11,3 +11,9 @@ workspace = true
 
 [dependencies]
 helio-content.workspace = true
+helio-math.workspace = true
+helio-record.workspace = true
+helio-shape.workspace = true
+helio-time.workspace = true
+helio-units.workspace = true
+toml.workspace = true

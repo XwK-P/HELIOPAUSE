@@ -134,6 +134,17 @@ impl Expression {
         print::written(self)
     }
 
+    /// Those of which it is made directly.
+    pub fn inner(&self) -> Vec<&Expression> {
+        match self {
+            Expression::Measure(_) | Expression::Date(_) | Expression::Address(_) | Expression::Gap => Vec::new(),
+            Expression::Call(_, arguments) => arguments.iter().collect(),
+            Expression::Table(of, points) => core::iter::once(&**of).chain(points.iter().flat_map(|(at, value)| [at, value])).collect(),
+            Expression::Negative(of) | Expression::Power(of, _) | Expression::Not(of) => [&**of].into(),
+            Expression::Two(left, _, right) => [&**left, &**right].into(),
+        }
+    }
+
     /// Which kind of quantity it gives, if the names give these.
     ///
     /// # Errors
