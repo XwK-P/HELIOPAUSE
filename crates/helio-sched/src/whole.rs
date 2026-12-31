@@ -40,7 +40,7 @@ pub enum Need {
     Tile(TileId),
     /// A flight that a job flies ahead of the clock.
     Flight(RecordHash),
-    /// The prediction that a Commit named.
+    /// The prediction that a Commit named. Never [`BandHash::NONE`].
     Band(BandHash),
 }
 

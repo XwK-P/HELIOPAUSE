@@ -53,7 +53,7 @@ pub struct Count {
     pub text: Text,
     /// A value for each `given` line, by its name.
     pub given: Vec<(String, Value)>,
-    /// The prediction that was shown, trace and band.
+    /// The prediction that was shown, trace and band. [`BandHash::NONE`] if none was, which a screen never sends.
     pub prediction: BandHash,
     /// Only if the text has no gate that would take it.
     pub call: Option<CallMade>,

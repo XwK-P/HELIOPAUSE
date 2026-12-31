@@ -374,6 +374,7 @@ throat_diameter = "thrust = 230 kN"
 - **A block in a pack has an `id`,** such as `base.stand-engine`, which doesn't count in its hash. A scenario lists by id the blocks that the agency starts with, and that order gives them their numbers.
 - **A vehicle has drafts too.** Its draft lists its parts by name, and each is a draft or a block. A block that a rewind takes back becomes a draft again with a number of its own, and the part then names it, as `draft = 3` in the campaign file. The driver puts in what that draft holds now before it calls `settle`, and puts it in for good before the draft is thrown away. A vehicle's draft has a `[solve]` of its own for the pairs that join two parts, such as `oxygen.barrel_length = "oxygen.burn_time = 90 s"`, which the vehicle's schema lists. A result may belong to a stage, such as `stage1.speed_gained`, so no part may be called `stage` with a number. The Commit turns the parts into blocks first and then the vehicle.
 - **A vehicle has values of its own,** in `[values]`, for what belongs to no part. `vehicle/1` fixes in code which there are, with range, step and default, as a family's schema does. In Era I it is one, `wind_allowance`, the wind for which walls and steering are sized. They count in the vehicle's hash.
+- **A vehicle too is written in one way only** where it stands for good, in a Commit and in the World: its parts by name in alphabetical order, each with the hash of its block, then its joints by the text of `from`, then its values. Its hash covers these three.
 
 ```toml
 schema = "vehicle/1"

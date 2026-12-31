@@ -20,7 +20,8 @@ pub enum Request {
     /// A Commit, by what the screen showed of it. The driver adds the rest from the last picture that it gave: the stand, the article
     /// with its units, the text, the plan and the finding of each Inquiry. If the prediction or the design has another hash by now,
     /// nothing is sent. So a Commit never carries what the player hasn't seen. Where this Commit locks the Call, that goes along as
-    /// the requests before this one have left it. While the clock stands, the same holds as for `Send`.
+    /// the requests before this one have left it. While the clock stands, the same holds as for `Send`. With [`BandHash::NONE`] nothing
+    /// is sent either.
     Commit(Asked),
     /// Shows the Call about this quantity, where a gate offers two. On the Bench it is that of the draft, and on the Console that of
     /// the count or the gate on its panel, so the place that is open decides.

@@ -28,7 +28,7 @@ Rejected: Luau (typed Lua) inside WebAssembly, which our research recommended. A
 ```rust
 // from helio-record: ChannelId, Value, Estimate, RunId. From helio-command: Command, GateId
 pub struct Cause { run: RunId, line: u32 }
-pub trait Host   { fn read(&self, channel: &ChannelId) -> Option<Estimate>; // none if it is gone
+pub trait Host   { fn read(&self, channel: &ChannelId) -> Option<Estimate>; // none if invalid
                    fn state(&self, channel: &ChannelId) -> Option<Value>;   // of a switch
                    fn read_at(&self, channel: &ChannelId) -> Option<SimTime>;
                    fn emit(&mut self, command: Command, why: Cause);
@@ -316,7 +316,7 @@ The tree, checked against the vehicle, compiles to a module for a register machi
 
 **The text is the stored form, and both views edit one lossless syntax tree,** comments included.
 
-- **Layout is fixed** by one formatter on every commit, so `print(parse(t)) == t`.
+- **Layout is fixed** by one formatter on every commit, so `print(parse(t)) == t`. A line has at most 100 characters. A statement that is longer goes on in the next line, four characters further in than its first. It breaks only before `needs`, `within`, `until`, `and`, `or`, `at most` and `else`, or behind a comma of a table. Which of these places it takes is the formatter's own affair, but it's always the same for the same text. What has no such place, such as a message, stays whole however long it is.
 - **Sentences** come from translated templates: one per statement, a display name per channel, a phrase per operator and function. The rules for them are in the [design of Procedures](../design/procedures/01-one-text.md), 1.2. The ascent's cutoff reads "inertial speed, less twice its uncertainty, is above cutoff"; its table is a two-column grid.
 - **Sentence editing is structural.** The player picks a statement and fills each slot from this vehicle's channels of the right dimension, or with nested slots for arithmetic. An empty slot is `?`. While the code has a syntax error, sentences show the last good version, grayed.
 - **Access.** Each statement is one accessible item named by its sentence and state. **Depends on the engine choice:** AccessKit under Bevy (to be confirmed on 0.20), Slate under Unreal.
