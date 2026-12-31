@@ -80,7 +80,7 @@ The benchmark draws as fast as it can. The cloud's air moves 30 times a second a
 
 X-14 allows 4.0 ms for fire and steam at Recommended on a Windows PC with a card like an RTX 4060. Public tests put such a card at 1.1 to 1.6 times the speed of this Mac. By the same count it would need 3.6 to 5.2 ms, so only a run there can tell. That run waits for The Seat's PC, and until then The Stand has a limit on this Mac ([09](09-risks-and-first-experiments.md)).
 
-The other two settings at 2560 × 1440 and a steady 60, two runs at High (commit ac9833c) and five at Ultra (1ac12ea), 30 December 2026:
+The other two settings at 2560 × 1440 and a steady 60, two runs at High and five at Ultra, 30 December 2026, commit 1ac12ea. High's parts, its slowest frames and those beside the cloud come from a trial build of the same day that draws the same picture in the same time:
 
 | What | High | Ultra |
 |---|---|---|
