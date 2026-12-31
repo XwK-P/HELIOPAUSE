@@ -107,6 +107,12 @@ id = "stand/picture-tests"
 branch = "claude/project-thread-exzwwr"
 since = 2026-12-30
 
+# The cheaper High is the last change to the smoke before the Stand. ground/drawing-review waits for it.
+[[loan]]
+path = "crates/helio-render"
+to = "ground/finer-smoke"
+since = 2026-12-31
+
 # What each finished package took, in its thread's own words. ground/way-of-working reads it.
 [[cost]]
 id = "ground/test-rules"
