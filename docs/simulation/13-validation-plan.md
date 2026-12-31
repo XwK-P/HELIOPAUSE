@@ -48,20 +48,20 @@ The milestones are those of the production plan. A row can hold several comparis
 | Milestone | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | Probe | 7 | 0 | 0 | 0 | 0 | 8 | 15 |
-| Stand | 60 | 0 | 4 | 8 | 14 | 22 | 108 |
+| Stand | 61 | 0 | 9 | 8 | 16 | 22 | 116 |
 | Seat | 84 | 0 | 18 | 14 | 1 | 6 | 123 |
 | Handover | 2 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Orbit | 74 | 0 | 12 | 29 | 4 | 26 | 145 |
 | Release 1 | 80 | 2 | 24 | 42 | 3 | 22 | 173 |
 | Later | 113 | 1 | 52 | 34 | 2 | 41 | 243 |
-| **All** | 420 | 3 | 110 | 127 | 24 | 126 | 810 |
+| **All** | 421 | 3 | 115 | 127 | 26 | 126 | 818 |
 <!-- end -->
 
 <!-- counts by document: written by checks/build_validation_cases.py -->
 | Document | Pass | Provisional | Miss | Fit | Mixed | Target | All rows |
 |---|---|---|---|---|---|---|---|
 | [01-orbital-mechanics](01-orbital-mechanics.md) | 39 | 0 | 1 | 4 | 3 | 12 | 59 |
-| [02-propulsion](02-propulsion.md) | 37 | 0 | 2 | 16 | 16 | 3 | 74 |
+| [02-propulsion](02-propulsion.md) | 39 | 0 | 5 | 16 | 18 | 3 | 81 |
 | [03-structures-and-mass](03-structures-and-mass.md) | 28 | 0 | 11 | 14 | 0 | 8 | 61 |
 | [04-aerodynamics-atmospheres-entry](04-aerodynamics-atmospheres-entry.md) | 31 | 3 | 12 | 8 | 0 | 13 | 67 |
 | [05-attitude-guidance-navigation-communication](05-attitude-guidance-navigation-communication.md) | 32 | 0 | 5 | 9 | 0 | 14 | 60 |
@@ -77,9 +77,9 @@ The milestones are those of the production plan. A row can hold several comparis
 | [missions/apollo-11](missions/apollo-11.md) | 24 | 0 | 6 | 9 | 0 | 0 | 39 |
 | [missions/booster-recovery](missions/booster-recovery.md) | 22 | 0 | 6 | 7 | 0 | 2 | 37 |
 | [missions/escape-probe](missions/escape-probe.md) | 3 | 0 | 1 | 11 | 0 | 4 | 19 |
-| [missions/first-static-firing](missions/first-static-firing.md) | 8 | 0 | 1 | 1 | 0 | 21 | 31 |
+| [missions/first-static-firing](missions/first-static-firing.md) | 7 | 0 | 3 | 1 | 0 | 21 | 32 |
 | [missions/suborbital-mercury-redstone-3](missions/suborbital-mercury-redstone-3.md) | 20 | 0 | 6 | 1 | 1 | 1 | 29 |
-| **All** | 420 | 3 | 110 | 127 | 24 | 126 | 810 |
+| **All** | 421 | 3 | 115 | 127 | 26 | 126 | 818 |
 <!-- end -->
 
 **To change a case,** edit the table in the document that owns it, run `python docs/simulation/checks/build_validation_cases.py`, and commit both. The script reports cases without a milestone, identifiers used twice and rows it can't read. Changing a tolerance also needs a written reason in the document.

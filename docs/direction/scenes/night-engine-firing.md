@@ -275,12 +275,12 @@ Levels are the worked page's, at steady burn.
 | | A, close, 60 m | B, bunker, 150 m | C, observation point, 1,000 m |
 |---|---|---|---|
 | Delay | 0.18 s | 0.44 s | 2.94 s |
-| Level | 135 dB, past the threshold of pain | 116 dB outside the wall. Inside, behind glass, 68 dB | 107 dB, still very loud |
+| Level | 135 dB, past the threshold of pain | 117 dB outside the wall. Inside, behind glass, 68 dB | 106 dB, still very loud |
 | Crackle (skewness, where 3 is plainly crackling) | 9.6 | 0.1 | 8.5 |
 | Character | Everything at once: water, valves, turbine, light-up, stutter, then a wall of roar with hard crackle. Position A sits in the loudest direction on purpose | A deep rumble you could talk over, nearly all of it below 250 Hz, in a small hard room. It is the strangest of the three and the truest: this is where the people were | First silence. Then the same roar, 28 dB down, with its crackle intact. Loud sound sharpens itself as it travels, so a kilometer of air does not smooth it. No valves, no turbine, no water |
 | At shutdown | The roar sinks with the flame | The rumble fades just after the light | The flame gutters, flares and dies in full roar. Then the roar sinks, three seconds late |
 
-With the bunker's slits open and unglazed the level inside is 97 dB. The scene uses glass.
+With the bunker's slits open and unglazed the level inside is 98 dB. The scene uses glass.
 
 ### 5.4 Loudness: the ear
 
@@ -345,7 +345,7 @@ Times are in seconds from the ignition command and come from the worked page. A 
 | 0 | Igniter | A spark inside the nozzle | Faint fizz |
 | 0.31 | First flame | A soft, narrow, sooty orange flame that for a moment gives over three times the steady light. Steam from the turbine pipe. Frost begins to fall in plates. The frame overexposes | A soft thump and a push of air |
 | 0.6 | The nozzle runs full | The orange clears to pale yellow. Eight faint spots spread along the jet | The roar rising, with stutter and the first crackle |
-| 1.07 | 90% of full pressure | Five spots, then four | The stutter stops. 133 dB at A |
+| 1.07 | 90% of full pressure | Five spots, then four | The stutter stops. 132 dB at A |
 | 1.3 to 2 | Overshoot, then steady | A steady blade with four spots. White cloud pours from the deflector, then climbs and leans, lit from below. Long soft shadows from the stand's legs. A streaked reflection on wet concrete. The lamp pools sink toward black and the bulbs stay as points. In the close view the stars are gone | Roar and crackle, 135 dB at A |
 | Cutoff | Valves begin to close | The spots draw together | The roar sinks |
 | +0.4 | Burning roughens | | The stutter returns, falling in pitch |
@@ -426,7 +426,7 @@ These are checked before Puyang looks. Ids starting ART and AUD will be defined 
 | ART-18 | Stars survive at the observation point: stars brighter than magnitude 4 that show more than 2° from the fire, before ignition and at steady burn | At least four in five remain | Recorded frames |
 | ART-19 | Fast flicker is averaged and not sampled: with a test flicker of 25% forced onto the plume's light at 100 and at 230 Hz, far more than the stutter gives, the linear brightness of a fire-lit card in each frame at 30 and 60 frames a second | Within 1% of steady brightness of the true mean of the forced light over that frame's time. The true mean itself still moves from frame to frame, by up to 3.6% at 30 frames a second and 7.2% at 60 for the 100 Hz test, so the check compares with it and not with a flat line. The check does not need the take: each pattern repeats within six frames, so twelve frames of a small fire-lit card are enough for each of the four cases | Recorded frames |
 | AUD-01 | Arrival: first engine sound at each position after first flame, and the start of the roar's fall after the cutoff command | 0.18, 0.44 and 2.94 s at 15 °C, within one audio block (CON-15) | Offline render |
-| AUD-02 | Level in pascals, before the ear stage, at steady burn | 134.8 dB at A, 116.5 at B outside, 106.7 at C and 68.0 inside the bunker, each within 2 dB | Offline render |
+| AUD-02 | Level in pascals, before the ear stage, at steady burn | 134.7 dB at A, 116.7 at B outside, 106.5 at C and 67.6 inside the bunker, each within 2 dB | Offline render |
 | AUD-03 | Spectrum in third-octave bands from 31.5 Hz to 8 kHz at A, B and C | Each band within 3 dB of the worked page's table | Offline render |
 | AUD-04 | Crackle: skewness of the rate of change of pressure, at 48 kHz, at steady burn | 9.6 at A and 8.5 at C, each within 30%. Under 1 at B | Offline render |
 | AUD-05 | A camera move bends no pitch: a 1 kHz test source at rest, heard while the listener moves at the take's speed | Frequency within 0.5%. Delay correct at both ends of the move | Offline render |

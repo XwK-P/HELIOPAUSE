@@ -17,7 +17,7 @@ import sys
 import time
 import numpy as np
 from scipy.integrate import solve_ivp
-from scipy.special import ndtr
+from scipy.special import j1, jn_zeros, ndtr
 from scipy.optimize import brentq
 
 R = 8.314462618; g0 = 9.80665
@@ -615,9 +615,10 @@ def core_len(Me):
     return 3.45*(1+.38*Me)**2                    # exit diameters, SP-8072 figure 11
 
 
-def euler_jet(Me, ppa, rho_ratio, g, n=20, Lx=7., Lr=1.5, tconv=2.5, tav=.35):
+def euler_jet(Me, ppa, rho_ratio, g, n=20, Lx=7., Lr=1.5, tconv=10., tav=.35):
     """Axisymmetric inviscid jet into still gas: second order in space (minmod) and time (Heun), HLLC flux. Lengths in exit
-    diameters, ambient pressure and density 1. Returns x, r and the time mean of density, velocities and pressure."""
+    diameters, ambient pressure and density 1. It runs for tconv passages through the length Lx, and below about 8 the start of the jet is still
+    in the picture. Returns x, r and the mean of density, velocities and pressure over the last part tav of the time."""
     nx, nr = int(Lx*n), int(Lr*n); dx = 1./n; r = (np.arange(nr)+.5)*dx; rf = np.arange(nr+1)*dx; G1 = g-1
     ue = Me*np.sqrt(g*ppa/rho_ratio); W = np.zeros((4, nx+4, nr+4)); W[0] = 1.; W[3] = 1.
     inn = np.zeros(nr+4, bool); inn[:2+n//2] = True
@@ -657,12 +658,49 @@ def euler_jet(Me, ppa, rho_ratio, g, n=20, Lx=7., Lr=1.5, tconv=2.5, tav=.35):
     return (np.arange(nx)+.5)*dx, r, A/nt
 
 
-def outline(x, r, W, g, Me, q, rr):
-    """Radius of the stream tube that carries the nozzle's flow."""
-    n = round(1/(r[1]-r[0])); mf = np.cumsum(W[0]*W[1]*r, axis=1)/n; m0 = rr*Me*np.sqrt(g*q/rr)*.125; out = []
-    for m in mf:
-        j = max(1, int(np.argmax(m >= m0)) if (m >= m0).any() else len(r)-1); out.append(r[j]+.5/n-(m[j]-m0)/(m[j]-m[j-1])/n)
-    return np.array(out)
+def steady_jet(Me, q, g, X=5., n=200, wall=0.):
+    """The same jet without eddies: the steady equations marched downstream from the nozzle, which a flow faster than sound allows. The jet's
+    edge is a free surface at the outside pressure, so no air mixes in. Flow slower than sound can't be marched, so a flat shock can't form: above
+    q = 2, where real jets have one, the shocks cross too far downstream. For q below 0.8 the small slow core behind the first shock on the axis is held at the speed of sound, which moves the
+    means by 1 to 2% and makes the steps very short below 0.6. Second order across (minmod) and along (Heun), HLL flux between n rings of
+    equal width that follow the edge. The gas leaves parallel to the axis, or with wall fans out evenly up to that many degrees at the wall, a rough
+    start. Exit diameters, pressure over the outside's, density over the exit's.
+    Returns x, the edge's radius, and density, velocities and pressure by station and ring."""
+    k = (g-1)/g; W = np.array([np.ones(n), np.full(n, Me*np.sqrt(g*q)), np.zeros(n), np.full(n, float(q))]); R_, x = .5, 0.; et = np.arange(n+1)/n; a = np.radians(wall)*(et[:-1]+.5/n); W[1:3] = W[1]*np.cos(a), W[1]*np.sin(a)
+
+    def heat(W): return g/(g-1)*W[3]/W[0]+.5*(W[1]**2+W[2]**2)
+
+    def along(W): return np.stack([W[0]*W[1], W[0]*W[1]**2+W[3], W[0]*W[1]*W[2], W[0]*W[1]*heat(W)])
+
+    def across(W): return np.stack([W[0]*W[2], W[0]*W[1]*W[2], W[0]*W[2]**2+W[3], W[0]*W[2]*heat(W)])
+
+    def slopes(W):                               # of the two Mach lines
+        a2 = g*W[3]/W[0]; u, v = W[1], W[2]; d = np.maximum(u*u-a2, 1e-3*a2); s = np.sqrt(a2*np.maximum(u*u+v*v-a2, 0.)); return (u*v-s)/d, (u*v+s)/d
+
+    def prim(F):
+        v = F[2]/F[0]; A = 1-k/2; u = (F[1]+np.sqrt(np.maximum(F[1]**2-4*F[0]**2*A*k*(F[3]/F[0]-v*v/2), 0.)))/(2*F[0]*A); return np.stack([F[0]/u, u, v, np.maximum(F[1]-F[0]*u, 1e-3)])
+
+    def rate(W, R_):
+        r, u, v, p = W[:, -1]; m2 = (u*u+v*v)*r/(g*p); s = np.tan(np.arctan2(v, u)+np.sqrt(max(m2-1, .01))/(g*p*m2)*(p-1.))      # the edge turns until its pressure is the outside's
+        d = np.diff(np.concatenate([W[:, :1]*np.array([[1.], [1.], [-1.], [1.]]), W, W[:, -1:]], 1), axis=1); a, b = d[:, :-1], d[:, 1:]; l = np.where(a*b > 0, np.where(np.abs(a) < np.abs(b), a, b), 0.)
+        L, Q = (W+.5*l)[:, :-1], (W-.5*l)[:, 1:]; sf = s*et[1:-1]; l1, l2 = slopes(L); q1, q2 = slopes(Q); lo = np.minimum(np.minimum(l1, q1)-sf, 0.); hi = np.maximum(np.maximum(l2, q2)-sf, 0.); FL, FR = along(L), along(Q)
+        f = np.zeros((4, n+1)); f[:, 1:-1] = (hi*(across(L)-sf*FL)-lo*(across(Q)-sf*FR)+lo*hi*(FR-FL))/(hi-lo); f[:, -1] = (0., -s, 1., 0.); o = -np.diff(f*et*R_, axis=1); o[2] += W[3]*R_/n; return o, s
+
+    ring = .5*np.diff(et*et); out = [(x, R_, W)]
+    while x < X:
+        lo, hi = slopes(W); dx = .4*R_/n/max(np.abs(lo).max(), np.abs(hi).max(), .05); U = along(W)*ring*R_**2; k1, s1 = rate(W, R_); R1 = R_+dx*s1; k2, s2 = rate(prim((U+dx*k1)/(ring*R1**2)), R1)
+        R_ += .5*dx*(s1+s2); W = prim((U+.5*dx*(k1+k2))/(ring*R_**2)); x += dx; out.append((x, R_, W))
+    return tuple(np.array(v) for v in zip(*out))
+
+
+def near_axis(R_, v, rad=.125):
+    """Mean over the circle of radius rad around the axis. On the axis itself every shock meets in a point, and its peak grows with the number of rings."""
+    e = np.minimum(np.arange(v.shape[1]+1)/v.shape[1]*R_[:, None], rad); w = np.diff(e*e, axis=1); return (v*w).sum(1)/w.sum(1)
+
+
+def turns(x, v, s=1, m=.33):
+    """Where v is highest (s = 1) or lowest (s = -1) within m on both sides."""
+    return [i for i in range(1, len(x)-1) if s*v[i] >= (s*v[np.abs(x-x[i]) <= m]).max() and .3 < x[i] < x[-1]-m]
 
 
 class Exhaust:
@@ -717,6 +755,7 @@ class Exhaust:
         return (x('CO', 0)*(dh['CO']-dh['CO2'])+(x('H2', 0)+.5*x('OH', 0)+.5*x('H', 0))*(dh['H2']-dh['H2O']))/s.M
 
 
+EGGERS = ((24.93, .9577), (30.92, .8800), (43.93, .6640), (65.7, .4165), (90.86, .2712))      # NASA TN D-3601, appendix B: distance in exit radii, axis speed over exit speed
 SGY = .40                                          # rms of the exhaust share over sqrt(Y(1-Y)), at most half the share, Tuned
 
 
@@ -838,7 +877,7 @@ def total(ls, k=None):
 
 # ---------------------------------------------------------------- PRP-M23: sound at a listener
 TO = 10.**(np.arange(0, 41)/10)                    # one-third-octave band centers, 1 Hz to 10 kHz
-SPEC = np.array([(.002, 0.), (.005, 6.), (.01, 10.), (.02, 11.5), (.05, 9.), (.1, 5.), (.2, -.5), (.5, -9.5), (1., -14.5), (2., -20.), (5., -27.)])      # NASA SP-8072 figure 5: 10 log of W(f)U/(W d) against f d/U
+SPEC = np.array([(.002, -.5), (.005, 6.2), (.01, 9.8), (.02, 10.9), (.05, 8.9), (.1, 5.4), (.2, .5), (.5, -7.2), (1., -13.3), (2., -19.3), (5., -26.9)])      # NASA SP-8072 figure 5, read from the scan at 400 points per inch: 10 log of W(f)U/(W d) against f d/U
 DIRT = {.015: [(0, -6), (22, -3), (30, 0), (45, 4), (57, 6.5), (65, 5), (75, 1.5), (85, -2.5), (90, -4.5), (100, -6), (120, -9), (150, -12.5), (180, -13)],
         .15: [(0, -12), (22, -8), (40, -3), (50, 1), (60, 4), (70, 4.5), (80, 3.5), (90, .5), (110, -1.5), (120, -3), (135, -6), (150, -9.5), (180, -11)],
         1.5: [(0, -12), (22, -8), (40, -3), (55, 2.5), (65, 4), (80, 1), (90, .3), (110, -1), (130, -2.5), (145, -4.5), (180, -6)]}         # Hart, Gee and Cook 2023, figure 8
@@ -875,6 +914,13 @@ def listener(F, ue, De, r, th, n=1, eta=.005, refl=3., cut=0., T=288.15, rh=.6, 
 
 
 NLD = 6.
+
+
+def pad(F, ue, De, n, r, th, cut=0.):
+    """Overall level at a listener r from the nozzle and th degrees from the way the exhaust leaves. Within 100 exit diameters every band
+    comes from its own place along the exhaust: 7 De for the highest, 50 De for the lowest."""
+    St = TO*De*np.sqrt(n)/ue; x = De*np.interp(np.log(St), np.log([.002, 5]), [50, 7])*(r < 100*De*np.sqrt(n)); a, b = r*np.cos(np.radians(th))-x, r*np.sin(np.radians(th))
+    return 10*np.log10(sum(10**(listener(F, ue, De, np.hypot(a_, b), np.degrees(np.arctan2(b, a_)), n, cut=cut)[0][i]/10) for i, a_ in enumerate(a)))
 
 
 # ---------------------------------------------------------------- deflector water, steam and the cloud
@@ -942,20 +988,41 @@ def plume_checks(A7, tab):
             e_ = np.linspace(2., 7., 26); r = tab(mr, pc, e_); F = (r['cfv']*.985*pc*1e5-PA*e_)*Ae/e_; k = np.interp(92.5e3, F[::-1], e_[::-1]); o.append(f"{pc:.0f} bar: ratio {k:.2f}, exit {np.interp(k, e_, r['pepc'])*pc/1.01325:.2f} atm")
         print(f"  MR {mr}: "+'; '.join(o))
 
-    head('PRP-V24 shock cells: axisymmetric Euler solution against the formulas')
-    for Me, q, g, nn, Lx in ((2.45, .74, 1.18, 20, 7.), (2.45, 1.25, 1.18, 20, 7.5), (2.45, .6, 1.18, 20, 6.), (2.45, 2.5, 1.18, 16, 6.5)):
-        x, r, W = euler_jet(Me, q, 1.5, g, nn, Lx, tconv=3.); p = W[3][:, 0]; T = p/W[0][:, 0]*1.5/q; rb = outline(x, r, W, g, Me, q, 1.5); m = nn//3
-        pk = [i for i in range(3, len(x)-3) if p[i] == p[max(0, i-m):i+m+1].max() and p[i] > 1.03]; mn = [i for i in range(3, len(x)-3) if p[i] == p[max(0, i-m):i+m+1].min()]; Mj, Dj = full_expansion(Me, q, g)
-        print(f"  Me {Me}, pe/pa {q}: Mj {Mj:.3f}, Dj {Dj:.3f} De, formula cell {cell(Me, q, g):.2f} De; axis pressure peaks at "+', '.join(f"{x[i]:.2f} De ({p[i]:.2f} atm, T/Te {T[i]:.2f})" for i in pk)+"; lows at "+', '.join(f"{x[i]:.2f} ({p[i]:.2f}, {T[i]:.2f})" for i in mn)+f"; outline radius {rb[3:].min():.3f} to {rb.max():.3f} De")
-        if q in (.74, 1.25): check('PRP-V24', f'cell length, pe/pa {q}, first two', (x[pk[1]]-x[pk[0]]), cell(Me, q, g), .10, 'A', 'De')
-        L_ = cell(Me, q, g); h_ = x < .75*L_; check('PRP-V24', f"{'belly' if q > 1 else 'neck'} radius from the outline formula, pe/pa {q}", Dj-.5 if q > 1 else Dj/2, rb[h_].max() if q > 1 else rb[h_].min(), .10, 'A', 'De', True)
-    x, r, W = euler_jet(2., 4., 1., 1.4, 16, 5., 2., tconv=2.5); p = W[3][:, 0]; i = int(np.argmax(np.diff(p[8:])))+8
+    head('PRP-V24 shock cells: flow solutions against the formulas')
+    x, R_, W = steady_jet(2.45, 1.01, 1.18, 4.6); be = np.sqrt(2.45**2-1); s_ = jn_zeros(0, 400); X = np.arange(0., 4.51, .05); J1_ = lambda z: np.where(z > 1e-9, 2*j1(z)/np.maximum(z, 1e-9), 1.)
+    li = np.array([(2/(s_*j1(s_))*np.cos(2*s_*a/be)*J1_(.25*s_)*np.exp(-(s_/300)**2)).sum() for a in X]); mi = (np.interp(X, x, near_axis(R_, W[:, 3]))-1)/.01; print(f"  almost matched jet, pe/pa 1.01, against the theory of weak waves: mean difference {np.abs(mi-li).mean():.2f} of a swing from {li.min():.2f} to {li.max():.2f}")
+    Me, g = 2.45, 1.18
+    for q, X_ in ((.6, 6.5), (.74, 6.5), (1.25, 7.5), (2.5, 6.5)):
+        x, R_, W = steady_jet(Me, q, g, X_); p, T = near_axis(R_, W[:, 3]), near_axis(R_, W[:, 3]/W[:, 0])/q; Mj, Dj = full_expansion(Me, q, g); L_ = cell(Me, q, g); s_ = 1 if q > 1 else -1; e = turns(x, R_, s_, .6); o_ = turns(x, R_, -s_, .6); I = [i for i in turns(x, p) if p[i] > 1.03]; at = lambda I: ', '.join(f"{x[i]:.2f} De ({p[i]:.2f} atm, T/Te {T[i]:.2f})" for i in I)
+        print(f"  Me {Me}, pe/pa {q}: Mj {Mj:.3f}, Dj {Dj:.3f} De, formula cell {L_:.2f} De; bright spots at {at(I)}; dark at {at(turns(x, p, -1))}; {'bellies' if q > 1 else 'necks'} at "+', '.join(f"{x[i]:.2f} ({R_[i]:.3f})" for i in e))
+        if q in (.74, 1.25):
+            for n_, i_, j_ in sorted((('necks', *(o_ if q > 1 else e)[:2]), ('bellies', *(e if q > 1 else o_)[:2])), reverse=True)+[('bright spots', *I[:2])]: check('PRP-V24', f"cell length, pe/pa {q}, between the first two {n_}", x[j_]-x[i_], L_, .10, 'A', 'De')
+        check('PRP-V24', f"{'belly' if q > 1 else 'neck'} radius from the outline formula, pe/pa {q}", .5+(Dj-1)*(1. if q > 1 else .8), R_[e[0]], .10, 'A', 'De', True)
+    # with eddies at the edge, which grow as the cells get smaller, so only the first spot of a jet below q 1 keeps its place on finer grids
+    for q, nn, Lx in ((.74, 20, 7.5), (1.25, 20, 8.), (2.5, 20, 7.)):
+        x, r, W = euler_jet(Me, q, 1.5, g, nn, Lx); a_ = r < .125; mean = lambda v: (v[:, a_]*r[a_]).sum(1)/r[a_].sum(); p, T = mean(W[3]), mean(W[3]/W[0])*1.5/q; I = [i for i in turns(x, p) if p[i] > 1.03]
+        print(f"  the same with eddies, {nn} cells across the exit, pe/pa {q}: bright spots at "+', '.join(f"{x[i]:.2f} De ({p[i]:.2f} atm, T/Te {T[i]:.2f})" for i in I)+'; dark at '+', '.join(f"{x[i]:.2f} ({p[i]:.2f}, {T[i]:.2f})" for i in turns(x, p, -1))+f"; formula cell {cell(Me, q, g):.2f}")
+    x, r, W = euler_jet(2., 4., 1., 1.4, 24, 6., 2.); p = W[3][:, 0]; k = (x > .5) & (x < 5.); i = int(np.argmax(np.where(k, np.gradient(p, x), -9.)))
     check('PRP-V24', 'Mach disk, Me 2, pe/pa 4, Euler solution', 2*x[i], 6.9, .10, 'C', 'Re')
     LG = ((1.5, 3.2, 4.4), (1.5, 4, 5.0), (1.5, 5.1, 5.5), (1.5, 6, 5.9), (2, 3.1, 6.1), (2, 4, 6.9), (2, 7.4, 9.0), (2, 9.7, 10.), (2.5, 4.1, 8.8), (2.5, 6.5, 10.7), (3, 5.4, 11.9))
     d = [2*.69*m*np.sqrt(1.4*q)/v for m, q, v in LG]; print('  Mach disk formula over measurement: '+', '.join(f"{k:.2f}" for k in d)); check('PRP-V24', 'Mach disk formula, worst of 11 points, ratio', max(d, key=lambda k: abs(k-1)), 1., .10, 'C')
+    # Love, Grigsby, Lee and Woodling, NASA TR R-6: photographs of air jets at Mach 2.5. Figure 8d: exit to where the shocks cross on the axis, or to the flat shock; figure 7d:
+    # exit to the end of the first cell, where the shock reaches the edge again and the edge bends outward most sharply. The symbols of an enlarged copy were read to about 0.05
+    # diameters: the circles, for a wall parallel to the axis, and near pe/pa 0.8 the ones for walls that open by 10 and 15 degrees. The jet at 15 degrees
+    # has a small flat shock and is compared with its place. The two circles below 0.6, flat shocks too, are only printed, because the solution crawls there and takes few rings
+    for q, l, wall in ((.753, .93, 0.), (.953, 1.25, 0.), (1.05, 1.45, 0.), (1.273, 1.77, 0.), (1.433, 2.19, 0.), (1.787, 2.75, 0.), (.78, 1.17, 10.), (.80, 1.38, 15.)):
+        x, R_, W = steady_jet(2.5, q, 1.4, 3.6, wall=wall); d = np.gradient(np.log(W[:, 3, 0]), x); check('PRP-V24', f'first shocks cross on the axis, Mach 2.5 air jet, wall {wall:.0f} deg, pe/pa {q:.2f}', x[np.argmax(np.where(x > (.5 if q < 1 else 1.25), d, -9.))], l, .10, 'C', 'De')
+    for q, l, n in ((.547, .62, 60), (.421, .40, 40)): x, R_, W = steady_jet(2.5, q, 1.4, 1.2, n); a_ = x[np.argmax(np.where(x > .3, np.gradient(np.log(W[:, 3, 0]), x), -9.))]; print(f"  the same at pe/pa {q}, a flat shock at {l:.2f} De, on {n} rings: {a_:.2f} De, {100*(a_/l-1):+.0f}%")
+    x, R_, W = steady_jet(2.5, 4.13, 1.4, 6.5); a_ = x[np.argmax(np.where(x > 2., np.gradient(np.log(W[:, 3, 0]), x), -9.))]
+    print(f"  the same at pe/pa 4.13, where the real jet has a flat shock at 4.28 De: {a_:.2f} De, {100*(a_/4.28-1):+.0f}%. Mach disk formula over figure 8d: "+', '.join(f"{.69*2.5*np.sqrt(1.4*q)/l:.2f} at {q}" for q, l in ((1.27, 1.77), (1.43, 2.19), (1.79, 2.75), (4.13, 4.28), (6.42, 5.25), (15.3, 7.3))))
+    def bend(x, R_): X = np.arange(0, x[-1], .02); d = np.convolve(np.gradient(np.interp(X, x, np.gradient(R_, x)), X), np.ones(5)/5, 'same'); return X[np.argmax(np.where((X > 1.25) & (X < x[-1]-.2), d, -9.))]
+    for q, w_ in ((.78, 1.68), (.93, 2.04), (1.08, 2.74), (1.24, 3.14), (1.44, 3.52), (1.80, 4.17), (4.13, 5.93), (6.42, 7.0), (15.3, 10.)):
+        if q < 2: x, R_, W = steady_jet(2.5, q, 1.4, 5.5 if q > 1 else 3.2); check('PRP-V24', f'end of the first cell, Mach 2.5 air jet, pe/pa {q:.2f}, steady solution', bend(x, R_), w_, .10, 'C', 'De')
+        check('PRP-V24', f'end of the first cell, Mach 2.5 air jet, pe/pa {q:.2f}, formula', cell(2.5, q, 1.4), w_, .10, 'C', 'De')
 
     head('PRP-V25 length of the undisturbed core and fading along the axis')
-    check('PRP-V25', 'core, Mach 2.22 cold jet', 2*core_len(2.22), 24.07, .20, 'C', 'Re')
+    d = 2*np.sqrt(1+.2*2.22**2); xc_ = 2*core_len(2.22); print(f"  Mach 2.22 air jet with the outside air's total temperature: core {xc_:.1f} exit radii, density over the outside air's {1+.2*2.22**2:.2f}")
+    for x, u in EGGERS: check('PRP-V25', f'axis speed over exit speed, Mach 2.22 cold jet, {x:g} radii', 1/(1+max(0., x-xc_)/(6.2*d)), u, .20, 'C')
     k1 = Exhaust(*RP, 2.3, 38.5, 8.); k2 = Exhaust(*RP, 2.3, 38.5, 25.)
     check('PRP-V25', f'core, 150,000 lbf engine, Me {k1.Me:.2f}', core_len(k1.Me), 14.2, .20, 'C', 'De'); check('PRP-V25', f'core, 80,000 lbf engine, Me {k2.Me:.2f}', core_len(k2.Me), 12.5, .20, 'C', 'De')
     De1 = 43.14*.0254; f = jet_field(k1, De1, np.array([95., 137., 180.])*ft)
@@ -982,11 +1049,9 @@ def plume_checks(A7, tab):
 
     head('PRP-V27 V-2 flame: temperature, nodes')
     v2 = Exhaust(*AL, 1.13, 15.9, 2.83); fv = jet_field(v2, .74, np.array([3.])*.74); T = fv['Tt'].max(); print(f"  exit Mach {v2.Me:.2f}, {v2.pe/1.01325:.2f} atm, {v2.Te:.0f} K"); check('PRP-V27', 'hottest burning gas', T, 2350, 150, 'C', 'K', absolute=True)
-    for vf in (700., 1400.):
-        t, h, p = v2_climb(vf*ft); q = v2.pe/1.01325/p; u = full_expansion(v2.Me, q, v2.gam)[0]*np.sqrt(v2.gam*R/v2.M*v2.Te*q**(-(v2.gam-1)/v2.gam)); L = cell(v2.Me, q, v2.gam)*(1+.42*vf*ft/u)*.74/ft
-        o_ = [w for w in jet_field(v2, .74, np.arange(8, 40, .5)*.74)['st'] if w['uc']*v2.uj > np.sqrt(1.22*R/.0245*w['T'][0])]
-        print(f"  axis stays supersonic to {o_[-1]['x']/.74:.1f} De = {o_[-1]['x']/ft/L:.1f} nodes; {vf:.0f} ft/s after {t:.0f} s at {h/1e3:.1f} km, pe/pa {q:.2f}"); check('PRP-V27', f'node spacing at {vf:.0f} ft/s', L, 10., .20, 'C', 'ft')
-        if vf < 1000: check('PRP-V27', 'nodes along the core', core_len(v2.Me)*.74/ft/L, 8.5, .20, 'C')
+    vf = 200.; t, h, p = v2_climb(vf); q = v2.pe/1.01325/p; u = full_expansion(v2.Me, q, v2.gam)[0]*np.sqrt(v2.gam*R/v2.M*v2.Te*q**(-(v2.gam-1)/v2.gam)); L = cell(v2.Me, q, v2.gam)*(1+.42*vf/u)*.74
+    o_ = [w for w in jet_field(v2, .74, np.arange(8, 40, .5)*.74)['st'] if w['uc']*v2.uj > np.sqrt(1.22*R/.0245*w['T'][0])]
+    print(f"  {vf:.0f} m/s after {t:.0f} s at {h/1e3:.1f} km, pe/pa {q:.2f}: cells of {L:.2f} m; axis stays supersonic to {o_[-1]['x']/.74:.1f} De = {o_[-1]['x']/L:.1f} nodes"); check('PRP-V27', 'nodes along the core at 200 m/s', core_len(v2.Me)*.74/L, 8.5, .20, 'C')
 
     head('PRP-V28 light')
     xs = np.concatenate([np.arange(.25, 13.1, 1.), np.arange(13.5, 36, .75), np.arange(40, 201, 10.)]); cxy = lambda v: f"({v[0]/v.sum():.3f}, {v[1]/v.sum():.3f})"
@@ -1011,9 +1076,10 @@ def plume_checks(A7, tab):
     print(f"  worked engine: whole jet {va:.3g} cd, first 9 De {v9:.3g} cd, {v9*(De/D1)**2.5:.3g} cd at the engine's own {De:.3f} m; where the jet strikes a 45 degree face: {Tst:.0f} K at rest, {st_[3]:.0f} K at the mean {st_[1]:.2f} atm, {Lsp:.3g} cd/m2 through 0.06 m, times {st_[5]:.3f} m2 = {Lsp*st_[5]:.3g} cd")
     A_ = np.pi*Dj*De*f['xf']; Tg = 2300.; qg = .22*SIG*Tg**4*A_; T3 = np.array([298.15]); cold = .3*ex.h0+.7*ex.ha; n3 = ex.complete(.3); hcold = R*298.15*(n3*ex.g.th(T3)[1][0]).sum(); Q = (cold-hcold)/.3
     print(f"  chemical power {md*Q/1e6:.0f} MW ({Q/1e6:.2f} MJ/kg, water as steam); infrared from hot steam and CO2, emissivity 0.22 at 2,300 K over {A_:.1f} m2: {qg/1e6:.1f} MW = {100*qg/(md*Q):.1f}%; light {va*4*np.pi/250/1e3:.1f} kW")
-    check('PRP-V28', 'solid motor emittance, 0.25 at 2,450 K', .25*SIG*2450**4/1e4, 46, .13, 'C', 'W/cm2', True); print(f"  solid motor luminance {.25*bbY(np.array(2450.))[1]:.3g} cd/m2")
+    check('PRP-V28', 'solid motor emittance, 0.21 at 2,450 K, mean of five firings', .21*SIG*2450**4/1e4, np.mean((40, 45, 37, 42, 52)), .13, 'C', 'W/cm2', True); Ls = .21*bbY(np.array(2450.))[1]; print(f"  solid motor luminance {Ls:.3g} cd/m2")
     for nm, so, na in (('mainstage', 2e-6, 1e-7), ('soot 1e-5', 1e-5, 1e-7), ('soot 1e-4', 1e-4, 1e-7), ('sodium 1e-8', 2e-6, 1e-8), ('sodium 1e-6', 2e-6, 1e-6)): l_ = jet_light(Emit(e_, so, na, f_), f_, 40*D1); v = total(l_); print(f"  alcohol jet with {nm}: {v[1]:.3g} cd, color {cxy(v)}, axis luminance at 5 De {np.interp(5, xs[:len(l_)], [q['L0'][1] for q in l_]):.3g} cd/m2")
-    for pk_, tk_ in ((1.78, 1.15), (1.29, 1.09)): t1, t0_ = ex.Te*tk_, ex.Tj; print(f"  in a bright spot at {pk_} atm and {t1:.0f} K against {t0_:.0f} K: soot emission x{pk_*t0_/t1*planck(570., t1)/planck(570., t0_):.1f}, sodium x{np.sqrt(pk_*t0_/t1)*np.sqrt(pk_)*planck(589.3, t1)/planck(589.3, t0_):.1f}")
+    q = ex.pe/ex.p; x, R_, W = steady_jet(ex.Me, q, ex.gam, 4.5); p, T = near_axis(R_, W[:, 3]), near_axis(R_, W[:, 3]/W[:, 0])/q
+    for pk_, tk_ in [(p[i], T[i]) for i in turns(x, p) if p[i] > 1.03]: t1, t0_ = ex.Te*tk_, ex.Tj; print(f"  in a bright spot at {pk_:.2f} atm and {t1:.0f} K against {t0_:.0f} K: soot emission x{pk_*t0_/t1*planck(570., t1)/planck(570., t0_):.1f}, sodium x{np.sqrt(pk_*t0_/t1)*np.sqrt(pk_)*planck(589.3, t1)/planck(589.3, t0_):.1f}")
     for nm, pr, mr, pc, eps in (('alcohol', AL, 1.3, 16., 4.), ('kerosene', RP, 2.27, 40., 8.)): o_ = mr/.9/(1+mr/.9); mw = 3*o_/(1+3*(1-o_)); e2 = Exhaust(*pr, mw, pc, eps); print(f"  wall layer, {nm}: MR {mw:.2f}, exit {e2.Te:.0f} K, black body {bbY(np.array(e2.Tj))[1]:.3g} cd/m2")
     ne = 2*15.3/.6; r_ = .08*10.6; fz = .2*1500/(.8*De); print(f"  flicker of the worked jet: 8% temperature swings give {100*r_:.0f}% locally, {100*r_/np.sqrt(ne):.0f}% over {ne:.0f} eddies, main rate {fz:.0f} Hz, below 25 Hz {100*r_/np.sqrt(ne)*np.sqrt(25/(2.5*fz)):.1f}% in the core and {100*r_/np.sqrt(ne)*np.sqrt(25/(2.5*300)):.1f}% at the flame tip")
     for pc_ in (14.4, 17.6): e2 = Exhaust(*AL, 1.3, pc_, 4.); f2 = jet_field(e2, D1, xs*D1); l2 = jet_light(Emit(e2, 2e-6, 1e-7, f2), f2, 201*D1); print(f"  steady chamber pressure of {pc_} bar: light of the jet {total(l2)[1]:.4g} cd against {va:.4g}, axis luminance at 5 De {np.interp(5, xs[:len(l2)], [q['L0'][1] for q in l2]):.3g} cd/m2, cell {cell(e2.Me, e2.pe/1.01325, e2.gam):.2f} De")
@@ -1030,12 +1096,12 @@ def plume_checks(A7, tab):
     print(f"  buoyancy flux {Fb:.0f} m4/s3; rise in a 3 m/s wind 50, 100, 300 m downwind: "+', '.join(f"{1.6*Fb**(1/3)*x_**(2/3)/3:.0f} m" for x_ in (50, 100, 300))); B = g0*Qe*3/(1.225*1005*288.15); print(f"  last 3 s of firing as one puff: "+', '.join(f"{(3*B*t_*t_/(2*np.pi*.64**3))**.25:.0f} m after {t_} s" for t_ in (5, 10, 30, 60))+f"; stops at {(6*B/(np.pi*.64**3*1.2e-4))**.25:.0f} m in an evening inversion of 3.5 K per km")
 
     head('PRP-V30 sound'); sq = np.logspace(np.log10(.0005), np.log10(50), 4000); NRM = np.trapezoid(np.where(sq < .002, (sq/.002)**2, np.where(sq > 5, 10**-2.7*(sq/5)**-2., 10**(np.interp(np.log(sq), np.log(SPEC[:, 0]), SPEC[:, 1])/10))), sq)
-    check('PRP-V30', 'absorption, 1 kHz, 10 C, 70% humidity', float(absorb(1000., 283.15, .7))*1e3, 3.7, .05, 'U', 'dB/km')
-    E = {'worked': (93e3, ex.uj, De, 1), 'A-7': (78e3*lb, 2150., .757, 1), 'Atlas': (360e3*lb, 2650., 1.15, 3), 'Falcon 9': (7.6e6, 2800., .92, 9), 'Saturn V': (33.4e6, 2580., 3.66, 5), 'SLS': (39.1e6, 2550., 3.8, 3)}
-    check('PRP-V30', 'sound power, SLS', bands(*E['SLS'])[2], 202.4, 3, 'C', 'dB', absolute=True); check('PRP-V30', 'sound power, Saturn V', bands(*E['Saturn V'])[2], 203.5, 3, 'C', 'dB', True, True)
-    for n, r, ref in (('SLS', 1480, 136.1), ('SLS', 12100, 116.6), ('SLS', 30400, 100.4), ('SLS', 49500, 80.5), ('Falcon 9', 8450, 114.9), ('Saturn V', 5600, 124.5)): check('PRP-V30', f'highest level, {n} at {r/1e3:g} km', listener(*E[n][:3], r, 62., E[n][3])[1], ref, 5, 'C', 'dB', absolute=True)
-    L = bands(*E['Atlas'])[2]-10*np.log10(4*np.pi*1067.**2)+3-2.0; check('PRP-V30', 'Atlas on its stand at 1,067 m, no direction', L, 116, 5, 'C', 'dB', absolute=True)
-    for n, ref in (('SLS', 15.), ('Falcon 9', 20.), ('Saturn V', 16.)): b = bands(*E[n])[0]; k = [b[j:j+3] for j in range(1, 39, 3)]; o = [10*np.log10((10**(v/10)).sum()) for v in k]; print(f"  {n}: loudest octave of the source {TO[2+3*int(np.argmax(o))]:.0f} Hz, measured about {ref:.0f} Hz")
+    check('PRP-V30', 'absorption, 1 kHz, 10 C, 70% humidity', float(absorb(1000., 283.15, .7))*1e3, 3.66, .05, 'C', 'dB/km')
+    E = {'worked': (93e3, ex.uj, De, 1), 'A-7': (78e3*lb, 2150., .757, 1), 'Atlas': (360e3*lb, 2650., 1.15, 3), 'Falcon 9': (7.6e6, 2800., .92, 9), 'Saturn V': (34.8e6, 2600., 3.76, 5), 'SLS': (39.1e6, 2550., 3.8, 3)}
+    check('PRP-V30', 'sound power, SLS', bands(*E['SLS'])[2], 202.4, 3, 'C', 'dB', absolute=True); check('PRP-V30', 'sound power, first stage of the Saturn V on its stand', bands(*E['Saturn V'])[2], 202.7, 3, 'C', 'dB', absolute=True)
+    for n, r, ref in (('SLS', 1480, 136.1), ('SLS', 12100, 116.6), ('SLS', 30400, 100.4), ('SLS', 49500, 80.5), ('Falcon 9', 8450, 114.9), ('Saturn V', 81.5, 163.5), ('Saturn V', 183, 155.3), ('Saturn V', 366, 152.), ('Atlas', 157., 137.), ('Atlas', 1067., 116.)): check('PRP-V30', f'highest level, {n} at {r/1e3:g} km', listener(*E[n][:3], r, 62., E[n][3])[1], ref, 5, 'C', 'dB', absolute=True)
+    for r, th, ref in ((32., 180., 132.), (157., 180., 114.), (1067., 45., 100.)): check('PRP-V30', f'Atlas on its pad, {r:g} m at {th:g} deg', pad(*E['Atlas'], r, th, cut=1.7), ref, 5, 'C', 'dB', absolute=True)
+    for n, ref in (('SLS', 15.), ('Falcon 9', 20.), ('Saturn V', 16.)): b = bands(*E[n])[0]; print(f"  {n}: power of the source in the octaves of "+', '.join(f"{TO[j]:.3g} Hz {10*np.log10((10**(b[j-1:j+2]/10)).sum()):.1f}" for j in range(9, 22, 3))+f" dB; most power measured near {ref:.0f} Hz")
     print('  highest level (62 deg) and at 90 deg, dB, no deflector or water: '+'; '.join(f"{n} {L_}: "+', '.join(f"{listener(*E[n][:3], r, 62., E[n][3])[1]:.0f}/{listener(*E[n][:3], r, 90., E[n][3])[1]:.0f} at {r} m" for r in (100, 1000, 10000)) for n, L_ in ((n, f"({bands(*E[n])[2]:.1f} dB)") for n in E)))
     OC = [TO[i] for i in range(12, 40, 3)]; print('  worked engine, octave bands '+', '.join(f"{o:.0f}" for o in OC)+' Hz, direction 60 deg, deflector 3.4 dB'); out = {}
     for r in (60., 150., 1000.):

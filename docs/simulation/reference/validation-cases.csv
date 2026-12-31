@@ -80,19 +80,26 @@ PRP-V14,3,"NEXT flow, $I$; SPT-100B thrust, $I$",,3%; 5%,,"[12], [15]",design sc
 PRP-V15,1,"Chug limit against a separate curve fit, 4 points",,15%,,[3],design script,mixed,"+8%, +10%, +13%, +18%","3 pass, 1 miss",component,model,,stand,02-propulsion.md
 PRP-V21,1,"Tank in Coast: 1 h against Live, 24 h against a converged solution; gas vented in 5 days",,"0.1%, 5 K",,Analytic,design script,pass,"0.002%, 0.002 K; 0.04%",Pass,analytic,exact,,orbit,02-propulsion.md
 PRP-V22,1,"Helium bottle, adiabatic, final temperature",,0.1%,,Analytic,design script,pass,−0.03%,Pass,analytic,exact,,stand,02-propulsion.md
-PRP-V24,1,"Shock-cell length at $q$ 0.74 and 1.25, flow solution against the formula",,10%,,Analytic,design script,mixed,"+1.2%, −10.3%",Pass; miss,analytic,exact,,stand,02-propulsion.md
-PRP-V24,2,"Outline formula against the flow solution, 4 values of $q$",,10%,,Analytic,design script,fit,worst −3.7%,Fit,analytic,exact,,stand,02-propulsion.md
-PRP-V24,3,"Mach disk position: flow solution; formula, worst of 11 points",,10%,,[22],design script,pass,−8.5%; −6.1%,Pass,component,measured,,stand,02-propulsion.md
-PRP-V25,1,"Core length: Mach 2.22 cold jet; engines of 150,000 and 80,000 lbf",,20%,,[37]; [38],design script,mixed,"−2.6%; +12%, +67%","2 pass, 1 miss",component,measured,,stand,02-propulsion.md
-PRP-V25,2,"Axis temperature 95, 137 and 180 ft below an engine",,20%,,[38],design script,mixed,"+46%, +1.3%, +1.1%","2 pass, 1 miss",component,measured,,stand,02-propulsion.md
+PRP-V24,1,"Shock-cell length at $q$ 0.74 and 1.25, steady flow solution against the formula: neck to neck; belly to belly",,10%,,Analytic,design script,mixed,"−2.4%, +10.4%; +7.6%, −2.2%","3 pass, 1 miss",analytic,exact,,stand,02-propulsion.md
+PRP-V24,2,"Outline formula against the steady flow solution, 4 values of $q$",,10%,,Analytic,design script,fit,worst +2.5%,Fit,analytic,exact,,stand,02-propulsion.md
+PRP-V24,3,"Mach disk position: flow solution; formula, worst of 11 points",,10%,,[22],design script,pass,−8.8%; −6.1%,Pass,component,measured,,stand,02-propulsion.md
+PRP-V24,4,"Distance between the first two bright spots at $q$ 0.74 and 1.25, steady flow solution against the formula's cell",,10%,,Analytic,design script,miss,"−14.4%, −11.3%",Miss,analytic,exact,,stand,02-propulsion.md
+PRP-V24,5,"Where the first shocks cross on the axis of a Mach 2.5 air jet at $q$ 0.75, 0.95, 1.05, 1.27, 1.43 and 1.79, steady flow solution: 0.93, 1.25, 1.45, 1.77, 2.19 and 2.75 $D_e$; at 0.78 and 0.80 with walls that open by 10° and 15°: 1.17 and 1.38 $D_e$",,10%,,[86],design script,mixed,"−2.8%, −13.2%, −9.3%, −1.3%, −5.8%, −2.6%; +6.8%, +0.8%","7 pass, 1 miss",component,measured,,stand,02-propulsion.md
+PRP-V24,6,"End of the first cell of a Mach 2.5 air jet, where the shock reaches the edge again, at $q$ 0.78, 0.93, 1.08, 1.24, 1.44 and 1.80, steady flow solution: 1.68, 2.04, 2.74, 3.14, 3.52 and 4.17 $D_e$",,10%,,[86],design script,pass,"−2.4%, −1.0%, −3.6%, −1.3%, +1.7%, +2.6%",Pass,component,measured,,stand,02-propulsion.md
+PRP-V24,7,"Length of that cell from the formula, at the same $q$ and at 4.13, 6.42 and 15.3: 5.93, 7.0 and 10.0 $D_e$",,10%,,[86],design script,mixed,"+52.9%, +40.4%, +14.4%, +8.4%, +5.6%, +1.5%, +13.6%, +22.4%, +36.1%","3 pass, 6 miss",component,measured,,stand,02-propulsion.md
+PRP-V25,1,"Axis speed of a Mach 2.22 cold jet at 24.9, 30.9, 43.9, 65.7 and 90.9 exit radii: 0.958, 0.880, 0.664, 0.417 and 0.271 of the exit's",,20%,,[37],design script,mixed,"−3.7%, −20.4%, −30.7%, −29.8%, −24.1%","1 pass, 4 miss",component,measured,,stand,02-propulsion.md
+PRP-V25,2,"Core length: engines of 150,000 and 80,000 lbf, from drawings of typical jets",,20%,,[38],design script,mixed,"+12%, +67%","1 pass, 1 miss",component,model,,stand,02-propulsion.md
+PRP-V25,3,"Axis temperature 95, 137 and 180 ft below an engine, from a drawing of a typical jet",,20%,,[38],design script,mixed,"+46%, +1.3%, +1.1%","2 pass, 1 miss",component,model,,stand,02-propulsion.md
 PRP-V26,1,Momentum and exhaust conserved along the jet,,2%,,Analytic,design script,pass,"−0.7%, −1.3%",Pass,analytic,exact,,stand,02-propulsion.md
-PRP-V27,1,"V-2 flame: hottest gas against 2,200 to 2,500 K",,150 K,,[28],design script,pass,+32 K from the middle,Pass,component,measured,,stand,02-propulsion.md
-PRP-V27,2,"V-2 shock cells: spacing at 700 and 1,400 ft/s; number",,20%,,[28],design script,mixed,"−13%, +21%; 3.4 against 8 or 9","1 pass, 2 miss",component,measured,,stand,02-propulsion.md
-PRP-V28,1,Kerosene brightness temperature; alcohol jet against the sky; solid motor emittance,,100 K; –; 13%,,"[29], [32]",design script,fit,−16 K; 0.8 of the sky; +11%,Fit,component,measured,,stand,02-propulsion.md
-PRP-V30,1,Sound power: Space Launch System; Saturn V,,3 dB,,[40]; [39],design script,mixed,+1.6; −0.2,Pass; fit,component,measured,,stand,02-propulsion.md
-PRP-V30,2,"Loudest level: Space Launch System at 1.48, 12.1, 30.4, 49.5 km",,5 dB,,[34],design script,mixed,"+0.9, +1.7, +9.4, +24.8","2 pass, 2 miss",component,measured,,stand,02-propulsion.md
-PRP-V30,3,"Loudest level: Falcon 9 at 8.45 km, Saturn V at 5.6 km. Atlas on its stand at 1,067 m",,5 dB,,"[36], [39]; [26]",design script,pass,"−1.0, +0.1; +3.7",Pass,component,measured,,stand,02-propulsion.md
-PRP-V30,4,Air absorption at 1 kHz,,5%,,Memory,design script,pass,−1.1%,Pass,component,model,,stand,02-propulsion.md
+PRP-V27,1,"V-2 flame: hottest gas against 2,200 to 2,500 K, measured on smaller engines of its kind",,150 K,,[28],design script,pass,+32 K from the middle,Pass,component,measured,,stand,02-propulsion.md
+PRP-V27,2,"V-2 in flight at 200 m/s: number of shock cells, 8 or 9",,20%,,[28],design script,miss,3.5,Miss,component,measured,,stand,02-propulsion.md
+PRP-V28,1,"Kerosene brightness temperature, 2,000 K; alcohol jet against the sky; power given off by a solid motor's jet, mean of five firings, 43.2 W/cm²",,100 K; –; 13%,,"[29], [32]",design script,fit,−16 K; 0.8 of the sky; −0.7%,Fit,component,measured,,stand,02-propulsion.md
+PRP-V30,1,"Sound power: Space Launch System, 202.4 dB; first stage of the Saturn V on its stand, 202.7 dB",,3 dB,,[40],design script,pass,+1.6; +0.8,Pass,component,measured,,stand,02-propulsion.md
+PRP-V30,2,"Loudest level of a launch: Space Launch System at 1.48, 12.1, 30.4 and 49.5 km: 136.1, 116.6, 100.4 and 80.5 dB",,5 dB,,[34],design script,mixed,"+0.8, +1.4, +9.1, +24.4","2 pass, 2 miss",component,measured,,stand,02-propulsion.md
+PRP-V30,3,"Loudest level of a launch: Falcon 9 at 8.45 km, 114.9 dB; Saturn V at 81.5, 183 and 366 m: 163.5, 155.3 and 152.0 dB",,5 dB,,[36]; [39],design script,pass,"−1.4; −1.6, −0.5, −3.2",Pass,component,measured,,stand,02-propulsion.md
+PRP-V30,4,"Loudest level of a launch: Atlas at 157 and 1,067 m: 137 and 116 dB",,5 dB,,[26],design script,miss,"+5.7, +9.6",Miss,component,measured,,stand,02-propulsion.md
+PRP-V30,5,"Atlas held on its pad: 32 and 157 m behind it, 132 and 114 dB; 1,067 m at 45° from the exhaust, 100 dB",,5 dB,,[26],design script,mixed,"+1.8, +9.7, +20.7","1 pass, 2 miss",component,measured,,stand,02-propulsion.md
+PRP-V30,6,"Air absorption at 1 kHz, 10 °C and 70% humidity: 3.66 dB/km",,5%,,[85],design script,pass,−0.1%,Pass,component,model,,stand,02-propulsion.md
 PRP-V32,1,"Combustion files against the check solver, 7 pairs at 60 points each: $c^{\ast}$ and vacuum $I$; mole fractions in the exhaust",,0.2%; 0.01,,[1],design script,pass,worst 0.15%; 0.005,Pass,component,model,,stand,02-propulsion.md
 PRP-V32,2,"The same at 300 more points each, 200 of them where the gas changes fastest. Temperature, molar mass, $\gamma_s$, sound speed and frozen heat capacity in the chamber; equilibrium heat capacity",,0.5%; 5%,,[1],design script,pass,worst 0.44%; 3.0%,Pass,component,model,,stand,02-propulsion.md
 PRP-V32,3,"The same points. $c^{\ast}$, vacuum $I$, frozen over shifting $I$, molar mass at the exit; pressure, temperature, Mach number and $\gamma_s$ at the exit; mole fractions there",,0.3%; 3%; 0.01,,[1],design script,pass,worst 0.21%; 1.5%; 0.005,Pass,component,model,,stand,02-propulsion.md
@@ -740,8 +747,9 @@ FIR-V1,2,"Viking engine, same, 95% alcohol, s",189,5%,s,"[1], [2]",design script
 FIR-V1,3,"Exit diameter from published thrusts, m",0.473,5%,m,[2],design script,fit,0.480,Fit,component,rating,,stand,missions/first-static-firing.md
 FIR-V2,1,"Pressure impulse, 10 ms against 1 ms steps, s",30.35,0.5%,s,Analytic,design script,pass,30.35,Pass,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V2,2,"Time to 90%, same, s",1.069,0.02,s,Analytic,design script,pass,1.070,Pass,analytic,exact,,stand,missions/first-static-firing.md
-FIR-V3,1,"Cell length, flow solution against formula, $D_e$",2.55,10%,,Analytic,design script,pass,2.46,Pass,analytic,exact,,stand,missions/first-static-firing.md
-FIR-V3,2,"First bright spot, same, $D_e$",1.00,10%,,Analytic,design script,pass,1.02,Pass,analytic,exact,,stand,missions/first-static-firing.md
+FIR-V3,1,"Cell length, flow solution against formula, neck to neck; belly to belly, $D_e$",2.55,10%,,Analytic,design script,pass,2.50; 2.75,Pass,analytic,exact,,stand,missions/first-static-firing.md
+FIR-V3,2,"First bright spot, same, $D_e$",1.00,10%,,Analytic,design script,miss,1.10,Miss,analytic,exact,,stand,missions/first-static-firing.md
+FIR-V3,3,"From the first bright spot to the second, same, $D_e$",2.55,10%,,Analytic,design script,miss,2.17,Miss,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V4,1,"V-2 stand of 1946, 57 kg/s of water on 130 kg/s of exhaust: outflow against the 1,300 K above which document 02 expects plates to fail, K","above 1,300",in expected,K,[4],design script,pass,"1,910",Pass,component,model,,stand,missions/first-static-firing.md
 FIR-V5,1,"Sound power summed over bands and directions, dB",177.2,0.5,dB,Analytic,design script,pass,177.0,Pass,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V6,1,Heat taken up by water over heat given up,1,1%,,Analytic,design script,pass,0.9999,Pass,analytic,exact,,stand,missions/first-static-firing.md
@@ -753,14 +761,14 @@ FIR-V8,2,Cutoff to half pressure; to 10%,0.91; 2.04 s,0.1 s,s,see document,headl
 FIR-V8,3,"Impulse of the thrust after the cutoff command, in seconds of full thrust at sea level",0.86 s,10%,s,see document,headless mission,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V9,1,Cell length; first bright spot,1.22 m; 0.48 m,10%,m,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V9,2,"Bright spots in the gap, each dimmer than the last",4,exact,,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
-FIR-V9,3,"Pressure, temperature and outline along the axis, to 5 $D_e$",Table in section 4,10%,,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
+FIR-V9,3,"Pressure and temperature, as means within $D_e/8$ of the axis, and outline of the jet, to 5 $D_e$",Table in section 4,10%,,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V10,1,Afterburning heat released at the plate,46%,5 points,%,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V10,2,End of afterburning without a deflector,15.3 $D_e$,15%,,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V11,1,Light of jet and impact: alcohol; kerosene,"11,300 cd; 3.50 million cd",20%,cd,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V11,2,"Lux at A; B; C, alcohol",3.11; 0.489; 0.0093,20%,,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V11,3,"Highest light after cutoff, over steady",8.1,20%,,see document,headless mission,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V12,1,Outflow temperature; speed; steam made,366 K; 352 m/s; 132 kg/s,10 K; 10%; 5%,K,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
-FIR-V13,1,"Overall level at A; B; C; inside the bunker, glazed",134.8; 116.5; 106.7; 68.0 dB,2 dB,dB,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
+FIR-V13,1,"Overall level at A; B; C; inside the bunker, glazed",134.7; 116.7; 106.5; 67.6 dB,2 dB,dB,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V13,2,"Each one-third-octave band, 31.5 Hz to 8 kHz, at A, B and C",Table in section 4,3 dB,,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V14,1,Delay at A; at C,0.176; 2.938 s,0.02 s,s,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md
 FIR-V14,2,Skewness of the pressure rate at A,9.6,30%,,see document,component test,target,,,analytic,exact,,stand,missions/first-static-firing.md

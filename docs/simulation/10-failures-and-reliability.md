@@ -365,13 +365,13 @@ Two strings with a 1% chance each fail together once in 10,000 missions. A flaw 
 | 2.9 to 23.8 | 7.59345 | −3.05133 | 0.40908 | 0.02633 | −0.01270 |
 | 23.8 to 198.5 | 6.0536 | −1.4066 | | | |
 
-$Z$ is clamped to this range. At air pressure $p_a$, use $Z'=Z\,(p_a/101325)^{1/3}$ and multiply the result by $p_a/101325$. The same 50 t blast gives 143 kPa at 100 m on the ground and 41 kPa at 30 km altitude. The shock moves at $U=c_a\sqrt{1+6p_0/(7p_a)}$, with $c_a$ the local speed of sound and $p_0$ and $p_a$ in the same unit: 340 m/s and 101.3 kPa at sea level. A table of arrival time against $Z$ is built once. Where $p_a$ is below 100 Pa there is no blast wave and the vacuum rule below applies (Tuned).
+A $Z$ below 0.2 counts as 0.2. The fit ends at 198.5, where 0.25 kPa is left. Beyond that the pressure falls as $Z^{-1.1}$ from its value there, as the weak shock of an explosion does over open ground [33]. So a tank that bursts with 1.5 MJ, or 0.36 kg of TNT, gives 29 Pa at 1 km, a peak of 123 dB. At air pressure $p_a$, use $Z'=Z\,(p_a/101325)^{1/3}$ and multiply the result by $p_a/101325$. The same 50 t blast gives 143 kPa at 100 m on the ground and 41 kPa at 30 km altitude. The shock moves at $U=c_a\sqrt{1+6p_0/(7p_a)}$, with $c_a$ the local speed of sound and $p_0$ and $p_a$ in the same unit: 340 m/s and 101.3 kPa at sea level. A table of arrival time against $Z$ is built once. Where $p_a$ is below 100 Pa there is no blast wave and the vacuum rule below applies (Tuned).
 
 | How the propellants meet, yield $Y$ | Hydrogen | Methane | RP-1 or alcohol | Storable |
 |---|---|---|---|---|
 | Tank opens in flight, ignites at once (Tuned) | 1% | 1% | 1% | 0.5% |
 | Vehicle falls back or collapses on the pad (Tuned) | 10% | 10% | 10% | 5% |
-| Upper value for siting a launch pad [15] | 14%, or $6.15\,m_p^{2/3}$ kg of TNT if that is larger | not settled, use 20% | 20% to 227 t, 10% above | 10% |
+| Upper value for siting a launch pad [15] | 14%, or $6.15\,m_p^{2/3}$ kg of TNT if that is larger | not settled, use 20% | 20% of the first 227 t and 10% of the rest | 10% |
 | Upper value for siting a test stand [15] | The same | not settled, use 20% | 10% | 5% |
 
 | Propellant, falling back on the pad | TNT | 69 kPa: pad structure wrecked | 35 kPa: capsule limit | 7 kPa: thin tanks and light buildings | 1 kPa: windows | Fireball, width and time | Warning needed |
@@ -792,3 +792,4 @@ Sources marked "read" were opened and the cited values found in them. Values att
 - [30] Department of Energy standard 3014, [evaluation of steel targets](https://nuclearpowerradiation.tpub.com/std3014/Evaluation-Of-Steel-Targets-73.htm). The equation is badly printed in this copy, but its constant, units and the factor of 1.25 are clear. Read.
 - [31] Wikipedia, [*Overpressure*](https://en.wikipedia.org/wiki/Overpressure). Damage levels. Read.
 - [32] NOAA Office of Response and Restoration, [*Overpressure Levels of Concern*](https://response.restoration.noaa.gov/node/371). The table of damage by overpressure. Read.
+- [33] Young, Gee, Neilsen and Leete, *Outdoor measurements of spherical acoustic shock decay*, JASA Express Letters 138, 2015, EL305. [Copy](https://physics.byu.edu/docs/publication/2790). One gas balloon measured out to 805 m, and the power of −1.1 that ANSI S2.20 gives for chemical and nuclear explosions. Read.

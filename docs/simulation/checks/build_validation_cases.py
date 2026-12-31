@@ -68,7 +68,7 @@ AGAINST = {
              "PRE-V19 to V25, FIR-V2, FIR-V3, FIR-V5 to V15, SUB-V7, MBR-V6, MBR-V8, MBR-V11, ESC-T3",
     # Measured on a real machine, place or person.
     "measured": "ORB-V7 to V10, ORB-V29 to V32, PRP-V5, PRP-V9, PRP-V13, PRP-V14, PRP-V16 to V20, "
-                "PRP-V24.3, PRP-V25, PRP-V27, PRP-V28, PRP-V30, PRP-V31, PRP-V33, STR-V10, STR-V11, "
+                "PRP-V24.3, PRP-V24.5, PRP-V24.6, PRP-V24.7, PRP-V25, PRP-V27, PRP-V28, PRP-V30, PRP-V31, PRP-V33, STR-V10, STR-V11, "
                 "STR-V16, STR-V20 to V22, STR-V25, STR-V28, STR-V30, STR-V31, AER-V4, AER-V15 to V17, "
                 "AER-V20 to V25, AER-V30 to V36, AER-V38, AER-V39, AER-V41 to V48, AER-V50 to V53, GNC-V3b, GNC-V7b, "
                 "GNC-V8c, GNC-V14, GNC-V16, GNC-V17, GNC-V19b, GNC-V20, GNC-V21, GNC-V23, GNC-V24, GNC-V29, THP-V6, "
@@ -84,7 +84,7 @@ AGAINST = {
               "GNC-V22, THP-V8, THP-V20, THP-V21, MBR-V9, FIR-V1, SUB-V1, SUB-V6",
     # Worked out or estimated by somebody else: another program, a standard, a reference table, a textbook.
     # Or by us, with one of our own models.
-    "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V30.4, PRP-V32, "
+    "model": "ORB-V6, ORB-V13, ORB-V19, ORB-V45 to V47, PRP-V1, PRP-V7, PRP-V15, PRP-V25.2, PRP-V25.3, PRP-V30.6, PRP-V32, "
              "PRP-V33.2, PRP-V33.3, PRP-V33.5, PRP-V33.7, PRP-V33.8, PRP-V34, PRP-V36, STR-V14, AER-V1 to V3, AER-V5, AER-V13, AER-V20.1, AER-V21.2, "
              "AER-V21.3, AER-V37, AER-V49, GNC-V10a, GNC-V25, GNC-V30, THP-V14, CRW-V1 to V3, CRW-V7c, CRW-V10, CRW-V20, SWX-V3, "
              "SWX-V8 to V11, SWX-V14, SWX-V16, SRF-V5d, SRF-V5e, SRF-V7, SRF-V10a, FLR-V10, FLR-V11b, FLR-V13b, FLR-V14, FLR-V26, "
@@ -117,7 +117,8 @@ FLIGHTS = {
 # How the rows begin that AGAINST and FLIGHTS name by their place in a table.
 ROW_WORDS = {
     "PRP-V13.2": "Nuclear engine, NERVA flight design", "PRP-V13.4": "Nuclear engine start", "PRP-V24.3": "Mach disk position",
-    "PRP-V30.4": "Air absorption", "PRP-V33.2": "RP-1 file against reference models", "PRP-V33.3": "90% peroxide file",
+    "PRP-V24.5": "Where the first shocks cross", "PRP-V24.6": "End of the first cell", "PRP-V24.7": "Length of that cell",
+    "PRP-V25.2": "Core length", "PRP-V25.3": "Axis temperature", "PRP-V30.6": "Air absorption", "PRP-V33.2": "RP-1 file against reference models", "PRP-V33.3": "90% peroxide file",
     "PRP-V33.5": "Peroxide files", "PRP-V33.7": "Latent heat", "PRP-V33.8": "Files of oxygen",
     "PRP-V35.4": "Turbopump mass", "PRP-V35.5": "The same rule", "PRP-V35.6": "Share of the turbopumps", "STR-V10.1": "Bending mode 3",
     "AER-V20.1": "Stardust: peak load", "AER-V21.2": "Apollo 11: peak heating", "AER-V21.3": "Apollo 11: total heat",

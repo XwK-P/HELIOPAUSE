@@ -364,7 +364,7 @@ $$W=\tfrac12\,\eta\,F\,u_e,\qquad L_W=10\log_{10}\frac{W}{10^{-12}\ \mathrm W}$$
 
 $L_W$ is sound power level, $F$ thrust (N) and $u_e$ exhaust speed (m/s). The acoustic efficiency $\eta$ is 0.005, the value SP-8072 finds most probable for undeflected exhausts of any size, with 0.01 as an upper bound [9]. [Document 02](02-propulsion.md) divides this power by frequency and direction and gives the level, the loss in a deflector and the delay for any listener (PRP-M23). Each zone of the vehicle uses the same equations without air absorption, with its distance and angle measured from the source of each frequency band along the deflected exhaust. Two terms are set here: 3 dB for ground reflection while the plume meets the pad, which ends once the nozzle is 40 exit diameters up, and the benefit $\Delta_w$ of a water deluge, 0 to 8 dB (Tuned).
 
-The Saturn V makes 217 MW of sound, 203.4 dB, loudest near 16 Hz. A vehicle on its pad stands behind the deflected exhaust, on the quiet side. Without deflector loss or water, a zone 100 m up the Saturn V sees 145 dB and one 50 m up a Falcon 9 sees 150 dB. That is 9 and 5 dB less than the same power spread evenly in all directions.
+The Saturn V makes 226 MW of sound, 203.5 dB, loudest near 16 Hz. A vehicle on its pad stands behind the deflected exhaust, on the quiet side. Without deflector loss or water, a zone 100 m up the Saturn V sees 146 dB and one 50 m up a Falcon 9 sees 150 dB. That is 9 and 5 dB less than the same power spread evenly in all directions.
 
 In flight the noise comes from the air rushing past. [Document 04](04-aerodynamics-atmospheres-entry.md) gives its root-mean-square pressure per segment with FORCE: $0.03\,q$ behind steep shoulders between Mach 0.8 and 1.2, and $0.005\,q$ elsewhere. At $q$ = 35 kPa that is 154 and 139 dB, relative to 20 µPa. The larger of launch and flight noise applies in each zone.
 
@@ -405,7 +405,7 @@ For the last two, a sound power $W_c$ gives a level of $10\log_{10}(W_c/10^{-12}
 
 | A capsule like Mercury's, cabin at sea-level pressure | Level inside, dB |
 |---|---|
-| Ignition of the 347 kN engine on the pad, cabin 20 m above the deflector | 113 |
+| Ignition of the 347 kN engine on the pad, cabin 20 m above the deflector | 114 |
 | The greatest dynamic pressure of the climb behind an escape tower, $q$ = 36 kPa at Mach 1.3 | 127 |
 | The same engine near cutoff, outside the air | 99 |
 | A 100 W fan | 72 |

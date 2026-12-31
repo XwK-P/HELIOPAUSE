@@ -424,7 +424,7 @@ def acoustic_power_level(F, ue, eta=0.005):
 
 # Spectrum, direction and source position of PRP-M23, read from the tables in document 02
 ST_ = np.array([0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5])
-SHARE = np.array([0.95, 3.8, 9.5, 13.4, 7.5, 3.0, 0.85, 0.11, 0.034, 0.0095, 0.0019])
+SHARE = np.array([0.80, 3.7, 8.5, 11.0, 6.9, 3.1, 1.00, 0.17, 0.042, 0.0105, 0.0018])
 ANG = [0, 30, 45, 60, 75, 90, 120, 150, 180]
 DIRECTION = {0.015: [-6, 0, 4, 6, 1, -5, -9, -13, -13], 0.15: [-12, -6, -1, 4, 4, 0, -3, -10, -11],
              1.5: [-12, -6, -1, 4, 2, 1, -2, -5, -6]}
@@ -437,7 +437,7 @@ def pad_zone(F, ue, De, n, height):
     f = 10.0 ** (np.arange(41) / 10)
     St = f * De * math.sqrt(n) / ue
     share = np.exp(np.interp(np.log(St), np.log(ST_), np.log(SHARE)))
-    share = np.where(St < 0.002, 0.95 * (St / 0.002) ** 2, np.where(St > 5, 0.0019 * (St / 5) ** -2, share))
+    share = np.where(St < 0.002, 0.80 * (St / 0.002) ** 2, np.where(St > 5, 0.0018 * (St / 5) ** -2, share))
     LW = acoustic_power_level(F, ue)
     Lb = LW + 10 * np.log10(0.231 * St * share)
     x = De * np.interp(np.log(St), np.log([0.002, 5]), [50, 7])
@@ -914,9 +914,9 @@ def worked():
     print(f"  smooth-wall slosh decay time, S-IC LOX at 1.2 g: {1/(w*slosh_damping(5.03, 16.5, 1.2*G0, nu))/3600:.1f} h")
 
     # acoustics, STR-M11
-    lw = acoustic_power_level(33.85e6, 33.85e6 / 13.2e3)
+    lw = acoustic_power_level(34.8e6, 2600.0)
     print(f"  Saturn V sound power level at 0.5%: {lw:.1f} dB, {10**(lw/10-12)/1e6:.0f} MW")
-    for nm, a in (("Saturn V", (33.85e6, 33.85e6 / 13.2e3, 3.66, 5)), ("Falcon 9 first stage", (7.6e6, 2800.0, 0.92, 9))):
+    for nm, a in (("Saturn V", (34.8e6, 2600.0, 3.76, 5)), ("Falcon 9 first stage", (7.6e6, 2800.0, 0.92, 9))):
         for hz in (20, 50, 100):
             z, ev, fp = pad_zone(*a, hz)
             print(f"    {nm}, zone {hz} m above the deflector: {z:.1f} dB, spread evenly {ev:.1f} dB, loudest third-octave band {fp:.0f} Hz")
