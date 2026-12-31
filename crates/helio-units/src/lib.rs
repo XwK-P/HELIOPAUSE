@@ -7,7 +7,11 @@ extern crate alloc;
 
 mod dimension;
 mod expression;
+mod print;
+mod reader;
 mod step;
+mod unit;
+mod work;
 
 pub use dimension::Dimension;
 pub use expression::{Address, Expression, Index, Segment, Sign, Written, Wrong};
@@ -38,22 +42,4 @@ pub const fn degrees(x: f64) -> f64 {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn light_takes_the_known_time_for_an_au() {
-        assert!((AU / LIGHT - 499.004_784).abs() < 1e-6);
-    }
-
-    #[test]
-    fn a_force_over_an_area_is_a_pressure() {
-        assert_eq!(Dimension::FORCE.over(Dimension::AREA), Dimension::PRESSURE);
-        assert_eq!(Dimension::PRESSURE.times(Dimension::AREA).id(), Some("force"));
-    }
-
-    #[test]
-    fn half_a_turn_is_pi() {
-        assert_eq!(degrees(180.0), core::f64::consts::PI);
-    }
-}
+mod tests;

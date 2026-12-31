@@ -2934,6 +2934,9 @@ dependencies = [
 [[package]]
 name = "helio-units"
 version = "0.1.0"
+dependencies = [
+ "helio-math",
+]
 
 [[package]]
 name = "helio-view"

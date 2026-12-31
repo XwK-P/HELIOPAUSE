@@ -59,7 +59,7 @@ impl Dimension {
 
     fn joined(self, other: Dimension, sign: i8) -> Dimension {
         let mut powers = self.0;
-        powers.iter_mut().zip(other.0).for_each(|(power, more)| *power += sign * more);
+        powers.iter_mut().zip(other.0).for_each(|(power, more)| *power = power.saturating_add(more.saturating_mul(sign)));
         Dimension(powers)
     }
 }

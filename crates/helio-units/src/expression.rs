@@ -1,10 +1,14 @@
 //! The grammar that content files and Procedures share (docs/tech/05, section 5): numbers with units, addresses and expressions.
 
 use alloc::boxed::Box;
+use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
+use core::fmt;
 
-use crate::Dimension;
+use crate::reader::Reader;
+use crate::unit::{self, Decimal, Unit};
+use crate::{Dimension, print, work};
 
 /// Where a text is wrong, and why.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,7 +31,32 @@ impl Written {
     /// # Errors
     /// It isn't a number, or there is no such unit.
     pub fn si(&self) -> Result<(f64, Dimension), Wrong> {
-        unimplemented!("stand/content")
+        let (number, unit) = self.exact()?;
+        let size = unit.si(number).ok_or_else(|| self.too_long())?;
+        Ok((size, unit.dimension))
+    }
+
+    /// The digits and the unit, before anything is rounded.
+    pub(crate) fn exact(&self) -> Result<(Decimal, Unit), Wrong> {
+        let digits = self.number.starts_with(|c: char| c.is_ascii_digit()) && self.number.ends_with(|c: char| c.is_ascii_digit());
+        if !digits || self.number.contains(|c: char| !c.is_ascii_digit() && c != '.') || self.number.matches('.').count() > 1 {
+            return Err(Wrong { at: 0, why: format!("\"{}\" is no number", self.number) });
+        }
+        let number = Decimal::read(&self.number).ok_or_else(|| self.too_long())?;
+        let Some(symbol) = &self.unit else { return Ok((number, Unit::ONE)) };
+        let no_unit = || Wrong { at: self.number.len() + 1, why: format!("there is no unit \"{symbol}\"") };
+        Ok((number, unit::whole(symbol).ok_or_else(no_unit)?))
+    }
+
+    fn too_long(&self) -> Wrong {
+        Wrong { at: 0, why: format!("\"{}\" has more digits than the game can work with", self.number) }
+    }
+}
+
+impl fmt::Display for Written {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str(&self.number)?;
+        self.unit.iter().try_for_each(|unit| write!(f, " {unit}"))
     }
 }
 
@@ -89,13 +118,20 @@ impl Expression {
     /// # Errors
     /// The first place at which it isn't one.
     pub fn read(text: &str) -> Result<Expression, Wrong> {
-        let _ = text;
-        unimplemented!("stand/content")
+        Reader::new(text).all()
+    }
+
+    /// The expression with which a text begins, and at which byte it ends. A statement of a Procedure goes on behind it.
+    ///
+    /// # Errors
+    /// The first place at which it isn't one.
+    pub fn begin(text: &str) -> Result<(Expression, usize), Wrong> {
+        Reader::new(text).beginning()
     }
 
     /// The one way to write it. Reading that gives the same tree.
     pub fn written(&self) -> String {
-        unimplemented!("stand/content")
+        print::written(self)
     }
 
     /// Which kind of quantity it gives, if the names give these.
@@ -103,8 +139,7 @@ impl Expression {
     /// # Errors
     /// A sentence that names what doesn't go together, such as a length and a speed.
     pub fn dimension(&self, of: &dyn Fn(&Address) -> Option<Dimension>) -> Result<Dimension, String> {
-        let _ = of;
-        unimplemented!("stand/content")
+        work::dimension(self, of)
     }
 
     /// In SI units, for one without dates, gaps and comparisons.
@@ -112,7 +147,6 @@ impl Expression {
     /// # Errors
     /// A sentence that names what has no value.
     pub fn value(&self, of: &dyn Fn(&Address) -> Option<f64>) -> Result<f64, String> {
-        let _ = of;
-        unimplemented!("stand/content")
+        work::value(self, of)
     }
 }
