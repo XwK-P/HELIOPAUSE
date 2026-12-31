@@ -56,18 +56,20 @@ fn a_recording_goes_from_the_filling_to_the_result() {
     }
 }
 
-/// The bracket of the run stands around these for 2 s after each order.
+/// The bracket of the run stands around a control for 2 s after each order, also when the next step has begun meanwhile.
 #[test]
-fn a_step_has_moved_its_own_controls() {
-    let moved = |t: f64| {
-        let console = Recording::ALL[0].at(t).view.consoles[0].clone();
-        let since = |at: SimTime| console.zero.expect("the test has its zero").since(at).seconds();
-        console.controls.iter().filter_map(|control| Some((String::from(control.channel.as_str()), since(control.moved?)))).collect::<Vec<_>>()
+fn the_run_has_just_moved_these() {
+    let moved = |recording: Recording, t: f64| {
+        let console = recording.at(t).view.consoles[0].clone();
+        let just = |control: &&Control| control.moved.is_some_and(|at| moment(recording.zero(), t).since(at).seconds() < 2.0);
+        console.controls.iter().filter(just).map(|control| String::from(control.channel.as_str())).collect::<Vec<_>>()
     };
-    assert!(moved(-2.5).contains(&("oxygen.vent".into(), 3.0)), "the count has shut it");
-    assert!(!moved(-2.5).iter().any(|(channel, _)| channel == "oxygen.feed_valve"), "an earlier step has opened it");
-    assert_eq!(moved(1.0), [("engine.start".into(), 0.0)]);
-    assert!(moved(Recording::ALL[0].times().test_ends).is_empty(), "no step runs any more");
+    let [first, lost] = Recording::ALL;
+    assert_eq!(moved(first, -209.5), ["stand.oxygen_load", "stand.alcohol_load"], "the other settings stand at the plan's values");
+    assert_eq!(moved(first, 1.0), ["engine.start"]);
+    assert_eq!(moved(first, 31.0), ["engine.shutdown"], "the next step has begun");
+    assert_eq!(moved(first, 35.0).len(), 7);
+    assert!(moved(lost, 60.0).is_empty(), "nobody has ordered it to stop");
 }
 
 #[test]

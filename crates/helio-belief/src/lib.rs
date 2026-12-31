@@ -43,7 +43,8 @@ helio_math::state! {
     /// One number that nobody knows exactly.
     #[derive(Clone, Debug, PartialEq, Eq, Hash)]
     pub struct Offset {
-        /// By the names of PRE-M2 in docs/tech/10, section 4, such as `thrust`.
+        /// For a block or a unit by the names of PRE-M2 in docs/tech/10, section 4, such as `specific_impulse`. For a stand or a scale by
+        /// the name of the reading whose error it is, such as `flow`.
         saved pub parameter: String,
         saved pub of: OffsetOf,
     }
@@ -54,7 +55,7 @@ pub enum OffsetOf {
     /// Every unit of the block shares it.
     Block(ObjectId),
     Unit(ObjectId),
-    /// Every test on this stand shares it.
+    /// The error of a stand or a scale. Every reading of one name that it gives shares it.
     Stand(ObjectId),
 }
 
@@ -80,8 +81,11 @@ helio_math::state! {
         /// What was read of them.
         saved pub read: Vec<Reading>,
         /// The conditions that it reached, from its readings (docs/design/record/06-heritage.md, section 6.6). They say whether another
-        /// test would reach new ones.
+        /// test would reach new ones. The Site is no number and isn't among them.
         saved pub reached: Vec<(Condition, f64)>,
+        /// The parameters behind a quantity that came out worse than the bad edge of its band, though the unit survived, each with this
+        /// unit. Before the agency learns from such a test, it holds what it knew of them for half as sure (PRE-M6).
+        saved pub lucky: Vec<(ObjectId, String)>,
         /// The subsystems that worked, each with its unit: those of an engine if it ran for 3 s or more, those of a tank if it was
         /// filled and under pressure.
         saved pub worked: Vec<(ObjectId, String)>,
@@ -95,13 +99,16 @@ helio_math::state! {
     /// needs an engine to teach the agency something.
     #[derive(Clone, Debug, PartialEq)]
     pub struct Reading {
-        /// The unit that it tells of. For the thrust that is the engine, though the stand reads it.
+        /// The unit that it tells of. For the thrust that is the engine.
         saved pub unit: ObjectId,
+        /// The stand or the scale that read it.
+        saved pub by: ObjectId,
         /// One of `thrust`, `flow` (both propellants together), `mixture` (oxygen over fuel), `chamber_pc`, `oxygen_manifold`,
-        /// `fuel_manifold`, `pump_speed`, `throat_wall_temp`, `coolant_temp`, `time_to_90`, `shutdown_impulse` and `dry_mass`. Bias and
-        /// noise follow from the name (PRE-M3, PRP-M18).
+        /// `fuel_manifold`, `pump_speed`, `throat_wall_temp`, `coolant_temp`, `time_to_90`, `shutdown_impulse` and `dry_mass`. How far
+        /// off it may be follows from the name, by the second table of PRE-M3.
         saved pub name: String,
-        /// What was read over what the drawing gives. 1 is as drawn.
+        /// What was read over what the drawing gives. 1 is as drawn, and its logarithm is the *y* of PRE-M3. For the mass of a tank the
+        /// drawing gives the basic one, without the allowance for growth (docs/design/articles/04-tank.md, section 4.5).
         saved pub over_drawing: f64,
         /// By how many percent it grows when a parameter of its unit grows by 1%: a row of the matrix *H* of PRE-M3. The names are those of
         /// PRE-M2. What isn't named doesn't move it. Thrust has `thrust` with 1, and flow has that and `specific_impulse` with -1.
@@ -135,18 +142,38 @@ impl Known {
         unimplemented!("stand/bands")
     }
 
-    /// A test is kept. `blocks` are those of its units, by the numbers that `test` has for them. How narrow the belief gets doesn't
-    /// depend on what was read, unless a reading is too far off to be taken in, so a copy that learns readings of 1 says what a test
-    /// would teach.
-    pub fn learn(&mut self, content: &Content, test: Tested, blocks: &[(ObjectId, Arc<Block>)]) {
+    /// A test is kept. `blocks` are those of its units, by the numbers that `test` has for them. Gives back the readings that lie too
+    /// far off to be taken in (PRE-M3, "Out of range").
+    ///
+    /// How narrow the belief gets doesn't depend on what was read, as long as nothing is that far off. So a copy that learns the
+    /// readings that are `expected` says what a test would teach.
+    pub fn learn(&mut self, content: &Content, test: Tested, blocks: &[(ObjectId, Arc<Block>)]) -> Vec<Reading> {
         let _ = (content, test, blocks);
         unimplemented!("stand/bands")
     }
 
-    /// How a parameter of PRE-M2 is believed to differ from the drawing: a factor and its band, 99%. Without a unit, for the next one.
-    /// The block may be a draft that nobody has built.
-    pub fn factor(&self, block: &Block, unit: Option<ObjectId>, parameter: &str) -> (f64, Band) {
-        let _ = (block, unit, parameter);
+    /// A reading that no test gave: the weighing at the end of a build. `block` is that of its unit, by its number. False if the
+    /// reading lies too far off to be taken in.
+    pub fn take_in(&mut self, content: &Content, reading: &Reading, block: (ObjectId, &Arc<Block>)) -> bool {
+        let _ = (content, reading, block);
+        unimplemented!("stand/bands")
+    }
+
+    /// What `over_drawing` of this reading will be, as far as the agency knows, the error of the stand included. What stands there
+    /// isn't asked. `block` is that of its unit and may be a draft, and `at` is as for `factor`.
+    pub fn expected(&self, reading: &Reading, block: &Block, at: &[(Condition, f64)]) -> f64 {
+        let _ = (reading, block, at);
+        unimplemented!("stand/bands")
+    }
+
+    /// How a parameter of PRE-M2 is believed to differ from the drawing: a factor and its 99% band, which reaches 2.576 standard
+    /// deviations to both sides (docs/design/articles/05-a-firing.md, section 5.9). Without a unit, for the next one. The block may be a
+    /// draft that nobody has built.
+    ///
+    /// `at` are the conditions of the plan, because a part of the thrust and of the wear hangs on them (PRE-M1). One that isn't named
+    /// counts as in the test that was kept last.
+    pub fn factor(&self, block: &Block, unit: Option<ObjectId>, parameter: &str, at: &[(Condition, f64)]) -> (f64, Band) {
+        let _ = (block, unit, parameter, at);
         unimplemented!("stand/bands")
     }
 

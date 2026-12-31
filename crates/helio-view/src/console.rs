@@ -32,13 +32,23 @@ pub struct ConsoleView {
     pub steps: Steps,
     /// The predicted traces of this test. They stay the same from the go on, but for what is learned in flight.
     pub lines: Arc<[Line]>,
-    /// The readings of this test so far, or of the last one.
+    /// The readings of this test so far.
     pub strips: Vec<Strip>,
     pub panel: Panel,
-    /// The result that was kept last, until the next starting Commit. `panel` is that of this Commit already. The Console covers it with
-    /// the result until the player closes that one (docs/design/procedures/05, section 5.2), so it alone knows whether it still stands.
+    /// The test that was kept last, until the next starting Commit. `zero`, `lines`, `strips` and `panel` are those of the firing ahead by
+    /// then.
+    pub kept: Option<Arc<Kept>>,
+}
+
+/// What a Console goes on showing of a test after its result was kept, until the player closes the panel of the result
+/// (docs/design/procedures/05, sections 5.2 and 5.5). Whether it still stands only the Console knows.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Kept {
+    pub zero: Option<SimTime>,
+    pub lines: Arc<[Line]>,
+    pub strips: Vec<Strip>,
     /// Nothing is left to choose in it, and its "Why?" works.
-    pub kept: Option<Arc<ResultPanel>>,
+    pub result: Arc<ResultPanel>,
 }
 
 impl ConsoleView {
@@ -147,8 +157,8 @@ pub struct Control {
     pub stands_at: Option<Value>,
     /// Where the run wants it, if it ever moved it.
     pub run_wants: Option<Value>,
-    /// When the step that runs now last moved it, if it did. For 2 s of the campaign's clock from then on the run's bracket stands around
-    /// it (docs/design/procedures/05, section 5.5).
+    /// When the run last moved it, if it did. For 2 s of the campaign's clock from then on the run's bracket stands around it
+    /// (docs/design/procedures/05, section 5.5). An order to go where it stands already moves nothing.
     pub moved: Option<SimTime>,
     /// The player has taken it from the run.
     pub in_hand: bool,

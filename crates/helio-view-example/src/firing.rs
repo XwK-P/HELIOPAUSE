@@ -126,23 +126,22 @@ fn reading(recording: Recording, channel: &Channel, t: f64) -> Option<Reading> {
     Some(Reading { channel: channel.address.clone(), live, planned: Some(planned), band: Some(band(channel, planned)), caution, warning })
 }
 
-/// When the step that runs last moved a control, if it did.
+/// When the run last moved a control, if it did. The other settings stand at the values of the plan already, so it moves only the two
+/// loads. An engine that is lost gets no order to stop.
 fn moved(recording: Recording, address: &str, t: f64) -> Option<SimTime> {
     let ends = recording.times().flame_ends;
     let orders: &[f64] = match address {
-        "engine.throttle" | "engine.mixture_trim" | "engine.igniter_delay" => &[-210.0],
-        "oxygen.gas_setting" | "alcohol.gas_setting" | "stand.oxygen_load" | "stand.alcohol_load" => &[-210.0],
-        "oxygen.gas_supply" | "alcohol.gas_supply" | "oxygen.vent" | "alcohol.vent" => &[-3.0],
-        "oxygen.feed_valve" => &[-208.0],
-        "alcohol.feed_valve" => &[-2.0],
-        "stand.oxygen_fill" | "stand.alcohol_fill" => &[-208.0, -10.0],
-        "stand.deluge" => &[-5.0],
+        "stand.oxygen_load" | "stand.alcohol_load" => &[-210.0],
+        "oxygen.gas_supply" | "alcohol.gas_supply" | "oxygen.vent" | "alcohol.vent" => &[-3.0, ends + 4.0],
+        "oxygen.feed_valve" => &[-209.0, ends + 4.0],
+        "alcohol.feed_valve" => &[-2.0, ends + 4.0],
+        "stand.oxygen_fill" | "stand.alcohol_fill" => &[-209.0, -10.0],
+        "stand.deluge" => &[-5.0, ends + 4.0],
         "engine.start" => &[0.0],
-        "engine.shutdown" => &[ends],
+        "engine.shutdown" if recording == Recording::FirstFiring => &[ends],
         _ => &[],
     };
-    let last = orders.iter().rfind(|at| **at <= t)?;
-    (steps::began(recording, t)? <= *last).then(|| moment(recording.zero(), *last))
+    orders.iter().rfind(|at| **at <= t).map(|last| moment(recording.zero(), *last))
 }
 
 /// Where the run has set each control by now.
@@ -158,12 +157,12 @@ fn controls(recording: Recording, channels: &[Channel], t: f64) -> Vec<Control> 
             "alcohol.gas_setting" => (2.2 * BAR).into(),
             "oxygen.gas_supply" | "alcohol.gas_supply" => between(-3.0, ends + 4.0, "on", "off"),
             "oxygen.vent" | "alcohol.vent" => between(-3.0, ends + 4.0, "shut", "open"),
-            "oxygen.feed_valve" => between(-208.0, ends + 4.0, "open", "shut"),
+            "oxygen.feed_valve" => between(-209.0, ends + 4.0, "open", "shut"),
             "alcohol.feed_valve" => between(-2.0, ends + 4.0, "open", "shut"),
             "stand.power" => "on".into(),
             "stand.oxygen_load" => 1560.0.into(),
             "stand.alcohol_load" => 1200.0.into(),
-            "stand.oxygen_fill" | "stand.alcohol_fill" => between(-208.0, -10.0, "on", "off"),
+            "stand.oxygen_fill" | "stand.alcohol_fill" => between(-209.0, -10.0, "on", "off"),
             "stand.oxygen_drain" | "stand.alcohol_drain" => "shut".into(),
             "stand.deluge" => between(-5.0, ends + 4.0, "on", "off"),
             _ => return None,

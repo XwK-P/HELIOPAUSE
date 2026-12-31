@@ -163,6 +163,20 @@ Four tests on four separate stands give 0.203%. An agency that wrongly treats fo
 
 A stand also reads chamber and manifold pressure with a bias of 0.5%, temperatures with 1%, and shaft speed (PRP-M18). These narrow the injector, pump and mixture rows of PRE-M2 for the unit tested.
 
+**How far off each reading of a static fire may be.** One standard deviation, as a share of the reading. What the table above, PRP-M7 and PRP-M18 don't say is a first figure:
+
+| Reading | Setup bias, per stand | Repeat noise | Why |
+|---|---|---|---|
+| Thrust; flow of both propellants together | 0.25% | 0.15% | The table above |
+| Mixture ratio, from the two flows | 0.35% | 0.21% | Each flow for itself, 0.25% and 0.15%, one over the other |
+| Chamber pressure, each manifold | 0.5% | 0.15% | PRP-M18, noise as for thrust |
+| Wall and coolant temperature | 1% | 0.15% | PRP-M18, noise as for thrust |
+| Pump speed | none | 0.15% | A counter counts turns and doesn't drift. Noise as for thrust |
+| Time to 90% thrust | none | 0.03 s | Every start differs by that much (PRP-M7), and a clock's error is far below it |
+| Shutdown impulse | 0.25% | 2% | The bias is that of thrust. Every shutdown differs by that much (PRP-M7) |
+
+Thrust has its own bias, flow another, each manifold one more, and so on. All readings of one kind on one stand share theirs.
+
 A ground test counts at its own temperature, burn time and age. Conditions it can't produce, such as wind or dynamic pressure, are taken as those of the planned flight.
 
 **What the crew finds after a firing.** The job `inspect` ([BEN 5.7](../design/articles/05-a-firing.md#57-what-a-firing-costs)) looks at a unit in place, or takes it apart if it was lost ([FLR-M6](10-failures-and-reliability.md#flr-m6-build-defects-inspection-burn-in-and-spares)). What it finds enters the belief when the job is done. It counts for the next test too, even if that one has been started already.

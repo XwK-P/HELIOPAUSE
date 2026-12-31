@@ -20,13 +20,6 @@ fn begins(ends: f64) -> [(u32, &'static str, f64); 6] {
     ]
 }
 
-/// When the step that runs has begun. Nothing once the run is over.
-pub fn began(recording: Recording, t: f64) -> Option<f64> {
-    let ends = recording.times().flame_ends;
-    let mut steps = begins(ends).into_iter().map(|(_, _, at)| at);
-    steps.rfind(|at| *at <= t).filter(|_| t < ends + 4.0)
-}
-
 /// What the run waits for, and what stands in its row.
 fn waits(recording: Recording, t: f64) -> Option<Waits> {
     let times = recording.times();
