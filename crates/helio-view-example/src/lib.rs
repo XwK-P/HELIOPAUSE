@@ -140,15 +140,15 @@ impl Recording {
     /// This firing has just been kept. The panel of the next starting Commit is there already, and the Console covers it with the result
     /// until the player closes that.
     pub fn just_kept(self) -> Given {
-        let given = self.before_the_count();
         let ended = self.at(self.times().test_ends);
         let of = &ended.view.consoles[0];
         let result = Arc::new(ResultPanel { back: Vec::new(), kept_at: None, ..panels::result(self) });
         let kept = Kept { zero: of.zero, lines: of.lines.clone(), strips: of.strips.clone(), result };
-        let mut view = (*given.view).clone();
-        view.consoles = vec![Arc::new(ConsoleView { kept: Some(Arc::new(kept)), ..(*view.consoles[0]).clone() })];
+        let ahead = self.before_the_count().view.consoles[0].clone();
+        let console = ConsoleView { kept: Some(Arc::new(kept)), ..(*ahead).clone() };
+        let view = View { consoles: vec![Arc::new(console)], ..(*ended.view).clone() };
         let clock = ClockFace { rate: 1.0, because: None, ..ended.clock.clone() };
-        Given { view: Arc::new(view), clock, ..given }
+        Given { view: Arc::new(view), clock, ..ended }
     }
 
     /// The last lines of the loop.

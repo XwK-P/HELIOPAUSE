@@ -173,12 +173,12 @@ A stand also reads chamber and manifold pressure with a bias of 0.5%, temperatur
 | Wall and coolant temperature | 1% | 0.15% | PRP-M18, noise as for thrust |
 | Pump speed | none | 0.15% | A counter counts turns and doesn't drift. Noise as for thrust |
 | Time to 90% thrust | none | 3% | Every start differs by 0.03 s (PRP-M7), and the first engine takes 1.07 s. An expander, with 0.3 s, gets a figure of its own when the first one comes |
-| Shutdown impulse | none | 2% | Every shutdown differs by that much (PRP-M7). It is counted in seconds of the pressure before the cutoff, so what is wrong with the sensor drops out |
+| Shutdown impulse | 0.5% | 2% | Every shutdown differs by that much. The impulse is chamber pressure over rated pressure, summed over time (PRP-M7), so it has the bias of a pressure |
 | Dry mass, weighed | 0.1% | 0.02% | The table above, with the most that it allows |
 
 Thrust has its own bias, flow another, each manifold one more, and so on. All readings of one kind on one stand share theirs. A stand's conditions move no offset ([PRE-M9](#pre-m9-range-of-demonstrated-conditions)), so all firings count as made under the same ones.
 
-A ground test counts at its own temperature, burn time and age. Conditions it can't produce, such as wind or dynamic pressure, are taken as those of the planned flight.
+When a flight is predicted, a ground test counts at its own temperature, burn time and age. Conditions it can't produce, such as wind or dynamic pressure, are taken as those of the planned flight.
 
 **What the crew finds after a firing.** The job `inspect` ([BEN 5.7](../design/articles/05-a-firing.md#57-what-a-firing-costs)) looks at a unit in place, or takes it apart if it was lost ([FLR-M6](10-failures-and-reliability.md#flr-m6-build-defects-inspection-burn-in-and-spares)). What it finds enters the belief when the job is done. It counts for the next test too, even if that one has been started already.
 
