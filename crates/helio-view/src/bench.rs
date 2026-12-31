@@ -4,8 +4,9 @@
 use alloc::string::String;
 use alloc::sync::Arc;
 use alloc::vec::Vec;
+use core::cmp::Ordering;
 
-use helio_record::{Band, BandHash, Condition, DefinitionHash, Estimate, Name, ObjectId, Phrase, TestId, Unit, Value, Work};
+use helio_record::{Band, BandHash, Condition, DefinitionHash, Estimate, Name, ObjectId, Phrase, Quantity, TestId, Unit, Value, Work};
 use helio_time::{SimDuration, SimTime};
 
 use crate::console::{InquiryLine, Line, LineId};
@@ -30,6 +31,21 @@ pub struct Design {
     /// The whole stands under the empty name, and each part under its own.
     pub parts: Vec<PartDesign>,
     pub reasons: Vec<Reason>,
+}
+
+impl Design {
+    /// The closest limit, as the head of the sheet names it (docs/design/articles/05, section 5.5). While a line is past its limit, that
+    /// is the worst of those (02, section 2.5), whether or not it may be named otherwise.
+    pub fn closest(&self) -> Option<&MarginLine> {
+        let lines = || self.parts.iter().flat_map(|part| &part.lines);
+        // The first of several that are alike, because `min_by` keeps that one.
+        let most = |edge: usize, among: fn(&MarginLine) -> bool| {
+            let named = lines().filter(|line| line.may_be_named && among(line)).filter_map(|line| Some((line, line.used?[edge])));
+            named.min_by(|(_, one), (_, other)| other.total_cmp(one)).map(|(line, _)| line)
+        };
+        let worst = lines().filter(|line| line.state() == LineState::Past).min_by(|one, other| one.before(other));
+        worst.or_else(|| most(1, |line| line.state() == LineState::Close)).or_else(|| most(0, |_| true))
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -82,6 +98,49 @@ impl MarginLine {
             Some([_, edge]) if edge > 1.0 && self.value.band.is_some() => LineState::Close,
             _ => LineState::Within,
         }
+    }
+
+    /// Which of two lines that are past their limit is worse: one that has nothing to count with, then the one that is crossed first, then
+    /// the one with the least room left.
+    fn before(&self, other: &MarginLine) -> Ordering {
+        let share = |line: &MarginLine| line.used.map_or(0.0, |used| used[0]);
+        let (one, two) = (share(self), share(other));
+        // One that doesn't say when it is crossed comes last.
+        let when = |line: &MarginLine| line.crossed.unwrap_or(SimDuration(i64::MAX));
+        two.is_infinite().cmp(&one.is_infinite()).then(when(self).cmp(&when(other))).then(two.total_cmp(&one))
+    }
+}
+
+/// The seven groups of the Margin Sheet, always in this order. One without lines stays in place and says so
+/// (docs/design/articles/01, section 1.6).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Group {
+    Mass,
+    Propellant,
+    Power,
+    Heat,
+    Consumables,
+    Dose,
+    /// "Loads and wear".
+    Wear,
+}
+
+impl Group {
+    pub const ALL: [Group; 7] = [Group::Mass, Group::Propellant, Group::Power, Group::Heat, Group::Consumables, Group::Dose, Group::Wear];
+}
+
+impl LineId {
+    /// Where the line stands on the sheet (docs/design/articles/05, section 5.5). Nothing for a quantity that is no line of it.
+    pub fn group(&self) -> Option<Group> {
+        Some(match self.line {
+            Quantity::DRY_MASS | Quantity::INSTRUMENTS => Group::Mass,
+            Quantity::LEFT => Group::Propellant,
+            Quantity::PUMP_POWER | Quantity::ELECTRIC_POWER => Group::Power,
+            Quantity::THROAT_WALL | Quantity::BURNOUT | Quantity::COOLANT_OUTLET => Group::Heat,
+            Quantity::TURBINE_GAS | Quantity::NITROGEN | Quantity::BOIL_OFF => Group::Consumables,
+            line if line.is_line() => Group::Wear,
+            _ => return None,
+        })
     }
 }
 
@@ -329,4 +388,48 @@ pub struct BenchView {
     pub no_build: Option<Phrase>,
     /// Finished units from which the part that is open differs in its sensors and in nothing else.
     pub fits: Vec<Fit>,
+}
+
+#[cfg(test)]
+mod tests {
+    use alloc::vec;
+
+    use super::*;
+
+    fn line(line: Quantity, used: [f64; 2], crossed: Option<i64>) -> MarginLine {
+        let id = LineId { part: None, line };
+        let value = Estimate { band: Some(Band { low: 0.0, high: 0.0 }), ..Estimate::default() };
+        MarginLine { id, value, no_band_yet: false, limit: Some(1.0), used: Some(used), crossed: crossed.map(SimDuration), may_be_named: true }
+    }
+
+    fn closest(lines: Vec<MarginLine>) -> Option<Quantity> {
+        Design { parts: vec![PartDesign { lines, ..PartDesign::default() }], reasons: vec![] }.closest().map(|line| line.id.line)
+    }
+
+    #[test]
+    fn the_head_names_what_has_used_most_and_never_the_start() {
+        let start = MarginLine { may_be_named: false, ..line(Quantity::CHAMBER_PRESSURE, [0.91, 1.02], None) };
+        let within = vec![line(Quantity::TONE, [0.78, 0.96], None), start, line(Quantity::CHUG, [0.83, 0.91], None)];
+        assert_eq!(closest(within.clone()), Some(Quantity::CHUG));
+        let close = [within, vec![line(Quantity::WEAR, [0.7, 1.01], None), line(Quantity::BURNOUT, [0.6, 1.2], None)]].concat();
+        assert_eq!(closest(close), Some(Quantity::BURNOUT));
+        assert_eq!(closest(vec![]), None);
+    }
+
+    #[test]
+    fn past_a_limit_the_first_crossing_counts() {
+        let start = MarginLine { may_be_named: false, ..line(Quantity::CHAMBER_PRESSURE, [2.0, 2.1], Some(3)) };
+        let past =
+            vec![line(Quantity::LEFT, [1.2, 1.3], Some(9)), start, line(Quantity::BURNOUT, [1.1, 1.2], Some(3)), line(Quantity::CHUG, [0.9, 0.99], None)];
+        assert_eq!(closest(past.clone()), Some(Quantity::CHAMBER_PRESSURE));
+        let empty = line(Quantity::OXYGEN_SUCTION, [f64::INFINITY, f64::INFINITY], Some(5));
+        assert_eq!(closest([past, vec![empty]].concat()), Some(Quantity::OXYGEN_SUCTION));
+    }
+
+    #[test]
+    fn every_line_has_a_group() {
+        let group = |line: Quantity| LineId { part: None, line }.group();
+        assert!(Quantity::ALL.iter().all(|quantity| group(*quantity).is_some() == quantity.is_line()));
+        assert_eq!(group(Quantity::THRUST_ON_STAND), Some(Group::Wear));
+    }
 }

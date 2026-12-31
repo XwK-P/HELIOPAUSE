@@ -6,7 +6,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use helio_record::trace::{Moments, Trace};
-use helio_record::{ChannelId, Event, EventId, Names, ObjectId, TestRow};
+use helio_record::{ChannelId, Event, EventId, Names, ObjectId, TestRow, Work};
 use helio_time::{SimDuration, SimTime};
 
 /// What there is to read.
@@ -18,8 +18,24 @@ pub struct Log<'a> {
     pub test: &'a TestRow,
     /// The channels that had a sensor, by unit.
     pub fitted: &'a [(ObjectId, ChannelId)],
+    /// For each unit of the test what it had behind it. One that isn't named had nothing.
+    pub earlier: &'a [EarlierUse],
+    /// When the inspection of this test will be done. Nothing if it is done, or if there will be none.
+    pub inspection: Option<SimTime>,
+    /// What it costs to fit one sensor to a finished unit, which is the job `fit_sensor`. Nothing where nobody can.
+    pub fit: Option<Work>,
     /// Now. What is seen later isn't in it.
     pub at: SimTime,
+}
+
+/// "Earlier use: 12 firings, 360 s in all." The event of this line is the end of the latest of them, and stands in the log.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EarlierUse {
+    pub unit: ObjectId,
+    /// Those before this test in which the engine was started, whatever became of them.
+    pub firings: u32,
+    /// For how long the engine ran in them, whatever its throttle.
+    pub time: SimDuration,
 }
 
 /// Something that the test itself offered to do.

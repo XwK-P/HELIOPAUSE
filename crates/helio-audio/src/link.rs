@@ -39,7 +39,9 @@ pub fn scene_link() -> (SceneSender, SceneReceiver) {
 }
 
 impl SceneSender {
-    /// Call once per video frame. `dt_until_next` is how long this frame will stay on screen, s.
+    /// Call once per video frame. `dt_until_next` is how long the frame before it stayed on screen, s: nobody knows beforehand how long
+    /// this one will, and that is the best guess. So how fast the clock runs is how far `Seen.time` moved since the frame before, over
+    /// this number, and it needs the seconds as they are, not as [`Cue::new`] cuts them (docs/tech/10, section 2.4).
     /// Returns false when there is no room, because the audio thread is slow or has stopped. The next
     /// frame then takes over the refused one's time, so the synthesizer always gets the latest state.
     pub fn send(&mut self, seen: &Seen, listener: &Listener, dt_until_next: f64) -> bool {

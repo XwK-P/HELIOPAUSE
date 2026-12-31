@@ -74,9 +74,17 @@ pub fn design(content: &Content, values: &Values, firing: Option<&Firing>, known
     unimplemented!("stand/design")
 }
 
-/// For a draft that doesn't close: the value nearest to what was typed here that does. Nothing if none does.
+/// For a draft that doesn't close: the value nearest to what was typed here that does. Nothing if none does. For whoever doesn't know
+/// which value closed last: it is [`nearest_from`] the default of this number.
 pub fn nearest(content: &Content, draft: &Draft, typed: &Place) -> Option<Chosen> {
     let _ = (content, draft, typed);
+    unimplemented!("stand/design")
+}
+
+/// The same, sought between what was typed and the last value of this number that closed, in steps: in this sitting, or in the block
+/// that the draft came from (docs/design/articles/03, section 3.7). The Bench asks here. Nothing if that one doesn't close either.
+pub fn nearest_from(content: &Content, draft: &Draft, typed: &Place, closed: i64) -> Option<Chosen> {
+    let _ = (content, draft, typed, closed);
     unimplemented!("stand/design")
 }
 

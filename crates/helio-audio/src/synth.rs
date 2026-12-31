@@ -72,7 +72,7 @@ impl Synth {
     }
 
     /// Describes one video frame, when game and sound live in the same thread. `dt_until_next` is
-    /// how long the frame will stay on screen, s.
+    /// how long the frame before it stayed on screen, s, which is the best guess for this one.
     pub fn set_scene(&mut self, seen: &Seen, listener: &Listener, dt_until_next: f64) {
         let cue = Cue::new(seen, listener, self.range, dt_until_next);
         self.timeline.push(Cue { scene: self.scene as f32, ..cue });
