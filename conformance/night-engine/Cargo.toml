@@ -15,6 +15,7 @@ conformance-views = { path = "../views" }
 helio-audio.workspace = true
 helio-math.workspace = true
 helio-seen.workspace = true
+helio-time.workspace = true
 helio-ui.workspace = true
 
 [dev-dependencies]

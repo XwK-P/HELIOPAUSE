@@ -2,6 +2,7 @@
 
 use helio_audio::{Listener, Range, Synth};
 use helio_seen::Seen;
+use helio_time::{SimTime, TICKS_PER_SECOND};
 use helio_ui::camera::{BUNKER, CLOSE, OBSERVATION, SHOTS};
 
 use crate::firing::STEPS;
@@ -54,12 +55,15 @@ pub fn pressure<'a>(scenes: impl IntoIterator<Item = &'a Seen>, listener: Listen
     pressure_along(scenes.into_iter().map(|seen| (seen, listener)))
 }
 
-/// The same for one who moves.
+/// The same for one who moves. The scenes follow each other step by step whatever time they carry, because to the sound a clock that
+/// stands still is a pause (docs/tech/10). None of these scenes holds an event, whose moment would no longer fit.
 pub fn pressure_along<'a>(scenes: impl IntoIterator<Item = (&'a Seen, Listener)>) -> Sound {
     let mut synth = Synth::new(RATE as u32);
     let mut out = Vec::new();
-    for (seen, listener) in scenes {
-        synth.set_scene(seen, &listener, 1.0 / STEPS as f64);
+    for (i, (seen, listener)) in scenes.into_iter().enumerate() {
+        let mut seen = seen.clone();
+        seen.time = SimTime(i as i64 * TICKS_PER_SECOND / STEPS as i64);
+        synth.set_scene(&seen, &listener, 1.0 / STEPS as f64);
         let start = out.len();
         out.resize(start + 2 * RATE / STEPS, 0.0);
         synth.render_pressure(&mut out[start..]);

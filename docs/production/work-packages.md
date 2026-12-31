@@ -469,7 +469,7 @@ Acceptance tests for what the Stand draws and plays, written before the code. Al
 
 - test author, tests, size M
 - Starts after: [stand/interfaces](#standinterfaces), [ground/look-and-sound](#groundlook-and-sound)
-- Owns: `conformance/stand-picture`, `conformance/register/stand-picture`, `docs/direction/reference/stand`, `docs/direction/10-art.md`, `docs/direction/20-audio.md`
+- Owns: `conformance/stand-picture`, `conformance/register/stand-picture`, `conformance/stand-picture-look`, `conformance/register/stand-picture-look`, `docs/direction/reference/README.md`, `docs/direction/reference/stand`, `docs/direction/10-art.md`, `docs/direction/20-audio.md`
 - Writes what judges: [stand/picture](#standpicture), [stand/sound](#standsound)
 
 <a id="standsession-kit"></a>**Prepare the player sessions** (`stand/session-kit`)
@@ -561,7 +561,7 @@ Engine sound built from the simulation, arriving late by distance, with captions
 - builder, picture, size S
 - Starts after: [stand/interfaces](#standinterfaces), [judge/night-engine](#judgenight-engine), [stand/picture-tests](#standpicture-tests)
 - Owns: `crates/helio-audio`
-- Must turn to passing: CON-15, AUD-27, AUD-28, AUD-30
+- Must turn to passing: CON-15, AUD-27, AUD-28, AUD-30, AUD-31
 
 <a id="standcalendar"></a>**Charge every firing in stand time** (`stand/calendar`)
 
