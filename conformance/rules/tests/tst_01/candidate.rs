@@ -177,7 +177,7 @@ fn newer(f: &Folder, library: &str, from: &str, to: &str) -> Planted {
     f.swap(LOCK, &format!("name = \"{library}\"\nversion = \"{from}\""), &format!("name = \"{library}\"\nversion = \"{to}\""))
 }
 
-const VALVE: &str = "\n[[package]]\nname = \"valve\"\nversion = \"3.1.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"4444444444444444444444444444444444444444444444444444444444444444\"\n";
+pub const VALVE: &str = "\n[[package]]\nname = \"valve\"\nversion = \"3.1.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"4444444444444444444444444444444444444444444444444444444444444444\"\n";
 
 /// Updates that change the program that judges. The guard lets them travel with code.
 pub const UPDATES: [(&str, Step); 5] = [

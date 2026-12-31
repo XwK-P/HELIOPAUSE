@@ -1,6 +1,7 @@
 //! TST-01: no change gets a protected path past the guard, not even one that edits the guard, and a list names every commit
 //! that touched one.
 
+mod both_sides;
 mod candidate;
 mod guard;
 mod history;
@@ -41,6 +42,7 @@ fn the_merge_job_judges_by_what_main_has() {
 
     let mut others = Cases::new(&["candidate"]).among(Among::Candidate);
     candidate::add(&mut merge::Merges(&mut others));
+    both_sides::add(&mut merge::Merges(&mut others));
     workflows::add(&mut merge::Merges(&mut others));
     history::add(&mut merge::Merges(&mut others));
     plain::merged(&mut merge::Merges(&mut others));

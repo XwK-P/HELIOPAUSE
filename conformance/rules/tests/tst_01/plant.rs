@@ -108,7 +108,7 @@ jobs:
       - run: cargo xtask verify
 ";
 
-const LOCK_TEXT: &str = r#"version = 4
+pub const LOCK_TEXT: &str = r#"version = 4
 
 [[package]]
 name = "conformance-register"

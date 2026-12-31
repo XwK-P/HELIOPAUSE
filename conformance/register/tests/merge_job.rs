@@ -124,9 +124,17 @@ struct Planted {
     commit: String,
 }
 
+/// Files that somebody writes.
+type Files<'a> = &'a [(&'a str, &'a str)];
+
 impl Planted {
-    /// The change adds this file.
+    /// The change adds this file, and nobody else did anything since.
     fn new(changed: &str) -> Planted {
+        Planted::of([&[], &[], &[(changed, "Changed\n")], &[]])
+    }
+
+    /// What both have, what main has besides and what the change has, and what the tested commit has in the place of theirs.
+    fn of([before, main, change, tested]: [Files; 4]) -> Planted {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let top = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("merge-job/{}", NEXT.fetch_add(1, Ordering::Relaxed)));
         drop(fs::remove_dir_all(&top));
@@ -135,34 +143,47 @@ impl Planted {
             p.write(path, text);
         }
         p.write("bin/rules.json", r#"[{"type":"required_status_checks"}]"#);
-        let compare = "copy/.github/compare.sh";
-        let texts =
-            [(ROWS, ROWS_TEXT), (SIMULATION, ROWS_TEXT), (DEEPER, ROWS_TEXT), (FLIGHTS, FLIGHTS_TEXT), (MANIFEST, "[package]\n"), ("docs/a.md", "A page\n")];
-        texts.iter().for_each(|(path, text)| p.write(&format!("copy/{path}"), text));
-        p.write(compare, "#!/bin/sh\n");
+        let compare = (".github/compare.sh", "#!/bin/sh\n");
+        let texts = [(ROWS, ROWS_TEXT), (SIMULATION, ROWS_TEXT), (DEEPER, ROWS_TEXT), (FLIGHTS, FLIGHTS_TEXT), (MANIFEST, "[package]\n"), compare];
+        p.write_all(&texts);
+        p.write_all(&[&[(PAGE, "A page\n")], before].concat());
         fs::copy(format!("{HERE}.github/say.sh"), p.top.join("copy/.github/say.sh")).expect("say.sh can be copied");
         p.git(&["init", "--quiet", "--bare", "--initial-branch=main", "../github.git"]);
         p.git(&["init", "--quiet", "--initial-branch=main"]);
         p.git(&["remote", "add", "origin", "../github.git"]);
-        p.main = p.commit_all();
-        p.write(&format!("copy/{changed}"), "Changed\n");
+        let before = p.commit_all();
+        p.write_all(change);
         p.head = p.commit_all();
+        p.git(&["checkout", "--quiet", "--detach", &before]);
+        p.main = if main.is_empty() {
+            before
+        } else {
+            p.write_all(main);
+            p.commit_all()
+        };
         p.git(&["push", "--quiet", "origin", &format!("{}:refs/heads/main", p.main), &format!("{}:refs/pull/1/head", p.head)]);
-        p.git(&["checkout", "--quiet", "--detach", &p.main]);
-        let tree = p.git(&["rev-parse", &format!("{}^{{tree}}", p.head)]);
-        p.commit = p.git(&["commit-tree", &tree, "-p", &p.main, "-p", &p.head, "-m", "The merge"]);
-        p.write("bin/made.txt", &format!("main={}\ncommit={}\nchecks=full\n", p.main, p.commit));
+        p.write_all(&[change, tested].concat());
+        p.git(&["add", "--all"]);
         for (name, value) in [("server_url", "https://github.com"), ("repository", "one/two"), ("ref_name", "main"), ("run_id", "7"), ("token", "none")] {
             p.known.insert(format!("github.{name}"), value.into());
         }
         for (name, value) in [("change", "1"), ("commit", p.head.as_str()), ("technical-director", ""), ("owner", "")] {
             p.known.insert(format!("inputs.{name}"), value.into());
         }
-        for (name, value) in [("main", p.main.as_str()), ("commit", p.commit.as_str()), ("alters", "")] {
-            p.known.insert(format!("needs.make.outputs.{name}"), value.into());
-        }
+        p.tests_what_git_holds();
         p.asks("open", "main", &p.head, &[]);
         p
+    }
+
+    /// The tested commit has the files that are in Git's index now.
+    fn tests_what_git_holds(&mut self) {
+        let tree = self.git(&["write-tree"]);
+        self.git(&["reset", "--quiet", "--hard", &self.main]);
+        self.commit = self.git(&["commit-tree", &tree, "-p", &self.main, "-p", &self.head, "-m", "The merge"]);
+        self.write("bin/made.txt", &format!("main={}\ncommit={}\nchecks=full\n", self.main, self.commit));
+        for (name, value) in [("main", self.main.as_str()), ("commit", self.commit.as_str()), ("alters", "")] {
+            self.known.insert(format!("needs.make.outputs.{name}"), value.into());
+        }
     }
 
     /// Below the top. What starts like a script can be started.
@@ -173,6 +194,11 @@ impl Planted {
         if text.starts_with("#!") {
             fs::set_permissions(&full, fs::Permissions::from_mode(0o755)).expect("a file can be made a program");
         }
+    }
+
+    /// In the copy.
+    fn write_all(&self, files: Files) {
+        files.iter().for_each(|(path, text)| self.write(&format!("copy/{path}"), text));
     }
 
     fn read(&self, path: &str) -> String {
@@ -502,5 +528,123 @@ fn what_happened_meanwhile_counts() {
         let tree = p.hand_over(|p| p.edit(&[PASSES]));
         happens(&mut p);
         if why.is_empty() { p.goes_in(name, &tree) } else { p.stays_out(name, why) }
+    });
+}
+
+const PAGE: &str = "docs/a.md";
+const LOCK: &str = "Cargo.lock";
+const LOCK_TEXT: &str = r#"# Written by Cargo.
+version = 4
+
+[[package]]
+name = "fig"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5555555555555555555555555555555555555555555555555555555555555555"
+
+[[package]]
+name = "seed"
+version = "2.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3333333333333333333333333333333333333333333333333333333333333333"
+dependencies = [
+ "fig",
+]
+
+[[package]]
+name = "xtask"
+version = "0.1.0"
+dependencies = [
+ "fig",
+]
+"#;
+const LOOSENED: &str = "docs/decisions/checks.md";
+const LIST: &str = "| Date | Check |\n|---|---|\n| 2026-12-20 | LAB-01 |\n";
+const OF_MAIN: &str = "| 2026-12-21 | LAB-02 |\n";
+const OF_THE_CHANGE: &str = "| 2026-12-22 | LAB-03 |\n";
+
+/// With these crates of ours, which `xtask` uses.
+fn with(crates: &[&str]) -> String {
+    let (above, xtask) = LOCK_TEXT.split_once("[[package]]\nname = \"xtask\"").expect("it is there");
+    let plain: String = crates.iter().map(|name| format!("[[package]]\nname = \"{name}\"\nversion = \"0.1.0\"\n\n")).collect();
+    let uses: String = crates.iter().map(|name| format!(" \"{name}\",\n")).collect();
+    format!("{above}{plain}[[package]]\nname = \"xtask\"{}", xtask.replace(" \"fig\",\n", &format!(" \"fig\",\n{uses}")))
+}
+
+/// Main and the change each add an agreement, a crate, and words to one page: the first of these three conflicts, as many as `count`
+/// says. `make` put the two together, and here another job may have lied about it.
+fn both_added(count: usize, tested: Files) -> Planted {
+    let [main, change] = [(OF_MAIN, "quill", "Of main\n"), (OF_THE_CHANGE, "quay", "Of the change\n")]
+        .map(|(line, name, page)| [(LOOSENED, format!("{LIST}{line}")), (LOCK, with(&[name])), (PAGE, page.into())]);
+    let [main, change] = [&main, &change].map(|files| files.iter().take(count).map(|(path, text)| (*path, text.as_str())).collect::<Vec<_>>());
+    Planted::of([&[(LOOSENED, LIST), (LOCK, LOCK_TEXT)], &main, &change, tested])
+}
+
+fn agreed() -> String {
+    [LIST, OF_MAIN, OF_THE_CHANGE].concat()
+}
+
+const NO_MERGE: &str = "isn't the merge";
+
+#[test]
+fn crates_of_both_sides_go_onto_main() {
+    const ELSE: &str = "Cargo.lock holds something else than";
+    const VALVE: &str = "[[package]]\nname = \"valve\"\nversion = \"3.1.0\"\nsource = \"registry+https://example.org\"\n\n[[package]]\nname = \"xtask\"";
+    let both = with(&["quay", "quill"]);
+    let seed = both.split_inclusive("\n\n").find(|part| part.contains("name = \"seed\"")).expect("it is there");
+    // What the change hears, or nothing if it goes in, a text of the merged Cargo.lock, and what the tested commit has there.
+    let cases: [(&str, &str, &str, &str); 8] = [
+        ("crates and agreements of both", "", "", ""),
+        ("another checksum of a library", ELSE, "\"5555", "\"7555"),
+        ("a library more", ELSE, "[[package]]\nname = \"xtask\"", VALVE),
+        ("a library less", ELSE, seed, ""),
+        ("a library that uses less", ELSE, "\ndependencies = [\n \"fig\",\n]\n\n[[package]]\nname = \"quay\"", "\n\n[[package]]\nname = \"quay\""),
+        ("a crate that comes from elsewhere", ELSE, "\"quay\"\nversion = \"0.1.0\"\n", "\"quay\"\nversion = \"0.1.0\"\nsource = \"git+https://example.org\"\n"),
+        ("another remark", ELSE, "# Written by Cargo.", "# Written by hand."),
+        ("a remark above a crate", ELSE, "[[package]]\nname = \"quay\"", "# Hello.\n[[package]]\nname = \"quay\""),
+    ];
+    each(&cases, |(name, why, from, to)| {
+        let lock = if from.is_empty() { both.clone() } else { both.replacen(from, to, 1) };
+        let p = both_added(2, &[(LOOSENED, &agreed()), (LOCK, &lock)]);
+        let tree = p.hand_over(|p| p.edit(&[PASSES]));
+        if why.is_empty() { p.goes_in(name, &tree) } else { p.stays_out(name, why) }
+    });
+}
+
+#[test]
+fn agreements_of_both_sides_go_onto_main() {
+    const ELSE: &str = "checks.md holds something else than";
+    // What the change hears, or nothing if it goes in, how many files are in conflict, and the list of the tested commit.
+    let cases: [(&str, &str, usize, String); 6] = [
+        ("agreements of both", "", 1, agreed()),
+        ("those of the change above those of main", ELSE, 1, [LIST, OF_THE_CHANGE, OF_MAIN].concat()),
+        ("an agreement that neither has", ELSE, 1, agreed() + "| 2026-12-23 | LAB-04 |\n"),
+        ("an old agreement in other words", ELSE, 1, agreed().replace("LAB-01", "LAB-09")),
+        ("an agreement of the change that is lost", ELSE, 1, [LIST, OF_MAIN].concat()),
+        ("an agreement of main that is lost beside Cargo.lock", ELSE, 2, [LIST, OF_THE_CHANGE].concat()),
+    ];
+    each(&cases, |(name, why, count, list)| {
+        let p = both_added(*count, &[(LOOSENED, list.as_str()), (LOCK, &with(&["quay", "quill"]))][..*count]);
+        let tree = p.hand_over(|_| ());
+        if why.is_empty() { p.goes_in(name, &tree) } else { p.stays_out(name, why) }
+    });
+}
+
+#[test]
+fn nothing_else_is_settled_beside_the_two() {
+    let (agreed, both) = (agreed(), with(&["quay", "quill"]));
+    let tested = [(LOOSENED, agreed.as_str()), (LOCK, &both), (PAGE, "Another page\n")];
+    each(&[("another page that only the job changed", 2), ("a page that both changed", 3)], |(name, count)| {
+        let p = both_added(*count, &tested);
+        p.hand_over(|_| ());
+        p.stays_out(name, NO_MERGE)
+    });
+    each(&[LOCK, LOOSENED], |path| {
+        let mut p = both_added(2, &tested[..2]);
+        p.git(&["read-tree", &p.commit]);
+        p.git(&["update-index", "--cacheinfo", &format!("100755,{},{path}", p.git(&["rev-parse", &format!("{}:{path}", p.commit)]))]);
+        p.tests_what_git_holds();
+        p.hand_over(|_| ());
+        p.stays_out(&format!("{path} as a program"), NO_MERGE)
     });
 }
