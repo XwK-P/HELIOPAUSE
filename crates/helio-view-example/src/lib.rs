@@ -146,7 +146,7 @@ impl Recording {
         let kept = Kept { zero: of.zero, lines: of.lines.clone(), strips: of.strips.clone(), result };
         let ahead = self.before_the_count().view.consoles[0].clone();
         let console = ConsoleView { kept: Some(Arc::new(kept)), ..(*ahead).clone() };
-        let view = View { consoles: vec![Arc::new(console)], ..(*ended.view).clone() };
+        let view = View { consoles: vec![Arc::new(console)], alerts: Vec::new(), ..(*ended.view).clone() };
         let clock = ClockFace { rate: 1.0, because: None, ..ended.clock.clone() };
         Given { view: Arc::new(view), clock, ..ended }
     }
