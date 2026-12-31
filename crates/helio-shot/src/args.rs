@@ -64,8 +64,7 @@ impl Args {
                 "--quality" => {
                     a.quality = match value.as_str() {
                         "check" => helio_render::Quality::CHECK,
-                        "minimum" => helio_render::Quality::MINIMUM,
-                        _ => panic!("--quality takes check or minimum"),
+                        name => helio_render::QUALITIES.iter().find(|q| q.0.eq_ignore_ascii_case(name)).expect("--quality takes check or a name in the menu").1,
                     }
                 }
                 "--bias" => a.bias = number() as f32,

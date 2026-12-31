@@ -7,7 +7,7 @@
 //!            [--chamber 1.0]      or hold the engine at a level
 //!            [--bias -1]          stops brighter or darker
 //!            [--local-eye 0]      no part of the eye adapts by itself
-//!            [--quality minimum]  what the Mac mini draws; slow without a graphics card
+//!            [--quality minimum]  or any other name in the game's menu; slow without a graphics card
 
 mod args;
 mod cameras;

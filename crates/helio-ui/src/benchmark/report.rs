@@ -2,7 +2,7 @@
 
 use std::fmt::Write;
 
-use super::{MINIMUM, Pace, RECOMMENDED, Sample, Test};
+use super::{MINIMUM, Pace, RECOMMENDED, Sample, Test, ULTRA};
 use crate::camera::SHOTS;
 use crate::frame_times::Summary;
 
@@ -184,13 +184,17 @@ impl Report {
     }
 
     /// The experiments allow a row twice its budget, ms.
-    fn limit(&self, row: &Row) -> f64 {
-        2.0 * if self.test == RECOMMENDED { row.recommended } else { row.minimum }
+    fn limit(&self, row: &Row) -> Option<f64> {
+        match self.test {
+            ULTRA => None,
+            RECOMMENDED => Some(2.0 * row.recommended),
+            _ => Some(2.0 * row.minimum),
+        }
     }
 
     /// The rows that take over twice their budget.
     fn slow_rows(&self) -> Vec<&'static str> {
-        ROWS.iter().filter(|row| self.together(row) > self.limit(row)).map(|row| row.name).collect()
+        ROWS.iter().filter(|row| self.limit(row).is_some_and(|most| self.together(row) > most)).map(|row| row.name).collect()
     }
 
     /// The whole frame stays within one and a half times its budget and no row takes over twice its own.
@@ -199,6 +203,8 @@ impl Report {
         let test = &self.test;
         if self.machine.software {
             GoAhead::NotJudged("drawn without a graphics card".into())
+        } else if *test == ULTRA {
+            GoAhead::NotJudged("nothing waits for Ultra".into())
         } else if self.quality != test.quality || self.size != test.size {
             GoAhead::NotJudged(format!("it needs {} settings at {} x {}", test.quality, test.size[0], test.size[1]))
         } else if !self.reaches(test.least) {
@@ -222,6 +228,8 @@ impl Report {
         let Test { goal, least, .. } = self.test;
         let speed = if self.reaches(goal) {
             format!("Reaches the goal of {goal} frames a second.")
+        } else if self.test == ULTRA {
+            format!("Below the goal of {goal} frames a second.")
         } else if self.reaches(least) {
             format!("Below the goal of {goal}, above the {least} needed to go ahead.")
         } else {
@@ -246,7 +254,8 @@ impl Report {
                 format!("Longest frame              {:6.2} ms   of {} frames", f.longest_ms, f.frames),
             ]
         });
-        for (name, fps) in [("Goal", self.test.goal), ("Least", self.test.least)] {
+        let least = (self.test != ULTRA).then_some(("Least", self.test.least));
+        for (name, fps) in [("Goal", self.test.goal)].into_iter().chain(least) {
             let _ = writeln!(t, "{name:<16} {fps:4.0} fps  {}", yes(self.reaches(fps)));
         }
         let _ = writeln!(t, "Go-ahead ({})  {}", self.test.id, self.go_ahead());
@@ -295,13 +304,14 @@ impl Report {
 
     /// The time of every part of the picture under the row that it shares. Only a free run has limits.
     fn pass_lines(&self) -> Vec<String> {
-        let judged = |text: String| if self.pace == Pace::Free { text } else { String::new() };
+        let limit = |row: &Row| self.limit(row).filter(|_| self.pace == Pace::Free);
+        let head = if limit(&ROWS[0]).is_some() { "   limit" } else { "" };
         let row_lines = |row: &Row| {
             let parts = row.parts.iter().filter_map(|part| self.passes.iter().find(|p| p.name == *part));
-            let whole = format!("  {:<26} {:9.2}{}", row.name, self.together(row), judged(format!(" {:15.1}", self.limit(row))));
+            let whole = format!("  {:<26} {:9.2}{}", row.name, self.together(row), limit(row).map_or(String::new(), |ms| format!(" {ms:15.1}")));
             [whole].into_iter().chain(parts.map(|p| format!("    {:<24} {:9.2} {:7.2}", p.name, p.average, p.worst))).collect::<Vec<_>>()
         };
-        ["Graphics per frame, ms         average   worst".to_owned() + &judged("   limit".into())].into_iter().chain(ROWS.iter().flat_map(row_lines)).collect()
+        ["Graphics per frame, ms         average   worst".to_owned() + head].into_iter().chain(ROWS.iter().flat_map(row_lines)).collect()
     }
 
     /// What it was drawn on, and how.
@@ -408,7 +418,8 @@ pub fn summary(reports: &[Report]) -> String {
     };
     let lines = |r: &Report| {
         let [w, h] = r.size;
-        let what = format!("{:<12} {w} x {h}, {} on {}, go-ahead: {}\n", r.quality, r.machine.interface, r.machine.graphics, r.go_ahead());
+        let window = if r.window == [0, 0] { "no window, " } else { "" };
+        let what = format!("{:<12} {w} x {h}, {window}{} on {}, go-ahead: {}\n", r.quality, r.machine.interface, r.machine.graphics, r.go_ahead());
         what + &speed(r) + &r.steady.as_deref().map(speed).unwrap_or_default()
     };
     reports.iter().map(lines).collect()
@@ -462,16 +473,23 @@ mod tests {
     #[test]
     fn every_row_has_the_limits_of_its_test() {
         // Twice the rows of docs/tech/03, section 11.
-        let limits = |test: Test| ROWS.each_ref().map(|row| (row.name, Report { test, ..report(0.030) }.limit(row)));
+        let limits = |test: Test| ROWS.each_ref().map(|row| (row.name, Report { test, ..report(0.030) }.limit(row).unwrap()));
         assert_eq!(limits(MINIMUM), [("stand", 8.0), ("fire and steam", 7.0), ("lens", 5.0), ("interface", 2.0)]);
         assert_eq!(limits(RECOMMENDED), [("stand", 4.0), ("fire and steam", 4.0), ("lens", 3.0), ("interface", 1.0)]);
+    }
+
+    #[test]
+    fn nothing_waits_for_ultra() {
+        let r = Report { test: ULTRA, quality: "Ultra".into(), size: ULTRA.size, passes: vec![pass("steam", 25.0)], ..report(0.030) };
+        assert_eq!((r.go_ahead(), r.verdict()), (GoAhead::NotJudged("nothing waits for Ultra".into()), "Below the goal of 60 frames a second.".into()));
+        assert!(!r.text().contains("limit") && !r.text().contains("Least"), "{}", r.text());
     }
 
     /// Free runs at both qualities, and a steady one beside the first.
     fn sitting() -> Vec<Report> {
         let (test, quality) = (RECOMMENDED, "Recommended".to_owned());
         let machine = Machine { graphics: "NVIDIA GeForce RTX 4060 Laptop GPU".into(), interface: "Vulkan".into(), ..Machine::default() };
-        let free = Report { test, quality, machine, size: test.size, passes: vec![pass("jet", 1.25), pass("steam", 7.5)], ..report(0.020) };
+        let free = Report { test, quality, machine, size: test.size, window: test.size, passes: vec![pass("jet", 1.25), pass("steam", 7.5)], ..report(0.020) };
         let steady = Report { frames: report(0.025).frames, passes: vec![pass("jet", 1.25), pass("steam", 9.0)], pace: Pace::Steady(60.0), ..free.clone() };
         let mut all = vec![];
         for next in [free, Report { quality: "Minimum".into(), ..report(0.010) }, steady] {
@@ -506,6 +524,7 @@ mod tests {
         assert!(lines[0].starts_with("Recommended  2560 x 1440, Vulkan on NVIDIA GeForce RTX 4060 Laptop GPU, go-ahead: no, over twice"), "{text}");
         assert!(lines[1].starts_with("Recommended  Free run    50.0 fps,  20.00 ms") && lines[1].contains("fire and steam 8.75, lens"), "{text}");
         assert!(lines[2].starts_with("Recommended  Steady 60   40.0 fps,  25.00 ms") && lines[2].contains("fire and steam 10.25, lens"), "{text}");
+        assert!(lines[3].contains(", no window, "), "{text}");
         assert!(lines[4].starts_with("Minimum      Free run   100.0 fps") && lines[4].ends_with("this graphics card doesn't time its own work"), "{text}");
         // A picture of a window as wide as an HD screen shows them whole, even with letters half as large again.
         assert!(lines.iter().all(|line| line.len() <= 155), "{text}");
