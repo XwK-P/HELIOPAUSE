@@ -355,9 +355,8 @@ impl Renderer {
         f.jitter = halton(f.index % 16) * 2.0 / size;
         // After a cut nothing of the pictures before is of any use.
         let new = self.burning.1 < ALL_RAYS || f.prev_exposure <= 0.0;
-        let every_ray = self.passes.steam.quality.every_ray || new;
-        f.every_ray = u32::from(every_ray);
-        f.ray_corner = ray_corner(f.index, every_ray);
+        f.every_ray = u32::from(new);
+        f.ray_corner = ray_corner(f.index, new);
         f.prev_view_proj = f.view_proj_steady;
         f.view_proj_steady = projection(camera.fov, aspect, Vec2::ZERO) * view;
         f.view_proj = projection(camera.fov, aspect, f.jitter) * view;

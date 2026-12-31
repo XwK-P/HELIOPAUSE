@@ -35,11 +35,9 @@ pub struct SteamQuality {
     pub noise: u32,
     /// Sweeps of the scattered light each time it is worked out.
     pub light_sweeps: u32,
-    /// Pixels of the picture per view ray, along one side.
+    /// Pixels of the picture per view ray, along one side. While the cloud changes slowly enough for the average of the
+    /// last pictures to fill in the rest, the rays take turns, one in four.
     pub march_scale: u32,
-    /// Follow all of these rays in every picture. Otherwise they take turns, one in four, while the cloud changes slowly
-    /// enough for the average of the last pictures to fill in the rest.
-    pub every_ray: bool,
     pub march_steps: u32,
     /// Draw the billows with their finest folds, torn rims and deeper shade. `FINEST` in shaders/steam_density.wgsl.
     pub finest: bool,
@@ -47,11 +45,9 @@ pub struct SteamQuality {
 
 impl SteamQuality {
     pub const MINIMUM: SteamQuality = SteamQuality { cells: [144, 72, 88], light_sweeps: 5, march_steps: 96, ..SteamQuality::RECOMMENDED };
-    pub const RECOMMENDED: SteamQuality =
-        SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, every_ray: false, march_steps: 128, finest: false };
-    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, every_ray: true, ..SteamQuality::RECOMMENDED };
-    /// Rays as close together as at High, and one in four of them in every picture, which pays for the finest billows.
-    pub const ULTRA: SteamQuality = SteamQuality { march_scale: 1, finest: true, ..SteamQuality::RECOMMENDED };
+    pub const RECOMMENDED: SteamQuality = SteamQuality { cells: [192, 96, 112], noise: 128, light_sweeps: 6, march_scale: 2, march_steps: 128, finest: false };
+    pub const HIGH: SteamQuality = SteamQuality { march_scale: 1, ..SteamQuality::RECOMMENDED };
+    pub const ULTRA: SteamQuality = SteamQuality { finest: true, ..SteamQuality::HIGH };
     pub const CHECK: SteamQuality = SteamQuality { cells: [96, 48, 56], noise: 64, light_sweeps: 8, march_steps: 96, ..SteamQuality::RECOMMENDED };
 }
 

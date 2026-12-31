@@ -13,20 +13,20 @@ use crate::profile::Work;
 /// Everything whose size follows the window.
 pub struct SteamImages {
     every_ray: Rays,
-    /// For the pictures that follow one ray in four, at the settings that have such pictures.
-    few_rays: Option<Rays>,
+    /// For the pictures that follow one ray in four.
+    few_rays: Rays,
 }
 
 impl SteamImages {
     /// Those that the picture drawn with `now` fills.
     pub fn of(&self, now: &FrameUniform) -> &Rays {
-        self.few_rays.as_ref().filter(|_| now.every_ray == 0).unwrap_or(&self.every_ray)
+        if now.every_ray == 0 { &self.few_rays } else { &self.every_ray }
     }
 
     /// From each pixel to where its steam was in the last frame, and how much of the pixel is steam: in a picture that
     /// follows few rays, and in one that follows them all.
     pub fn moved(&self) -> [&TextureView; 2] {
-        [self.few_rays.as_ref().unwrap_or(&self.every_ray), &self.every_ray].map(|rays| &rays.moved)
+        [&self.few_rays.moved, &self.every_ray.moved]
     }
 }
 
@@ -106,7 +106,7 @@ impl SteamMarch {
                 moved: parts.0[3].clone(),
             }
         };
-        SteamImages { every_ray: rays(1), few_rays: (!steam.quality.every_ray).then(|| rays(2)) }
+        SteamImages { every_ray: rays(1), few_rays: rays(2) }
     }
 
     pub fn run(&self, work: &mut Work, frame: &BindGroup, images: &Rays, light: &SteamLight) {

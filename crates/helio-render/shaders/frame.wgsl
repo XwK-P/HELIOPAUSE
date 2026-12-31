@@ -63,7 +63,7 @@ struct Frame {
     parts_ahead: f32,            // share of the light that the eye's parts already adapt to, 1 with reduced flash on
     stirred: f32,                // how far the light has changed of late, in stops
     ray_corner: vec2f,           // where in its block of pixels a view ray through the steam passes, in units of the block
-    every_ray: u32,              // 1 if this picture follows as many as its quality has, 0 if one in four
+    every_ray: u32,              // 1 if this picture follows them all, 0 if one in four
     reflected: f32,              // what the light of the reflection is multiplied by: the exposure over the one it has
     steam_lit: f32,              // the same for the light inside the steam
     steam_kindled: f32,          // light of the fire and the lamps over what it was when that was last worked out
