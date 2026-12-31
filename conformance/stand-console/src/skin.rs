@@ -327,7 +327,8 @@ fn looked_at([a, b, c]: [DVec3; 3]) -> Vec<DVec3> {
 impl<'a> Near<'a> {
     /// All these, as far as they are within reach of one that is asked for.
     fn new(skin: &'a Skin, all: &[usize], asked: &[usize], reach: f64) -> Near<'a> {
-        let cell = (skin.size().largest() / 48.0).max(reach); // not a limit: large enough that few cells are within reach
+        // The more triangles there are, the smaller the cells, so that none holds many of them.
+        let cell = (skin.size().largest() / (all.len() as f64).sqrt().max(48.0)).max(reach); // not a limit: only for speed
         let mut near = Near { skin, reach, cell, cells: Table::default() };
         let places: Vec<DVec3> = asked.iter().flat_map(|&i| looked_at(skin.corners(i))).collect();
         near.cells = places.iter().map(|at| (near.cell_of(*at), Vec::new())).collect();
@@ -372,8 +373,12 @@ impl<'a> Near<'a> {
 
     /// How far a place lies before the nearest of these, or behind it if that is less than 0.
     fn height(&self, from: DVec3) -> Option<f64> {
-        let near = self.cells.get(&self.cell_of(from))?.iter().map(|&i| {
-            let corners = self.skin.corners(i);
+        let place = from.to_array();
+        let is_far = |corners: &[DVec3; 3]| {
+            let [low, high] = ends(corners);
+            (0..3).any(|n| low[n] > place[n] + self.reach || high[n] < place[n] - self.reach) // not a limit: only for speed
+        };
+        let near = self.cells.get(&self.cell_of(from))?.iter().map(|&i| self.skin.corners(i)).filter(|corners| !is_far(corners)).map(|corners| {
             let away = from - on_triangle(from, corners);
             let normal = (corners[1] - corners[0]).cross(corners[2] - corners[0]);
             (away.length(), away.dot(normal) / normal.length())
