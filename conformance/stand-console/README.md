@@ -61,7 +61,7 @@ Whoever reviews the code reads it for these.
 - **Seams, welds, bolts and soot.** That they are there, and look right, is for the eye.
 - **How long it takes.** 100 ms for an Article is measured by nobody here.
 - **Between the ends, a wall that is up to 0.1 mm too thick or too thin.** BEN-21 measures it at both ends and where its two sides are closest.
-- **A digit that is high enough and hard to read,** because its strokes are thin or its ground has the same color. The test knows only where paint is. That digits differ, that a 7 is heavier above and a 3 on the right, and which side of a 9 and a 2 has the ink, are rough measures.
+- **A digit that is high enough and hard to read,** because its strokes are thin or its ground has the same color. The test knows only where paint is. That digits differ, that a 7 is heavier above and a 3 on the right, and which side of a 9 and a 2 has the ink, are rough measures. At the two finest levels all ten digits are looked at on two parts by hand alone, one engine and one tank.
 - **A number of several digits** beyond two. The heights are those of one digit, and nobody asks whether four of them still fit beside each other.
 - **What a word on a part says,** marks that only look like a real one, and a blocklist that has the names of the sample and no others.
 - **The Console:** anything that scrolls (step 10, and a bank one step closer that is too high), the order of the faces one step closer, a control two steps closer, what stands there for a reading without a sensor, and the sentences for the player. Nor what happens to a control whose first answer the article doesn't have.
