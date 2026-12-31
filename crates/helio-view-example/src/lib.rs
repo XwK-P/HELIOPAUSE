@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 
 use helio_record::{Phrase, Place, Rules, Said, TestId};
 use helio_time::{SimDuration, SimTime, TICKS_PER_DAY, TICKS_PER_SECOND};
-use helio_view::console::{ConsoleView, Control, Panel, Steps, TestState};
+use helio_view::console::{ConsoleView, Control, Kept, Panel, ResultPanel, Steps, TestState};
 use helio_view::{Alert, AlertKind, Callout, ClockFace, ForClock, Given, Speaker, View};
 
 /// Midnight at the beginning of 1951.
@@ -33,7 +33,8 @@ const FIRST_DAY: SimTime = SimTime(-35_795 * TICKS_PER_DAY / 2);
 pub enum Recording {
     /// The supplied article with the supplied plan: 30 s, and nothing goes wrong.
     FirstFiring,
-    /// The same with 70 s. The oxygen runs dry, the pumps race and burst after 59.1 s, and engine number 7 is lost.
+    /// The same with 70 s. The oxygen runs dry, the pumps race and burst after 59.1 s, and engine number 7 is lost. The steps then go on
+    /// at once, while the supplied text would wait out the 70 s (docs/design/procedures/02, section 2.5).
     LostEngine,
 }
 
@@ -120,7 +121,7 @@ impl Recording {
     pub fn before_the_count(self) -> Given {
         let given = self.at(self.times().begins);
         let mut view = (*given.view).clone();
-        let locked = |control: &Control| Control { refused: Some(Phrase::new("refused.stand-locked")), ..control.clone() };
+        let locked = |control: &Control| Control { refused: Some(Phrase::new("refused.stand-locked")), moved: None, ..control.clone() };
         let console = ConsoleView {
             state: TestState::NoTest,
             controls: view.consoles[0].controls.iter().map(locked).collect(),
@@ -136,9 +137,23 @@ impl Recording {
         Given { view: Arc::new(view), ..given }
     }
 
+    /// This firing has just been kept. The panel of the next starting Commit is there already, and the Console covers it with the result
+    /// until the player closes that.
+    pub fn just_kept(self) -> Given {
+        let ended = self.at(self.times().test_ends);
+        let of = &ended.view.consoles[0];
+        let result = Arc::new(ResultPanel { back: Vec::new(), kept_at: None, ..panels::result(self) });
+        let kept = Kept { zero: of.zero, lines: of.lines.clone(), strips: of.strips.clone(), result };
+        let ahead = self.before_the_count().view.consoles[0].clone();
+        let console = ConsoleView { kept: Some(Arc::new(kept)), ..(*ahead).clone() };
+        let view = View { consoles: vec![Arc::new(console)], alerts: Vec::new(), ..(*ended.view).clone() };
+        let clock = ClockFace { rate: 1.0, because: None, ..ended.clock.clone() };
+        Given { view: Arc::new(view), clock, ..ended }
+    }
+
     /// The last lines of the loop.
     fn said(self, seconds: f64) -> Vec<Callout> {
-        let lines = [(-208.0, "all-clear"), (-9.9, "recorders-on"), (0.4, "ignition"), (3.0, "mainstage"), (self.times().flame_ends, "shutdown")];
+        let lines = [(-209.0, "all-clear"), (-9.9, "recorders-on"), (0.4, "ignition"), (3.0, "mainstage"), (self.times().flame_ends, "shutdown")];
         let mut said = vec![];
         for (number, (at, key)) in (1..).zip(lines) {
             if at <= seconds {

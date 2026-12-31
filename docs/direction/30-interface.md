@@ -234,7 +234,7 @@ A Console is generated from an Article's channels: the generator groups them by 
 
 - **Must.** A guarded control takes two separate actions, lifting the guard and throwing the switch, and never two inputs held together (GDD 8.7).
 - **Must.** A control held by the Copilot is tagged with the word "Copilot" and is seen to move (GDD 8.3). Taking it back is one action.
-- **Must.** The step the running Procedure is on is marked in the steps panel with the run's bracket (section 2.6). While the run waits at that step, the same bracket stands around every control that the step has moved, for 2 s after each order (Procedures design 5.5). So the player can always see what the vehicle is doing and what it has just done.
+- **Must.** The step the running Procedure is on is marked in the steps panel with the run's bracket (section 2.6). When the run moves a control, the same bracket stands around that control for 2 s after the order, even if the next step begins meanwhile (Procedures design 5.5). So the player can always see what the vehicle is doing and what it has just done.
 - **Must.** A control that cannot act in time across the light-time is not removed. It is drawn in dim ink, crossed with one stroke, and it says why: "out of reach: round trip 8 min" (GDD 5.13).
 
 **What a control shows** (Procedures design 4.3, 4.4 and 5.5). A control shows where it stands, where the running Procedure wants it, and whether the player has taken it.

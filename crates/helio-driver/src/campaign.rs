@@ -27,8 +27,8 @@ pub struct Campaign {
     report: Option<Report>,
 }
 
-/// Everything that has happened, as the campaign file holds it. **A test may read it.** The game shows of it what somebody has
-/// seen.
+/// Everything that has happened, as the campaign file holds it. A test, a Call or an Inquiry that is still open has its row too, as it
+/// is now. **A test may read it.** The game shows of it what somebody has seen.
 #[derive(Clone, Debug, Default)]
 pub struct Log {
     /// By their ids.

@@ -107,7 +107,7 @@ There is one bank for each part of the assembly and one for the stand. Its rows 
 - **A control shows three things:** where it stands, the mark of the hand if it was taken, and the thin mark of where the run wants it (4.3).
 - **A control that can't act** keeps its face, in dim ink and crossed with one stroke, and says why (4.2).
 - **A reading without a valid value** shows "no reading", or "no power". The face stays.
-- **While the run waits at a step,** the bracket of the steps panel also stands around every control that this step has moved, for 2 s after each order (first figure). So the player sees what the Procedure just did.
+- **When the run moves a control,** the bracket of the steps panel also stands around that control for 2 s after the order (first figure), even if the next step begins meanwhile. So the player sees what the Procedure just did.
 
 **A strip shows the whole firing on one axis, and the axis stands still.** It runs from the go to the end of the predicted trace (4.5). For the supplied firing that is from −10 s to 44 s, because its figures count from the start command: the planned one at first, and the real one once it was given (4.10). If that comes at another time than planned, the axis stands, and only its zero moves, with the figures, the Line and a Call about a time. In a text that starts no engine they count from the go.
 
