@@ -73,6 +73,17 @@ fn the_run_has_just_moved_these() {
 }
 
 #[test]
+fn a_kept_firing_keeps_its_picture() {
+    for recording in Recording::ALL {
+        let console = recording.just_kept().view.consoles[0].clone();
+        let kept = console.kept.clone().expect("it was kept");
+        assert_eq!(kept.result.test, recording.test());
+        assert!(matches!(console.panel, Panel::Count(_)) && console.strips.is_empty(), "the next firing is ahead");
+        assert_eq!(kept.strips, recording.at(recording.times().test_ends).view.consoles[0].strips);
+    }
+}
+
+#[test]
 fn the_lost_engine_falls_silent() {
     let lost = |t: f64| recording_reads(Recording::LostEngine, t, "engine.chamber_pc");
     assert!(matches!(lost(58.0), Live::Value(_)));

@@ -1,5 +1,8 @@
 //! What the agency knows (docs/simulation/15-prediction-and-explanation.md, sections 3 and 4): how far a kind of engine and one
 //! engine may be from the drawing, and what each test has taught about that. Never what is true.
+//!
+//! How near one drawing is to another also hangs on the thrust in vacuum (PRE-M1). That comes from PRP-M4 in `sim-propulsion`, as it
+//! does on the Bench, and never from a second formula.
 #![no_std]
 extern crate alloc;
 
@@ -83,8 +86,9 @@ helio_math::state! {
         /// The conditions that it reached, from its readings (docs/design/record/06-heritage.md, section 6.6). They say whether another
         /// test would reach new ones. The Site is no number and isn't among them.
         saved pub reached: Vec<(Condition, f64)>,
-        /// The parameters behind a quantity that came out worse than the bad edge of its band, though the unit survived, each with this
-        /// unit. Before the agency learns from such a test, it holds what it knew of them for half as sure (PRE-M6).
+        /// The parameters behind a quantity that came out worse than the bad edge of its band, though the unit survived, each with the
+        /// block of this unit. Before the agency learns from such a test, it makes its belief about these offsets of the block twice as
+        /// wide, which is 4 times the covariance (PRE-M6). Those of the unit stay.
         saved pub lucky: Vec<(ObjectId, String)>,
         /// The subsystems that worked, each with its unit: those of an engine if it ran for 3 s or more, those of a tank if it was
         /// filled and under pressure.
@@ -105,7 +109,7 @@ helio_math::state! {
         saved pub by: ObjectId,
         /// One of `thrust`, `flow` (both propellants together), `mixture` (oxygen over fuel), `chamber_pc`, `oxygen_manifold`,
         /// `fuel_manifold`, `pump_speed`, `throat_wall_temp`, `coolant_temp`, `time_to_90`, `shutdown_impulse` and `dry_mass`. How far
-        /// off it may be follows from the name, by the second table of PRE-M3.
+        /// off it may be follows from the name, by the table "How far off each reading may be" of PRE-M3.
         saved pub name: String,
         /// What was read over what the drawing gives. 1 is as drawn, and its logarithm is the *y* of PRE-M3. For the mass of a tank the
         /// drawing gives the basic one, without the allowance for growth (docs/design/articles/04-tank.md, section 4.5).
@@ -160,9 +164,9 @@ impl Known {
     }
 
     /// What `over_drawing` of this reading will be, as far as the agency knows, the error of the stand included. What stands there
-    /// isn't asked. `block` is that of its unit and may be a draft, and `at` is as for `factor`.
-    pub fn expected(&self, reading: &Reading, block: &Block, at: &[(Condition, f64)]) -> f64 {
-        let _ = (reading, block, at);
+    /// isn't asked. `block` is that of its unit and may be a draft that nobody has built.
+    pub fn expected(&self, content: &Content, reading: &Reading, block: &Block) -> f64 {
+        let _ = (content, reading, block);
         unimplemented!("stand/bands")
     }
 
@@ -170,10 +174,10 @@ impl Known {
     /// deviations to both sides (docs/design/articles/05-a-firing.md, section 5.9). Without a unit, for the next one. The block may be a
     /// draft that nobody has built.
     ///
-    /// `at` are the conditions of the plan, because a part of the thrust and of the wear hangs on them (PRE-M1). One that isn't named
-    /// counts as in the test that was kept last.
-    pub fn factor(&self, block: &Block, unit: Option<ObjectId>, parameter: &str, at: &[(Condition, f64)]) -> (f64, Band) {
-        let _ = (block, unit, parameter, at);
+    /// The conditions of a firing on a stand move no offset (PRE-M9). So all firings and all their plans count as made under the same
+    /// ones, and nobody has to name them here. The first flight will change that.
+    pub fn factor(&self, content: &Content, block: &Block, unit: Option<ObjectId>, parameter: &str) -> (f64, Band) {
+        let _ = (content, block, unit, parameter);
         unimplemented!("stand/bands")
     }
 

@@ -35,17 +35,17 @@ fn value(recording: Recording, channel: &str, t: f64) -> Option<f64> {
     let ends = recording.times().flame_ends;
     let on = flame(t, ends);
     let races = recording == Recording::LostEngine && (59.05..59.1).contains(&t);
-    let filled = clamp((t + 208.0) / 156.0, 0.0, 1.0);
+    let filled = clamp((t + 209.0) / 156.0, 0.0, 1.0);
     let burned = clamp(t - 0.6, 0.0, ends - 0.6);
     let pressed = since(t, -3.0, 2.0) * (1.0 - since(t, ends + 4.0, 4.0));
     let gas = |set: f64| lerp(AIR, set, pressed);
-    let cold = 95.0 + 190.0 * exp(-(t + 208.0) / 28.0);
+    let cold = 95.0 + 190.0 * exp(-(t + 209.0) / 28.0);
     let hot = |steady: f64, takes: f64| 293.0 + (steady - 293.0) * since(t, 0.6, takes) * (1.0 - since(t, ends, 25.0));
     let valve = |opens: f64, takes: f64| clamp((t - opens) / takes, 0.0, 1.0) * (1.0 - clamp((t - ends) / 0.4, 0.0, 1.0));
     let (part, name) = channel.split_once('.')?;
     Some(match (part, name) {
         ("engine", "chamber_pc") => max(AIR, CHAMBER * on),
-        ("engine", "oxygen_flow") => 25.4 * on + if t > -207.0 && t < 0.0 { 0.15 } else { 0.0 },
+        ("engine", "oxygen_flow") => 25.4 * on + if t > -208.0 && t < 0.0 { 0.15 } else { 0.0 },
         ("engine", "fuel_flow") => 19.5 * on,
         ("engine", "pump_speed") => SPEED * if races { 1.25 } else { on * (1.0 - 0.02 * on) + 0.02 * on },
         ("engine", "oxygen_inlet") => gas(2.4 * BAR) + 0.45 * BAR * filled,

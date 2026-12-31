@@ -163,19 +163,20 @@ Four tests on four separate stands give 0.203%. An agency that wrongly treats fo
 
 A stand also reads chamber and manifold pressure with a bias of 0.5%, temperatures with 1%, and shaft speed (PRP-M18). These narrow the injector, pump and mixture rows of PRE-M2 for the unit tested.
 
-**How far off each reading of a static fire may be.** One standard deviation, as a share of the reading. What the table above, PRP-M7 and PRP-M18 don't say is a first figure:
+**How far off each reading may be.** One standard deviation, as a share of the reading. What the table above, PRP-M7 and PRP-M18 don't say is a first figure:
 
-| Reading | Setup bias, per stand | Repeat noise | Why |
+| Reading | Setup bias, per stand or scale | Repeat noise | Why |
 |---|---|---|---|
 | Thrust; flow of both propellants together | 0.25% | 0.15% | The table above |
-| Mixture ratio, from the two flows | 0.35% | 0.21% | Each flow for itself, 0.25% and 0.15%, one over the other |
+| Mixture ratio, from the two flows | 0.35% | 0.21% | A first figure: one flow over the other, each off by 0.25% and 0.15% |
 | Chamber pressure, each manifold | 0.5% | 0.15% | PRP-M18, noise as for thrust |
 | Wall and coolant temperature | 1% | 0.15% | PRP-M18, noise as for thrust |
 | Pump speed | none | 0.15% | A counter counts turns and doesn't drift. Noise as for thrust |
-| Time to 90% thrust | none | 0.03 s | Every start differs by that much (PRP-M7), and a clock's error is far below it |
-| Shutdown impulse | 0.25% | 2% | The bias is that of thrust. Every shutdown differs by that much (PRP-M7) |
+| Time to 90% thrust | none | 3% | Every start differs by 0.03 s (PRP-M7), and the first engine takes 1.07 s. An expander, with 0.3 s, gets a figure of its own when the first one comes |
+| Shutdown impulse | none | 2% | Every shutdown differs by that much (PRP-M7). It is counted in seconds of the pressure before the cutoff, so what is wrong with the sensor drops out |
+| Dry mass, weighed | 0.1% | 0.02% | The table above, with the most that it allows |
 
-Thrust has its own bias, flow another, each manifold one more, and so on. All readings of one kind on one stand share theirs.
+Thrust has its own bias, flow another, each manifold one more, and so on. All readings of one kind on one stand share theirs. A stand's conditions move no offset ([PRE-M9](#pre-m9-range-of-demonstrated-conditions)), so all firings count as made under the same ones.
 
 A ground test counts at its own temperature, burn time and age. Conditions it can't produce, such as wind or dynamic pressure, are taken as those of the planned flight.
 

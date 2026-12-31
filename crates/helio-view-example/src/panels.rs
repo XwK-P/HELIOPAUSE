@@ -76,7 +76,7 @@ pub fn count(recording: Recording) -> CountPanel {
 
 fn gate(recording: Recording, t: f64) -> GatePanel {
     let times = recording.times();
-    let level = helio_math::clamp((t + 208.0) / 156.0, 0.0, 1.0) * 0.97;
+    let level = helio_math::clamp((t + 209.0) / 156.0, 0.0, 1.0) * 0.97;
     let row = |channel: &str, limit: RowLimit, live: f64, planned: f64, goes: bool| GateRow {
         state: if goes { RowState::Go } else { RowState::NoGo },
         form: RowForm::Limit {
@@ -153,7 +153,7 @@ pub fn call_line(recording: Recording) -> CallLine {
     }
 }
 
-fn result(recording: Recording) -> ResultPanel {
+pub fn result(recording: Recording) -> ResultPanel {
     let lost = recording == Recording::LostEngine;
     let free = lost.then(|| Free {
         event: page::PUMPS_BURST,
