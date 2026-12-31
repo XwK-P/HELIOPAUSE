@@ -59,7 +59,8 @@ pub struct TraceEvent {
     pub causes: Vec<Cause>,
     /// How many smaller ones there are.
     pub smaller: u32,
-    /// How the branch ends here. An event with causes that are shown has none.
+    /// How a branch ends here. An event may have it beside causes that are shown: a gap for those that nobody saw, or many small
+    /// ones. Nothing where the shown causes are all that count.
     pub end: Option<End>,
 }
 
@@ -69,7 +70,7 @@ pub struct Cause {
     /// An event of the same trace.
     pub event: EventId,
     pub kind: LinkKind,
-    /// Only where the cause is a sum.
+    /// Only where the cause is a sum, because it is printed only there (section 4.3).
     pub share: Option<f64>,
 }
 
