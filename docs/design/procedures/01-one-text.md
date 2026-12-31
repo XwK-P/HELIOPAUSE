@@ -66,7 +66,7 @@ The plan is what BEN 5.4 describes: a value for each `given` line. The fields st
 
 | A field has | It comes from |
 |---|---|
-| Its name | The text pack, by the id of the Procedure and the name of the line: "Run for", "Oxygen loaded" (BEN 5.4). For a line that a player wrote, its id with spaces and a capital |
+| Its name | The text pack, by the name of the line: "Run for", "Oxygen loaded" (BEN 5.4). So a copy of a text keeps these names. For a line with a name that the pack doesn't know, that name with spaces and a capital |
 | Its range, step and unit | **The control that it sets.** If the text has `set C to name`, the field takes range, step and unit of `C`. With several such lines the range is what they have in common, and the step the coarsest |
 | Its range, if it sets no control | The schema of the vehicle, by name. For `vehicle/1` that is `duration`: 1 to 600 s in steps of 1 s |
 | Its range, if neither knows it | None. Any number of the right unit |

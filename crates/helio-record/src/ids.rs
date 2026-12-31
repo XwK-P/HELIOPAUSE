@@ -41,3 +41,10 @@ ids! {
     /// The fingerprint of a flight that a job flies ahead of the clock.
     RecordHash,
 }
+
+impl BandHash {
+    /// No prediction was shown. Only a script or a test may start a firing like this, by a whole `Commit` of its own. The clock then waits
+    /// for no band, no reading can leave one (event 42 comes only as `past-rule`), and what is kept of the test has no predicted trace. No
+    /// fingerprint is 0.
+    pub const NONE: BandHash = BandHash(0);
+}

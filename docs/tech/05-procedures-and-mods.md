@@ -28,7 +28,7 @@ Rejected: Luau (typed Lua) inside WebAssembly, which our research recommended. A
 ```rust
 // from helio-record: ChannelId, Value, Estimate, RunId. From helio-command: Command, GateId
 pub struct Cause { run: RunId, line: u32 }
-pub trait Host   { fn read(&self, channel: &ChannelId) -> Option<Estimate>; // none if it is gone
+pub trait Host   { fn read(&self, channel: &ChannelId) -> Option<Estimate>; // none if invalid
                    fn state(&self, channel: &ChannelId) -> Option<Value>;   // of a switch
                    fn read_at(&self, channel: &ChannelId) -> Option<SimTime>;
                    fn emit(&mut self, command: Command, why: Cause);
@@ -48,8 +48,11 @@ Values are illustrative. The ascent below is there for its statements, and the o
 procedure "Suborbital ascent" id base.first-hop-ascent language 1
 for vehicle base.first-hop
 runs on board
+
 given cutoff: speed = 2.2 km/s
+
 limit nav.q < 45 kPa else abort "dynamic pressure"
+
 on abort:
   do engine[*].shutdown
   do capsule.separate
@@ -58,16 +61,20 @@ on abort:
   start base.first-hop-entry
 
 step "Ignition":
-  gate "Go for launch" needs all(pad.ready, capsule.ready) within 10 min else: stop "scrub"
+  gate "Go for launch" needs all(pad.ready, capsule.ready) within 10 min else:
+    stop "scrub"
   do engine[1].start
   gate auto "Launch commit" needs engine[1].chamber_pc > 2 MPa within 3 s else:
     do engine[1].shutdown
     stop "pad shutdown"
   do pad.clamps.release
+
 step "Pitch program":
   hold guidance.pitch at table(nav.ground_speed, 60 m/s: 88 deg, 400 m/s: 62 deg, 1500 m/s: 40 deg)
       until nav.inertial_speed - 2 * nav.inertial_speed.sigma > cutoff
-      or engine[1].chamber_pc < 0.5 MPa, at most 150 s else abort "no cutoff"
+      or engine[1].chamber_pc < 0.5 MPa,
+      at most 150 s else abort "no cutoff"
+
 step "Cutoff":
   if nav.inertial_speed < cutoff - 100 m/s: abort "engine out"
   do engine[1].shutdown
@@ -104,9 +111,12 @@ Due at The Stand: the first four rows, `gate`, `given`, `let`, `if`, `step`, `no
 procedure "Moon flyby" id base.moon-flyby language 1
 for vehicle base.lunar-probe
 runs on board
+
 given departure: date = 1959-10-04T02:24
 given push: speed = 3.14 km/s
+
 aim past_moon: flyby moon with across = -7900 km, down = 0 km, arrival = 1959-10-06T14:16
+
 on abort:
   do engine[*].shutdown
   alert flight "The flight past the Moon was given up"
@@ -114,6 +124,7 @@ on abort:
 step "Leave Earth":
   burn "Departure" with engine[1] at departure by push, 0 m/s, 0 m/s,
       at most 8 min else abort "long burn"
+
 step "Correct":
   wait 23 h
   gate hold "Correct the path" needs nav.inertial_speed.sigma < 1 m/s within 2 h else:
@@ -309,6 +320,7 @@ The tree, checked against the vehicle, compiles to a module for a register machi
 - **Metering.** Each instruction has a fixed, published cost in units of about 2.2 ns. A run gets 2,000 units per 10 ms step, 500 of them reserved for limits and the handler, and cannot bank them (our choices). A task out of budget resumes next step.
 - **Costs.** Arithmetic, compare and branch cost 1 (measured); `sin` and its kin 15, from the 30 to 32 ns our research measured; `table`, `all`, `any` and `[*]` 2 per point or part. The rest are set at The Stand.
 - **Logging.** A run's commands are events (04). A `hold` logs only its start and end.
+- **Speed** is that of a release build, which PRC-04 measures. In a debug build this crate stays as little optimized as the others, so that comparing the two means something.
 
 **Measured here.** A prototype metering every instruction ran 23,000 instructions of arithmetic and branches in 51 µs on one core of a shared 2.8 GHz Xeon (±50%); native Rust took 27 µs. It resumed a stopped run with identical bits and cut a run off at the same instruction each time.
 
@@ -316,7 +328,13 @@ The tree, checked against the vehicle, compiles to a module for a register machi
 
 **The text is the stored form, and both views edit one lossless syntax tree,** comments included.
 
-- **Layout is fixed** by one formatter on every commit, so `print(parse(t)) == t`.
+- **Layout is fixed** by one formatter on every commit, so `print(parse(t)) == t`. The tree keeps no spaces and no breaks, so all of it follows from these rules, and the texts printed in the documents are laid out by them:
+  - **A block** goes in by two characters and begins under its statement. Only behind `if` and its `else` it stands on the same line, if it is one statement without a block and without a comment, and both fit on that one line together.
+  - **A blank line** stands before everything behind the header that is in no block, except between two declarations of one kind and between two statements that aren't a `step`. Inside a block there is none.
+  - **A comment** stands over its line, as `# ` and its words. A blank line comes before both.
+  - **A line** has at most 100 characters. A statement that is longer is broken before `needs`, `within` and `at most`, before the `until` of a `hold` and before the `else` of a `limit`, at all of these places. A condition that is still too long for its line is broken at its loosest joints outside of brackets: before each `or`, or before each `and` if it has no `or`. The same goes for a piece of it that is still too long. A table is broken behind its commas, with each line as full as it can be. All that follows the first line of the statement goes four characters further in than it.
+  - **One space** stands between two words, numbers, texts or values in brackets, on both sides of a sign that joins two values, behind `,` and `:`, and between a number and its unit. None stands before `,` or `:`, inside brackets next to them, between the name of a function or a channel and its bracket, behind a minus sign that belongs to one value, around `^`, or inside a unit.
+  - **What has no such place,** such as a message, stays whole however long it is.
 - **Sentences** come from translated templates: one per statement, a display name per channel, a phrase per operator and function. The rules for them are in the [design of Procedures](../design/procedures/01-one-text.md), 1.2. The ascent's cutoff reads "inertial speed, less twice its uncertainty, is above cutoff"; its table is a two-column grid.
 - **Sentence editing is structural.** The player picks a statement and fills each slot from this vehicle's channels of the right dimension, or with nested slots for arithmetic. An empty slot is `?`. While the code has a syntax error, sentences show the last good version, grayed.
 - **Access.** Each statement is one accessible item named by its sentence and state. **Depends on the engine choice:** AccessKit under Bevy (to be confirmed on 0.20), Slate under Unreal.

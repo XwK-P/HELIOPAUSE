@@ -9,7 +9,7 @@ use helio_math::state::Hashed;
 use helio_record::DefinitionHash;
 use helio_shape::console::Changes;
 
-use crate::Family;
+use crate::{Content, Family};
 
 /// A value as a design keeps it. Together with its family it has a unit.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -136,6 +136,19 @@ pub struct Values {
 impl Values {
     pub fn part(&self, name: &str) -> Option<&Block> {
         self.parts.iter().find(|(part, _)| part == name).map(|(_, block)| block)
+    }
+
+    /// The text of a vehicle or of what stands on a stand, as a Commit carries it. It can be written in one way only, and each part stands
+    /// in it by the hash of its block.
+    pub fn written(&self, content: &Content) -> String {
+        let _ = content;
+        unimplemented!("stand/content")
+    }
+
+    /// Of the hashes of its blocks, its joints and its own values.
+    pub fn hash(&self, content: &Content) -> DefinitionHash {
+        let _ = content;
+        unimplemented!("stand/content")
     }
 }
 

@@ -190,8 +190,7 @@ About 0.029 of each tank can't be drawn, and a shutdown takes another 0.015. The
 It can't be a plain `limit` on the level, because that would trip while the tanks are still empty. As a rule for the whole run it reads:
 
 ```
-limit oxygen.level > 0.06 or engine.chamber_pc < 2 bar
-    else abort "Oxygen is low"
+limit oxygen.level > 0.06 or engine.chamber_pc < 2 bar else abort "Oxygen is low"
 ```
 
 **Throttle down during the run.** Line 75 becomes three lines, and the field "Throttle" on the Bench then says "changes during the run":

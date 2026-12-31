@@ -21,7 +21,7 @@ helio_math::state! {
         /// The one that booked it.
         saved pub test: Option<TestId>,
         saved pub unit: Option<ObjectId>,
-        /// Of one person's work.
+        /// Seconds of one person's work, with those that the Site itself adds.
         saved pub hours: f64,
         saved pub begins: SimTime,
         saved pub ends: SimTime,
@@ -32,6 +32,8 @@ helio_math::state! {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Order {
     pub job: String,
+    /// Seconds of one person's work that the design or the sensors need. What the Site itself adds stands in its file, and for `repair`
+    /// that is all.
     pub hours: f64,
     pub test: Option<TestId>,
     pub unit: Option<ObjectId>,
@@ -102,9 +104,10 @@ impl Calendar {
         unimplemented!("stand/calendar")
     }
 
-    /// Takes away what a test had booked and nobody has begun.
-    pub fn cancel(&mut self, test: TestId) {
-        let _ = test;
+    /// Takes away what a test had booked and nobody has begun by this time. A job that begins at this very moment has begun, and what has
+    /// begun is done to its end.
+    pub fn cancel(&mut self, test: TestId, at: SimTime) {
+        let _ = (test, at);
         unimplemented!("stand/calendar")
     }
 

@@ -28,7 +28,8 @@ pub struct Cause {
 
 /// What a run knows of the world.
 pub trait Host {
-    /// The estimate, as an instrument shows it. Nothing for a channel that is gone.
+    /// The estimate, as an instrument shows it. Nothing while there is no valid reading. (That a part is gone, and its channels with it,
+    /// happens to vehicles only, and comes with them.)
     fn read(&self, channel: &ChannelId) -> Option<Estimate>;
     /// The state of a switch or a contact.
     fn state(&self, channel: &ChannelId) -> Option<Value>;

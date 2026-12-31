@@ -140,14 +140,15 @@ pub enum Planted {
         mechanism: Mechanism,
         at: SimTime,
     },
-    /// From this time on a sensor of a channel reads this, or nothing. Sensors count from 1, and 0 is all of them.
+    /// From this time on a sensor of a channel reads this, or nothing. So it has failed, and the log gets its row as for any other cause:
+    /// `stuck`, or `silent`. Sensors count from 1, and 0 is all of them.
     Reading {
         channel: ChannelId,
         sensor: u8,
         from: SimTime,
         reads: Option<f64>,
     },
-    /// The channel reads what is true again.
+    /// The channel reads what is true again, with a row `works-again` for each sensor that had failed.
     TrueReading {
         channel: ChannelId,
         from: SimTime,
