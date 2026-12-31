@@ -250,8 +250,14 @@ Keys are made of an id that a document has already, behind the name of a group:
 | `given.<name>` | The name of a line of the plan, by the name in the text, such as `given.duration` | [a firing, 5.4](../design/articles/05-a-firing.md#54-the-plan) |
 | `line.<id>`, `plan.<id>`, `test.head` | A line of the Margin Sheet, a value of the plan, the head of a test's page | [the Bench](../design/articles/02-the-bench.md), [the Record](../design/record/01-the-record.md) |
 | `text.<id of a Procedure>` | Its name | The header of its text |
+| `value.<family>.<value>`, `channel.<family>.<channel>` | The name of a value or a channel, such as `value.base.tank.barrel_length`. A work of a Site, such as `base.test-stand`, counts as a family here | The columns "Shown as" of [the engine](../design/articles/03-liquid-engine.md), [the tank](../design/articles/04-tank.md) and [the stand](../design/articles/05-a-firing.md) |
+| `face.<family>.<channel>` | The same name, short enough for a face of the Console, such as `face.base.tank.vent` | [the Console, 5.5](../design/procedures/05-the-console.md) |
+| `with.<family>.<value>` | A design with this value, such as "a wall of {value}" | [Articles, 1.8](../design/articles/01-articles.md#18-controls-readings-and-power) |
+| `do.<family>.<channel>.<state>`, `done.<family>.<channel>.<state>` | The order to a control and what was done with it. A setting has no state, so its keys end with the channel and the sentence has the place `value`. The key of an act under a guard ends with the channel too | The same section |
 
-Names inside a sentence, such as a part, a metal or a line of the sheet, are ids too (`Said::Name`), and their words stand in the family file or beside the sentences. Only what the player typed stays as it is (`Said::Text`).
+**The sentence of a Call** has the places `called`, `measured` and `gap`, and a number in them is a `Said::Quantity`, also when it is a time. A pressure and a time have one decimal there ([the Call, 2.4](../design/record/02-the-call.md#24-what-is-shown-afterward)). In every sentence `{+gap}` puts a sign before the number and `{gap}` doesn't, the minus is "−", and a number that is shown as 0 has no sign.
+
+Names inside a sentence, such as a part, a metal or a line of the sheet, are ids too (`Said::Name`), and their words stand beside the sentences. Only what the player typed stays as it is (`Said::Text`).
 
 ## 6. The program `helio` at the Stand
 

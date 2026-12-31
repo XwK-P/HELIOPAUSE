@@ -201,7 +201,7 @@ diameter = "2.5 m"
 
 The stand's type is another file than the tank and can't name its capacity. So the file has the range and no `default`, and the schema `work.test-stand/1` holds the rest: a load ends at the capacity of its tank, rounded down to a whole step, and starts there when the tank is mounted ([technical design 06](../../tech/06-content-and-assets.md), section 7.2). 5,000,000 kg is just over what the largest tank of 4.3 holds.
 
-All work in `live`, `coast` and `campaign`, but for `thrust` and `deluge_flow`, which work in `live`. A stand has no block that could keep a chosen number of sensors, so in the file fewest, most and fitted are the same number.
+`outside_pressure` is a pressure of the air, so it is shown in kPa ([Procedures, 3.3](../procedures/03-commit-gates.md)), and the file says so with `shown_in`. All work in `live`, `coast` and `campaign`, but for `thrust` and `deluge_flow`, which work in `live`. A stand has no block that could keep a chosen number of sensors, so in the file fewest, most and fitted are the same number.
 
 ## 5.4 The plan
 
