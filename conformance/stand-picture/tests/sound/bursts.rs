@@ -106,3 +106,37 @@ fn a_burst_is_heard_after_pictures_were_refused() {
         highest(&hear(&[event]).without(&hear(&[])), 0.0),
     );
 }
+
+/// Pictures a second, the one of them that stays longer, and for how long it does, s.
+const FAST: f64 = 144.0;
+const SLOW: usize = 288;
+const STAYS: f64 = 0.1;
+
+/// The highest pressure of a burst of 1.5 MJ at 60 m, kPa, which happens while a picture stays longer than the ones before it.
+fn in_a_slow_picture(clock: f64) -> f64 {
+    let stays = |i: usize| if i == SLOW { STAYS } else { 1.0 / FAST };
+    let event = burst(3, clock * (SLOW as f64 / FAST + STAYS / 2.0), PLACE, 1.5e6);
+    let hear = |events: &[VisualEvent]| {
+        let (mut synth, mut samples) = (Synth::new(RATE), Vec::new());
+        let mut at = 0.0;
+        for i in 0..3 * SLOW {
+            // The game knows how long a picture stayed only when it hands over the next.
+            let before = stays(i.saturating_sub(1));
+            let seen = events.iter().fold(quiet(SEA_LEVEL, MILD, clock * at), with_event);
+            synth.set_scene(&seen, &from_place(PLACE, 60.0), before);
+            at += stays(i);
+            let from = samples.len();
+            // not a limit: a picture ends with the sample nearest to its time
+            samples.resize(2 * (at * f64::from(RATE)).round() as usize, 0.0);
+            synth.render_pressure(&mut samples[from..]);
+        }
+        Sound { samples, rate: RATE }
+    };
+    highest(&hear(&[event]).without(&hear(&[])), 0.0)
+}
+
+#[test]
+fn a_burst_is_heard_in_a_picture_that_stays_longer() {
+    report("AUD-31", "highest pressure of a burst of 1.5 MJ at 60 m in a picture that stays longer", in_a_slow_picture(1.0));
+    report("AUD-31", "highest pressure of a burst of 1.5 MJ at 60 m in a picture that stays longer, at 10 times normal speed", in_a_slow_picture(10.0));
+}

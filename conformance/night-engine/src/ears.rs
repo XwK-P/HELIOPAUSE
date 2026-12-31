@@ -56,7 +56,7 @@ pub fn pressure<'a>(scenes: impl IntoIterator<Item = &'a Seen>, listener: Listen
 }
 
 /// The same for one who moves. The scenes follow each other step by step whatever time they carry, because to the sound a clock that
-/// stands still is a pause (docs/tech/10).
+/// stands still is a pause (docs/tech/10). None of these scenes holds an event, whose moment would no longer fit.
 pub fn pressure_along<'a>(scenes: impl IntoIterator<Item = (&'a Seen, Listener)>) -> Sound {
     let mut synth = Synth::new(RATE as u32);
     let mut out = Vec::new();

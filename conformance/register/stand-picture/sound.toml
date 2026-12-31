@@ -849,3 +849,25 @@ source         = "docs/direction/20-audio.md, section 12"
 venue          = "component test"
 state          = "target"
 note           = "For half a second nobody takes the pictures that the game sends. The sound of the burst arrives after that."
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 1.5 MJ at 60 m in a picture that stays longer"
+expected       = 0.83
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+note           = "At 144 pictures a second one of them stays for 0.1 s. The game can say so only with the next one."
+
+[[check]]
+id             = "AUD-31"
+quantity       = "highest pressure of a burst of 1.5 MJ at 60 m in a picture that stays longer, at 10 times normal speed"
+expected       = 0.83
+within_percent = 30
+unit           = "kPa"
+source         = "docs/direction/20-audio.md, section 12"
+venue          = "component test"
+state          = "target"
+note           = "The same while the clock runs at ten times, so that the slow picture moves it by a second."
