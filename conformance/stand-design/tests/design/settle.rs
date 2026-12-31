@@ -155,8 +155,8 @@ enum Sized {
     Wall { room: f64, thinner_lacks: Option<f64> },
     /// `settle` says that no wall holds. The least that any wall there is lacks.
     None { lacks: f64 },
-    /// The wall is sized, and with it the design doesn't close, such as where a thin one lets the coolant boil away. So nothing tells what
-    /// its rule asks for.
+    /// The wall of an engine is sized, and through one so thin the coolant takes in so much heat that it boils away. Then no figure tells
+    /// what the rule asks for.
     Unknown,
 }
 
@@ -175,7 +175,12 @@ fn sized(kind: Kind, part: &OpenPart, name: &'static str, needed: impl Fn(&Worke
     let range = range(family(kind.0), &part.values, name);
     let worked = match (settle(&draft(Set::Auto)), with(Set::Auto)) {
         (Err(_), _) => return Sized::None { lacks: smallest((range.min..=range.max).map(lacks)) },
-        (Ok(_), Err(_)) => return Sized::Unknown,
+        (Ok(_), Err(reasons)) if kind.0 == ENGINE && reasons == ["coolant-boils-away"] => return Sized::Unknown,
+        // Nothing else that keeps a design from closing hangs on a wall.
+        (Ok(_), Err(reasons)) => {
+            println!("{name}: sized, and still refused for {}", reasons.join(", "));
+            return Sized::Wall { room: f64::NAN, thinner_lacks: None };
+        }
         (Ok(_), Ok(worked)) => worked,
     };
     let steps = steps_of(only(&worked.values), name);
@@ -455,24 +460,36 @@ fn an_article_settles_like_its_parts() {
     report("CON-24", "article: drafts that a second settle changes", sum(2));
 }
 
-/// A tank of a settled article without its barrel, and how long it lasts, moved by up to four tenths of a step toward a neighbor. Nothing
-/// where less fits than stays behind, because such a tank lasts for no time at all and nobody can ask for one.
-fn lasts(random: &mut Random, worked: &Worked, name: &str, drawn: &DraftPart) -> Option<(OpenPart, f64)> {
-    let block = worked.values.part(name)?;
+/// Whether a person could ask for the time that a tank lasts.
+enum Lasts {
+    /// The tank without its barrel, and a time that this barrel is the nearest to.
+    For(OpenPart, f64),
+    /// Less fits than stays behind, so it lasts for no time at all.
+    NoTime,
+    /// The design gives no burn time, though it knows the engine.
+    Unknown,
+}
+
+/// How long a tank of a settled article lasts, moved by up to four tenths of a step of its barrel toward a neighbor.
+fn lasts(random: &mut Random, worked: &Worked, name: &str, drawn: &DraftPart) -> Lasts {
+    let block = worked.values.part(name).expect("the article has its tank");
     let mut open = typed(block);
     set(&mut open, ("barrel_length", Set::Steps(neighbor(random, block, "barrel_length"))));
     let beside = |(other, block): &(String, Block)| (other.clone(), DraftPart::Open(if other == name { open.clone() } else { typed(block) }));
     let next = Draft { parts: worked.values.parts.iter().map(beside).collect(), joints: worked.values.joints.clone(), ..Draft::default() };
     let gives = figure(&worked.design, name, "burn_time");
     let step = work_out(&next, None).map_or(f64::NAN, |worked| figure(&worked.design, name, "burn_time")) - gives;
-    let lasts = step.abs().total_cmp(&gives) == Ordering::Less; // not a limit: the time is above zero, and more than a step of it
     open.values.remove("barrel_length");
     // A skin that was sized is sized again, for the length that comes out.
     if let DraftPart::Open(drawn) = drawn {
         let sized = WALLS.iter().filter(|(wall, _)| block.values.contains_key(*wall) && !drawn.values.contains_key(*wall));
         sized.for_each(|(wall, _)| set(&mut open, (wall, Set::Auto)));
     }
-    lasts.then(|| (open, gives + 0.4 * random.share() * step))
+    match step.abs().total_cmp(&gives) {
+        _ if step.is_nan() => Lasts::Unknown,
+        Ordering::Less => Lasts::For(open, gives + 0.4 * random.share() * step),
+        _ => Lasts::NoTime,
+    }
 }
 
 #[test]
@@ -483,17 +500,25 @@ fn an_article_with_held_burn_times_is_found_again() {
         let worked = work_out(&draft, None).expect("an article of parts that close, closes");
         let tanks: &[&str] = [&["oxygen"][..], &["alcohol"], &["oxygen", "alcohol"]][random.below(3)];
         for (name, part) in draft.parts.iter_mut().filter(|(name, _)| tanks.contains(&name.as_str())) {
-            let Some((open, value)) = lasts(&mut random, &worked, name, part) else { continue };
-            *part = DraftPart::Open(open);
-            draft.solve.insert(format!("{name}.barrel_length"), Solve::Holds { figure: format!("{name}.burn_time"), value });
+            match lasts(&mut random, &worked, name, part) {
+                Lasts::For(open, value) => {
+                    *part = DraftPart::Open(open);
+                    draft.solve.insert(format!("{name}.barrel_length"), Solve::Holds { figure: format!("{name}.burn_time"), value });
+                }
+                Lasts::NoTime => {}
+                Lasts::Unknown => {
+                    println!("{n}: {name} has no burn time");
+                    return [f64::NAN; 3];
+                }
+            }
         }
         let found = settle(&draft);
         if found.as_ref().ok() != Some(&worked.values) {
             println!("{n}: {:?} held, {:?}", draft.solve, found.as_ref().map_err(|reasons| ids(reasons).join(", ")));
         }
-        [usize::from(found.is_err()), usize::from(found.is_ok_and(|found| found != worked.values)), usize::from(draft.solve.is_empty())]
+        [found.is_err(), found.is_ok_and(|found| found != worked.values), draft.solve.is_empty()].map(|odd| f64::from(u8::from(odd)))
     });
-    let sum = |at: usize| all.iter().map(|odd| odd[at]).sum::<usize>() as f64;
+    let sum = |at: usize| all.iter().map(|odd| odd[at]).sum::<f64>();
     println!("{} of {} drafts hold nothing", sum(2), DRAFTS);
     report("CON-24", "article: held burn times that settle refuses though a tank has them", sum(0));
     report("CON-24", "article: held burn times for which settle finds another step than the nearest", sum(1));

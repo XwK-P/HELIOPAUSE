@@ -50,7 +50,7 @@ Every test prints what it measured before it reports, so `--nocapture` shows whi
 
 **A finished block** in a draft stays as it is, with its walls, even if a thinner one would hold.
 
-**Reasons.** The tests look for the id. A draft may have more than one reason, and the one that the document names has to be among them. `settle` refuses for `no-wall-holds`, `no-skin-holds` and `out-of-range`. Everything else that keeps a design from closing is up to `design`, which then gives no parts.
+**Reasons.** The tests look for the id. A draft may have more than one reason, and the one that the document names has to be among them. `settle` refuses for what only it can know: `no-wall-holds`, `no-skin-holds`, `out-of-range` and `results-do-not-agree`. No test has a draft for the last one, because none is known. Everything else that keeps a design from closing is up to `design`, which then gives no parts.
 
 **`nearest`** offers a number that closes, and one step nearer to the typed one doesn't. The document starts from the last value of this number that closed. The door has no argument for it, so the tests expect a search from the default. It offers nothing for a name, for a typed result, or when the design doesn't close with the value from before either.
 
@@ -70,6 +70,7 @@ Every test prints what it measured before it reports, so `--nocapture` shows whi
 - **A value offered far from the typed one.** `nearest` is held to the edge that it finds. Between that edge and the typed value there might be a second one. None is known.
 - **More than one reason from `settle`.** Where two parts of an article can't be settled, one reason is enough here. For `design` all of them have to come.
 - **Values of the whole.** `Draft.values` is for vehicles, and the drafts here have none.
+- **A wall so thin that the coolant boils away.** Where `settle` sizes such a wall, the design doesn't close and no figure tells what the rule asked for. About one drawn engine in 1,000 is like that. The test counts these, prints the count and doesn't judge them.
 - **Fatigue of a tank.** The line `cycles` is read, but no plan here takes a tank past it.
 - **Speed.** How long an edit may take is BEN-10, which belongs to the Bench.
 

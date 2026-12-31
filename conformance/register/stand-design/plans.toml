@@ -468,6 +468,7 @@ unit     = "%"
 source   = "docs/design/articles/05, section 5.5"
 venue    = "component test"
 state    = "target"
+note     = "The first table of section 5.5 has the number: 17.44 bar, which is 1.09 times the rated 16. Only a late igniter makes a spike, so one that is early leaves it there. The 2% are the check's."
 
 [[check]]
 id       = "BEN-24"

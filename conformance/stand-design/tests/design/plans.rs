@@ -51,7 +51,8 @@ struct Case {
 
 const SUPPLIED: Case = Case { what: "", engine: &[], oxygen: &[], alcohol: &[], plan: &[], other: Other::Nothing, lines: &[], past: &[], crossed: &[] };
 
-/// The first table of docs/design/articles/05, section 5.6, then the one at the end of 5.5, then the last of 5.6.
+/// The first table of docs/design/articles/05, section 5.6, then the one at the end of 5.5, then the last of 5.6. The last case follows
+/// from the first table of 5.5: only a late igniter makes a spike, and the start goes to 1.09 times the rated 16 bar.
 const CASES: [Case; 24] = [
     Case {
         what: "throttle 0.70",

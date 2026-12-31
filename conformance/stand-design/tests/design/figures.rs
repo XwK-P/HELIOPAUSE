@@ -101,7 +101,7 @@ impl Asks {
     }
 }
 
-/// The figures of docs/design/articles/03, section 3.5, with their units. Areas have none yet in `helio_record::Unit`.
+/// The figures of docs/design/articles/03, section 3.5, with their units.
 const FIGURES: [(&str, Unit); 37] = [
     ("thrust", Unit::Newton),
     ("thrust_vacuum", Unit::Newton),
