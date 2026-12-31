@@ -54,7 +54,7 @@ exit /b 0
 :write
 echo HELIOPAUSE speed test. Free run: as fast as it goes. Steady 60: with the work that a picture has at 60 a second.
 echo.
-for %%f in (vulkan vulkan-no-window dx12 dx12-no-window) do if exist "%found%\%%f\benchmark.txt" findstr /b /c:"Recommended  " /c:"Minimum  " /c:"Check  " "%found%\%%f\benchmark.txt"
+for %%f in (vulkan vulkan-no-window dx12 dx12-no-window) do if exist "%found%\%%f\benchmark.txt" findstr /b /c:"Recommended  " /c:"Minimum  " /c:"Ultra  " /c:"Check  " "%found%\%%f\benchmark.txt"
 if not "%ended_vulkan%"=="0" echo Vulkan stopped early with %ended_vulkan%, and without a window it ended with %again_vulkan%.
 if not "%ended_dx12%"=="0" echo Direct3D 12 stopped early with %ended_dx12%, and without a window it ended with %again_dx12%.
 echo.

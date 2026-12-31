@@ -109,12 +109,17 @@ impl Gpu {
     }
 
     pub fn compute(&self, module: &ShaderModule, entry: &str, groups: &[&BindGroupLayout]) -> ComputePipeline {
+        self.compute_with(module, entry, groups, &[])
+    }
+
+    /// The same, with values for the shader's `override` constants, which the driver builds into its code.
+    pub fn compute_with(&self, module: &ShaderModule, entry: &str, groups: &[&BindGroupLayout], constants: &[(&str, f64)]) -> ComputePipeline {
         self.device.create_compute_pipeline(&ComputePipelineDescriptor {
             label: Some(entry),
             layout: Some(&self.pipeline_layout(entry, groups)),
             module,
             entry_point: Some(entry),
-            compilation_options: PipelineCompilationOptions::default(),
+            compilation_options: PipelineCompilationOptions { constants, ..Default::default() },
             cache: None,
         })
     }

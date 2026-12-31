@@ -42,17 +42,17 @@ Memory prices more than doubled during 2026 ([PC Games Hardware](https://www.pcg
 
 These are our proposals. They become promises only after measurement on the machines themselves.
 
-| | Minimum | Recommended (the reference machine) | High |
-|---|---|---|---|
-| Aim | 1080p, 30 frames a second | 1440p, 60 frames a second | 4K, 60, with upscaling |
-| Windows processor | 6 cores, 2020 class | 8 cores, 2023 class | 8 or more, newest |
-| Windows graphics | GTX 1660 or RTX 3050, 6 GB | RTX 4060 class, 8 GB | RTX 5070 class or better, 12 GB |
-| Mac | M2 with 16 GB, about 1280 × 800 scaled up | M5 Pro or M4 Max with 24 GB, 1440p scaled up from about 1080p | M5 Max |
-| Memory | 16 GB | 16 GB (32 GB comfortable) | 32 GB |
-| Disk | Solid-state, required | Same | Same |
-| System | Windows 11; macOS 26 | Same | Same |
+| | Minimum | Recommended (the reference machine) | High | Ultra |
+|---|---|---|---|---|
+| Aim | 1080p, 30 frames a second | 1440p, 60 frames a second | 4K, 60, with upscaling | 4K, 60, scaled up from 1440p |
+| Windows processor | 6 cores, 2020 class | 8 cores, 2023 class | 8 or more, newest | Same |
+| Windows graphics | GTX 1660 or RTX 3050, 6 GB | RTX 4060 class, 8 GB | RTX 5070 class or better, 12 GB | RTX 5080 class or better, 16 GB |
+| Mac | M2 with 16 GB, about 1280 × 800 scaled up | M5 Pro or M4 Max with 24 GB, 1440p scaled up from about 1080p | M5 Max | M5 Max with 40 graphics cores |
+| Memory | 16 GB | 16 GB (32 GB comfortable) | 32 GB | Same |
+| Disk | Solid-state, required | Same | Same | Same |
+| System | Windows 11; macOS 26 | Same | Same | Same |
 
-High is for players who want more. It is not a gate, and nothing is held back for it.
+High and Ultra are for players who want more. Neither is a gate, and nothing is held back for them. Ultra differs from High in its smoke alone: the same cloud, with finer billows, torn rims and deeper shade between them.
 
 **Most Macs are weaker than our Windows Minimum.** About 60% of Macs on Steam have base chips. *Cyberpunk 2077* at 1080p runs at 26 frames a second on a base M4 without upscaling, 39 with it, and 13 on an M1 laptop even with it ([Tom's Hardware](https://www.tomshardware.com/laptops/gaming-laptops/cyberpunk-2077-has-been-tested-on-several-apple-silicon-generations-results-range-from-around-13-to-105fps-at-1080p-depending-on-mac-and-game-settings-tested)). Our scenes are different, so this is a warning and not a prediction. It means the first Mac release needs an upscaler, and that an M1 will be tried but isn't promised. The same chip can also be 40% faster in a laptop with a fan than in one without ([Notebookcheck](https://www.notebookcheck.net/Apple-MacBook-Air-13-M5-gasps-for-air-as-MacBook-Pro-14-M5-shows-40-higher-gaming-performance-in-Cyberpunk-2077.1264788.0.html)), so a test names the laptop, not only the chip.
 

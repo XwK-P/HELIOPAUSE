@@ -16,6 +16,7 @@ use super::build::{
 use super::style::{CLEAR, QUIET, ink};
 use crate::desk::Desk;
 use crate::input::Press;
+use crate::picture::Shown;
 use crate::recording;
 
 /// The choices go away when nothing has been touched for this long, s.
@@ -165,8 +166,10 @@ pub fn switch(
     }
 }
 
-pub fn strip(desk: Res<Desk>, time: Res<Time>, mut since: Local<f32>, image: Single<&StripImage>, mut images: ResMut<Assets<Image>>) {
-    *since += time.delta_secs();
+/// Twenty times in a second of the scene, however fast a benchmark lets it pass, or of the computer's clock while the scene
+/// stands still.
+pub fn strip(desk: Res<Desk>, shown: Res<Shown>, time: Res<Time>, mut since: Local<f32>, image: Single<&StripImage>, mut images: ResMut<Assets<Image>>) {
+    *since += if shown.dt > 0.0 { shown.dt } else { time.delta_secs() };
     if *since < 0.05 {
         return;
     }

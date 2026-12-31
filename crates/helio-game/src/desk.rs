@@ -9,7 +9,7 @@ use bevy::winit::{UpdateMode, WinitSettings};
 use helio_audio::Range;
 use helio_render::{Camera as Eye, QUALITIES, Quality};
 use helio_session::{Controls, Session};
-use helio_ui::benchmark::{MINIMUM, Pace, RECOMMENDED, Test};
+use helio_ui::benchmark::{MINIMUM, Pace, RECOMMENDED, Test, ULTRA};
 use helio_ui::frame_times::Recent;
 use helio_ui::picture_size::{HEIGHTS, USUAL_HEIGHT, fitted};
 
@@ -199,9 +199,11 @@ impl Desk {
 /// What a benchmark asked for on the command line measures, in this order. The free runs come first, so that nothing before
 /// them has warmed the computer up more than it always has, and so that they are there if anything stops the rest.
 fn firings(options: &Options) -> VecDeque<(Test, Pace)> {
-    let tests: &[Test] = match (options.benchmark, options.benchmark_both) {
-        (_, true) => &[RECOMMENDED, MINIMUM],
-        (true, false) => &[MINIMUM],
+    let tests: &[Test] = match (options.benchmark, options.benchmark_both, options.benchmark_ultra) {
+        (_, true, true) => &[RECOMMENDED, MINIMUM, ULTRA],
+        (_, true, false) => &[RECOMMENDED, MINIMUM],
+        (_, false, true) => &[ULTRA],
+        (true, false, false) => &[MINIMUM],
         _ => &[],
     };
     let steady = if options.quick { STEADY_CHECK } else { STEADY };
@@ -291,6 +293,9 @@ mod tests {
 
         let mut desk = Desk::new(options("--benchmark"));
         assert_eq!((desk.quality_name(), desk.pace), ("Minimum", Pace::Free));
+        let ultra = |line: &str| firings(&options(line)).into_iter().map(|(test, _)| QUALITIES[quality_of(test)].0).collect::<Vec<_>>();
+        assert_eq!(ultra("--benchmark-ultra"), ["Ultra"; 2]);
+        assert_eq!(ultra("--benchmark-ultra --benchmark-both"), ["Recommended", "Minimum", "Ultra"].repeat(2));
         // One that is asked for in the menu is a single firing.
         let mut asked = Asked::default();
         asked.benchmark = true;

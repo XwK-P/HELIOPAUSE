@@ -39,7 +39,12 @@ pub fn scene_link() -> (SceneSender, SceneReceiver) {
 }
 
 impl SceneSender {
-    /// Call once per video frame. `dt_until_next` is how long this frame will stay on screen, s.
+    /// Call once per video frame. `dt_until_next` is by how many seconds the game went on from the frame before to this one: as long as
+    /// that one stayed on screen, and at most 0.1 s. Nobody knows beforehand how long this one will stay, and that is the best guess. So
+    /// how fast the clock runs is how far `Seen.time` moved since the frame before, over this number, as it is and not as [`Cue::new`]
+    /// cuts it (docs/tech/10, section 2.4). In a pause the seconds go on and the time doesn't. A frame that comes with 0 s is the one
+    /// before again. It says nothing about the speed, which stays what it was.
+    ///
     /// Returns false when there is no room, because the audio thread is slow or has stopped. The next
     /// frame then takes over the refused one's time, so the synthesizer always gets the latest state.
     pub fn send(&mut self, seen: &Seen, listener: &Listener, dt_until_next: f64) -> bool {
